@@ -1,5 +1,5 @@
 ---
-name: CampusOS Design System
+name: CampusDex Design System
 colors:
   surface: '#f8f9ff'
   surface-dim: '#cbdbf5'
@@ -120,7 +120,7 @@ spacing:
 
 ## Brand & Style
 
-This design system is engineered for **CampusOS**, an institutional-grade platform for student life. The brand identity is rooted in reliability, efficiency, and high-performance utility. It adopts a **Modern Corporate/Product-Led** aesthetic, drawing direct inspiration from industry-leading developer and productivity tools.
+This design system is engineered for **CampusDex**, an institutional-grade platform for student life. The brand identity is rooted in reliability, efficiency, and high-performance utility. It adopts a **Modern Corporate/Product-Led** aesthetic, drawing direct inspiration from industry-leading developer and productivity tools.
 
 The visual language communicates authority through precision rather than ornament. It avoids the typical "educational" tropes of playful colors or soft illustrations, opting instead for a rigorous, systematic approach that treats student life management with the same seriousness as financial or engineering workflows. The emotional response should be one of clarity, focus, and institutional trust.
 

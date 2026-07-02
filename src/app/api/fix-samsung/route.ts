@@ -6,7 +6,7 @@ export async function GET() {
   const { data: { user } } = await supabase.auth.getUser()
   
   if (!user) {
-    return NextResponse.json({ error: 'Please log in to CampusOS first before running this script.' })
+    return NextResponse.json({ error: 'Please log in to CampusDex first before running this script.' })
   }
 
   const { data: events, error } = await supabase

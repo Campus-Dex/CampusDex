@@ -233,7 +233,7 @@ export default function LoginPage() {
             >
               {tab === 'signin'
                 ? 'Sign in to your campus portal and pick up exactly where you left off.'
-                : 'Create your CampusOS account and unlock every club, event, and achievement on your campus.'}
+                : 'Create your CampusDex account and unlock every club, event, and achievement on your campus.'}
             </motion.p>
           </div>
 
@@ -259,7 +259,7 @@ export default function LoginPage() {
         </div>
 
         <p className="absolute bottom-8 text-[10px] font-black uppercase tracking-[0.25em] text-gray-400">
-          Campus<span className="text-blue-500">OS</span> • Campus Operating System
+          Campus<span className="text-blue-500">Dex</span> • Campus Index
         </p>
       </div>
 
@@ -280,7 +280,7 @@ export default function LoginPage() {
           {/* Mobile Logo */}
           <div className="lg:hidden flex items-center gap-3 select-none">
             <span className="text-xl font-extrabold text-gray-900 tracking-tight">
-              Campus<span className="text-blue-500">OS</span>
+              Campus<span className="text-blue-500">Dex</span>
             </span>
           </div>
 

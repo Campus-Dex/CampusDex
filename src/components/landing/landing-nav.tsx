@@ -111,7 +111,7 @@ function ScrollAwarePill({
             className="flex items-center gap-2 select-none"
           >
             <span className="text-xl font-extrabold tracking-tight text-foreground">
-              Campus<span className="text-blue-500">OS</span>
+              Campus<span className="text-blue-500">Dex</span>
             </span>
           </motion.div>
 

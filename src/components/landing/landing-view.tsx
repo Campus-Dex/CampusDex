@@ -181,7 +181,7 @@ export function LandingView() {
         {/* Logo */}
         <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.7 }} className="flex items-center gap-3 select-none">
           <span className={`text-xl font-extrabold tracking-tight ${dark ? 'text-white' : 'text-gray-900'}`}>
-            Campus<span className="text-blue-500">OS</span>
+            Campus<span className="text-blue-500">Dex</span>
           </span>
         </motion.div>
 
@@ -234,7 +234,7 @@ export function LandingView() {
               transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1], delay: 0.08 }}
               className={`text-[14vw] sm:text-[11vw] lg:text-[8rem] font-black leading-none tracking-tighter ${dark ? 'text-white' : 'text-gray-950'} select-none`}
             >
-              Campus<span className="text-blue-500">OS</span>
+              Campus<span className="text-blue-500">Dex</span>
             </motion.h1>
           </div>
 
@@ -319,7 +319,7 @@ export function LandingView() {
           </Reveal>
           <Reveal delay={0.2}>
             <p className={`mt-8 text-sm font-bold uppercase tracking-widest ${dark ? 'text-white/25' : 'text-gray-400'}`}>
-              — The CampusOS Team
+              — The CampusDex Team
             </p>
           </Reveal>
         </div>
@@ -341,7 +341,7 @@ export function LandingView() {
               </Reveal>
               <Reveal delay={0.12}>
                 <p className={`text-base leading-relaxed max-w-md ${dark ? 'text-white/40' : 'text-gray-500'}`}>
-                  CampusOS is designed to get out of your way. Sign up once, and your campus universe is instantly unlocked.
+                  CampusDex is designed to get out of your way. Sign up once, and your campus universe is instantly unlocked.
                 </p>
               </Reveal>
               <Reveal delay={0.18}>
@@ -469,9 +469,9 @@ export function LandingView() {
       <footer className={`border-t py-14 px-6 lg:px-16 transition-colors duration-500 ${dark ? 'border-white/[0.05]' : 'border-gray-200'}`}>
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-3">
-            <span className={`font-black tracking-tight ${dark ? 'text-white/50' : 'text-gray-600'}`}>Campus<span className="text-blue-500">OS</span></span>
+            <span className={`font-black tracking-tight ${dark ? 'text-white/50' : 'text-gray-600'}`}>Campus<span className="text-blue-500">Dex</span></span>
           </div>
-          <p className={`text-xs font-bold tracking-[0.2em] uppercase ${dark ? 'text-white/20' : 'text-gray-400'}`}>&copy; 2026 CampusOS</p>
+          <p className={`text-xs font-bold tracking-[0.2em] uppercase ${dark ? 'text-white/20' : 'text-gray-400'}`}>&copy; 2026 CampusDex</p>
           <div className={`flex items-center gap-6 text-xs font-bold uppercase tracking-widest ${dark ? 'text-white/20 hover:[&>a]:text-white' : 'text-gray-400 hover:[&>a]:text-gray-900'}`}>
             <a href="#">Privacy</a>
             <a href="#">Terms</a>

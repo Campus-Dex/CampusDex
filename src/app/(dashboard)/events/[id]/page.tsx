@@ -622,7 +622,7 @@ export default function EventDetailPage() {
               <div className="w-16 h-16 bg-blue-500/10 text-blue-500 rounded-2xl flex items-center justify-center mb-4">
                 <QrCode className="w-8 h-8" />
               </div>
-              <h2 className="text-2xl font-bold text-center mb-1">CampusOS Ticket</h2>
+              <h2 className="text-2xl font-bold text-center mb-1">CampusDex Ticket</h2>
               <p className="text-sm text-[hsl(var(--muted-foreground))] text-center mb-6">{event.title}</p>
               
               <div className="bg-white p-4 rounded-2xl w-fit">

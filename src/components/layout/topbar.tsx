@@ -75,7 +75,7 @@ export function Topbar({ user, setMobileMenuOpen }: TopbarProps) {
           isSearchExpanded ? "opacity-0 sm:opacity-20" : "opacity-100"
         )}>
           <h1 className="text-lg font-bold tracking-tight">
-            Campus<span className="text-blue-500">OS</span>
+            Campus<span className="text-blue-500">Dex</span>
           </h1>
         </div>
 

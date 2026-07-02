@@ -15,14 +15,14 @@ export const viewport: Viewport = {
 }
 
 export const metadata: Metadata = {
-  title: "CampusOS — Student Engagement Platform",
+  title: "CampusDex — Student Engagement Platform",
   description: "The modern campus operating system. Connect, collaborate, and grow with your campus community through clubs, events, and gamified achievements.",
   keywords: ["campus", "student", "engagement", "clubs", "events", "social"],
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "CampusOS",
+    title: "CampusDex",
   },
 }
 

@@ -37,7 +37,7 @@ export function DigitalIDCard({ profile }: DigitalIDCardProps) {
                 <Building className="w-5 h-5 text-white" />
               </div>
               <div>
-                <div className="text-sm font-black tracking-widest uppercase leading-none mb-0.5">CampusOS</div>
+                <div className="text-sm font-black tracking-widest uppercase leading-none mb-0.5">CampusDex</div>
                 <div className="text-[9px] font-bold text-blue-100 tracking-[0.2em] uppercase">University Identity</div>
               </div>
             </div>
@@ -111,7 +111,7 @@ export function DigitalIDCard({ profile }: DigitalIDCardProps) {
         </div>
       </div>
       <p className="mt-6 text-sm text-[hsl(var(--muted-foreground))] text-center max-w-[300px]">
-        This digital ID card is officially issued by CampusOS and can be scanned for verification.
+        This digital ID card is officially issued by CampusDex and can be scanned for verification.
       </p>
     </div>
   )

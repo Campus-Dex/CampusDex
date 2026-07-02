@@ -1,6 +1,6 @@
 {
-  "name": "CampusOS",
-  "short_name": "CampusOS",
+  "name": "CampusDex",
+  "short_name": "CampusDex",
   "description": "The modern campus operating system.",
   "start_url": "/",
   "display": "standalone",

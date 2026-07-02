@@ -59,7 +59,7 @@ export default function VerifyCertificatePage() {
           <h1 className="text-2xl font-bold mb-2">Invalid Certificate</h1>
           <p className="text-[hsl(var(--muted-foreground))]">This certificate could not be found or has been revoked. Please check the ID and try again.</p>
           <Link href="/" className="mt-8 inline-block text-blue-500 font-medium hover:underline">
-            Return to CampusOS
+            Return to CampusDex
           </Link>
         </div>
       </div>
@@ -105,7 +105,7 @@ export default function VerifyCertificatePage() {
               Certificate ID: {certificate.id}
             </p>
             <Link href="/" className="inline-flex items-center gap-1.5 text-blue-500 font-medium text-xs hover:underline">
-              Powered by CampusOS <ExternalLink className="w-3 h-3" />
+              Powered by CampusDex <ExternalLink className="w-3 h-3" />
             </Link>
           </div>
         </div>
@@ -151,7 +151,7 @@ export default function VerifyCertificatePage() {
             <div className="glass rounded-xl p-5">
               <p className="text-xs text-[hsl(var(--muted-foreground))] uppercase tracking-wider font-semibold mb-1">Issued By</p>
               <p className="text-lg font-bold">{certificate.issuer?.full_name}</p>
-              <p className="text-sm text-[hsl(var(--muted-foreground))]">CampusOS Event Organizer</p>
+              <p className="text-sm text-[hsl(var(--muted-foreground))]">CampusDex Event Organizer</p>
             </div>
           </div>
 
@@ -178,7 +178,7 @@ export default function VerifyCertificatePage() {
               Certificate ID: {certificate.id}
             </p>
             <Link href="/" className="inline-flex items-center gap-2 text-blue-500 font-medium hover:underline">
-              Powered by CampusOS <ExternalLink className="w-4 h-4" />
+              Powered by CampusDex <ExternalLink className="w-4 h-4" />
             </Link>
           </div>
         </div>

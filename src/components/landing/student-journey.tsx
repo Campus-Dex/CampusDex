@@ -51,7 +51,7 @@ export function StudentJourney() {
         {/* Section Title */}
         <div className="text-center mb-16">
           <span className="text-[11px] font-bold text-blue-600 tracking-widest uppercase block mb-3">
-            YOUR JOURNEY WITH CAMPUSOS
+            YOUR JOURNEY WITH CAMPUSDEX
           </span>
           <h2 className="text-3xl font-extrabold tracking-tight text-slate-900">
             The Complete Student Lifecycle

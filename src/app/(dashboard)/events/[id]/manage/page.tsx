@@ -1300,7 +1300,7 @@ export default function ManageEventPage() {
                   allowMultiple={false}
                 />
               </div>
-              <p className="text-xs text-[hsl(var(--muted-foreground))] mt-4 text-center">Point the camera at a student's CampusOS Ticket QR code to check them {scannerMode}.</p>
+              <p className="text-xs text-[hsl(var(--muted-foreground))] mt-4 text-center">Point the camera at a student's CampusDex Ticket QR code to check them {scannerMode}.</p>
             </div>
             <div>
               <h3 className="text-lg font-bold mb-4 flex items-center gap-2"><ClipboardCheck className="w-5 h-5 text-emerald-400" /> Recent Check-ins ({checkedInList.length})</h3>

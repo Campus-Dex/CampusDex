@@ -1,4 +1,4 @@
-# CampusOS — Comprehensive Project Documentation
+# CampusDex — Comprehensive Project Documentation
 
 **Document Classification:** Internal Technical & Functional Reference  
 **Version:** 1.0  
@@ -36,11 +36,11 @@
 
 ## 1. Executive Summary
 
-CampusOS is a verbose, all-encompassing, next-generation collegiate management platform that has been engineered from the ground up to serve as a unified digital ecosystem for higher-education institutions. The platform synthesizes academic administration, social networking, gamification, event management, career services, and institutional operations into a single, cohesive, real-time web application. Rather than requiring colleges to subscribe to dozens of fragmented tools for attendance tracking, event ticketing, club management, and alumni engagement, CampusOS consolidates every operational need into one premium, beautifully designed experience.
+CampusDex is a verbose, all-encompassing, next-generation collegiate management platform that has been engineered from the ground up to serve as a unified digital ecosystem for higher-education institutions. The platform synthesizes academic administration, social networking, gamification, event management, career services, and institutional operations into a single, cohesive, real-time web application. Rather than requiring colleges to subscribe to dozens of fragmented tools for attendance tracking, event ticketing, club management, and alumni engagement, CampusDex consolidates every operational need into one premium, beautifully designed experience.
 
 The platform is purpose-built to serve the full spectrum of college stakeholders: students who need a rich social and academic hub, faculty who require streamlined teaching and evaluation workflows, administrators who demand institutional control and analytics, club leaders who organize campus life, alumni who wish to stay connected and give back, and event organizers who need professional-grade logistics tools. Each role is given a tailored, permission-controlled experience that ensures users see only what is relevant to their function, while the underlying data flows seamlessly between modules to create emergent intelligence — for instance, event attendance feeds the gamification engine, which feeds the leaderboard, which drives engagement on the social feed.
 
-This document provides a verbose and exhaustive technical and functional reference for the entirety of the CampusOS system, covering every module, every database table, every server action, every UI component, and the reasoning behind every architectural decision. It is intended to serve as the definitive source of truth for anyone seeking to understand what CampusOS is, how it works, and why it was built the way it was.
+This document provides a verbose and exhaustive technical and functional reference for the entirety of the CampusDex system, covering every module, every database table, every server action, every UI component, and the reasoning behind every architectural decision. It is intended to serve as the definitive source of truth for anyone seeking to understand what CampusDex is, how it works, and why it was built the way it was.
 
 ---
 
@@ -50,15 +50,15 @@ This document provides a verbose and exhaustive technical and functional referen
 
 Traditional college management relies on a fragmented patchwork of disconnected systems. Attendance is tracked on paper or in Excel spreadsheets. Events are promoted through WhatsApp groups and physical posters. Clubs communicate through informal channels. Career services operate through email blasts. Alumni engagement is virtually non-existent beyond annual reunions. This fragmentation leads to data silos, poor student engagement, administrative inefficiency, and a complete lack of actionable analytics.
 
-### 2.2 The CampusOS Solution
+### 2.2 The CampusDex Solution
 
-CampusOS addresses every one of these pain points through a single, integrated platform that provides:
+CampusDex addresses every one of these pain points through a single, integrated platform that provides:
 
 - **Unified Identity:** Every user — student, faculty, admin, alumni — has a single profile that serves as their digital campus passport. This profile accumulates reputation, achievements, certificates, and engagement history over time.
-- **Gamified Engagement:** Rather than treating student participation as a chore, CampusOS transforms it into a rewarding experience through XP (Experience Points), Campus Coins, levels, streaks, badges, and leaderboards.
+- **Gamified Engagement:** Rather than treating student participation as a chore, CampusDex transforms it into a rewarding experience through XP (Experience Points), Campus Coins, levels, streaks, badges, and leaderboards.
 - **Real-Time Collaboration:** From live event check-ins via QR codes to real-time notifications and social feed updates, the platform operates on a foundation of instant data propagation powered by Supabase's real-time subscription engine.
 - **Administrative Intelligence:** Administrators gain access to batch-level analytics, attendance reports, placement statistics, and gamification economy controls — all generated automatically from the same data that students interact with daily.
-- **Career Readiness:** Through an integrated placement hub with resume builders, ATS (Applicant Tracking System) checkers powered by AI, internship portals, and mock interview simulators, CampusOS ensures that the platform's value extends beyond graduation.
+- **Career Readiness:** Through an integrated placement hub with resume builders, ATS (Applicant Tracking System) checkers powered by AI, internship portals, and mock interview simulators, CampusDex ensures that the platform's value extends beyond graduation.
 
 ### 2.3 Design Philosophy
 
@@ -68,7 +68,7 @@ The following principles guided every technical and design decision:
 2. **Mobile-First Responsive:** While built as a web application, every interface is designed to function flawlessly on mobile viewports.
 3. **Data Integrity First:** PostgreSQL's strict typing, foreign key constraints, unique indexes, and Row Level Security ensure that data is always consistent, never orphaned, and always private by default.
 4. **Progressive Enhancement:** The core platform works without JavaScript for content viewing. Interactive features layer on top using React's hydration model.
-5. **Premium Aesthetics:** CampusOS is not a utilitarian tool. It is designed to feel like a consumer-grade social product that students genuinely want to use, with dark mode defaults, glassmorphism, gradient accents, micro-animations, and carefully curated color palettes.
+5. **Premium Aesthetics:** CampusDex is not a utilitarian tool. It is designed to feel like a consumer-grade social product that students genuinely want to use, with dark mode defaults, glassmorphism, gradient accents, micro-animations, and carefully curated color palettes.
 
 ---
 
@@ -78,13 +78,13 @@ The following principles guided every technical and design decision:
 
 #### 3.1.1 Next.js 14 (App Router)
 
-CampusOS is built on Next.js 14 using the modern App Router paradigm. This architectural choice was deliberate and provides several critical advantages over the older Pages Router.
+CampusDex is built on Next.js 14 using the modern App Router paradigm. This architectural choice was deliberate and provides several critical advantages over the older Pages Router.
 
-The App Router introduces React Server Components (RSCs) as the default rendering strategy. This means that the vast majority of CampusOS pages render entirely on the server, sending pre-built HTML to the client with zero JavaScript overhead for static content. Only interactive elements — such as the QR scanner, the social feed's infinite scroll, or the gamification animations — are explicitly marked as Client Components using the 'use client' directive.
+The App Router introduces React Server Components (RSCs) as the default rendering strategy. This means that the vast majority of CampusDex pages render entirely on the server, sending pre-built HTML to the client with zero JavaScript overhead for static content. Only interactive elements — such as the QR scanner, the social feed's infinite scroll, or the gamification animations — are explicitly marked as Client Components using the 'use client' directive.
 
-The file-system-based routing of the App Router maps directly to CampusOS's page structure. The `(dashboard)` route group wraps all authenticated pages in a shared layout that includes the sidebar navigation, the notification bell, and the user's profile avatar. The `(auth)` route group handles login, signup, and OAuth callback flows. This grouping mechanism keeps the codebase organized without polluting the URL structure.
+The file-system-based routing of the App Router maps directly to CampusDex's page structure. The `(dashboard)` route group wraps all authenticated pages in a shared layout that includes the sidebar navigation, the notification bell, and the user's profile avatar. The `(auth)` route group handles login, signup, and OAuth callback flows. This grouping mechanism keeps the codebase organized without polluting the URL structure.
 
-Server Actions — a Next.js 14 feature — are used extensively throughout CampusOS. Every database mutation (creating a post, registering for an event, submitting an assignment, issuing a certificate) is implemented as a Server Action. These are asynchronous functions that run exclusively on the server, eliminating the need for a separate API layer in most cases. The entire `src/actions/` directory contains 25 Server Action modules totaling over 130KB of business logic.
+Server Actions — a Next.js 14 feature — are used extensively throughout CampusDex. Every database mutation (creating a post, registering for an event, submitting an assignment, issuing a certificate) is implemented as a Server Action. These are asynchronous functions that run exclusively on the server, eliminating the need for a separate API layer in most cases. The entire `src/actions/` directory contains 25 Server Action modules totaling over 130KB of business logic.
 
 #### 3.1.2 React 18
 
@@ -96,11 +96,11 @@ The entire codebase is written in TypeScript with strict mode enabled. Every dat
 
 #### 3.1.4 Tailwind CSS
 
-Tailwind CSS provides the styling foundation. Rather than maintaining a separate CSS file for each component, styles are applied directly via utility classes. CampusOS extends Tailwind's default configuration with custom design tokens — HSL-based CSS variables that support dynamic theme switching between light and dark modes. Custom utilities like `gradient-accent`, `scrollbar-thin`, and `animate-fade-in` are defined in the global stylesheet.
+Tailwind CSS provides the styling foundation. Rather than maintaining a separate CSS file for each component, styles are applied directly via utility classes. CampusDex extends Tailwind's default configuration with custom design tokens — HSL-based CSS variables that support dynamic theme switching between light and dark modes. Custom utilities like `gradient-accent`, `scrollbar-thin`, and `animate-fade-in` are defined in the global stylesheet.
 
 #### 3.1.5 Lucide React
 
-Lucide React provides the icon system. With over 1,000 icons available, Lucide offers a consistent, MIT-licensed icon library that tree-shakes to include only the icons actually imported. CampusOS uses approximately 60 unique icons across its interface, from the sidebar navigation to inline button labels and status indicators.
+Lucide React provides the icon system. With over 1,000 icons available, Lucide offers a consistent, MIT-licensed icon library that tree-shakes to include only the icons actually imported. CampusDex uses approximately 60 unique icons across its interface, from the sidebar navigation to inline button labels and status indicators.
 
 #### 3.1.6 Next Themes
 
@@ -108,24 +108,24 @@ The `next-themes` library powers seamless theme switching between Light, Dark, a
 
 #### 3.1.7 Sonner
 
-Sonner provides the toast notification system — lightweight, animated pop-up messages that confirm actions, report errors, and provide feedback. Every Server Action call in CampusOS is wrapped in a toast feedback pattern: `toast.info()` on initiation, `toast.success()` on completion, `toast.error()` on failure.
+Sonner provides the toast notification system — lightweight, animated pop-up messages that confirm actions, report errors, and provide feedback. Every Server Action call in CampusDex is wrapped in a toast feedback pattern: `toast.info()` on initiation, `toast.success()` on completion, `toast.error()` on failure.
 
 ### 3.2 Backend Architecture
 
 #### 3.2.1 Supabase (Backend-as-a-Service)
 
-Supabase is the complete backend infrastructure for CampusOS. It provides:
+Supabase is the complete backend infrastructure for CampusDex. It provides:
 
 - **PostgreSQL Database:** A fully managed, production-grade PostgreSQL 15 instance with extensions like `uuid-ossp` for UUID generation and `pgcrypto` for cryptographic functions.
 - **Authentication:** Supabase Auth handles user registration, login, OAuth (Google), magic links, and session management. Every session is JWT-based, and the `auth.uid()` function is available within SQL policies to enforce per-user data access.
-- **Storage:** Supabase Storage provides S3-compatible object storage for file uploads. CampusOS maintains six storage buckets: `avatars`, `posts`, `clubs`, `events`, `certificates`, and `feed-media`. Each bucket has granular RLS policies controlling who can upload, view, and delete files.
-- **Real-Time:** Supabase's real-time engine (built on Elixir's Phoenix framework) pushes database changes to connected clients via WebSockets. CampusOS enables real-time subscriptions on the `notifications`, `posts`, and `event_attendees` tables, ensuring that actions like new check-ins, new comments, and new announcements appear instantly across all connected clients.
+- **Storage:** Supabase Storage provides S3-compatible object storage for file uploads. CampusDex maintains six storage buckets: `avatars`, `posts`, `clubs`, `events`, `certificates`, and `feed-media`. Each bucket has granular RLS policies controlling who can upload, view, and delete files.
+- **Real-Time:** Supabase's real-time engine (built on Elixir's Phoenix framework) pushes database changes to connected clients via WebSockets. CampusDex enables real-time subscriptions on the `notifications`, `posts`, and `event_attendees` tables, ensuring that actions like new check-ins, new comments, and new announcements appear instantly across all connected clients.
 - **Edge Functions:** While the primary business logic runs through Next.js Server Actions, Supabase Edge Functions (Deno-based) are available for webhook processing and scheduled tasks.
 - **RPC Functions:** Stored procedures written in PL/pgSQL run directly in the database engine for performance-critical operations like XP incrementing, wallet balance updates, and level calculations.
 
 #### 3.2.2 PostgreSQL
 
-PostgreSQL is the relational database engine. The CampusOS schema spans 45 migration files and over 60 tables. Every table uses UUID primary keys (generated via `uuid_generate_v4()`), has `created_at` timestamps with timezone awareness, and enforces referential integrity through foreign key constraints with appropriate `ON DELETE` behaviors (`CASCADE`, `SET NULL`, or `RESTRICT` depending on the business rule).
+PostgreSQL is the relational database engine. The CampusDex schema spans 45 migration files and over 60 tables. Every table uses UUID primary keys (generated via `uuid_generate_v4()`), has `created_at` timestamps with timezone awareness, and enforces referential integrity through foreign key constraints with appropriate `ON DELETE` behaviors (`CASCADE`, `SET NULL`, or `RESTRICT` depending on the business rule).
 
 The schema makes extensive use of PostgreSQL's advanced features:
 
@@ -139,7 +139,7 @@ The schema makes extensive use of PostgreSQL's advanced features:
 
 ## 4. System Architecture & Data Flow
 
-CampusOS follows a layered architecture:
+CampusDex follows a layered architecture:
 
 1. **Presentation Layer (React Components):** Located in `src/components/` and `src/app/`, these are the visual building blocks. Components are organized by domain: `feed/`, `events/`, `clubs/`, `gamification/`, `profile/`, `admin/`, `layout/`, `settings/`, `notifications/`, `landing/`, and `ui/`.
 
@@ -157,7 +157,7 @@ The data flow for a typical user action follows this path: User clicks a button 
 
 ## 5. Database Schema & Data Model
 
-The CampusOS database consists of 45 migration files that build up the schema incrementally. Each migration is idempotent (using `CREATE TABLE IF NOT EXISTS` and `DO $$ ... $$` blocks for constraint modifications) to prevent errors on re-runs. The migrations are numbered sequentially from `001_initial_schema.sql` through `043_event_feedback_control.sql`.
+The CampusDex database consists of 45 migration files that build up the schema incrementally. Each migration is idempotent (using `CREATE TABLE IF NOT EXISTS` and `DO $$ ... $$` blocks for constraint modifications) to prevent errors on re-runs. The migrations are numbered sequentially from `001_initial_schema.sql` through `043_event_feedback_control.sql`.
 
 ### 5.1 Core Tables
 
@@ -231,7 +231,7 @@ The CampusOS database consists of 45 migration files that build up the schema in
 
 ### 6.1 Authentication Flow
 
-CampusOS uses Supabase Auth with Google OAuth as the primary authentication method. The flow proceeds as follows:
+CampusDex uses Supabase Auth with Google OAuth as the primary authentication method. The flow proceeds as follows:
 
 1. User clicks "Sign in with Google" on the landing page.
 2. Supabase redirects to Google's OAuth consent screen.
@@ -243,7 +243,7 @@ CampusOS uses Supabase Auth with Google OAuth as the primary authentication meth
 
 ### 6.2 Role System
 
-CampusOS defines six distinct roles, enforced via a CHECK constraint on the `profiles.role` column:
+CampusDex defines six distinct roles, enforced via a CHECK constraint on the `profiles.role` column:
 
 | Role | Description | Access Level |
 |------|-------------|-------------|
@@ -256,7 +256,7 @@ CampusOS defines six distinct roles, enforced via a CHECK constraint on the `pro
 
 ### 6.3 Row Level Security (RLS)
 
-Every table in CampusOS has RLS enabled. Policies are written using PostgreSQL's policy language and reference `auth.uid()` to identify the current user and `public.has_role()` to check role-based permissions. This provides defense-in-depth: even if application code has a vulnerability, the database itself prevents unauthorized data access.
+Every table in CampusDex has RLS enabled. Policies are written using PostgreSQL's policy language and reference `auth.uid()` to identify the current user and `public.has_role()` to check role-based permissions. This provides defense-in-depth: even if application code has a vulnerability, the database itself prevents unauthorized data access.
 
 Key RLS patterns used throughout the schema:
 
@@ -299,7 +299,7 @@ The feed supports filtering by category, pagination via cursor-based infinite sc
 
 ### 8.1 Overview
 
-The Events module is one of the most feature-rich areas of CampusOS. It provides a complete event lifecycle management system covering event creation, registration, team formation, QR-based check-in, attendance tracking, winner assignment, volunteer management, certificate issuance, feedback collection, and post-event reporting.
+The Events module is one of the most feature-rich areas of CampusDex. It provides a complete event lifecycle management system covering event creation, registration, team formation, QR-based check-in, attendance tracking, winner assignment, volunteer management, certificate issuance, feedback collection, and post-event reporting.
 
 ### 8.2 Event Creation
 
@@ -384,7 +384,7 @@ Clubs can be assigned a faculty coordinator (stored as `faculty_coordinator_id` 
 
 ### 10.1 Overview
 
-The Academic module provides a complete Learning Management System (LMS) integrated into the CampusOS ecosystem. It covers departmental structure, subject management, faculty-student mapping, timetables, attendance tracking, assignment workflows, exam marks, and study resources.
+The Academic module provides a complete Learning Management System (LMS) integrated into the CampusDex ecosystem. It covers departmental structure, subject management, faculty-student mapping, timetables, attendance tracking, assignment workflows, exam marks, and study resources.
 
 ### 10.2 Departmental Structure
 
@@ -432,7 +432,7 @@ Faculty can upload study materials (PDFs, documents, links) organized by subject
 
 ### 11.1 Overview
 
-The Gamification Engine is the behavioral backbone of CampusOS. It transforms routine academic and social activities into a rewarding, game-like experience through four interconnected systems: XP (Experience Points), Campus Coins (CC), Levels, and Streaks.
+The Gamification Engine is the behavioral backbone of CampusDex. It transforms routine academic and social activities into a rewarding, game-like experience through four interconnected systems: XP (Experience Points), Campus Coins (CC), Levels, and Streaks.
 
 ### 11.2 XP (Experience Points)
 
@@ -576,7 +576,7 @@ Students can practice with AI-powered mock interview sessions in three categorie
 
 ### 15.1 Overview
 
-Campus Communities is a modern, real-time messaging subsystem integrated seamlessly into the CampusOS dashboard. Designed to replace fragmented group chats and isolated external tools, the Communities feature allows students, faculty, and alumni to create public or private discussion groups (Communities) containing multiple, topic-specific text channels.
+Campus Communities is a modern, real-time messaging subsystem integrated seamlessly into the CampusDex dashboard. Designed to replace fragmented group chats and isolated external tools, the Communities feature allows students, faculty, and alumni to create public or private discussion groups (Communities) containing multiple, topic-specific text channels.
 
 ### 15.2 Architecture & Layout
 
@@ -584,7 +584,7 @@ Unlike traditional forum layouts, the Communities module employs a sophisticated
 - **Left Pane:** Displays the community's banner, avatar, title, and a list of available text channels.
 - **Right Pane:** Houses the real-time chat interface.
 
-This layout rests comfortably within the standard CampusOS dashboard shell (preserving the global topbar and sidebar), ensuring users can transition rapidly between checking their social feed, viewing an event, and chatting with their study group without losing contextual navigation.
+This layout rests comfortably within the standard CampusDex dashboard shell (preserving the global topbar and sidebar), ensuring users can transition rapidly between checking their social feed, viewing an event, and chatting with their study group without losing contextual navigation.
 
 ### 15.3 Database Schema
 
@@ -604,7 +604,7 @@ The core magic of Campus Communities is its real-time capability. Leveraging Sup
 
 ### 16.1 Notification System
 
-CampusOS maintains a `notifications` table that stores in-app notifications for each user. Notifications are generated by Server Actions throughout the platform: event registrations, certificate awards, mentorship responses, volunteer decisions, and more. Each notification includes a type, title, message, optional link, and read status.
+CampusDex maintains a `notifications` table that stores in-app notifications for each user. Notifications are generated by Server Actions throughout the platform: event registrations, certificate awards, mentorship responses, volunteer decisions, and more. Each notification includes a type, title, message, optional link, and read status.
 
 The notification bell in the dashboard header shows an unread count badge and opens a dropdown panel listing recent notifications with timestamps and action links.
 
@@ -695,7 +695,7 @@ The admin panel includes a banner management system for promoting events on the 
 
 ## 20. Storage & Media Management
 
-CampusOS uses seven Supabase Storage buckets, each with specific RLS policies:
+CampusDex uses seven Supabase Storage buckets, each with specific RLS policies:
 
 | Bucket | Purpose | Access |
 |--------|---------|--------|
@@ -714,7 +714,7 @@ All images are served via Supabase's CDN-backed public URLs, ensuring fast globa
 
 ### 21.1 Defense-in-Depth
 
-CampusOS implements security at three layers:
+CampusDex implements security at three layers:
 
 1. **Application Layer:** Server Actions authenticate every request using `supabase.auth.getUser()` and validate roles before performing operations.
 2. **Database Layer:** RLS policies on every table enforce access control at the PostgreSQL level, acting as a second line of defense.
@@ -737,7 +737,7 @@ The `audit_logs` table records administrative actions with the user ID, action d
 
 ### 22.1 Design Philosophy
 
-CampusOS was designed with the conviction that a college management platform must not feel like an enterprise tool. Students are accustomed to consumer-grade applications like Instagram, Discord, and Notion — and CampusOS meets them at that level of visual polish and interaction quality. The design system is built around a set of core principles that inform every pixel on the screen.
+CampusDex was designed with the conviction that a college management platform must not feel like an enterprise tool. Students are accustomed to consumer-grade applications like Instagram, Discord, and Notion — and CampusDex meets them at that level of visual polish and interaction quality. The design system is built around a set of core principles that inform every pixel on the screen.
 
 The color palette avoids generic primary colors in favor of carefully curated HSL-based tokens. The dark mode (which is the default) uses a deep charcoal background (`hsl(222, 47%, 11%)`) with subtle card surfaces, muted borders, and accent colors drawn from a blue-to-purple gradient spectrum. Text follows a strict hierarchy: foreground for primary content, muted-foreground for secondary content, and accent colors reserved exclusively for interactive elements and status indicators.
 
@@ -745,7 +745,7 @@ Typography uses the Inter font family loaded from Google Fonts, providing excell
 
 ### 22.2 Responsive Layout System
 
-The dashboard layout is structured as a sidebar-content architecture. On desktop viewports (>= 1024px), the sidebar is a fixed 280px-wide panel on the left containing the CampusOS logo, navigation links with icons, and the user's profile avatar at the bottom. The main content area fills the remaining width with appropriate padding.
+The dashboard layout is structured as a sidebar-content architecture. On desktop viewports (>= 1024px), the sidebar is a fixed 280px-wide panel on the left containing the CampusDex logo, navigation links with icons, and the user's profile avatar at the bottom. The main content area fills the remaining width with appropriate padding.
 
 On tablet viewports (768px-1023px), the sidebar collapses to an icon-only mode (64px wide) to maximize content space. On mobile viewports (< 768px), the sidebar is hidden entirely and replaced with a hamburger menu that slides in from the left as an overlay. All page layouts use CSS Grid and Flexbox to reflow content gracefully across breakpoints.
 
@@ -787,7 +787,7 @@ Each navigation item displays an icon from Lucide React, a label, and optionally
 
 ### 22.4 Component Library
 
-CampusOS maintains a set of reusable UI primitives in `src/components/ui/`:
+CampusDex maintains a set of reusable UI primitives in `src/components/ui/`:
 
 - **Modal:** A centered overlay dialog with backdrop blur, close button, and title. Used for post creation, certificate upload, event registration, and dozens of other interactions.
 - **Skeleton Loaders:** Animated placeholder blocks that match the exact dimensions of the content they replace, providing smooth perceived loading performance.
@@ -840,7 +840,7 @@ A hero mockup component (`src/components/landing/hero-mockup.tsx`) renders an an
 
 ### 23.2 Authentication Flow
 
-The authentication page provides a clean, centered login card with the CampusOS logo and a "Sign in with Google" button. The Google OAuth flow is handled entirely by Supabase Auth, which manages the redirect, token exchange, and session creation. Upon successful authentication, the callback route at `/auth/callback` processes the OAuth response and redirects the user to the dashboard.
+The authentication page provides a clean, centered login card with the CampusDex logo and a "Sign in with Google" button. The Google OAuth flow is handled entirely by Supabase Auth, which manages the redirect, token exchange, and session creation. Upon successful authentication, the callback route at `/auth/callback` processes the OAuth response and redirects the user to the dashboard.
 
 ### 23.3 Profile Completion
 
@@ -869,7 +869,7 @@ The settings page includes a drag-and-drop image upload interface for avatar and
 
 ### 25.1 Automated Counter Maintenance
 
-CampusOS relies heavily on PostgreSQL triggers to maintain denormalized counters that would otherwise require expensive COUNT() queries. The following triggers fire automatically on every relevant INSERT or DELETE operation:
+CampusDex relies heavily on PostgreSQL triggers to maintain denormalized counters that would otherwise require expensive COUNT() queries. The following triggers fire automatically on every relevant INSERT or DELETE operation:
 
 **Post Like Counter (`on_post_like_change`):** When a row is inserted into `post_likes`, the trigger increments `like_count` on the parent post. When a row is deleted, it decrements the count. This is implemented as a `SECURITY DEFINER` function that bypasses RLS to ensure the count update always succeeds regardless of the calling user's permissions.
 
@@ -905,7 +905,7 @@ Error handling within triggers uses PostgreSQL's `EXCEPTION` blocks where necess
 
 ### 26.1 Server Action Error Pattern
 
-Every Server Action in CampusOS follows a consistent error handling pattern:
+Every Server Action in CampusDex follows a consistent error handling pattern:
 
 1. **Authentication Check:** The action calls `supabase.auth.getUser()` and returns `{ error: 'Not authenticated' }` if no user session exists.
 2. **Authorization Check:** For role-gated operations, the action queries the user's profile to verify their role and returns `{ error: 'Unauthorized' }` if the role check fails.
@@ -942,7 +942,7 @@ PostgreSQL constraint violations (e.g., unique constraint violations when a user
 
 ### 27.1 Database Indexing Strategy
 
-CampusOS defines over 30 database indexes across its tables, strategically placed on columns that appear in WHERE clauses, JOIN conditions, and ORDER BY expressions. Key indexes include:
+CampusDex defines over 30 database indexes across its tables, strategically placed on columns that appear in WHERE clauses, JOIN conditions, and ORDER BY expressions. Key indexes include:
 
 - `idx_posts_created` (DESC) — Powers the reverse-chronological feed
 - `idx_profiles_xp` (DESC) — Powers the leaderboard
@@ -952,11 +952,11 @@ CampusOS defines over 30 database indexes across its tables, strategically place
 
 ### 27.2 Denormalized Counters
 
-As described in the trigger architecture section, CampusOS denormalizes frequently accessed count values (like_count, comment_count, member_count, registered_count) directly onto their parent tables. This eliminates the need for COUNT(*) subqueries in list views, reducing the computational cost of rendering feeds, event lists, and club directories from O(n) per item to O(1).
+As described in the trigger architecture section, CampusDex denormalizes frequently accessed count values (like_count, comment_count, member_count, registered_count) directly onto their parent tables. This eliminates the need for COUNT(*) subqueries in list views, reducing the computational cost of rendering feeds, event lists, and club directories from O(n) per item to O(1).
 
 ### 27.3 Server-Side Rendering
 
-By leveraging Next.js 14's Server Components, the majority of CampusOS pages render entirely on the server. This means that the HTML sent to the browser contains pre-rendered content with zero JavaScript overhead for static elements. Only interactive widgets (search inputs, infinite scroll handlers, modal triggers) are hydrated as Client Components.
+By leveraging Next.js 14's Server Components, the majority of CampusDex pages render entirely on the server. This means that the HTML sent to the browser contains pre-rendered content with zero JavaScript overhead for static elements. Only interactive widgets (search inputs, infinite scroll handlers, modal triggers) are hydrated as Client Components.
 
 ### 27.4 Image Optimization
 
@@ -976,7 +976,7 @@ Supabase Storage is backed by S3-compatible object storage with virtually unlimi
 
 ### 28.3 Real-Time Scaling
 
-Supabase's real-time engine (built on Elixir/Phoenix) is designed for high-concurrency WebSocket connections. CampusOS limits real-time subscriptions to specific, high-value tables (notifications, posts, event_attendees) to minimize the broadcast volume and ensure that the real-time layer remains responsive even under heavy load.
+Supabase's real-time engine (built on Elixir/Phoenix) is designed for high-concurrency WebSocket connections. CampusDex limits real-time subscriptions to specific, high-value tables (notifications, posts, event_attendees) to minimize the broadcast volume and ensure that the real-time layer remains responsive even under heavy load.
 
 ### 28.4 Codebase Modularity
 
@@ -1015,15 +1015,15 @@ The project uses Git for version control with a conventional commit message form
 
 ## 30. Conclusion
 
-CampusOS represents a comprehensive, verbose, and ambitious reimagining of the digital infrastructure that powers higher education. In an era where students expect the responsiveness of consumer applications, the visual polish of social media, and the depth of enterprise systems, CampusOS delivers on all three fronts through a carefully architected fusion of modern web technologies.
+CampusDex represents a comprehensive, verbose, and ambitious reimagining of the digital infrastructure that powers higher education. In an era where students expect the responsiveness of consumer applications, the visual polish of social media, and the depth of enterprise systems, CampusDex delivers on all three fronts through a carefully architected fusion of modern web technologies.
 
 The platform's technical foundation — Next.js 14 with the App Router, React 18 with concurrent features, TypeScript with strict typing, Tailwind CSS with HSL-based design tokens, Supabase as a complete Backend-as-a-Service, and PostgreSQL as a robust relational database engine — was selected not for novelty but for the specific advantages each technology brings to a real-time, multi-role, data-intensive application.
 
-The twelve primary modules — Social Feed, Events Management, Club Ecosystem, Academic Infrastructure, Gamification Engine, Campus Wallet and Reward Store, Alumni Network, Placement Hub, Notifications, Search, User Profiles, and Administration — collectively address every operational need of a modern educational institution. These modules are not isolated features bolted onto a shared login system; they are deeply integrated subsystems that share data, trigger automated workflows, and create emergent value through their interactions. A student who checks into an event automatically earns XP and Campus Coins, which appear on their wallet, influence their leaderboard ranking, contribute to badge progress, and reflect on their dynamic profile card. This interconnectedness is what transforms CampusOS from a collection of tools into a genuine ecosystem.
+The twelve primary modules — Social Feed, Events Management, Club Ecosystem, Academic Infrastructure, Gamification Engine, Campus Wallet and Reward Store, Alumni Network, Placement Hub, Notifications, Search, User Profiles, and Administration — collectively address every operational need of a modern educational institution. These modules are not isolated features bolted onto a shared login system; they are deeply integrated subsystems that share data, trigger automated workflows, and create emergent value through their interactions. A student who checks into an event automatically earns XP and Campus Coins, which appear on their wallet, influence their leaderboard ranking, contribute to badge progress, and reflect on their dynamic profile card. This interconnectedness is what transforms CampusDex from a collection of tools into a genuine ecosystem.
 
 The security architecture — defense-in-depth through application-layer authentication, database-layer Row Level Security, and storage-layer access policies — ensures that data integrity and privacy are maintained even in the face of application bugs. The gamification triggers — automated XP awards, coin distributions, and counter updates — eliminate manual bookkeeping and ensure that the economy runs accurately at scale. The real-time infrastructure — Supabase's WebSocket-based change notifications — keeps the platform feeling alive and responsive, with new events, notifications, and social interactions appearing instantly across all connected clients.
 
-With over 60 database tables secured by Row Level Security, 25 Server Action modules containing the entirety of the business logic, 45 migration files documenting the complete schema evolution, 7 storage buckets organized by domain, 30+ database indexes optimized for the most common query patterns, 10 seeded achievement badges, 6 user roles with distinct permission sets, and hundreds of React components organized across 11 feature directories, CampusOS is a production-grade system of considerable depth and sophistication. This document has provided a verbose, exhaustive, and definitive account of every module, every table, every trigger, every policy, every design token, and every architectural decision that constitutes the foundational CampusOS platform.
+With over 60 database tables secured by Row Level Security, 25 Server Action modules containing the entirety of the business logic, 45 migration files documenting the complete schema evolution, 7 storage buckets organized by domain, 30+ database indexes optimized for the most common query patterns, 10 seeded achievement badges, 6 user roles with distinct permission sets, and hundreds of React components organized across 11 feature directories, CampusDex is a production-grade system of considerable depth and sophistication. This document has provided a verbose, exhaustive, and definitive account of every module, every table, every trigger, every policy, every design token, and every architectural decision that constitutes the foundational CampusDex platform.
 
 ---
 

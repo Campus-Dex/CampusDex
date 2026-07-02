@@ -275,7 +275,7 @@ export function DocxReportModal({ eventId, open, onClose }: DocxReportModalProps
               Generate Event Report
             </h2>
             <p className="text-sm text-[hsl(var(--muted-foreground))]">
-              {step === 'loading' && 'Fetching event data from CampusOS...'}
+              {step === 'loading' && 'Fetching event data from CampusDex...'}
               {step === 'upload_creative' && 'Attach an event poster/creative (Optional)'}
               {step === 'analyzing_creative' && 'Analyzing event poster...'}
               {step === 'form' && `${preflight ? Object.values(preflight.autoFilled).filter(v => v && v.length > 0).length : 0} fields auto-filled. Please review the questions below.`}

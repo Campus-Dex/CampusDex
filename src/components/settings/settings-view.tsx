@@ -40,7 +40,7 @@ export function SettingsView({ userRole }: { userRole: string | null }) {
               <Sun className="w-5 h-5 text-amber-500" />
               Appearance
             </h3>
-            <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1">Customize how CampusOS looks on your device.</p>
+            <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1">Customize how CampusDex looks on your device.</p>
           </div>
           <div className="p-6 flex flex-wrap gap-4">
             <button

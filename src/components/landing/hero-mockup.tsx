@@ -84,7 +84,7 @@ export function HeroMockup() {
               <div className="w-4 h-4 bg-blue-600 rounded flex items-center justify-center shrink-0">
                 <span className="text-white text-[9px] font-extrabold">C</span>
               </div>
-              <span className="font-bold text-slate-800 text-[9px] tracking-tight">CampusOS</span>
+              <span className="font-bold text-slate-800 text-[9px] tracking-tight">CampusDex</span>
             </div>
             
             <nav className="flex flex-col gap-0.5">

@@ -1,6 +1,6 @@
-# CampusOS 🚀
+# CampusDex 🚀
 
-CampusOS is a next-generation, all-in-one college management and social platform designed to bridge the gap between students, faculty, and administration. It combines academic infrastructure with a gamified social experience.
+CampusDex is a next-generation, all-in-one college management and social platform designed to bridge the gap between students, faculty, and administration. It combines academic infrastructure with a gamified social experience.
 
 ## 🛠 Tech Stack
 
@@ -24,10 +24,10 @@ CampusOS is a next-generation, all-in-one college management and social platform
 
 ## 🎭 Role-Based Features
 
-CampusOS provides distinct experiences tailored to specific roles within the college ecosystem.
+CampusDex provides distinct experiences tailored to specific roles within the college ecosystem.
 
 ### 🎓 1. Student
-*The core user of CampusOS, utilizing the platform for social engagement, event participation, and academic tracking.*
+*The core user of CampusDex, utilizing the platform for social engagement, event participation, and academic tracking.*
 
 * **Social Feed:** Create posts, upload images, engage in discussions, and vote on interactive campus polls.
 * **Event Hub:** Discover campus events. Register as an individual or form a team (with a secret joining code). Automatically join waitlists if an event is full.

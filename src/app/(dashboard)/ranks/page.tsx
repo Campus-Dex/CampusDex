@@ -47,7 +47,7 @@ export default async function RanksPage() {
         </Link>
         <div>
           <h1 className="text-2xl font-bold">Ranks Directory</h1>
-          <p className="text-sm text-[hsl(var(--muted-foreground))]">Explore the CampusOS gamification ladder</p>
+          <p className="text-sm text-[hsl(var(--muted-foreground))]">Explore the CampusDex gamification ladder</p>
         </div>
       </div>
 
