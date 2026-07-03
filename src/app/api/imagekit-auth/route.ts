@@ -24,7 +24,18 @@ export async function GET() {
     // Generate ImageKit auth parameters
     const authParams = getAuthParams()
 
-    return NextResponse.json(authParams)
+    console.log('--- IMAGEKIT DEBUG ---')
+    console.log('Public Key env:', process.env.IMAGEKIT_PUBLIC_KEY ? 'Present' : 'Missing')
+    console.log('Private Key env:', process.env.IMAGEKIT_PRIVATE_KEY ? 'Present' : 'Missing')
+    console.log('Generated Signature length:', authParams.signature?.length)
+    console.log('Generated Token:', authParams.token)
+    console.log('----------------------')
+
+    return NextResponse.json({
+      ...authParams,
+      publicKey: (process.env.IMAGEKIT_PUBLIC_KEY || process.env.NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY || '').trim(),
+      urlEndpoint: (process.env.IMAGEKIT_URL_ENDPOINT || process.env.NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT || '').trim(),
+    })
   } catch (err) {
     console.error('ImageKit auth error:', err)
     return NextResponse.json(

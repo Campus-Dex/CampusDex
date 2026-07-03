@@ -17,7 +17,7 @@ CHECK (role IN ('owner', 'admin', 'moderator', 'member', 'faculty'));
 
 -- 4. Message Reactions
 CREATE TABLE IF NOT EXISTS public.message_reactions (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     message_id UUID REFERENCES public.community_messages(id) ON DELETE CASCADE NOT NULL,
     user_id UUID REFERENCES public.profiles(id) ON DELETE CASCADE NOT NULL,
     emoji TEXT NOT NULL,
@@ -35,14 +35,14 @@ CREATE TABLE IF NOT EXISTS public.channel_read_states (
 
 -- 6. Polls
 CREATE TABLE IF NOT EXISTS public.community_polls (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     message_id UUID REFERENCES public.community_messages(id) ON DELETE CASCADE NOT NULL UNIQUE,
     question TEXT NOT NULL,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now())
 );
 
 CREATE TABLE IF NOT EXISTS public.community_poll_options (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     poll_id UUID REFERENCES public.community_polls(id) ON DELETE CASCADE NOT NULL,
     text TEXT NOT NULL
 );
@@ -59,17 +59,13 @@ CREATE INDEX IF NOT EXISTS idx_reactions_message ON public.message_reactions(mes
 CREATE INDEX IF NOT EXISTS idx_poll_options_poll ON public.community_poll_options(poll_id);
 
 -- Storage Bucket for Community Files
-INSERT INTO storage.buckets (id, name, public) 
-VALUES ('community_files', 'community_files', true)
-ON CONFLICT (id) DO NOTHING;
+-- [REMOVED] Legacy Supabase Storage Bucket
 
-CREATE POLICY "Anyone can view community files" 
-ON storage.objects FOR SELECT 
-USING (bucket_id = 'community_files');
 
-CREATE POLICY "Authenticated users can upload community files" 
-ON storage.objects FOR INSERT 
-WITH CHECK (bucket_id = 'community_files' AND auth.role() = 'authenticated');
+-- [REMOVED] Legacy Supabase Storage Policy
+
+
+-- [REMOVED] Legacy Supabase Storage Policy
 
 -- RLS Enable
 ALTER TABLE public.message_reactions ENABLE ROW LEVEL SECURITY;
@@ -79,24 +75,33 @@ ALTER TABLE public.community_poll_options ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.community_poll_votes ENABLE ROW LEVEL SECURITY;
 
 -- Basic Policies for new tables
+DROP POLICY IF EXISTS "Members can view reactions" ON public.message_reactions;
 CREATE POLICY "Members can view reactions"
     ON public.message_reactions FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Users can add reactions" ON public.message_reactions;
 CREATE POLICY "Users can add reactions"
     ON public.message_reactions FOR INSERT WITH CHECK (auth.uid() = user_id);
+DROP POLICY IF EXISTS "Users can remove reactions" ON public.message_reactions;
 CREATE POLICY "Users can remove reactions"
     ON public.message_reactions FOR DELETE USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Users can manage own read states" ON public.channel_read_states;
 CREATE POLICY "Users can manage own read states"
     ON public.channel_read_states FOR ALL USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "Anyone can view polls" ON public.community_polls;
 CREATE POLICY "Anyone can view polls"
     ON public.community_polls FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Anyone can view poll options" ON public.community_poll_options;
 CREATE POLICY "Anyone can view poll options"
     ON public.community_poll_options FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Anyone can view poll votes" ON public.community_poll_votes;
 CREATE POLICY "Anyone can view poll votes"
     ON public.community_poll_votes FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Users can vote" ON public.community_poll_votes;
 CREATE POLICY "Users can vote"
     ON public.community_poll_votes FOR INSERT WITH CHECK (auth.uid() = user_id);
+DROP POLICY IF EXISTS "Users can change vote" ON public.community_poll_votes;
 CREATE POLICY "Users can change vote"
     ON public.community_poll_votes FOR DELETE USING (auth.uid() = user_id);
 

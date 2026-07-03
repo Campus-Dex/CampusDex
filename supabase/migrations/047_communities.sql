@@ -3,7 +3,7 @@
 
 -- 1. Communities
 CREATE TABLE IF NOT EXISTS public.communities (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     name TEXT NOT NULL,
     description TEXT,
     avatar_url TEXT,
@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS public.community_members (
 
 -- 3. Community Channels
 CREATE TABLE IF NOT EXISTS public.community_channels (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     community_id UUID REFERENCES public.communities(id) ON DELETE CASCADE NOT NULL,
     name TEXT NOT NULL,
     description TEXT,
@@ -37,7 +37,7 @@ CREATE TABLE IF NOT EXISTS public.community_channels (
 
 -- 4. Community Messages
 CREATE TABLE IF NOT EXISTS public.community_messages (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     channel_id UUID REFERENCES public.community_channels(id) ON DELETE CASCADE NOT NULL,
     user_id UUID REFERENCES public.profiles(id) ON DELETE CASCADE NOT NULL,
     content TEXT NOT NULL,
@@ -48,10 +48,10 @@ CREATE TABLE IF NOT EXISTS public.community_messages (
 );
 
 -- Indexes
-CREATE INDEX idx_community_members_user ON public.community_members(user_id);
-CREATE INDEX idx_community_channels_community ON public.community_channels(community_id);
-CREATE INDEX idx_community_messages_channel ON public.community_messages(channel_id);
-CREATE INDEX idx_community_messages_created ON public.community_messages(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_community_members_user ON public.community_members(user_id);
+CREATE INDEX IF NOT EXISTS idx_community_channels_community ON public.community_channels(community_id);
+CREATE INDEX IF NOT EXISTS idx_community_messages_channel ON public.community_messages(channel_id);
+CREATE INDEX IF NOT EXISTS idx_community_messages_created ON public.community_messages(created_at DESC);
 
 -- RLS
 ALTER TABLE public.communities ENABLE ROW LEVEL SECURITY;
@@ -60,14 +60,17 @@ ALTER TABLE public.community_channels ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.community_messages ENABLE ROW LEVEL SECURITY;
 
 -- Communities Policies
+DROP POLICY IF EXISTS "Anyone can view public communities" ON public.communities;
 CREATE POLICY "Anyone can view public communities"
     ON public.communities FOR SELECT USING (is_private = false OR EXISTS (
         SELECT 1 FROM public.community_members WHERE community_id = id AND user_id = auth.uid()
     ) OR public.has_role('admin'));
 
+DROP POLICY IF EXISTS "Authenticated users can create communities" ON public.communities;
 CREATE POLICY "Authenticated users can create communities"
     ON public.communities FOR INSERT WITH CHECK (auth.uid() = owner_id);
 
+DROP POLICY IF EXISTS "Owners and Admins can update communities" ON public.communities;
 CREATE POLICY "Owners and Admins can update communities"
     ON public.communities FOR UPDATE USING (
         EXISTS (
@@ -77,6 +80,7 @@ CREATE POLICY "Owners and Admins can update communities"
     );
 
 -- Members Policies
+DROP POLICY IF EXISTS "Members can view other members" ON public.community_members;
 CREATE POLICY "Members can view other members"
     ON public.community_members FOR SELECT USING (
         EXISTS (
@@ -87,6 +91,7 @@ CREATE POLICY "Members can view other members"
         )
     );
 
+DROP POLICY IF EXISTS "Users can join public communities" ON public.community_members;
 CREATE POLICY "Users can join public communities"
     ON public.community_members FOR INSERT WITH CHECK (
         user_id = auth.uid() AND (
@@ -94,9 +99,11 @@ CREATE POLICY "Users can join public communities"
         )
     );
 
+DROP POLICY IF EXISTS "Members can leave communities" ON public.community_members;
 CREATE POLICY "Members can leave communities"
     ON public.community_members FOR DELETE USING (user_id = auth.uid());
 
+DROP POLICY IF EXISTS "Admins can manage members" ON public.community_members;
 CREATE POLICY "Admins can manage members"
     ON public.community_members FOR ALL USING (
         EXISTS (
@@ -106,6 +113,7 @@ CREATE POLICY "Admins can manage members"
     );
 
 -- Channels Policies
+DROP POLICY IF EXISTS "Members can view channels" ON public.community_channels;
 CREATE POLICY "Members can view channels"
     ON public.community_channels FOR SELECT USING (
         EXISTS (
@@ -116,6 +124,7 @@ CREATE POLICY "Members can view channels"
         )
     );
 
+DROP POLICY IF EXISTS "Admins can manage channels" ON public.community_channels;
 CREATE POLICY "Admins can manage channels"
     ON public.community_channels FOR ALL USING (
         EXISTS (
@@ -125,6 +134,7 @@ CREATE POLICY "Admins can manage channels"
     );
 
 -- Messages Policies
+DROP POLICY IF EXISTS "Members can view messages" ON public.community_messages;
 CREATE POLICY "Members can view messages"
     ON public.community_messages FOR SELECT USING (
         EXISTS (
@@ -134,6 +144,7 @@ CREATE POLICY "Members can view messages"
         ) OR public.has_role('admin')
     );
 
+DROP POLICY IF EXISTS "Members can insert messages" ON public.community_messages;
 CREATE POLICY "Members can insert messages"
     ON public.community_messages FOR INSERT WITH CHECK (
         user_id = auth.uid() AND EXISTS (
@@ -143,9 +154,11 @@ CREATE POLICY "Members can insert messages"
         )
     );
 
+DROP POLICY IF EXISTS "Authors can update own messages" ON public.community_messages;
 CREATE POLICY "Authors can update own messages"
     ON public.community_messages FOR UPDATE USING (user_id = auth.uid());
 
+DROP POLICY IF EXISTS "Authors and moderators can delete messages" ON public.community_messages;
 CREATE POLICY "Authors and moderators can delete messages"
     ON public.community_messages FOR DELETE USING (
         user_id = auth.uid() OR EXISTS (

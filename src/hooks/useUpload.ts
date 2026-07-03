@@ -84,7 +84,7 @@ export function useUpload({ folder, onSuccess, onError }: UseUploadOptions): Use
       formData.append('file', file)
       formData.append('fileName', customFileName || file.name)
       formData.append('folder', `/CampusDex/${folder}`)
-      formData.append('publicKey', process.env.NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY || '')
+      formData.append('publicKey', authParams.publicKey)
       formData.append('signature', authParams.signature)
       formData.append('expire', String(authParams.expire))
       formData.append('token', authParams.token)
@@ -124,7 +124,7 @@ export function useUpload({ folder, onSuccess, onError }: UseUploadOptions): Use
         xhr.addEventListener('abort', () => reject(new Error('Upload was cancelled')))
 
         xhr.timeout = 120000 // 2 minute timeout
-        xhr.open('POST', 'https://upload.imagekit.io/api/v2/files/upload')
+        xhr.open('POST', 'https://upload.imagekit.io/api/v1/files/upload')
         xhr.send(formData)
       })
 

@@ -1,6 +1,6 @@
 -- 1. Club Announcements Table
 CREATE TABLE IF NOT EXISTS public.club_announcements (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     club_id UUID REFERENCES public.clubs(id) ON DELETE CASCADE NOT NULL,
     author_id UUID REFERENCES public.profiles(id) ON DELETE CASCADE NOT NULL,
     title TEXT NOT NULL,
@@ -10,10 +10,12 @@ CREATE TABLE IF NOT EXISTS public.club_announcements (
 
 ALTER TABLE public.club_announcements ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Anyone can view club announcements" ON public.club_announcements;
 CREATE POLICY "Anyone can view club announcements"
     ON public.club_announcements FOR SELECT
     USING (true);
 
+DROP POLICY IF EXISTS "Club leaders can insert announcements" ON public.club_announcements;
 CREATE POLICY "Club leaders can insert announcements"
     ON public.club_announcements FOR INSERT
     WITH CHECK (
@@ -27,7 +29,7 @@ CREATE POLICY "Club leaders can insert announcements"
 
 -- 2. Club Positions Table
 CREATE TABLE IF NOT EXISTS public.club_positions (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     club_id UUID REFERENCES public.clubs(id) ON DELETE CASCADE NOT NULL,
     title TEXT NOT NULL,
     description TEXT,
@@ -37,10 +39,12 @@ CREATE TABLE IF NOT EXISTS public.club_positions (
 
 ALTER TABLE public.club_positions ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Anyone can view club positions" ON public.club_positions;
 CREATE POLICY "Anyone can view club positions"
     ON public.club_positions FOR SELECT
     USING (true);
 
+DROP POLICY IF EXISTS "Club leaders can manage positions" ON public.club_positions;
 CREATE POLICY "Club leaders can manage positions"
     ON public.club_positions FOR ALL
     USING (
@@ -54,9 +58,9 @@ CREATE POLICY "Club leaders can manage positions"
 
 -- 3. Club Performance Metrics
 ALTER TABLE public.clubs
-ADD COLUMN activity_score INT DEFAULT 0,
-ADD COLUMN engagement_score INT DEFAULT 0,
-ADD COLUMN growth_score INT DEFAULT 0;
+ADD COLUMN IF NOT EXISTS activity_score INT DEFAULT 0,
+ADD COLUMN IF NOT EXISTS engagement_score INT DEFAULT 0,
+ADD COLUMN IF NOT EXISTS growth_score INT DEFAULT 0;
 
 -- 4. Update Club Applications Status Enum
 -- Currently we might have a CHECK constraint on club_applications.status.
@@ -80,7 +84,7 @@ CHECK (status IN ('pending', 'interviewing', 'approved', 'rejected'));
 
 -- Also add position_id to club_applications to track what they applied for
 ALTER TABLE public.club_applications
-ADD COLUMN position_id UUID REFERENCES public.club_positions(id) ON DELETE SET NULL;
+ADD COLUMN IF NOT EXISTS position_id UUID REFERENCES public.club_positions(id) ON DELETE SET NULL;
 
 -- 5. Update Club Members Role Enum
 DO $$

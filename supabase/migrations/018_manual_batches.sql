@@ -4,4 +4,4 @@
 ALTER TABLE public.student_batches DROP COLUMN roll_no_pattern;
 
 -- Add batch_id to profiles so students can be assigned to batches
-ALTER TABLE public.profiles ADD COLUMN batch_id uuid REFERENCES public.student_batches(id) ON DELETE SET NULL;
+ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS batch_id uuid REFERENCES public.student_batches(id) ON DELETE SET NULL;

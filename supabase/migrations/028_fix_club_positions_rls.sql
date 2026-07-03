@@ -2,6 +2,7 @@
 
 DROP POLICY IF EXISTS "Club leaders can manage positions" ON public.club_positions;
 
+DROP POLICY IF EXISTS "Club leaders and admins can manage positions" ON public.club_positions;
 CREATE POLICY "Club leaders and admins can manage positions"
     ON public.club_positions FOR ALL
     USING (

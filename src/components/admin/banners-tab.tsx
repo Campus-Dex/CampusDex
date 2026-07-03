@@ -83,13 +83,13 @@ export function BannersTab() {
         uploadForm.append('file', file)
         uploadForm.append('fileName', file.name)
         uploadForm.append('folder', '/CampusDex/notices')
-        uploadForm.append('publicKey', process.env.NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY || '')
+        uploadForm.append('publicKey', authParams.publicKey)
         uploadForm.append('signature', authParams.signature)
         uploadForm.append('expire', String(authParams.expire))
         uploadForm.append('token', authParams.token)
         uploadForm.append('useUniqueFileName', 'true')
 
-        const uploadRes = await fetch('https://upload.imagekit.io/api/v2/files/upload', {
+        const uploadRes = await fetch('https://upload.imagekit.io/api/v1/files/upload', {
           method: 'POST',
           body: uploadForm,
         })

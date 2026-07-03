@@ -2,6 +2,7 @@
 
 DROP POLICY IF EXISTS "Club leaders can insert announcements" ON public.club_announcements;
 
+DROP POLICY IF EXISTS "Club leaders and admins can insert announcements" ON public.club_announcements;
 CREATE POLICY "Club leaders and admins can insert announcements"
     ON public.club_announcements FOR INSERT
     WITH CHECK (

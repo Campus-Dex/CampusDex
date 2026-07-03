@@ -21,11 +21,13 @@ ALTER TABLE event_banners ENABLE ROW LEVEL SECURITY;
 -- Policies
 
 -- Everyone can view active banners
+DROP POLICY IF EXISTS "Public read access to event_banners" ON event_banners;
 CREATE POLICY "Public read access to event_banners"
 ON event_banners FOR SELECT
 USING (true);
 
 -- Admins have full access
+DROP POLICY IF EXISTS "Admins have full access to event_banners" ON event_banners;
 CREATE POLICY "Admins have full access to event_banners"
 ON event_banners FOR ALL
 USING (
@@ -42,47 +44,16 @@ WITH CHECK (
 );
 
 -- Create a storage bucket for event banner images if needed (optional)
-INSERT INTO storage.buckets (id, name, public) 
-VALUES ('banners', 'banners', true)
-ON CONFLICT (id) DO NOTHING;
+-- [REMOVED] Legacy Supabase Storage Bucket
 
-CREATE POLICY "Public read access to banners bucket"
-ON storage.objects FOR SELECT
-USING (bucket_id = 'banners');
 
-CREATE POLICY "Admins can upload to banners bucket"
-ON storage.objects FOR INSERT
-USING (
-    bucket_id = 'banners' AND
-    EXISTS (
-        SELECT 1 FROM profiles
-        WHERE profiles.id = auth.uid() AND profiles.role = 'admin'
-    )
-)
-WITH CHECK (
-    bucket_id = 'banners' AND
-    EXISTS (
-        SELECT 1 FROM profiles
-        WHERE profiles.id = auth.uid() AND profiles.role = 'admin'
-    )
-);
+-- [REMOVED] Legacy Supabase Storage Policy
 
-CREATE POLICY "Admins can update banners bucket"
-ON storage.objects FOR UPDATE
-USING (
-    bucket_id = 'banners' AND
-    EXISTS (
-        SELECT 1 FROM profiles
-        WHERE profiles.id = auth.uid() AND profiles.role = 'admin'
-    )
-);
 
-CREATE POLICY "Admins can delete from banners bucket"
-ON storage.objects FOR DELETE
-USING (
-    bucket_id = 'banners' AND
-    EXISTS (
-        SELECT 1 FROM profiles
-        WHERE profiles.id = auth.uid() AND profiles.role = 'admin'
-    )
-);
+-- [REMOVED] Legacy Supabase Storage Policy
+
+
+-- [REMOVED] Legacy Supabase Storage Policy
+
+
+-- [REMOVED] Legacy Supabase Storage Policy

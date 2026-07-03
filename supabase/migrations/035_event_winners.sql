@@ -1,7 +1,7 @@
 -- Migration: Event Winners Leaderboard
 
 CREATE TABLE IF NOT EXISTS public.event_winners (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     event_id UUID REFERENCES public.events(id) ON DELETE CASCADE NOT NULL,
     user_id UUID REFERENCES public.profiles(id) ON DELETE CASCADE,
     team_id UUID REFERENCES public.event_teams(id) ON DELETE CASCADE,
@@ -19,11 +19,13 @@ CREATE TABLE IF NOT EXISTS public.event_winners (
 
 ALTER TABLE public.event_winners ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "Anyone can view event winners" ON public.event_winners;
 CREATE POLICY "Anyone can view event winners"
     ON public.event_winners FOR SELECT
     USING (true);
 
 -- Event organizers and admins can manage winners
+DROP POLICY IF EXISTS "Organizers and Admins can manage winners" ON public.event_winners;
 CREATE POLICY "Organizers and Admins can manage winners"
     ON public.event_winners FOR ALL
     USING (

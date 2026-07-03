@@ -1,6 +1,6 @@
 -- 012_student_batches.sql
 
-CREATE TABLE public.student_batches (
+CREATE TABLE IF NOT EXISTS public.student_batches (
     id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
     name text NOT NULL,
     department_id uuid REFERENCES public.departments(id) ON DELETE CASCADE,

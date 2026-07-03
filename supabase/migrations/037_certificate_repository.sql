@@ -3,7 +3,7 @@
 
 -- 1. External Certificates
 CREATE TABLE IF NOT EXISTS public.certificates_external (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID REFERENCES public.profiles(id) ON DELETE CASCADE NOT NULL,
     title TEXT NOT NULL,
     issuer TEXT NOT NULL, -- e.g., 'Google', 'Coursera', 'AWS'
@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS public.certificates_external (
 
 -- 2. AI-Extracted Skills from Certificates
 CREATE TABLE IF NOT EXISTS public.certificate_skills (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     certificate_id UUID REFERENCES public.certificates_external(id) ON DELETE CASCADE NOT NULL,
     user_id UUID REFERENCES public.profiles(id) ON DELETE CASCADE NOT NULL,
     skill_name TEXT NOT NULL,
@@ -41,52 +41,55 @@ CREATE TABLE IF NOT EXISTS public.certificate_skills (
 );
 
 -- Storage bucket for certificate files
-INSERT INTO storage.buckets (id, name, public)
-VALUES ('certificates', 'certificates', true)
-ON CONFLICT (id) DO NOTHING;
+-- [REMOVED] Legacy Supabase Storage Bucket
 
-CREATE POLICY "Certificate files are publicly accessible"
-    ON storage.objects FOR SELECT USING (bucket_id = 'certificates');
-CREATE POLICY "Authenticated users can upload certificates"
-    ON storage.objects FOR INSERT TO authenticated
-    WITH CHECK (bucket_id = 'certificates' AND (storage.foldername(name))[1] = (SELECT auth.uid())::text);
-CREATE POLICY "Users can delete own certificate files"
-    ON storage.objects FOR DELETE TO authenticated
-    USING (bucket_id = 'certificates' AND (storage.foldername(name))[1] = (SELECT auth.uid())::text);
+
+-- [REMOVED] Legacy Supabase Storage Policy
+
+-- [REMOVED] Legacy Supabase Storage Policy
+
+-- [REMOVED] Legacy Supabase Storage Policy
 
 -- Indexes
-CREATE INDEX idx_certs_ext_user ON public.certificates_external(user_id);
-CREATE INDEX idx_certs_ext_platform ON public.certificates_external(platform);
-CREATE INDEX idx_certs_ext_status ON public.certificates_external(verification_status);
-CREATE INDEX idx_cert_skills_user ON public.certificate_skills(user_id);
-CREATE INDEX idx_cert_skills_name ON public.certificate_skills(skill_name);
+CREATE INDEX IF NOT EXISTS idx_certs_ext_user ON public.certificates_external(user_id);
+CREATE INDEX IF NOT EXISTS idx_certs_ext_platform ON public.certificates_external(platform);
+CREATE INDEX IF NOT EXISTS idx_certs_ext_status ON public.certificates_external(verification_status);
+CREATE INDEX IF NOT EXISTS idx_cert_skills_user ON public.certificate_skills(user_id);
+CREATE INDEX IF NOT EXISTS idx_cert_skills_name ON public.certificate_skills(skill_name);
 
 -- RLS
 ALTER TABLE public.certificates_external ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.certificate_skills ENABLE ROW LEVEL SECURITY;
 
 -- Certificates Policies
+DROP POLICY IF EXISTS "Anyone can view verified certificates" ON public.certificates_external;
 CREATE POLICY "Anyone can view verified certificates"
     ON public.certificates_external FOR SELECT USING (
         verification_status = 'verified' OR user_id = auth.uid() OR public.has_role('admin')
     );
+DROP POLICY IF EXISTS "Users can upload own certificates" ON public.certificates_external;
 CREATE POLICY "Users can upload own certificates"
     ON public.certificates_external FOR INSERT
     WITH CHECK (user_id = auth.uid());
+DROP POLICY IF EXISTS "Users can update own pending certificates" ON public.certificates_external;
 CREATE POLICY "Users can update own pending certificates"
     ON public.certificates_external FOR UPDATE USING (
         user_id = auth.uid() OR public.has_role('admin')
     );
+DROP POLICY IF EXISTS "Users can delete own certificates" ON public.certificates_external;
 CREATE POLICY "Users can delete own certificates"
     ON public.certificates_external FOR DELETE USING (
         user_id = auth.uid() OR public.has_role('admin')
     );
 
 -- Skills Policies
+DROP POLICY IF EXISTS "Anyone can view skills" ON public.certificate_skills;
 CREATE POLICY "Anyone can view skills"
     ON public.certificate_skills FOR SELECT USING (true);
+DROP POLICY IF EXISTS "System can insert skills" ON public.certificate_skills;
 CREATE POLICY "System can insert skills"
     ON public.certificate_skills FOR INSERT WITH CHECK (true);
+DROP POLICY IF EXISTS "Users can manage own skills" ON public.certificate_skills;
 CREATE POLICY "Users can manage own skills"
     ON public.certificate_skills FOR DELETE USING (
         user_id = auth.uid() OR public.has_role('admin')

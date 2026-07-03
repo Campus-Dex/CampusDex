@@ -153,13 +153,13 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
       formData.append('file', file)
       formData.append('fileName', `${profile.id}-avatar`)
       formData.append('folder', '/CampusDex/profiles')
-      formData.append('publicKey', process.env.NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY || '')
+      formData.append('publicKey', authParams.publicKey)
       formData.append('signature', authParams.signature)
       formData.append('expire', String(authParams.expire))
       formData.append('token', authParams.token)
       formData.append('useUniqueFileName', 'true')
 
-      const uploadRes = await fetch('https://upload.imagekit.io/api/v2/files/upload', {
+      const uploadRes = await fetch('https://upload.imagekit.io/api/v1/files/upload', {
         method: 'POST',
         body: formData,
       })

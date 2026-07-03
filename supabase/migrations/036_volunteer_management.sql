@@ -3,7 +3,7 @@
 
 -- 1. Volunteer Teams (predefined team types per event)
 CREATE TABLE IF NOT EXISTS public.volunteer_teams (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     event_id UUID REFERENCES public.events(id) ON DELETE CASCADE NOT NULL,
     name TEXT NOT NULL, -- e.g., 'Technical Team', 'Registration Team'
     team_type TEXT NOT NULL CHECK (team_type IN (
@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS public.volunteer_teams (
 
 -- 2. Event Volunteer Assignments (links volunteers to teams + tracks performance)
 CREATE TABLE IF NOT EXISTS public.event_volunteer_assignments (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     event_id UUID REFERENCES public.events(id) ON DELETE CASCADE NOT NULL,
     volunteer_id UUID REFERENCES public.profiles(id) ON DELETE CASCADE NOT NULL,
     team_id UUID REFERENCES public.volunteer_teams(id) ON DELETE SET NULL,
@@ -45,12 +45,12 @@ CREATE TABLE IF NOT EXISTS public.volunteer_stats (
 );
 
 -- Indexes
-CREATE INDEX idx_vol_teams_event ON public.volunteer_teams(event_id);
-CREATE INDEX idx_vol_assignments_event ON public.event_volunteer_assignments(event_id);
-CREATE INDEX idx_vol_assignments_volunteer ON public.event_volunteer_assignments(volunteer_id);
-CREATE INDEX idx_vol_assignments_team ON public.event_volunteer_assignments(team_id);
-CREATE INDEX idx_vol_assignments_status ON public.event_volunteer_assignments(status);
-CREATE INDEX idx_vol_stats_hours ON public.volunteer_stats(total_hours DESC);
+CREATE INDEX IF NOT EXISTS idx_vol_teams_event ON public.volunteer_teams(event_id);
+CREATE INDEX IF NOT EXISTS idx_vol_assignments_event ON public.event_volunteer_assignments(event_id);
+CREATE INDEX IF NOT EXISTS idx_vol_assignments_volunteer ON public.event_volunteer_assignments(volunteer_id);
+CREATE INDEX IF NOT EXISTS idx_vol_assignments_team ON public.event_volunteer_assignments(team_id);
+CREATE INDEX IF NOT EXISTS idx_vol_assignments_status ON public.event_volunteer_assignments(status);
+CREATE INDEX IF NOT EXISTS idx_vol_stats_hours ON public.volunteer_stats(total_hours DESC);
 
 -- RLS
 ALTER TABLE public.volunteer_teams ENABLE ROW LEVEL SECURITY;
@@ -58,8 +58,10 @@ ALTER TABLE public.event_volunteer_assignments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.volunteer_stats ENABLE ROW LEVEL SECURITY;
 
 -- Volunteer Teams Policies
+DROP POLICY IF EXISTS "Anyone can view volunteer teams" ON public.volunteer_teams;
 CREATE POLICY "Anyone can view volunteer teams"
     ON public.volunteer_teams FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Organizers and admins can manage teams" ON public.volunteer_teams;
 CREATE POLICY "Organizers and admins can manage teams"
     ON public.volunteer_teams FOR ALL USING (
         public.has_role('admin') OR
@@ -67,22 +69,27 @@ CREATE POLICY "Organizers and admins can manage teams"
     );
 
 -- Volunteer Assignments Policies
+DROP POLICY IF EXISTS "Anyone can view assignments" ON public.event_volunteer_assignments;
 CREATE POLICY "Anyone can view assignments"
     ON public.event_volunteer_assignments FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Users can apply as volunteers" ON public.event_volunteer_assignments;
 CREATE POLICY "Users can apply as volunteers"
     ON public.event_volunteer_assignments FOR INSERT
     WITH CHECK (volunteer_id = auth.uid());
+DROP POLICY IF EXISTS "Organizers and admins can update assignments" ON public.event_volunteer_assignments;
 CREATE POLICY "Organizers and admins can update assignments"
     ON public.event_volunteer_assignments FOR UPDATE USING (
         public.has_role('admin') OR
         EXISTS (SELECT 1 FROM public.events WHERE id = event_id AND organizer_id = auth.uid())
     );
+DROP POLICY IF EXISTS "Users can delete own pending applications" ON public.event_volunteer_assignments;
 CREATE POLICY "Users can delete own pending applications"
     ON public.event_volunteer_assignments FOR DELETE USING (
         volunteer_id = auth.uid() AND status = 'pending'
     );
 
 -- Volunteer Stats Policies
+DROP POLICY IF EXISTS "Anyone can view volunteer stats" ON public.volunteer_stats;
 CREATE POLICY "Anyone can view volunteer stats"
     ON public.volunteer_stats FOR SELECT USING (true);
 

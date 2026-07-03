@@ -3,7 +3,7 @@
 
 -- 1. Broadcast Announcements
 CREATE TABLE IF NOT EXISTS public.broadcast_messages (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     sender_id UUID REFERENCES public.profiles(id) ON DELETE CASCADE NOT NULL,
     title TEXT NOT NULL,
     content TEXT NOT NULL,
@@ -35,7 +35,7 @@ CREATE TABLE IF NOT EXISTS public.broadcast_messages (
 
 -- 2. Broadcast Receipts (track delivery per user)
 CREATE TABLE IF NOT EXISTS public.broadcast_receipts (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     broadcast_id UUID REFERENCES public.broadcast_messages(id) ON DELETE CASCADE NOT NULL,
     user_id UUID REFERENCES public.profiles(id) ON DELETE CASCADE NOT NULL,
     channel TEXT NOT NULL CHECK (channel IN ('in_app', 'email', 'push')),
@@ -46,41 +46,47 @@ CREATE TABLE IF NOT EXISTS public.broadcast_receipts (
 );
 
 -- Indexes
-CREATE INDEX idx_broadcast_msgs_sender ON public.broadcast_messages(sender_id);
-CREATE INDEX idx_broadcast_msgs_status ON public.broadcast_messages(status);
-CREATE INDEX idx_broadcast_msgs_type ON public.broadcast_messages(message_type);
-CREATE INDEX idx_broadcast_msgs_target ON public.broadcast_messages(target_type, target_id);
-CREATE INDEX idx_broadcast_receipts_broadcast ON public.broadcast_receipts(broadcast_id);
-CREATE INDEX idx_broadcast_receipts_user ON public.broadcast_receipts(user_id);
+CREATE INDEX IF NOT EXISTS idx_broadcast_msgs_sender ON public.broadcast_messages(sender_id);
+CREATE INDEX IF NOT EXISTS idx_broadcast_msgs_status ON public.broadcast_messages(status);
+CREATE INDEX IF NOT EXISTS idx_broadcast_msgs_type ON public.broadcast_messages(message_type);
+CREATE INDEX IF NOT EXISTS idx_broadcast_msgs_target ON public.broadcast_messages(target_type, target_id);
+CREATE INDEX IF NOT EXISTS idx_broadcast_receipts_broadcast ON public.broadcast_receipts(broadcast_id);
+CREATE INDEX IF NOT EXISTS idx_broadcast_receipts_user ON public.broadcast_receipts(user_id);
 
 -- RLS
 ALTER TABLE public.broadcast_messages ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.broadcast_receipts ENABLE ROW LEVEL SECURITY;
 
 -- Broadcast Messages Policies
+DROP POLICY IF EXISTS "Recipients and senders can view broadcasts" ON public.broadcast_messages;
 CREATE POLICY "Recipients and senders can view broadcasts"
     ON public.broadcast_messages FOR SELECT USING (
         sender_id = auth.uid() OR public.has_role('admin') OR
         EXISTS (SELECT 1 FROM public.broadcast_receipts WHERE broadcast_id = id AND user_id = auth.uid())
     );
+DROP POLICY IF EXISTS "Admins and organizers can create broadcasts" ON public.broadcast_messages;
 CREATE POLICY "Admins and organizers can create broadcasts"
     ON public.broadcast_messages FOR INSERT WITH CHECK (
         sender_id = auth.uid() AND (
             public.has_role('admin') OR public.has_role('club_leader') OR public.has_role('faculty')
         )
     );
+DROP POLICY IF EXISTS "Senders can update own broadcasts" ON public.broadcast_messages;
 CREATE POLICY "Senders can update own broadcasts"
     ON public.broadcast_messages FOR UPDATE USING (
         sender_id = auth.uid() OR public.has_role('admin')
     );
 
 -- Broadcast Receipts Policies
+DROP POLICY IF EXISTS "Users can view own receipts" ON public.broadcast_receipts;
 CREATE POLICY "Users can view own receipts"
     ON public.broadcast_receipts FOR SELECT USING (
         user_id = auth.uid() OR public.has_role('admin')
     );
+DROP POLICY IF EXISTS "System can insert receipts" ON public.broadcast_receipts;
 CREATE POLICY "System can insert receipts"
     ON public.broadcast_receipts FOR INSERT WITH CHECK (true);
+DROP POLICY IF EXISTS "Users can mark as read" ON public.broadcast_receipts;
 CREATE POLICY "Users can mark as read"
     ON public.broadcast_receipts FOR UPDATE USING (user_id = auth.uid());
 

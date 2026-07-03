@@ -80,24 +80,33 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated }: CreatePostMo
           return
         }
         const authParams = await authRes.json()
+        console.log('Client authParams:', authParams)
 
         const uploadFormData = new FormData()
         uploadFormData.append('file', file)
         uploadFormData.append('fileName', file.name)
         uploadFormData.append('folder', '/CampusDex/posts')
-        uploadFormData.append('publicKey', process.env.NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY || '')
+        uploadFormData.append('publicKey', authParams.publicKey)
         uploadFormData.append('signature', authParams.signature)
         uploadFormData.append('expire', String(authParams.expire))
         uploadFormData.append('token', authParams.token)
         uploadFormData.append('useUniqueFileName', 'true')
 
-        const uploadRes = await fetch('https://upload.imagekit.io/api/v2/files/upload', {
+        const uploadRes = await fetch('https://upload.imagekit.io/api/v1/files/upload', {
           method: 'POST',
           body: uploadFormData,
         })
 
         if (!uploadRes.ok) {
-          toast.error('Failed to upload file')
+          let errorMsg = 'Failed to upload file'
+          try {
+            const errorData = await uploadRes.json()
+            console.error('ImageKit upload error response:', errorData)
+            errorMsg = errorData.message || errorMsg
+          } catch (e) {
+            console.error('ImageKit upload failed with status:', uploadRes.status)
+          }
+          toast.error(errorMsg)
           setLoading(false)
           return
         }

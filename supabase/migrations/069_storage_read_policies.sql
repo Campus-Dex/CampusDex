@@ -8,10 +8,8 @@ BEGIN
     LOOP
         -- Recreate public read access for each bucket
         EXECUTE format('
-            DROP POLICY IF EXISTS "Public can view %s" ON storage.objects;
-            CREATE POLICY "Public can view %s" 
-            ON storage.objects FOR SELECT 
-            USING (bucket_id = %L);
+            
+            -- [REMOVED] Legacy Supabase Storage Policy
         ', b, b, b);
     END LOOP;
 END $$;

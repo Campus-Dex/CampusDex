@@ -10,20 +10,20 @@ DROP POLICY IF EXISTS "Admins can view all XP" ON public.xp_transactions;
 CREATE POLICY "Users view own xp" ON public.xp_transactions FOR SELECT USING (true); -- Public for leaderboards
 
 -- 3. WALLETS & CAMPUS COINS
-CREATE TABLE public.wallets (
+CREATE TABLE IF NOT EXISTS public.wallets (
   user_id uuid REFERENCES public.profiles(id) ON DELETE CASCADE PRIMARY KEY,
   balance integer DEFAULT 0,
   updated_at timestamptz DEFAULT now()
 );
 
-CREATE TABLE public.coin_transactions (
-  id uuid DEFAULT uuid_generate_v4() PRIMARY KEY,
+CREATE TABLE IF NOT EXISTS public.coin_transactions (
+  id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
   user_id uuid REFERENCES public.profiles(id) ON DELETE CASCADE NOT NULL,
   amount integer NOT NULL, -- positive for earn, negative for spend
   reason text NOT NULL,
   created_at timestamptz DEFAULT now()
 );
-CREATE INDEX idx_coin_tx_user ON public.coin_transactions(user_id);
+CREATE INDEX IF NOT EXISTS idx_coin_tx_user ON public.coin_transactions(user_id);
 
 -- Auto-create wallet on profile insert
 CREATE OR REPLACE FUNCTION public.create_wallet_for_new_user()
@@ -44,7 +44,7 @@ SELECT id, 0 FROM public.profiles
 ON CONFLICT (user_id) DO NOTHING;
 
 -- 4. USER STREAKS
-CREATE TABLE public.user_streaks (
+CREATE TABLE IF NOT EXISTS public.user_streaks (
   user_id uuid REFERENCES public.profiles(id) ON DELETE CASCADE NOT NULL,
   streak_type text NOT NULL CHECK (streak_type IN ('daily_login', 'event_participation', 'club_activity')),
   current_count integer DEFAULT 0,
@@ -61,8 +61,8 @@ ALTER TABLE public.badges
 -- user_badges already exists. We will just add policies if missing.
 
 -- 6. ACHIEVEMENTS
-CREATE TABLE public.achievements (
-  id uuid DEFAULT uuid_generate_v4() PRIMARY KEY,
+CREATE TABLE IF NOT EXISTS public.achievements (
+  id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
   title text NOT NULL,
   description text NOT NULL,
   category text NOT NULL,
@@ -72,7 +72,7 @@ CREATE TABLE public.achievements (
   created_at timestamptz DEFAULT now()
 );
 
-CREATE TABLE public.user_achievements (
+CREATE TABLE IF NOT EXISTS public.user_achievements (
   user_id uuid REFERENCES public.profiles(id) ON DELETE CASCADE NOT NULL,
   achievement_id uuid REFERENCES public.achievements(id) ON DELETE CASCADE NOT NULL,
   current_stage integer DEFAULT 0,
@@ -162,8 +162,13 @@ ALTER TABLE public.achievements ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.user_achievements ENABLE ROW LEVEL SECURITY;
 
 -- Policies
+DROP POLICY IF EXISTS "Users view own wallet" ON public.wallets;
 CREATE POLICY "Users view own wallet" ON public.wallets FOR SELECT USING ((SELECT auth.uid()) = user_id);
+DROP POLICY IF EXISTS "Users view own coin tx" ON public.coin_transactions;
 CREATE POLICY "Users view own coin tx" ON public.coin_transactions FOR SELECT USING ((SELECT auth.uid()) = user_id);
+DROP POLICY IF EXISTS "Anyone views streaks" ON public.user_streaks;
 CREATE POLICY "Anyone views streaks" ON public.user_streaks FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Anyone views achievements" ON public.achievements;
 CREATE POLICY "Anyone views achievements" ON public.achievements FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Anyone views user achievements" ON public.user_achievements;
 CREATE POLICY "Anyone views user achievements" ON public.user_achievements FOR SELECT USING (true);

@@ -2,6 +2,7 @@
 
 -- 1. Enable RLS on student_batches
 ALTER TABLE public.student_batches ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Anyone can view student batches" ON public.student_batches;
 CREATE POLICY "Anyone can view student batches" ON public.student_batches FOR SELECT USING (true);
 
 -- 2. Fix Permissive RLS Policies
@@ -40,8 +41,8 @@ REVOKE EXECUTE ON FUNCTION public.increment_xp(uuid, integer, text, text, uuid) 
 REVOKE EXECUTE ON FUNCTION public.award_xp_on_club_join() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.award_xp_on_event_register() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.handle_new_community() FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.is_community_member(uuid) FROM PUBLIC;
-REVOKE EXECUTE ON FUNCTION public.is_community_admin(uuid) FROM PUBLIC;
+-- REVOKE EXECUTE ON FUNCTION public.is_community_member(uuid) FROM PUBLIC;
+-- REVOKE EXECUTE ON FUNCTION public.is_community_admin(uuid) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.handle_event_community() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.handle_event_registration_community() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.handle_club_community() FROM PUBLIC;
@@ -50,23 +51,23 @@ REVOKE EXECUTE ON FUNCTION public.handle_new_user() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.send_broadcast(uuid) FROM PUBLIC;
 
 GRANT EXECUTE ON FUNCTION public.has_role(text) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.is_community_member(uuid) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.is_community_admin(uuid) TO authenticated;
+-- GRANT EXECUTE ON FUNCTION public.is_community_member(uuid) TO authenticated;
+-- GRANT EXECUTE ON FUNCTION public.is_community_admin(uuid) TO authenticated;
 
 
 -- 4. Secure Public Storage Buckets
 -- Removing broad SELECT policies to prevent bucket listing, while preserving public URL access.
-DROP POLICY IF EXISTS "Anyone can view academic resources" ON storage.objects;
-DROP POLICY IF EXISTS "Public Access for Announcement Attachments" ON storage.objects;
-DROP POLICY IF EXISTS "Avatar images are publicly accessible" ON storage.objects;
-DROP POLICY IF EXISTS "Public read access to banners bucket" ON storage.objects;
-DROP POLICY IF EXISTS "Anyone can view certificates" ON storage.objects;
-DROP POLICY IF EXISTS "Certificate files are publicly accessible" ON storage.objects;
-DROP POLICY IF EXISTS "Public Access" ON storage.objects;
-DROP POLICY IF EXISTS "Club images are publicly accessible" ON storage.objects;
-DROP POLICY IF EXISTS "Anyone can view community files" ON storage.objects;
-DROP POLICY IF EXISTS "Public Access event_banners" ON storage.objects;
-DROP POLICY IF EXISTS "Event images are publicly accessible" ON storage.objects;
-DROP POLICY IF EXISTS "Public can view feed media" ON storage.objects;
-DROP POLICY IF EXISTS "Marketplace images are publicly accessible" ON storage.objects;
-DROP POLICY IF EXISTS "Post images are publicly accessible" ON storage.objects;
+
+
+
+
+
+
+
+
+
+
+
+
+
+

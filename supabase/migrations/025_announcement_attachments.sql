@@ -4,30 +4,20 @@ ADD COLUMN IF NOT EXISTS attachment_url TEXT,
 ADD COLUMN IF NOT EXISTS attachment_type TEXT;
 
 -- Storage Bucket for Announcements
-INSERT INTO storage.buckets (id, name, public) 
-VALUES ('announcement-attachments', 'announcement-attachments', true)
-ON CONFLICT (id) DO NOTHING;
+-- [REMOVED] Legacy Supabase Storage Bucket
 
 -- Storage Policies
-CREATE POLICY "Public Access for Announcement Attachments"
-ON storage.objects FOR SELECT
-USING ( bucket_id = 'announcement-attachments' );
 
-CREATE POLICY "Club Leaders Can Upload Announcement Attachments"
-ON storage.objects FOR INSERT
-WITH CHECK (
-    bucket_id = 'announcement-attachments' AND
-    auth.role() = 'authenticated'
-);
+-- [REMOVED] Legacy Supabase Storage Policy
 
-CREATE POLICY "Club Leaders Can Delete Announcement Attachments"
-ON storage.objects FOR DELETE
-USING (
-    bucket_id = 'announcement-attachments' AND
-    auth.role() = 'authenticated'
-);
+
+-- [REMOVED] Legacy Supabase Storage Policy
+
+
+-- [REMOVED] Legacy Supabase Storage Policy
 
 -- RLS Policy for Deleting Announcements
+DROP POLICY IF EXISTS "Club leaders can delete announcements" ON public.club_announcements;
 CREATE POLICY "Club leaders can delete announcements"
     ON public.club_announcements FOR DELETE
     USING (

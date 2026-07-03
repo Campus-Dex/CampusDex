@@ -3,7 +3,7 @@
 
 -- 1. Event Feedback (post-event surveys)
 CREATE TABLE IF NOT EXISTS public.event_feedback (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     event_id UUID REFERENCES public.events(id) ON DELETE CASCADE NOT NULL,
     user_id UUID REFERENCES public.profiles(id) ON DELETE CASCADE NOT NULL,
     overall_rating INTEGER NOT NULL CHECK (overall_rating BETWEEN 1 AND 5),
@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS public.event_feedback (
 
 -- 2. Generated Event Reports
 CREATE TABLE IF NOT EXISTS public.event_reports (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     event_id UUID REFERENCES public.events(id) ON DELETE CASCADE NOT NULL,
     generated_by UUID REFERENCES public.profiles(id) ON DELETE SET NULL,
     report_data JSONB NOT NULL DEFAULT '{}'::jsonb,
@@ -43,7 +43,7 @@ CREATE TABLE IF NOT EXISTS public.event_reports (
 
 -- 3. AI Chat Sessions (CampusAI conversation history)
 CREATE TABLE IF NOT EXISTS public.ai_chat_sessions (
-    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID REFERENCES public.profiles(id) ON DELETE CASCADE NOT NULL,
     title TEXT DEFAULT 'New Chat',
     messages JSONB NOT NULL DEFAULT '[]'::jsonb,
@@ -56,11 +56,11 @@ CREATE TABLE IF NOT EXISTS public.ai_chat_sessions (
 );
 
 -- Indexes
-CREATE INDEX idx_event_feedback_event ON public.event_feedback(event_id);
-CREATE INDEX idx_event_feedback_user ON public.event_feedback(user_id);
-CREATE INDEX idx_event_reports_event ON public.event_reports(event_id);
-CREATE INDEX idx_ai_chat_sessions_user ON public.ai_chat_sessions(user_id);
-CREATE INDEX idx_ai_chat_sessions_updated ON public.ai_chat_sessions(updated_at DESC);
+CREATE INDEX IF NOT EXISTS idx_event_feedback_event ON public.event_feedback(event_id);
+CREATE INDEX IF NOT EXISTS idx_event_feedback_user ON public.event_feedback(user_id);
+CREATE INDEX IF NOT EXISTS idx_event_reports_event ON public.event_reports(event_id);
+CREATE INDEX IF NOT EXISTS idx_ai_chat_sessions_user ON public.ai_chat_sessions(user_id);
+CREATE INDEX IF NOT EXISTS idx_ai_chat_sessions_updated ON public.ai_chat_sessions(updated_at DESC);
 
 -- RLS
 ALTER TABLE public.event_feedback ENABLE ROW LEVEL SECURITY;
@@ -68,36 +68,46 @@ ALTER TABLE public.event_reports ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.ai_chat_sessions ENABLE ROW LEVEL SECURITY;
 
 -- Event Feedback Policies
+DROP POLICY IF EXISTS "Organizers and admins can view feedback" ON public.event_feedback;
 CREATE POLICY "Organizers and admins can view feedback"
     ON public.event_feedback FOR SELECT USING (
         user_id = auth.uid() OR public.has_role('admin') OR
         EXISTS (SELECT 1 FROM public.events WHERE id = event_id AND organizer_id = auth.uid())
     );
+DROP POLICY IF EXISTS "Attendees can submit feedback" ON public.event_feedback;
 CREATE POLICY "Attendees can submit feedback"
     ON public.event_feedback FOR INSERT WITH CHECK (user_id = auth.uid());
+DROP POLICY IF EXISTS "Users can update own feedback" ON public.event_feedback;
 CREATE POLICY "Users can update own feedback"
     ON public.event_feedback FOR UPDATE USING (user_id = auth.uid());
 
 -- Event Reports Policies
+DROP POLICY IF EXISTS "Organizers and admins can view reports" ON public.event_reports;
 CREATE POLICY "Organizers and admins can view reports"
     ON public.event_reports FOR SELECT USING (
         public.has_role('admin') OR
         EXISTS (SELECT 1 FROM public.events WHERE id = event_id AND organizer_id = auth.uid())
     );
+DROP POLICY IF EXISTS "Organizers and admins can generate reports" ON public.event_reports;
 CREATE POLICY "Organizers and admins can generate reports"
     ON public.event_reports FOR INSERT WITH CHECK (
         public.has_role('admin') OR
         EXISTS (SELECT 1 FROM public.events WHERE id = event_id AND organizer_id = auth.uid())
     );
+DROP POLICY IF EXISTS "System can update reports" ON public.event_reports;
 CREATE POLICY "System can update reports"
     ON public.event_reports FOR UPDATE USING (true);
 
 -- AI Chat Policies
+DROP POLICY IF EXISTS "Users can view own chats" ON public.ai_chat_sessions;
 CREATE POLICY "Users can view own chats"
     ON public.ai_chat_sessions FOR SELECT USING (user_id = auth.uid());
+DROP POLICY IF EXISTS "Users can create chats" ON public.ai_chat_sessions;
 CREATE POLICY "Users can create chats"
     ON public.ai_chat_sessions FOR INSERT WITH CHECK (user_id = auth.uid());
+DROP POLICY IF EXISTS "Users can update own chats" ON public.ai_chat_sessions;
 CREATE POLICY "Users can update own chats"
     ON public.ai_chat_sessions FOR UPDATE USING (user_id = auth.uid());
+DROP POLICY IF EXISTS "Users can delete own chats" ON public.ai_chat_sessions;
 CREATE POLICY "Users can delete own chats"
     ON public.ai_chat_sessions FOR DELETE USING (user_id = auth.uid());

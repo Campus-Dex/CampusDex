@@ -9,7 +9,7 @@ ALTER TABLE profiles ADD CONSTRAINT profiles_roll_no_key UNIQUE (roll_no);
 
 -- 3. Drop old index and recreate
 DROP INDEX IF EXISTS idx_profiles_username;
-CREATE INDEX idx_profiles_roll_no ON public.profiles(roll_no);
+CREATE INDEX IF NOT EXISTS idx_profiles_roll_no ON public.profiles(roll_no);
 
 -- 4. Update the trigger function that creates profiles on signup
 CREATE OR REPLACE FUNCTION public.handle_new_user()
