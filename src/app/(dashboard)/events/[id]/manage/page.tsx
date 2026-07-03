@@ -8,7 +8,13 @@ import { sendEventBroadcast, getEventBroadcasts } from '@/actions/communications
 import { getEventReport } from '@/actions/ai'
 import { getInitials } from '@/lib/utils'
 import { Shield, ClipboardCheck, HandHeart, Check, X, Award, Settings, ChevronLeft, QrCode, Users, ChevronDown, ChevronUp, Download, Loader2, Trophy, Megaphone, Send, Sparkles, ImagePlus, Printer, FileText, LogOut, Calendar, Plus, Trash2, Star, MessageSquare } from 'lucide-react'
-import { Scanner } from '@yudiel/react-qr-scanner'
+import dynamic from 'next/dynamic'
+// Code-split the QR scanner (camera + decoding libs) — only mounts when
+// an organizer opens the scanner tab, so keep it off the initial bundle.
+const Scanner = dynamic(
+  () => import('@yudiel/react-qr-scanner').then(m => m.Scanner),
+  { ssr: false }
+)
 import { toast } from 'sonner'
 import Link from 'next/link'
 import ReactMarkdown from 'react-markdown'

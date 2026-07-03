@@ -8,6 +8,9 @@ const nextConfig: NextConfig = {
     serverActions: {
       bodySizeLimit: '10mb',
     },
+    // Tree-shake large barrel-import packages so routes only ship the
+    // icons/helpers they actually use — smaller chunks, faster nav.
+    optimizePackageImports: ['lucide-react', 'framer-motion', 'date-fns'],
   },
   serverExternalPackages: ['@napi-rs/canvas'],
   images: {

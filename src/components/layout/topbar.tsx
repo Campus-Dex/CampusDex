@@ -5,6 +5,7 @@ import { NotificationBell } from '../notifications/notification-bell'
 import { ThemeToggle } from './theme-toggle'
 import type { Profile } from '@/types/database'
 import { useState, useRef } from 'react'
+import { useRouter } from 'next/navigation'
 import { cn } from '@/lib/utils'
 
 interface TopbarProps {
@@ -15,6 +16,7 @@ interface TopbarProps {
 export function Topbar({ user, setMobileMenuOpen }: TopbarProps) {
   const [isSearchExpanded, setIsSearchExpanded] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
+  const router = useRouter()
 
   return (
     <header className="sticky top-0 z-30 h-[var(--topbar-height)] flex items-center justify-center px-4 pointer-events-none">
@@ -33,7 +35,7 @@ export function Topbar({ user, setMobileMenuOpen }: TopbarProps) {
             onSubmit={(e) => {
               e.preventDefault()
               const q = new FormData(e.currentTarget).get('q')
-              if (q) window.location.href = `/search?q=${encodeURIComponent(q as string)}`
+              if (q) router.push(`/search?q=${encodeURIComponent(q as string)}`)
             }}
           >
             <button 

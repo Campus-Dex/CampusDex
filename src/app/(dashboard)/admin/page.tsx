@@ -9,8 +9,14 @@ import { getInitials, cn } from '@/lib/utils'
 import { Shield, Users, CalendarDays, Newspaper, Zap, Search, ChevronDown, Trash2, Loader2, Image as ImageIcon, BadgeCheck } from 'lucide-react'
 import { toast } from 'sonner'
 import Link from 'next/link'
+import dynamic from 'next/dynamic'
 import { AssignClubLeaderModal } from '@/components/admin/assign-club-leader-modal'
-import { OverviewChart } from '@/components/admin/overview-chart'
+// Code-split chart.js out of the admin route bundle — it only renders
+// inside the Overview tab, so keep it off the initial JS payload.
+const OverviewChart = dynamic(
+  () => import('@/components/admin/overview-chart').then(m => m.OverviewChart),
+  { ssr: false, loading: () => <div className="glass rounded-2xl h-[300px] animate-pulse" /> }
+)
 import { BannersTab } from '@/components/admin/banners-tab'
 import { DashboardContainer } from '@/components/ui/dashboard-container'
 import { StatCard } from '@/components/ui/stat-card'
