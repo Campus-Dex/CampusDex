@@ -331,19 +331,35 @@ function AssignmentCard({ assignment, submission, isPastDue }: { assignment: any
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
-    const supabase = createClient()
     setUploading(true)
-    const fileExt = file.name.split('.').pop()
-    const fileName = `${Math.random()}.${fileExt}`
-    const filePath = `${assignment.id}/${fileName}`
 
-    const { error: uploadError, data } = await supabase.storage.from('submissions').upload(filePath, file)
-    if (uploadError) {
-      toast.error('Upload failed: ' + uploadError.message)
-    } else {
-      const { data: publicUrl } = supabase.storage.from('submissions').getPublicUrl(filePath)
-      setFileUrl(publicUrl.publicUrl)
+    try {
+      // Upload to ImageKit
+      const authRes = await fetch('/api/imagekit-auth')
+      if (!authRes.ok) throw new Error('Failed to authenticate upload')
+      const authParams = await authRes.json()
+
+      const formData = new FormData()
+      formData.append('file', file)
+      formData.append('fileName', file.name)
+      formData.append('folder', '/CampusDex/gallery')
+      formData.append('publicKey', process.env.NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY || '')
+      formData.append('signature', authParams.signature)
+      formData.append('expire', String(authParams.expire))
+      formData.append('token', authParams.token)
+      formData.append('useUniqueFileName', 'true')
+
+      const uploadRes = await fetch('https://upload.imagekit.io/api/v2/files/upload', {
+        method: 'POST',
+        body: formData,
+      })
+
+      if (!uploadRes.ok) throw new Error('Upload failed')
+      const uploadData = await uploadRes.json()
+      setFileUrl(uploadData.url)
       toast.success('File uploaded successfully. Remember to submit!')
+    } catch (error: unknown) {
+      toast.error('Upload failed: ' + (error instanceof Error ? error.message : 'Unknown error'))
     }
     setUploading(false)
   }

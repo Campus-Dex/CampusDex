@@ -87,24 +87,33 @@ export function ChatInterface({
 
     setIsUploading(true)
     try {
-      const fileExt = file.name.split('.').pop()
-      const fileName = `${Math.random().toString(36).substring(2, 15)}.${fileExt}`
-      const filePath = `${channelId}/${fileName}`
+      // Upload to ImageKit
+      const authRes = await fetch('/api/imagekit-auth')
+      if (!authRes.ok) throw new Error('Failed to authenticate upload')
+      const authParams = await authRes.json()
 
-      const { error: uploadError } = await supabase.storage
-        .from('community_files')
-        .upload(filePath, file)
+      const formData = new FormData()
+      formData.append('file', file)
+      formData.append('fileName', file.name)
+      formData.append('folder', '/CampusDex/gallery')
+      formData.append('publicKey', process.env.NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY || '')
+      formData.append('signature', authParams.signature)
+      formData.append('expire', String(authParams.expire))
+      formData.append('token', authParams.token)
+      formData.append('useUniqueFileName', 'true')
 
-      if (uploadError) throw uploadError
+      const uploadRes = await fetch('https://upload.imagekit.io/api/v2/files/upload', {
+        method: 'POST',
+        body: formData,
+      })
 
-      const { data } = supabase.storage
-        .from('community_files')
-        .getPublicUrl(filePath)
+      if (!uploadRes.ok) throw new Error('Upload failed')
+      const uploadData = await uploadRes.json()
 
-      setAttachments(prev => [...prev, { name: file.name, url: data.publicUrl, type: file.type }])
-    } catch (error: any) {
+      setAttachments(prev => [...prev, { name: file.name, url: uploadData.url, type: file.type }])
+    } catch (error: unknown) {
       console.error('Error uploading file:', error)
-      alert('Failed to upload file. ' + error.message)
+      alert('Failed to upload file. ' + (error instanceof Error ? error.message : 'Unknown error'))
     } finally {
       setIsUploading(false)
       if (fileInputRef.current) fileInputRef.current.value = ''

@@ -44,26 +44,19 @@ export async function createSubjectResource(formData: FormData) {
   }
 
   let fileUrl = null
+  let fileId = null
 
   if ((resourceType === 'pdf' || resourceType === 'docx') && file && file.size > 0) {
-    const fileExt = file.name.split('.').pop()
-    const fileName = `${user.id}-${Date.now()}.${fileExt}`
-    const filePath = `resources/${subjectId}/${fileName}`
+    const { uploadToImageKit } = await import('./imagekit-actions')
+    const uploadResult = await uploadToImageKit(file, 'gallery', `${user.id}-${Date.now()}-${file.name}`)
 
-    const { error: uploadError } = await supabase.storage
-      .from('academic-resources')
-      .upload(filePath, file)
-
-    if (uploadError) {
-      console.error('Error uploading file:', uploadError)
+    if (uploadResult.error) {
+      console.error('Error uploading file:', uploadResult.error)
       return { success: false, error: 'Failed to upload file' }
     }
 
-    const { data: publicUrlData } = supabase.storage
-      .from('academic-resources')
-      .getPublicUrl(filePath)
-      
-    fileUrl = publicUrlData.publicUrl
+    fileUrl = uploadResult.data!.url
+    fileId = uploadResult.data!.fileId
   }
 
   const { error } = await supabase
@@ -75,6 +68,7 @@ export async function createSubjectResource(formData: FormData) {
       description,
       resource_type: resourceType,
       file_url: fileUrl,
+      file_id: fileId,
       external_link: externalLink || null
     })
 
@@ -110,17 +104,18 @@ export async function deleteSubjectResource(id: string, fileUrl?: string | null)
     }
   }
 
-  // If there's a file, try to delete it from storage
+  // If there's a file, try to delete it from ImageKit
   if (fileUrl) {
-    try {
-      const urlObj = new URL(fileUrl)
-      const pathParts = urlObj.pathname.split('/academic-resources/')
-      if (pathParts.length > 1) {
-        const filePath = pathParts[1]
-        await supabase.storage.from('academic-resources').remove([filePath])
-      }
-    } catch (e) {
-      console.error('Error parsing file URL for deletion:', e)
+    // Get the file_id from the record
+    const { data: fullResource } = await supabase
+      .from('subject_resources')
+      .select('file_id')
+      .eq('id', id)
+      .single()
+    
+    if (fullResource?.file_id) {
+      const { deleteImageKitFile } = await import('./imagekit-actions')
+      deleteImageKitFile(fullResource.file_id).catch(console.error)
     }
   }
 

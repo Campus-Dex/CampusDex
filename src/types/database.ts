@@ -64,7 +64,51 @@ export interface Post {
   content: string
   category?: string
   image_url?: string
+  media_urls?: string[]
   likes_count: number
   comments_count: number
   created_at: string
+}
+
+export interface PostWithAuthor extends Post {
+  profiles: Profile
+  clubs?: Club
+  user_has_liked?: boolean
+  user_has_saved?: boolean
+}
+
+// ─── ImageKit Types ─────────────────────────────────────────────────
+
+export interface ImageKitUploadResult {
+  url: string
+  fileId: string
+  name: string
+  filePath: string
+  size: number
+  width?: number
+  height?: number
+  thumbnailUrl?: string
+}
+
+export interface UploadConfig {
+  folder: string
+  maxSizeBytes?: number
+  allowedTypes?: string[]
+  fileName?: string
+  tags?: string[]
+}
+
+export interface UploadProgress {
+  loaded: number
+  total: number
+  percentage: number
+}
+
+export interface UploadState {
+  file: File
+  preview?: string
+  progress: number
+  status: 'pending' | 'uploading' | 'success' | 'error'
+  error?: string
+  result?: ImageKitUploadResult
 }

@@ -4,7 +4,6 @@ import { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { Plus, Edit2, Trash2, Image as ImageIcon, Loader2 } from 'lucide-react'
 import { fetchAdminBanners, createBanner, updateBanner, deleteBanner, type EventBanner } from '@/actions/banners'
-import { createClient } from '@/lib/supabase/client'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 
@@ -71,21 +70,38 @@ export function BannersTab() {
       }
       
       if (file && file.size > 0) {
-        const supabase = createClient()
-        const fileExt = file.name.split('.').pop()
-        const fileName = `${Math.random()}.${fileExt}`
-        const { error: uploadError } = await supabase.storage
-          .from('banners')
-          .upload(fileName, file)
+        // Upload to ImageKit
+        const authRes = await fetch('/api/imagekit-auth')
+        if (!authRes.ok) {
+          toast.error('Failed to authenticate upload')
+          setSubmitting(false)
+          return
+        }
+        const authParams = await authRes.json()
+
+        const uploadForm = new FormData()
+        uploadForm.append('file', file)
+        uploadForm.append('fileName', file.name)
+        uploadForm.append('folder', '/CampusDex/notices')
+        uploadForm.append('publicKey', process.env.NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY || '')
+        uploadForm.append('signature', authParams.signature)
+        uploadForm.append('expire', String(authParams.expire))
+        uploadForm.append('token', authParams.token)
+        uploadForm.append('useUniqueFileName', 'true')
+
+        const uploadRes = await fetch('https://upload.imagekit.io/api/v2/files/upload', {
+          method: 'POST',
+          body: uploadForm,
+        })
           
-        if (uploadError) {
-          toast.error('Error uploading image: ' + uploadError.message)
+        if (!uploadRes.ok) {
+          toast.error('Error uploading image')
           setSubmitting(false)
           return
         }
         
-        const { data: { publicUrl } } = supabase.storage.from('banners').getPublicUrl(fileName)
-        image_url = publicUrl
+        const uploadData = await uploadRes.json()
+        image_url = uploadData.url
       }
       
       const payload = {

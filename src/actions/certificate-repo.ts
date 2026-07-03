@@ -23,22 +23,13 @@ export async function uploadCertificate(data: {
 
   if (imageBase64) {
     try {
-      // Upload to Supabase Storage
-      const fileName = `${user.id}/${Date.now()}.jpg`
-      const buffer = Buffer.from(imageBase64, 'base64')
-      
-      const { data: uploadData, error: uploadError } = await supabase.storage
-        .from('certificates')
-        .upload(fileName, buffer, {
-          contentType: 'image/jpeg',
-          upsert: false
-        })
-        
-      if (!uploadError && uploadData) {
-        const { data: publicUrlData } = supabase.storage
-          .from('certificates')
-          .getPublicUrl(fileName)
-        certificate_file_url = publicUrlData.publicUrl
+      // Upload to ImageKit
+      const { uploadBase64ToImageKit } = await import('./imagekit-actions')
+      const uploadResult = await uploadBase64ToImageKit(
+        imageBase64, 'certificates', `${user.id}-${Date.now()}.jpg`
+      )
+      if (uploadResult.data) {
+        certificate_file_url = uploadResult.data.url
       }
     } catch (err) {
       console.error("Image upload failed:", err)

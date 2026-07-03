@@ -212,28 +212,30 @@ export async function updateClubBranding(clubId: string, formData: FormData) {
 
   let logo_url = undefined
   let banner_url = undefined
+  let logo_file_id = undefined
+  let banner_file_id = undefined
+
+  const { uploadToImageKit } = await import('./imagekit-actions')
 
   if (avatar && avatar.size > 0) {
-    const fileExt = avatar.name.split('.').pop()
-    const fileName = `${clubId}-avatar-${Date.now()}.${fileExt}`
-    const { error: uploadError } = await supabase.storage.from('club-assets').upload(fileName, avatar)
-    if (!uploadError) {
-      logo_url = supabase.storage.from('club-assets').getPublicUrl(fileName).data.publicUrl
+    const uploadResult = await uploadToImageKit(avatar, 'clubs', `${clubId}-avatar`)
+    if (uploadResult.data) {
+      logo_url = uploadResult.data.url
+      logo_file_id = uploadResult.data.fileId
     }
   }
 
   if (banner && banner.size > 0) {
-    const fileExt = banner.name.split('.').pop()
-    const fileName = `${clubId}-banner-${Date.now()}.${fileExt}`
-    const { error: uploadError } = await supabase.storage.from('club-assets').upload(fileName, banner)
-    if (!uploadError) {
-      banner_url = supabase.storage.from('club-assets').getPublicUrl(fileName).data.publicUrl
+    const uploadResult = await uploadToImageKit(banner, 'clubs', `${clubId}-banner`)
+    if (uploadResult.data) {
+      banner_url = uploadResult.data.url
+      banner_file_id = uploadResult.data.fileId
     }
   }
 
   const updates: any = {}
-  if (logo_url) updates.logo_url = logo_url
-  if (banner_url) updates.banner_url = banner_url
+  if (logo_url) { updates.logo_url = logo_url; updates.logo_file_id = logo_file_id }
+  if (banner_url) { updates.banner_url = banner_url; updates.banner_file_id = banner_file_id }
 
   if (Object.keys(updates).length > 0) {
     const { error } = await supabase.from('clubs').update(updates).eq('id', clubId)
@@ -374,22 +376,16 @@ export async function postClubAnnouncement(formData: FormData) {
 
   let attachment_url = null
   let attachment_type = null
+  let attachment_file_id = null
 
   if (file && file.size > 0) {
-    const fileExt = file.name.split('.').pop()
-    const fileName = `${clubId}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`
-    
-    const { data: uploadData, error: uploadError } = await supabase.storage
-      .from('announcement-attachments')
-      .upload(fileName, file)
+    const { uploadToImageKit } = await import('./imagekit-actions')
+    const uploadResult = await uploadToImageKit(file, 'clubs')
 
-    if (uploadError) return { error: uploadError.message }
+    if (uploadResult.error) return { error: uploadResult.error }
     
-    const { data: publicUrlData } = supabase.storage
-      .from('announcement-attachments')
-      .getPublicUrl(fileName)
-      
-    attachment_url = publicUrlData.publicUrl
+    attachment_url = uploadResult.data!.url
+    attachment_file_id = uploadResult.data!.fileId
     attachment_type = file.type.startsWith('image/') ? 'image' : 'pdf'
   }
 
@@ -399,7 +395,8 @@ export async function postClubAnnouncement(formData: FormData) {
     title,
     content,
     attachment_url,
-    attachment_type
+    attachment_type,
+    attachment_file_id
   })
 
   // Mirror to posts table if visibility is 'both'
@@ -430,21 +427,14 @@ export async function deleteClubAnnouncement(announcementId: string) {
   
   const { data: announcement } = await (supabase as any)
     .from('club_announcements')
-    .select('attachment_url, club_id, title, content')
+    .select('attachment_url, attachment_file_id, club_id, title, content')
     .eq('id', announcementId)
     .single()
 
-  if (announcement?.attachment_url) {
-    try {
-      const urlObj = new URL(announcement.attachment_url)
-      const pathParts = urlObj.pathname.split('/announcement-attachments/')
-      if (pathParts.length > 1) {
-        const filePath = pathParts[1]
-        await supabase.storage.from('announcement-attachments').remove([filePath])
-      }
-    } catch (e) {
-      // Ignore URL parsing errors
-    }
+  // Clean up attachment from ImageKit if file ID exists
+  if (announcement?.attachment_file_id) {
+    const { deleteImageKitFile } = await import('./imagekit-actions')
+    deleteImageKitFile(announcement.attachment_file_id).catch(console.error)
   }
 
   const { error } = await (supabase as any)

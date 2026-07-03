@@ -354,21 +354,13 @@ export async function createEvent(formData: FormData) {
   const max_team_size = parseInt(formData.get('max_team_size') as string) || null
 
   let banner_url = null
+  let banner_file_id = null
   if (banner && banner.size > 0) {
-    const fileExt = banner.name.split('.').pop()
-    const fileName = `${Math.random().toString(36).substring(2)}_${Date.now()}.${fileExt}`
-    
-    const { error: uploadError } = await supabase.storage
-      .from('event_banners')
-      .upload(fileName, banner)
-      
-    if (uploadError) return { error: 'Failed to upload banner: ' + uploadError.message }
-    
-    const { data: { publicUrl } } = supabase.storage
-      .from('event_banners')
-      .getPublicUrl(fileName)
-      
-    banner_url = publicUrl
+    const { uploadToImageKit } = await import('./imagekit-actions')
+    const uploadResult = await uploadToImageKit(banner, 'events')
+    if (uploadResult.error) return { error: 'Failed to upload banner: ' + uploadResult.error }
+    banner_url = uploadResult.data!.url
+    banner_file_id = uploadResult.data!.fileId
   }
 
   const { data, error } = await supabase
@@ -376,7 +368,7 @@ export async function createEvent(formData: FormData) {
     .insert({
       title, description, location, start_date, end_date,
       club_id, organizer_id: user.id, max_attendees,
-      organizer_name, banner_url,
+      organizer_name, banner_url, banner_file_id,
       is_team_event, min_team_size, max_team_size, is_club_only,
       require_daily_attendance, faculty_coordinators, student_coordinators, category
     } as any)
@@ -467,22 +459,26 @@ export async function updateEventBanner(eventId: string, formData: FormData) {
   const banner = formData.get('banner') as File | null
   if (!banner || banner.size === 0) return { error: 'No banner provided' }
 
-  const fileExt = banner.name.split('.').pop()
-  const fileName = `${Math.random().toString(36).substring(2)}_${Date.now()}.${fileExt}`
+  const { uploadToImageKit } = await import('./imagekit-actions')
+  const uploadResult = await uploadToImageKit(banner, 'events')
+  if (uploadResult.error) return { error: 'Failed to upload banner: ' + uploadResult.error }
+
+  // Clean up old banner if it has a file ID
+  const { data: oldEvent } = await supabase.from('events').select('banner_file_id').eq('id', eventId).single()
   
-  const { error: uploadError } = await supabase.storage
-    .from('event_banners')
-    .upload(fileName, banner)
-    
-  if (uploadError) return { error: 'Failed to upload banner: ' + uploadError.message }
-  
-  const { data: { publicUrl } } = supabase.storage
-    .from('event_banners')
-    .getPublicUrl(fileName)
-    
-  const { error } = await supabase.from('events').update({ banner_url: publicUrl } as any).eq('id', eventId)
+  const { error } = await supabase.from('events').update({
+    banner_url: uploadResult.data!.url,
+    banner_file_id: uploadResult.data!.fileId,
+  } as any).eq('id', eventId)
   if (error) return { error: error.message }
-  return { success: true, banner_url: publicUrl }
+
+  // Clean up old file (fire-and-forget)
+  if (oldEvent?.banner_file_id) {
+    const { deleteImageKitFile } = await import('./imagekit-actions')
+    deleteImageKitFile(oldEvent.banner_file_id).catch(console.error)
+  }
+
+  return { success: true, banner_url: uploadResult.data!.url }
 }
 
 export async function volunteerForEvent(eventId: string) {

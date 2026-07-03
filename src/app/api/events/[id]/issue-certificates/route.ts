@@ -115,42 +115,40 @@ export async function POST(
       // Get Buffer
       const buffer = canvas.toBuffer('image/png')
 
-      // Upload to Storage
+      // Upload to ImageKit
       const issuerId = (await supabase.auth.getUser()).data.user?.id
-      const fileName = `${eventId}/${userId}_${Date.now()}.png`
+      const certFileName = `${eventId}_${userId}_${Date.now()}.png`
       
-      console.log(`Uploading certificate for user ${userId}, file: ${fileName}`)
+      console.log(`Uploading certificate for user ${userId}, file: ${certFileName}`)
       
-      const { data: uploadData, error: uploadError } = await supabase.storage
-        .from('certificates')
-        .upload(fileName, buffer, {
-          contentType: 'image/png',
-          upsert: true
-        })
+      const { uploadBufferToImageKit } = await import('@/actions/imagekit-actions')
+      const uploadResult = await uploadBufferToImageKit(buffer, 'certificates', certFileName)
 
-      if (uploadError) {
-        console.error('Upload error details:', JSON.stringify(uploadError))
+      if (uploadResult.error) {
+        console.error('Upload error:', uploadResult.error)
         continue
       }
 
-      console.log('Upload success:', uploadData)
-
-      const { data: publicUrlData } = supabase.storage
-        .from('certificates')
-        .getPublicUrl(fileName)
+      console.log('Upload success:', uploadResult.data!.url)
 
       // Insert/Update into certificates table
       // Check if it already exists
       const { data: existingCert } = await supabase
         .from('certificates')
-        .select('id')
+        .select('id, image_file_id')
         .eq('user_id', userId)
         .eq('event_id', eventId)
         .single()
 
       if (existingCert) {
+        // Clean up old certificate image
+        if (existingCert.image_file_id) {
+          const { deleteFile } = await import('@/lib/imagekit')
+          deleteFile(existingCert.image_file_id).catch(console.error)
+        }
         await supabase.from('certificates').update({
-          image_url: publicUrlData.publicUrl,
+          image_url: uploadResult.data!.url,
+          image_file_id: uploadResult.data!.fileId,
           issue_date: new Date().toISOString()
         }).eq('id', existingCert.id)
       } else {
@@ -160,7 +158,8 @@ export async function POST(
           issuer_id: issuerId,
           title: `${event.title} Certificate`,
           description: `Awarded for participating in ${event.title}`,
-          image_url: publicUrlData.publicUrl,
+          image_url: uploadResult.data!.url,
+          image_file_id: uploadResult.data!.fileId,
           issue_date: new Date().toISOString()
         } as any)
       }

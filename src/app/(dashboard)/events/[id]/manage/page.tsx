@@ -624,26 +624,36 @@ export default function ManageEventPage() {
 
     setUploadingPhoto(true)
     try {
-      const { createClient } = await import('@/lib/supabase/client')
-      const supabase = createClient()
-      const fileExt = file.name.split('.').pop()
-      const fileName = `${Math.random().toString(36).substring(2)}_${Date.now()}.${fileExt}`
-      
-      const { error: uploadError } = await supabase.storage
-        .from('events')
-        .upload(`reports/${fileName}`, file)
-        
-      if (uploadError) throw uploadError
-      
-      const { data: { publicUrl } } = supabase.storage
-        .from('events')
-        .getPublicUrl(`reports/${fileName}`)
+      // Upload to ImageKit
+      const authRes = await fetch('/api/imagekit-auth')
+      if (!authRes.ok) throw new Error('Failed to authenticate upload')
+      const authParams = await authRes.json()
+
+      const formData = new FormData()
+      formData.append('file', file)
+      formData.append('fileName', file.name)
+      formData.append('folder', '/CampusDex/event-reports')
+      formData.append('publicKey', process.env.NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY || '')
+      formData.append('signature', authParams.signature)
+      formData.append('expire', String(authParams.expire))
+      formData.append('token', authParams.token)
+      formData.append('useUniqueFileName', 'true')
+
+      const uploadRes = await fetch('https://upload.imagekit.io/api/v2/files/upload', {
+        method: 'POST',
+        body: formData,
+      })
+
+      if (!uploadRes.ok) throw new Error('Upload failed')
+      const uploadData = await uploadRes.json()
 
       // Update report_data
       const currentPhotos = eventReport.report_data?.photos || []
-      const updatedPhotos = [...currentPhotos, publicUrl]
+      const updatedPhotos = [...currentPhotos, uploadData.url]
       const updatedData = { ...eventReport.report_data, photos: updatedPhotos }
       
+      const { createClient } = await import('@/lib/supabase/client')
+      const supabase = createClient()
       const { error: updateError } = await supabase
         .from('event_reports')
         .update({ report_data: updatedData })
@@ -653,8 +663,8 @@ export default function ManageEventPage() {
       
       setEventReport({ ...eventReport, report_data: updatedData })
       toast.success('Photo added to report')
-    } catch (error: any) {
-      toast.error('Failed to upload photo: ' + error.message)
+    } catch (error: unknown) {
+      toast.error('Failed to upload photo: ' + (error instanceof Error ? error.message : 'Unknown error'))
     } finally {
       setUploadingPhoto(false)
       if (e.target) e.target.value = ''

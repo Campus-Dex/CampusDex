@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom'
 import { X, Image as ImageIcon, FileText, Loader2, Send } from 'lucide-react'
 import { toast } from 'sonner'
 import { createPost } from '@/actions/posts'
-import { createClient } from '@/lib/supabase/client'
+import { useUpload } from '@/hooks/useUpload'
 import type { PostWithAuthor } from '@/types/database'
 import { cn } from '@/lib/utils'
 
@@ -71,24 +71,39 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated }: CreatePostMo
     try {
       let mediaUrls: string[] = []
 
-      // 1. Upload File if exists
+      // 1. Upload File if exists via ImageKit
       if (file) {
-        const supabase = createClient()
-        const fileExt = file.name.split('.').pop()
-        const fileName = `${Math.random()}.${fileExt}`
-        
-        const { error: uploadError } = await supabase.storage
-          .from('feed_media')
-          .upload(fileName, file)
+        const authRes = await fetch('/api/imagekit-auth')
+        if (!authRes.ok) {
+          toast.error('Failed to authenticate upload')
+          setLoading(false)
+          return
+        }
+        const authParams = await authRes.json()
 
-        if (uploadError) {
-          toast.error('Failed to upload file: ' + uploadError.message)
+        const uploadFormData = new FormData()
+        uploadFormData.append('file', file)
+        uploadFormData.append('fileName', file.name)
+        uploadFormData.append('folder', '/CampusDex/posts')
+        uploadFormData.append('publicKey', process.env.NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY || '')
+        uploadFormData.append('signature', authParams.signature)
+        uploadFormData.append('expire', String(authParams.expire))
+        uploadFormData.append('token', authParams.token)
+        uploadFormData.append('useUniqueFileName', 'true')
+
+        const uploadRes = await fetch('https://upload.imagekit.io/api/v2/files/upload', {
+          method: 'POST',
+          body: uploadFormData,
+        })
+
+        if (!uploadRes.ok) {
+          toast.error('Failed to upload file')
           setLoading(false)
           return
         }
 
-        const { data: { publicUrl } } = supabase.storage.from('feed_media').getPublicUrl(fileName)
-        mediaUrls.push(publicUrl)
+        const uploadData = await uploadRes.json()
+        mediaUrls.push(uploadData.url)
       }
 
       // 2. Submit Post

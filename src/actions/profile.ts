@@ -70,34 +70,37 @@ export async function uploadAvatar(formData: FormData) {
   const file = formData.get('avatar') as File
   if (!file) return { error: 'No file provided' }
 
-  const fileExt = file.name.split('.').pop()
-  const filePath = `${user.id}/avatar.${fileExt}`
+  // Get current profile to find old file ID for cleanup
+  const { data: currentProfile } = await supabase
+    .from('profiles')
+    .select('avatar_file_id')
+    .eq('id', user.id)
+    .single()
 
-  const arrayBuffer = await file.arrayBuffer()
-  const buffer = Buffer.from(arrayBuffer)
+  const { uploadToImageKit } = await import('./imagekit-actions')
+  const result = await uploadToImageKit(file, 'profiles', `${user.id}-avatar`)
 
-  const { error: uploadError } = await supabase.storage
-    .from('avatars')
-    .upload(filePath, buffer, { 
-      upsert: true,
-      contentType: file.type
-    })
-
-  if (uploadError) {
-    console.error('Avatar upload error:', uploadError)
-    return { error: uploadError.message }
+  if (result.error) {
+    console.error('Avatar upload error:', result.error)
+    return { error: result.error }
   }
 
-  const { data: { publicUrl } } = supabase.storage
-    .from('avatars')
-    .getPublicUrl(filePath)
-
   const { error: updateError } = await (supabase.from('profiles') as any)
-    .update({ avatar_url: publicUrl })
+    .update({
+      avatar_url: result.data!.url,
+      avatar_file_id: result.data!.fileId,
+    })
     .eq('id', user.id)
 
   if (updateError) return { error: updateError.message }
-  return { url: publicUrl }
+
+  // Clean up old avatar from ImageKit (fire-and-forget)
+  if (currentProfile?.avatar_file_id) {
+    const { deleteImageKitFile } = await import('./imagekit-actions')
+    deleteImageKitFile(currentProfile.avatar_file_id).catch(console.error)
+  }
+
+  return { url: result.data!.url }
 }
 
 export async function fetchProfile(roll_no: string) {

@@ -24,20 +24,18 @@ export async function createReward(formData: FormData) {
   }
 
   let image_url = undefined
+  let image_file_id = undefined
 
   if (image && image.size > 0) {
-    const fileExt = image.name.split('.').pop()
-    const fileName = `reward-${Date.now()}.${fileExt}`
-    const { error: uploadError } = await supabase.storage.from('club-assets').upload(fileName, image)
-    if (!uploadError) {
-      image_url = supabase.storage.from('club-assets').getPublicUrl(fileName).data.publicUrl
-    } else {
-      return { error: 'Image upload failed' }
-    }
+    const { uploadToImageKit } = await import('./imagekit-actions')
+    const uploadResult = await uploadToImageKit(image, 'gallery', `reward-${Date.now()}`)
+    if (uploadResult.error) return { error: 'Image upload failed' }
+    image_url = uploadResult.data!.url
+    image_file_id = uploadResult.data!.fileId
   }
 
   const { error } = await supabase.from('rewards').insert({
-    title, description, cost, stock, image_url
+    title, description, cost, stock, image_url, image_file_id
   } as any)
 
   if (error) return { error: error.message }

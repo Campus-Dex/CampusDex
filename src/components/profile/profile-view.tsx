@@ -144,33 +144,42 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
     setUploadingAvatar(true)
     
     try {
+      // Get auth params for ImageKit upload
+      const authRes = await fetch('/api/imagekit-auth')
+      if (!authRes.ok) throw new Error('Failed to authenticate upload')
+      const authParams = await authRes.json()
+
+      const formData = new FormData()
+      formData.append('file', file)
+      formData.append('fileName', `${profile.id}-avatar`)
+      formData.append('folder', '/CampusDex/profiles')
+      formData.append('publicKey', process.env.NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY || '')
+      formData.append('signature', authParams.signature)
+      formData.append('expire', String(authParams.expire))
+      formData.append('token', authParams.token)
+      formData.append('useUniqueFileName', 'true')
+
+      const uploadRes = await fetch('https://upload.imagekit.io/api/v2/files/upload', {
+        method: 'POST',
+        body: formData,
+      })
+
+      if (!uploadRes.ok) throw new Error('Upload failed')
+      const uploadData = await uploadRes.json()
+
       const supabase = createClient()
-      
-      const fileExt = file.name.split('.').pop()
-      const filePath = `${profile.id}/avatar.${fileExt}`
-
-      const { error: uploadError } = await supabase.storage
-        .from('avatars')
-        .upload(filePath, file, { upsert: true, cacheControl: '3600' })
-
-      if (uploadError) throw uploadError
-
-      const { data: { publicUrl } } = supabase.storage
-        .from('avatars')
-        .getPublicUrl(filePath)
-
       const { error: updateError } = await supabase
         .from('profiles')
-        .update({ avatar_url: publicUrl })
+        .update({ avatar_url: uploadData.url, avatar_file_id: uploadData.fileId })
         .eq('id', profile.id)
 
       if (updateError) throw updateError
 
       toast.success('Avatar updated successfully!')
-      setProfile(prev => ({ ...prev, avatar_url: publicUrl }))
-    } catch (error: any) {
+      setProfile(prev => ({ ...prev, avatar_url: uploadData.url }))
+    } catch (error: unknown) {
       console.error('Upload error:', error)
-      toast.error(error.message || 'Failed to upload avatar')
+      toast.error(error instanceof Error ? error.message : 'Failed to upload avatar')
     } finally {
       setUploadingAvatar(false)
     }

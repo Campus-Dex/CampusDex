@@ -51,23 +51,33 @@ export function CertificateConfig({ eventId, initialConfig, onUpdate }: Certific
 
     setIsUploading(true)
     try {
-      const fileExt = file.name.split('.').pop()
-      const fileName = `${eventId}_template_${Date.now()}.${fileExt}`
-      
-      const { error: uploadError } = await supabase.storage
-        .from('event_banners') // Reuse event banners bucket for event templates
-        .upload(fileName, file)
-        
-      if (uploadError) throw uploadError
-      
-      const { data: { publicUrl } } = supabase.storage
-        .from('event_banners')
-        .getPublicUrl(fileName)
+      // Upload to ImageKit
+      const authRes = await fetch('/api/imagekit-auth')
+      if (!authRes.ok) throw new Error('Failed to authenticate upload')
+      const authParams = await authRes.json()
 
-      setTemplateUrl(publicUrl)
+      const formData = new FormData()
+      formData.append('file', file)
+      formData.append('fileName', `${eventId}_template_${Date.now()}`)
+      formData.append('folder', '/CampusDex/certificates')
+      formData.append('publicKey', process.env.NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY || '')
+      formData.append('signature', authParams.signature)
+      formData.append('expire', String(authParams.expire))
+      formData.append('token', authParams.token)
+      formData.append('useUniqueFileName', 'true')
+
+      const uploadRes = await fetch('https://upload.imagekit.io/api/v2/files/upload', {
+        method: 'POST',
+        body: formData,
+      })
+
+      if (!uploadRes.ok) throw new Error('Upload failed')
+      const uploadData = await uploadRes.json()
+
+      setTemplateUrl(uploadData.url)
       toast.success('Template uploaded! Now set the text position.')
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to upload template')
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Failed to upload template')
     } finally {
       setIsUploading(false)
     }
