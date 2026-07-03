@@ -168,12 +168,22 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
       const uploadData = await uploadRes.json()
 
       const supabase = createClient()
+      // Try updating with file_id; fall back to just avatar_url if column doesn't exist yet
       const { error: updateError } = await supabase
         .from('profiles')
         .update({ avatar_url: uploadData.url, avatar_file_id: uploadData.fileId })
         .eq('id', profile.id)
 
-      if (updateError) throw updateError
+      if (updateError?.code === 'PGRST204') {
+        // avatar_file_id column doesn't exist yet — update URL only
+        const { error: fallbackError } = await supabase
+          .from('profiles')
+          .update({ avatar_url: uploadData.url })
+          .eq('id', profile.id)
+        if (fallbackError) throw fallbackError
+      } else if (updateError) {
+        throw updateError
+      }
 
       toast.success('Avatar updated successfully!')
       setProfile(prev => ({ ...prev, avatar_url: uploadData.url }))
