@@ -158,8 +158,8 @@ export function Sidebar({ user, mobileOpen, setMobileOpen, collapsed, setCollaps
                 {user.full_name}
                 {user.is_verified && <VerifiedBadge type={user.verification_type} />}
               </span>
-              {user.role === 'admin' ? (
-                <span className="text-[11px] font-medium truncate text-primary uppercase tracking-widest mt-0.5">Administrator</span>
+              {user.role === 'admin' || user.role === 'superadmin' ? (
+                <span className="text-[11px] font-medium truncate text-primary uppercase tracking-widest mt-0.5">{user.role === 'superadmin' ? 'Super Admin' : 'Administrator'}</span>
               ) : user.role === 'faculty' ? (
                 <span className="text-[11px] font-medium truncate text-primary uppercase tracking-widest mt-0.5">Faculty</span>
               // ) : user.role === 'alumni' ? (
@@ -180,7 +180,7 @@ export function Sidebar({ user, mobileOpen, setMobileOpen, collapsed, setCollaps
         ))}
 
         {/* Admin */}
-        {userRole === 'admin' && (
+        {(userRole === 'admin' || userRole === 'superadmin') && (
           <>
             <NavSection title="Admin" collapsed={collapsed} />
             {adminItems.map((item) => (
