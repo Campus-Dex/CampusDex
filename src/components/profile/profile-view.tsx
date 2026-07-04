@@ -83,7 +83,7 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
       const { count: higherXPCount } = await supabase
         .from('profiles')
         .select('*', { count: 'exact', head: true })
-        .not('role', 'in', '("admin","faculty")')
+        .not('role', 'in', '("admin","superadmin","faculty")')
         .gt('xp_points', profile.xp_points || 0)
         
       setActualRank((higherXPCount || 0) + 1)
@@ -91,7 +91,7 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
       const { count: totalCount } = await supabase
         .from('profiles')
         .select('*', { count: 'exact', head: true })
-        .not('role', 'in', '("admin","faculty")')
+        .not('role', 'in', '("admin","superadmin","faculty")')
         
       setTotalUsers(totalCount || 1)
     }

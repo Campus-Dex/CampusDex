@@ -18,6 +18,7 @@ export async function globalSearch(query: string) {
   const { data: users } = await supabase
     .from('profiles')
     .select('*')
+    .neq('role', 'superadmin')
     .or(`full_name.ilike.%${query}%,roll_no.ilike.%${query}%,username.ilike.%${query}%`)
     .limit(5)
 

@@ -63,13 +63,8 @@ export async function fetchAllUsers(search?: string) {
   const { data, error } = await query
   if (error) return { error: error.message, users: [] }
   
-  // Hide superadmin users from regular admins
-  const callerRole = await getCallerRole()
-  const filteredUsers = (data || []).filter((u: any) => {
-    // Superadmin users are only visible to other superadmins.
-    if (isSuperAdmin(u.role) && !isSuperAdmin(callerRole)) return false
-    return true
-  })
+  // Hide superadmin users from the user list completely
+  const filteredUsers = (data || []).filter((u: any) => !isSuperAdmin(u.role))
   
   return { users: filteredUsers }
 }
