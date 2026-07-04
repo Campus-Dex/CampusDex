@@ -100,9 +100,6 @@ export function CommentSection({ postId }: CommentSectionProps) {
                     {comment.profiles?.full_name}
                     {comment.profiles?.is_verified && <VerifiedBadge type={comment.profiles?.verification_type} iconClassName="w-3.5 h-3.5" />}
                   </span>
-                  {comment.profiles?.role !== 'admin' && comment.profiles?.role !== 'faculty' && (
-                    <span className="text-[10px] font-medium text-blue-500">{getStageTitle(comment.profiles?.level || 1)}</span>
-                  )}
                   <span className="text-[10px] text-[hsl(var(--muted-foreground))]">{formatRelativeTime(comment.created_at || new Date().toISOString())}</span>
                 </div>
                 <p className="text-xs text-[hsl(var(--foreground)/0.9)] mt-0.5">{comment.content}</p>

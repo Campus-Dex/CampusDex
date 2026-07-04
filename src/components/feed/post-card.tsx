@@ -5,6 +5,7 @@ import { likePost, unlikePost, deletePost } from '@/actions/posts'
 import { CommentSection } from './comment-section'
 import { formatRelativeTime, getInitials, cn } from '@/lib/utils'
 import { getStageTitle } from '@/lib/constants'
+import { isAdmin } from '@/lib/roles'
 import { Heart, MessageCircle, Trash2, BadgeCheck } from 'lucide-react'
 import { toast } from 'sonner'
 import Link from 'next/link'
@@ -125,12 +126,6 @@ export function PostCard({ post, onLikeToggle, onDelete, style, userRole }: Post
                 {post.profiles?.is_verified && <VerifiedBadge type={post.profiles?.verification_type} />}
               </p>
               <div className="flex items-center gap-2 flex-wrap mt-0.5">
-                {post.profiles?.role !== 'admin' && post.profiles?.role !== 'faculty' && (
-                  <>
-                    <span className="text-xs font-medium text-blue-500">{getStageTitle(post.profiles?.level || 1)}</span>
-                    <span className="text-xs text-[hsl(var(--muted-foreground))]">·</span>
-                  </>
-                )}
                 <span className="text-xs text-[hsl(var(--muted-foreground))]">@{post.profiles?.username || post.profiles?.roll_no}</span>
                 <span className="text-xs text-[hsl(var(--muted-foreground))]">·</span>
                 <span className="text-xs text-[hsl(var(--muted-foreground))]">{formatRelativeTime(post.created_at || new Date().toISOString())}</span>
@@ -140,7 +135,7 @@ export function PostCard({ post, onLikeToggle, onDelete, style, userRole }: Post
         )}
 
         <div className="flex items-center gap-2">
-          {userRole === 'admin' && (
+          {isAdmin(userRole) && (
             <button
               onClick={handleDelete}
               disabled={deleteLoading}
