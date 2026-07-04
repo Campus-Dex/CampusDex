@@ -590,7 +590,7 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
               )}
             </div>
           ) : (
-            <input type="hidden" name="roll_no" value={profile.roll_no} />
+            <input type="hidden" name="roll_no" value={profile.roll_no || ''} />
           )}
           <div>
             <label className="block text-sm font-medium mb-1.5 text-[hsl(var(--muted-foreground))]">Full Name</label>
