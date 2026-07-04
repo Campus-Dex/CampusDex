@@ -11,7 +11,7 @@ export default async function FacultyAcademicPage() {
   if (!user) redirect('/login')
 
   const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
-  if (!['faculty', 'admin'].includes(profile?.role || 'user')) {
+  if (!['faculty', 'admin', 'superadmin'].includes(profile?.role || 'user')) {
     redirect('/feed')
   }
 
