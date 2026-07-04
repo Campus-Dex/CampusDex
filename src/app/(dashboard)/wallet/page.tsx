@@ -28,7 +28,7 @@ export default function WalletPage() {
 
   if (loading) return <div className="flex justify-center p-10"><Loader2 className="w-8 h-8 animate-spin text-emerald-500" /></div>
 
-  if (role === 'admin') return <AdminWalletView />
+  if (role === 'admin' || role === 'superadmin') return <AdminWalletView />
   if (role === 'faculty') return <FacultyWalletView />
   return <StudentWalletView />
 }

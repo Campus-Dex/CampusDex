@@ -251,8 +251,8 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
                   <div>
                     <h1 className="text-3xl font-bold tracking-tight mb-2">{profile.full_name}</h1>
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[hsl(var(--muted-foreground))] font-medium">
-                      <span className="flex items-center gap-1.5"><Shield className="w-4 h-4 text-primary" /> {profile.role === 'admin' ? 'System Administrator' : 'Faculty Member'}</span>
-                      {profile.role !== 'admin' && (
+                      <span className="flex items-center gap-1.5"><Shield className="w-4 h-4 text-primary" /> {(profile.role === 'admin' || profile.role === 'superadmin') ? (profile.role === 'superadmin' ? 'Super Administrator' : 'System Administrator') : 'Faculty Member'}</span>
+                      {profile.role !== 'admin' && profile.role !== 'superadmin' && (
                         <>
                           <span className="text-[hsl(var(--border))]">•</span>
                           <span className="flex items-center gap-1.5">
@@ -348,12 +348,12 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
                   <p>
                     {profile.role === 'faculty'
                       ? [profile.designation, profile.department, profile.college].filter(Boolean).join(' · ')
-                      : profile.role === 'admin' 
+                      : (profile.role === 'admin' || profile.role === 'superadmin')
                       ? (profile.department || 'Department')
                       : `${profile.course || 'Course'} · ${profile.department || 'Department'}`
                     }
                   </p>
-                  {profile.role !== 'admin' && profile.role !== 'faculty' && (
+                  {profile.role !== 'admin' && profile.role !== 'superadmin' && profile.role !== 'faculty' && (
                     <p className="text-[hsl(var(--muted-foreground))]">
                       {profile.semester ? `Semester ${profile.semester}` : `Year ${profile.year || '1'}`}
                     </p>
@@ -468,9 +468,9 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-5 animate-fade-in stagger-1" style={{ opacity: 0 }}>
           <AdminStatBox icon={Shield} title="System Role" value={<span className="capitalize">{profile.role}</span>} />
           <AdminStatBox 
-            icon={profile.role === 'admin' ? Building : BookOpen} 
-            title={profile.role === 'admin' ? 'Organization' : 'Department'} 
-            value={profile.role === 'admin' ? 'Gateway Education' : (profile.department || 'Administration')} 
+            icon={(profile.role === 'admin' || profile.role === 'superadmin') ? Building : BookOpen} 
+            title={(profile.role === 'admin' || profile.role === 'superadmin') ? 'Organization' : 'Department'} 
+            value={(profile.role === 'admin' || profile.role === 'superadmin') ? 'Gateway Education' : (profile.department || 'Administration')} 
           />
           <AdminStatBox icon={Newspaper} title="Announcements" value={stats.postsCount} />
           <AdminStatBox icon={Activity} title="Status" value={<span className="text-emerald-500">Active</span>} />
@@ -628,9 +628,9 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
                 <input name="course" placeholder="e.g. B.Tech, M.Tech" defaultValue={profile.course || ''} className="w-full px-3 py-2 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm" />
               </div>
             )}
-            <div className={(profile.role === 'admin' || profile.role === 'faculty') ? "col-span-2" : ""}>
-              <label className="block text-sm font-medium mb-1.5 text-[hsl(var(--muted-foreground))]">{profile.role === 'admin' ? 'Organization' : 'Department'}</label>
-              {profile.role === 'admin' ? (
+            <div className={(profile.role === 'admin' || profile.role === 'superadmin' || profile.role === 'faculty') ? "col-span-2" : ""}>
+              <label className="block text-sm font-medium mb-1.5 text-[hsl(var(--muted-foreground))]">{(profile.role === 'admin' || profile.role === 'superadmin') ? 'Organization' : 'Department'}</label>
+              {(profile.role === 'admin' || profile.role === 'superadmin') ? (
                 <input name="department" placeholder="e.g. Gateway Education" defaultValue={profile.department || ''} className="w-full px-3 py-2 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm" />
               ) : (
                 <select name="department" defaultValue={profile.department || ''} className="w-full px-3 py-2 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm appearance-none">
@@ -640,7 +640,7 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
               )}
             </div>
           </div>
-          {profile.role !== 'admin' && profile.role !== 'faculty' && (
+          {profile.role !== 'admin' && profile.role !== 'superadmin' && profile.role !== 'faculty' && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium mb-1.5 text-[hsl(var(--muted-foreground))]">Year</label>

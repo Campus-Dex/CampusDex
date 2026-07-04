@@ -40,7 +40,7 @@ export async function POST(request: NextRequest) {
     const campusData = { activeClubs: activeClubs || [], upcomingEvents: upcomingEvents || [] }
 
 
-    if (profile.role === 'admin') {
+    if (profile.role === 'admin' || profile.role === 'superadmin') {
       systemPrompt = SYSTEM_PROMPTS.admin
 
       // Get campus stats for admin context

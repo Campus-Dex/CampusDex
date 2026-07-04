@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { getDashboardStats, fetchAllUsers, updateUserRole, toggleUserVerified } from '@/actions/admin'
+import { getUserRole } from '@/actions/auth'
 import { fetchClubs } from '@/actions/clubs'
 import { fetchEvents } from '@/actions/events'
 import { deleteClubAdmin, deleteEventAdmin } from '@/actions/admin'
@@ -40,6 +41,7 @@ export default function AdminPage() {
   const [search, setSearch] = useState('')
   const [loading, setLoading] = useState(true)
   const [assigningClubLeaderToUserId, setAssigningClubLeaderToUserId] = useState<string | null>(null)
+  const [callerRole, setCallerRole] = useState<string | null>(null)
 
   useEffect(() => {
     async function load() {
@@ -63,11 +65,20 @@ export default function AdminPage() {
     return () => clearTimeout(timer)
   }, [activeTab, search])
 
+  // Fetch the caller's role once on mount
+  useEffect(() => {
+    getUserRole().then(role => setCallerRole(role))
+  }, [])
+
   async function handleRoleChange(userId: string, role: string) {
     const targetUser = users.find(u => u.id === userId)
     if (role === 'club_leader') {
-      if (targetUser?.role === 'admin') {
-        toast.error('Admins cannot be club leaders')
+      if (targetUser?.role === 'admin' && callerRole !== 'superadmin') {
+        toast.error('Only Super Admin can modify admin roles')
+        return
+      }
+      if (targetUser?.role === 'superadmin') {
+        toast.error('Cannot modify Super Admin')
         return
       }
       setAssigningClubLeaderToUserId(userId)
@@ -236,8 +247,8 @@ export default function AdminPage() {
                         <option value="student">Student</option>
                         {/* <option value="alumni">Alumni</option> */}
                         <option value="faculty">Faculty</option>
-                        {user.role !== 'admin' && <option value="club_leader">Club Leader</option>}
-                        <option value="admin">Admin</option>
+                        {user.role !== 'admin' && user.role !== 'superadmin' && <option value="club_leader">Club Leader</option>}
+                        {callerRole === 'superadmin' && <option value="admin">Admin</option>}
                       </select>
                     </div>
                   </div>
