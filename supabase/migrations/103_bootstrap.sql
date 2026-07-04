@@ -28,7 +28,7 @@ CREATE OR REPLACE FUNCTION app.bootstrap_platform(
   p_inst_code   text,
   p_inst_type   app.institution_type DEFAULT 'other'
 )
-RETURNS TABLE (organization_id uuid, institution_id uuid, super_admin_id uuid)
+RETURNS TABLE (out_organization_id uuid, out_institution_id uuid, out_super_admin_id uuid)
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = app, public AS $$
 DECLARE v_org uuid; v_inst uuid; v_super uuid;
 BEGIN
@@ -62,7 +62,7 @@ BEGIN
     RAISE NOTICE 'No app.users row for % yet — have them sign up first, then re-run.', p_super_email;
   END IF;
 
-  organization_id := v_org; institution_id := v_inst; super_admin_id := v_super;
+  out_organization_id := v_org; out_institution_id := v_inst; out_super_admin_id := v_super;
   RETURN NEXT;
 END;
 $$;
