@@ -34,7 +34,7 @@ export async function updateSession(request: NextRequest) {
   } = await supabase.auth.getUser()
 
   // Protected routes - redirect to login if not authenticated
-  const protectedPaths = ['/feed', '/profile', '/clubs', '/events', '/leaderboard', '/admin']
+  const protectedPaths = ['/feed', '/profile', '/clubs', '/events', '/leaderboard', '/admin', '/app']
   const isProtected = protectedPaths.some(path => request.nextUrl.pathname.startsWith(path))
 
   if (!user && isProtected) {

@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx tsc *)",
+      "PowerShell(Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | Select-Object ProcessId, @{n='Cmd';e={$_.CommandLine.Substring\\(0,[Math]::Min\\(90,$_.CommandLine.Length\\)\\)}} | Format-Table -AutoSize)",
+      "PowerShell(try { [System.IO.Directory]::Move\\(\"D:\\\\CampusDex\\\\src\\\\app\\\\\\(app\\)\", \"D:\\\\CampusDex\\\\src\\\\app\\\\app\"\\); \"moved\" } catch { \"MOVE FAILED: $\\($_.Exception.Message\\)\" })",
+      "PowerShell(Stop-Process -Id 8856,21396 -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 800; try { [System.IO.Directory]::Move\\(\"D:\\\\CampusDex\\\\src\\\\app\\\\\\(app\\)\", \"D:\\\\CampusDex\\\\src\\\\app\\\\app\"\\); \"moved OK\" } catch { \"STILL FAILED: $\\($_.Exception.Message\\)\" })"
+    ]
+  }
+}
