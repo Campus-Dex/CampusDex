@@ -267,9 +267,11 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
                   </div>
                   {isOwnProfile && (
                     <div className="flex items-center gap-2">
-                      <button onClick={() => setIsIdModalOpen(true)} className="px-5 py-2.5 rounded-xl bg-blue-500/10 border border-blue-500/20 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 text-sm font-semibold transition-colors flex items-center gap-2 shadow-sm">
-                        <ScanLine className="w-4 h-4" /> ID Card
-                      </button>
+                      {profile.role !== 'superadmin' && profile.role !== 'admin' && (
+                        <button onClick={() => setIsIdModalOpen(true)} className="px-5 py-2.5 rounded-xl bg-blue-500/10 border border-blue-500/20 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 text-sm font-semibold transition-colors flex items-center gap-2 shadow-sm">
+                          <ScanLine className="w-4 h-4" /> ID Card
+                        </button>
+                      )}
                       <button onClick={() => setEditing(true)} className="px-5 py-2.5 rounded-xl bg-[hsl(var(--card))] border border-[hsl(var(--border))] hover:bg-[hsl(var(--muted))] text-sm font-semibold transition-colors flex items-center gap-2 shadow-sm">
                         <Edit3 className="w-4 h-4" /> Edit Profile
                       </button>
@@ -324,7 +326,7 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
                       <Settings className="w-5 h-5" />
                     </button>
                   )}
-                  {profile.role !== 'admin' && profile.role !== 'faculty' && (
+                  {profile.role !== 'admin' && profile.role !== 'superadmin' && profile.role !== 'faculty' && (
                     <span className="ml-auto sm:ml-0 px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-500 text-[10px] font-bold flex items-center gap-1 uppercase tracking-wider">
                       <Star className="w-3 h-3 fill-current" /> {getStageTitle(level)}
                     </span>
@@ -335,10 +337,10 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
                 <div className="text-[hsl(var(--foreground))] font-semibold text-[15px] mb-2 flex items-center gap-2">
                   {profile.full_name} 
                   {profile.is_verified && <VerifiedBadge type={profile.verification_type} />}
-                  {profile.username && profile.role !== 'admin' && profile.role !== 'faculty' && (
+                  {profile.username && profile.role !== 'admin' && profile.role !== 'superadmin' && profile.role !== 'faculty' && (
                     <span className="text-[hsl(var(--muted-foreground))] font-normal text-xs sm:text-sm flex items-center gap-1">
                       · Roll No. {profile.roll_no}
-                      <Copy className="w-3 h-3 cursor-pointer hover:text-[hsl(var(--foreground))]" onClick={() => { navigator.clipboard.writeText(profile.roll_no); toast.success('Copied!'); }} />
+                      <Copy className="w-3 h-3 cursor-pointer hover:text-[hsl(var(--foreground))]" onClick={() => { navigator.clipboard.writeText(profile.roll_no || ''); toast.success('Copied!'); }} />
                     </span>
                   )}
                 </div>
@@ -346,10 +348,12 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
                 {/* Bio Details */}
                 <div className="space-y-0.5 font-medium mb-3">
                   <p>
-                    {profile.role === 'faculty'
+                    {profile.role === 'superadmin'
+                      ? 'System Super Administrator'
+                      : profile.role === 'admin'
+                      ? 'System Administrator'
+                      : profile.role === 'faculty'
                       ? [profile.designation, profile.department, profile.college].filter(Boolean).join(' · ')
-                      : (profile.role === 'admin' || profile.role === 'superadmin')
-                      ? (profile.department || 'Department')
                       : `${profile.course || 'Course'} · ${profile.department || 'Department'}`
                     }
                   </p>
@@ -403,7 +407,7 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
         )}
 
         {/* Right Card: Rank */}
-        {profile.role !== 'admin' && profile.role !== 'faculty' && (
+        {profile.role !== 'admin' && profile.role !== 'superadmin' && profile.role !== 'faculty' && (
           <Link href="/ranks" className="glass rounded-3xl p-6 w-full lg:w-80 shrink-0 relative group hover:border-[hsl(var(--ring)/0.5)] transition-all overflow-hidden flex flex-col">
             <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-purple-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
             <div className="absolute top-6 right-6 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-x-2 group-hover:translate-x-0">
@@ -560,7 +564,7 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
       {/* Edit Dialog */}
       <Modal isOpen={editing} onClose={() => setEditing(false)} title="Edit Profile" maxWidth="max-w-md">
         <form onSubmit={handleSave} className="space-y-4">
-          {profile.role !== 'admin' && profile.role !== 'faculty' ? (
+          {profile.role !== 'admin' && profile.role !== 'superadmin' && profile.role !== 'faculty' ? (
             <div>
               <label className="block text-sm font-medium mb-1.5 text-[hsl(var(--muted-foreground))] flex items-center justify-between">
                 Roll No
@@ -622,7 +626,7 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
             </div>
           )}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {profile.role !== 'admin' && profile.role !== 'faculty' && (
+            {profile.role !== 'admin' && profile.role !== 'superadmin' && profile.role !== 'faculty' && (
               <div>
                 <label className="block text-sm font-medium mb-1.5 text-[hsl(var(--muted-foreground))]">Course</label>
                 <input name="course" placeholder="e.g. B.Tech, M.Tech" defaultValue={profile.course || ''} className="w-full px-3 py-2 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm" />
