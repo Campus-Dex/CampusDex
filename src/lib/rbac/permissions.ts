@@ -187,6 +187,13 @@ export const FACULTY_DESIGNATION_PERMISSIONS: Record<FacultyDesignation, readonl
     P.EVENT_CHECKIN,
     P.EVENT_UPLOAD_GALLERY,
   ],
+  hod: [
+    P.INSTITUTION_VIEW_ANALYTICS,
+    P.EVENT_APPROVE,
+    P.EVENT_APPROVE_FLAGSHIP,
+    P.EVENT_VIEW_REPORTS,
+    P.REPORT_VIEW,
+  ],
 }
 
 /**

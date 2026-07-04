@@ -22,6 +22,7 @@ export const FACULTY_DESIGNATIONS = {
   PRINCIPAL: 'principal',
   CLUB_MENTOR: 'club_mentor',
   FACULTY_COORDINATOR: 'faculty_coordinator',
+  HOD: 'hod',
 } as const
 export type FacultyDesignation =
   (typeof FACULTY_DESIGNATIONS)[keyof typeof FACULTY_DESIGNATIONS]
@@ -79,6 +80,7 @@ export const FACULTY_DESIGNATION_LABELS: Record<FacultyDesignation, string> = {
   principal: 'Principal',
   club_mentor: 'Club Mentor',
   faculty_coordinator: 'Faculty Coordinator',
+  hod: 'Head of Department (HOD)',
 }
 
 export const CLUB_ROLE_LABELS: Record<ClubRole, string> = {
