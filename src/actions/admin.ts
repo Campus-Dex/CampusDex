@@ -205,3 +205,17 @@ export async function deleteEventAdmin(eventId: string) {
   if (error) return { error: error.message }
   return { success: true }
 }
+
+export async function updateUserDesignation(userId: string, designation: string) {
+  const isAdmin = await verifyAdmin()
+  if (!isAdmin) return { error: 'Unauthorized' }
+
+  const supabase = await createClient() as any
+  const { error } = await supabase
+    .from('profiles')
+    .update({ designation })
+    .eq('id', userId)
+
+  if (error) return { error: error.message }
+  return { success: true }
+}

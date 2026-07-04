@@ -5,7 +5,7 @@ import { getDashboardStats, fetchAllUsers, updateUserRole, toggleUserVerified } 
 import { getUserRole } from '@/actions/auth'
 import { fetchClubs } from '@/actions/clubs'
 import { fetchEvents } from '@/actions/events'
-import { deleteClubAdmin, deleteEventAdmin } from '@/actions/admin'
+import { deleteClubAdmin, deleteEventAdmin, updateUserDesignation } from '@/actions/admin'
 import { getInitials, cn } from '@/lib/utils'
 import { Shield, Users, CalendarDays, Newspaper, Zap, Search, ChevronDown, Trash2, Loader2, Image as ImageIcon, BadgeCheck } from 'lucide-react'
 import { toast } from 'sonner'
@@ -91,6 +91,15 @@ export default function AdminPage() {
     else {
       setUsers(prev => prev.map(u => u.id === userId ? { ...u, role } : u))
       toast.success('Role updated')
+    }
+  }
+
+  async function handleDesignationChange(userId: string, designation: string) {
+    const result = await updateUserDesignation(userId, designation)
+    if (result.error) toast.error(result.error)
+    else {
+      setUsers(prev => prev.map(u => u.id === userId ? { ...u, designation } : u))
+      toast.success('Designation updated')
     }
   }
 
@@ -237,6 +246,19 @@ export default function AdminPage() {
                           <option value="faculty">Faculty</option>
                           <option value="institution">Institution</option>
                           <option value="organization">Club / Organization</option>
+                        </select>
+                      )}
+                      {user.role === 'faculty' && (
+                        <select
+                          value={user.designation || 'faculty_coordinator'}
+                          onChange={e => handleDesignationChange(user.id, e.target.value)}
+                          className="px-2 py-1.5 rounded-lg bg-[hsl(var(--muted))] text-xs border border-[hsl(var(--border))] focus:outline-none cursor-pointer text-emerald-500 font-medium"
+                        >
+                          <option value="faculty_coordinator">Faculty Coordinator</option>
+                          <option value="club_mentor">Club Mentor</option>
+                          <option value="hod">HOD</option>
+                          <option value="principal">Principal</option>
+                          <option value="director">Director</option>
                         </select>
                       )}
                       <select
