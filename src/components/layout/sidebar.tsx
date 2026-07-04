@@ -29,8 +29,10 @@ import {
   MessageSquare,
   Megaphone,
   Home,
+  Crown,
 } from 'lucide-react'
 import { useState } from 'react'
+import { isAdmin, isSuperAdmin, getRoleLabel } from '@/lib/roles'
 import { CustomUsersIcon } from '@/components/icons/custom-users-icon'
 import { CustomClubIcon } from '@/components/icons/custom-club-icon'
 
@@ -158,8 +160,14 @@ export function Sidebar({ user, mobileOpen, setMobileOpen, collapsed, setCollaps
                 {user.full_name}
                 {user.is_verified && <VerifiedBadge type={user.verification_type} />}
               </span>
-              {user.role === 'admin' || user.role === 'superadmin' ? (
-                <span className="text-[11px] font-medium truncate text-primary uppercase tracking-widest mt-0.5">{user.role === 'superadmin' ? 'Super Admin' : 'Administrator'}</span>
+              {isAdmin(user.role) ? (
+                <span className={cn(
+                  'text-[11px] font-semibold truncate uppercase tracking-widest mt-0.5 flex items-center gap-1',
+                  isSuperAdmin(user.role) ? 'text-amber-400' : 'text-primary',
+                )}>
+                  {isSuperAdmin(user.role) && <Crown className="w-3 h-3 shrink-0" />}
+                  {getRoleLabel(user.role)}
+                </span>
               ) : user.role === 'faculty' ? (
                 <span className="text-[11px] font-medium truncate text-primary uppercase tracking-widest mt-0.5">Faculty</span>
               // ) : user.role === 'alumni' ? (
@@ -180,7 +188,7 @@ export function Sidebar({ user, mobileOpen, setMobileOpen, collapsed, setCollaps
         ))}
 
         {/* Admin */}
-        {(userRole === 'admin' || userRole === 'superadmin') && (
+        {isAdmin(userRole) && (
           <>
             <NavSection title="Admin" collapsed={collapsed} />
             {adminItems.map((item) => (

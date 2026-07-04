@@ -1,7 +1,8 @@
 import { QRCodeSVG } from 'qrcode.react'
 import type { Profile } from '@/types/database'
 import { getInitials } from '@/lib/utils'
-import { Building, GraduationCap, Shield } from 'lucide-react'
+import { Building, GraduationCap, Shield, Crown } from 'lucide-react'
+import { isAdmin, isSuperAdmin, isStaff, getRoleLabel } from '@/lib/roles'
 
 interface DigitalIDCardProps {
   profile: Profile
@@ -41,7 +42,9 @@ export function DigitalIDCard({ profile }: DigitalIDCardProps) {
                 <div className="text-[9px] font-bold text-blue-100 tracking-[0.2em] uppercase">University Identity</div>
               </div>
             </div>
-            {profile.role === 'admin' || profile.role === 'superadmin' ? (
+            {isSuperAdmin(profile.role) ? (
+              <Crown className="w-6 h-6 text-yellow-300" />
+            ) : isAdmin(profile.role) ? (
               <Shield className="w-6 h-6 text-yellow-300" />
             ) : profile.role === 'faculty' ? (
               <GraduationCap className="w-6 h-6 text-emerald-300" />
@@ -60,11 +63,11 @@ export function DigitalIDCard({ profile }: DigitalIDCardProps) {
 
             <h2 className="text-2xl font-black tracking-tight mb-1">{profile.full_name}</h2>
             <p className="text-blue-100 font-semibold text-sm uppercase tracking-widest mb-4">
-              {profile.role === 'superadmin' ? 'Super Admin' : profile.role === 'admin' ? 'Administrator' : profile.role === 'faculty' ? 'Faculty Member' : 'Student'}
+              {isAdmin(profile.role) ? getRoleLabel(profile.role) : profile.role === 'faculty' ? 'Faculty Member' : 'Student'}
             </p>
 
             <div className="w-full bg-white/10 rounded-xl p-3 backdrop-blur-md border border-white/10 text-left space-y-1.5 mt-auto mb-6">
-              {profile.role !== 'faculty' && profile.role !== 'admin' && profile.role !== 'superadmin' && (
+              {!isStaff(profile.role) && (
                 <div className="flex justify-between items-center text-xs gap-4">
                   <span className="text-blue-200 shrink-0">Roll No</span>
                   <span className="font-bold tracking-wider truncate text-right">{profile.roll_no}</span>
@@ -88,7 +91,7 @@ export function DigitalIDCard({ profile }: DigitalIDCardProps) {
                   <span className="font-bold truncate text-right" title={profile.college}>{profile.college}</span>
                 </div>
               )}
-              {profile.role !== 'faculty' && profile.role !== 'admin' && profile.role !== 'superadmin' && profile.year && (
+              {!isStaff(profile.role) && profile.year && (
                 <div className="flex justify-between items-center text-xs gap-4">
                   <span className="text-blue-200 shrink-0">Valid Till</span>
                   <span className="font-bold truncate text-right">{parseInt(profile.year) + 3}</span>

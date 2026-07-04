@@ -10,6 +10,7 @@ import { EventBanner } from '@/components/feed/event-banner'
 import type { PostWithAuthor } from '@/types/database'
 import { Loader2, Plus, Filter } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { canCreateContent } from '@/lib/roles'
 
 const CATEGORIES = [
   { id: 'all', label: 'All' },
@@ -142,7 +143,7 @@ export default function FeedPage() {
         </div>
 
         <div className="flex items-center gap-3 shrink-0">
-          {['admin', 'faculty', 'club_leader'].includes(userRole) && (
+          {canCreateContent(userRole) && (
             <button
               onClick={() => setIsCreateModalOpen(true)}
               className="flex items-center gap-2 px-4 py-2 rounded-xl gradient-primary text-white font-semibold text-sm shadow-md shadow-[hsl(var(--primary)/0.2)] hover:shadow-lg hover:shadow-[hsl(var(--primary)/0.4)] transition-all"

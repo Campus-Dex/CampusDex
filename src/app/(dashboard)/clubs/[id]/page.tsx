@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { fetchClub, joinClub, leaveClub, applyToClub, fetchClubApplications, processApplication, postClubAnnouncement, deleteClubAnnouncement } from '@/actions/clubs'
 import { getInitials, formatRelativeTime } from '@/lib/utils'
+import { isAdmin } from '@/lib/roles'
 import { Users, Calendar, UserPlus, UserMinus, ArrowLeft, Loader2, Check, X, ClipboardList, BarChart3, MessageSquare, Briefcase, Shield, UploadCloud, Globe, Lock, Trash2, BadgeCheck } from 'lucide-react'
 import { ClubJoinButton } from '@/components/clubs/club-join-button'
 import { VerifiedBadge } from '@/components/ui/verified-badge'
@@ -175,7 +176,7 @@ export default function ClubDetailPage() {
   if (!club) return null
 
   const isLeader = userId === club.leader_id
-  const canManage = isLeader || userRole === 'admin'
+  const canManage = isLeader || isAdmin(userRole)
 
   return (
     <div className="max-w-6xl mx-auto space-y-6">

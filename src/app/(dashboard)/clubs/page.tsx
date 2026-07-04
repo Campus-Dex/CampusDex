@@ -9,6 +9,7 @@ import type { ClubWithLeader } from '@/types/database'
 import { DashboardContainer } from '@/components/ui/dashboard-container'
 import { EmptyState } from '@/components/ui/empty-state'
 import { CardGridSkeleton } from '@/components/ui/skeleton'
+import { isAdmin } from '@/lib/roles'
 
 export default function ClubsPage() {
   const [clubs, setClubs] = useState<ClubWithLeader[]>([])
@@ -42,7 +43,7 @@ export default function ClubsPage() {
           className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[hsl(var(--muted))] border border-transparent text-sm focus:outline-none focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] transition-all"
         />
       </div>
-      {userRole === 'admin' && <CreateClubModal />}
+      {isAdmin(userRole) && <CreateClubModal />}
     </div>
   )
 

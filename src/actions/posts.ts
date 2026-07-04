@@ -2,6 +2,7 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { POSTS_PER_PAGE, XP_REWARDS } from '@/lib/constants'
+import { canCreateContent } from '@/lib/roles'
 
 import { extractAndSaveHashtags } from './search'
 
@@ -12,7 +13,7 @@ export async function createPost(formData: FormData) {
 
   // Check role
   const { data: profile } = await supabase.from('profiles').select('role, full_name').eq('id', user.id).single()
-  if (!profile || !['admin', 'faculty', 'club_leader'].includes(profile.role)) {
+  if (!profile || !canCreateContent(profile.role)) {
     return { error: 'You do not have permission to post.' }
   }
 

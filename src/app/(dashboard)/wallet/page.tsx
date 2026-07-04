@@ -8,6 +8,7 @@ import { formatDistanceToNow } from 'date-fns'
 import { createClient } from '@/lib/supabase/client'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
+import { isAdmin } from '@/lib/roles'
 
 export default function WalletPage() {
   const [role, setRole] = useState<string | null>(null)
@@ -28,7 +29,7 @@ export default function WalletPage() {
 
   if (loading) return <div className="flex justify-center p-10"><Loader2 className="w-8 h-8 animate-spin text-emerald-500" /></div>
 
-  if (role === 'admin' || role === 'superadmin') return <AdminWalletView />
+  if (isAdmin(role)) return <AdminWalletView />
   if (role === 'faculty') return <FacultyWalletView />
   return <StudentWalletView />
 }

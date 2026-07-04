@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { generateAIResponse, SYSTEM_PROMPTS, buildStudentContext, buildFacultyContext, buildAdminContext } from '@/lib/ai'
+import { isAdmin } from '@/lib/roles'
 
 export async function POST(request: NextRequest) {
   try {
@@ -40,7 +41,7 @@ export async function POST(request: NextRequest) {
     const campusData = { activeClubs: activeClubs || [], upcomingEvents: upcomingEvents || [] }
 
 
-    if (profile.role === 'admin' || profile.role === 'superadmin') {
+    if (isAdmin(profile.role)) {
       systemPrompt = SYSTEM_PROMPTS.admin
 
       // Get campus stats for admin context

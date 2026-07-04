@@ -3,6 +3,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { createClient as createAdminClient } from '@supabase/supabase-js'
 import { XP_REWARDS } from '@/lib/constants'
+import { isAdmin, isClubLeader } from '@/lib/roles'
 import { awardXP, awardCC } from './gamification'
 
 export async function fetchEvents(filter?: string) {
@@ -322,7 +323,7 @@ export async function createEvent(formData: FormData) {
   if (!user) return { error: 'Not authenticated' }
 
   const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
-  if (profile?.role !== 'admin' && profile?.role !== 'club_leader') {
+  if (!isAdmin(profile?.role) && !isClubLeader(profile?.role)) {
     return { error: 'Only admins and club leaders can create events' }
   }
 

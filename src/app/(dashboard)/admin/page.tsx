@@ -23,6 +23,7 @@ import { DashboardContainer } from '@/components/ui/dashboard-container'
 import { StatCard } from '@/components/ui/stat-card'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ListSkeleton, CardGridSkeleton } from '@/components/ui/skeleton'
+import { isAdmin, isSuperAdmin, canManageAdmins } from '@/lib/roles'
 
 const adminTabs = [
   { value: 'overview', label: 'Overview', icon: Shield },
@@ -73,12 +74,12 @@ export default function AdminPage() {
   async function handleRoleChange(userId: string, role: string) {
     const targetUser = users.find(u => u.id === userId)
     if (role === 'club_leader') {
-      if (targetUser?.role === 'admin' && callerRole !== 'superadmin') {
-        toast.error('Only Super Admin can modify admin roles')
+      if (isSuperAdmin(targetUser?.role)) {
+        toast.error('Cannot modify a Super Admin')
         return
       }
-      if (targetUser?.role === 'superadmin') {
-        toast.error('Cannot modify Super Admin')
+      if (isAdmin(targetUser?.role) && !canManageAdmins(callerRole)) {
+        toast.error('Only a Super Admin can modify administrator roles')
         return
       }
       setAssigningClubLeaderToUserId(userId)
@@ -247,8 +248,9 @@ export default function AdminPage() {
                         <option value="student">Student</option>
                         {/* <option value="alumni">Alumni</option> */}
                         <option value="faculty">Faculty</option>
-                        {user.role !== 'admin' && user.role !== 'superadmin' && <option value="club_leader">Club Leader</option>}
-                        {callerRole === 'superadmin' && <option value="admin">Admin</option>}
+                        {!isAdmin(user.role) && <option value="club_leader">Club Leader</option>}
+                        {canManageAdmins(callerRole) && <option value="admin">Admin</option>}
+                        {canManageAdmins(callerRole) && <option value="superadmin">Super Admin</option>}
                       </select>
                     </div>
                   </div>

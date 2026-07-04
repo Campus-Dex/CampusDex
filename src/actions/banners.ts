@@ -2,6 +2,7 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
+import { isAdmin } from '@/lib/roles'
 
 export interface EventBanner {
   id: string
@@ -24,7 +25,7 @@ async function verifyAdmin() {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return false
   const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
-  return profile?.role === 'admin' || profile?.role === 'superadmin'
+  return isAdmin(profile?.role)
 }
 
 export async function fetchActiveBanners() {

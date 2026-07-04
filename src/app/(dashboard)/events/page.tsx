@@ -12,6 +12,7 @@ import type { EventWithOrganizer } from '@/types/database'
 import { DashboardContainer } from '@/components/ui/dashboard-container'
 import { EmptyState } from '@/components/ui/empty-state'
 import { CardGridSkeleton } from '@/components/ui/skeleton'
+import { isAdmin, isClubLeader } from '@/lib/roles'
 
 const filters = [
   { value: 'upcoming', label: 'Upcoming' },
@@ -63,7 +64,7 @@ export default function EventsPage() {
           </button>
         ))}
       </div>
-      {(userRole === 'admin' || userRole === 'club_leader') && (
+      {(isAdmin(userRole) || isClubLeader(userRole)) && (
         <CreateEventModal clubs={clubs} />
       )}
     </div>

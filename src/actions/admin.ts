@@ -1,14 +1,17 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+// Aliased: several functions here use a local `const isAdmin = await verifyAdmin()`.
+import { isAdmin as isAdminRole, isSuperAdmin, canManageAdmins, SUPERADMIN_FALLBACK_ROLLNO } from '@/lib/roles'
 
 async function verifyAdmin() {
   const supabase = await createClient() as any
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return false
   const { data: profile } = await supabase.from('profiles').select('role, roll_no').eq('id', user.id).single()
-  if (profile?.roll_no === 'harshit_kumar_fa06') return true
-  return profile?.role === 'admin' || profile?.role === 'superadmin'
+  // Break-glass fallback so the platform operator is never locked out.
+  if (profile?.roll_no === SUPERADMIN_FALLBACK_ROLLNO) return true
+  return isAdminRole(profile?.role)
 }
 
 // Returns the caller's actual role (needed to distinguish admin vs superadmin)
@@ -63,7 +66,8 @@ export async function fetchAllUsers(search?: string) {
   // Hide superadmin users from regular admins
   const callerRole = await getCallerRole()
   const filteredUsers = (data || []).filter((u: any) => {
-    if (u.role === 'superadmin' && callerRole !== 'superadmin') return false
+    // Superadmin users are only visible to other superadmins.
+    if (isSuperAdmin(u.role) && !isSuperAdmin(callerRole)) return false
     return true
   })
   
@@ -80,23 +84,25 @@ export async function updateUserRole(userId: string, role: string) {
   // Fetch target user's current role
   const { data: targetProfile } = await supabase.from('profiles').select('role').eq('id', userId).single()
   
-  // Superadmin users cannot be modified by anyone except themselves
-  if (targetProfile?.role === 'superadmin') {
-    return { error: 'Cannot modify superadmin role' }
+  // Superadmin users cannot be modified by anyone (including other admins).
+  if (isSuperAdmin(targetProfile?.role)) {
+    return { error: 'Cannot modify a Super Admin account' }
   }
-  
-  // Only superadmin can promote to admin or demote admins
-  if ((role === 'admin' || role === 'superadmin' || targetProfile?.role === 'admin') && callerRole !== 'superadmin') {
-    return { error: 'Only Super Admin can promote or demote admins' }
+
+  // Managing admins (promoting to/from admin, or granting superadmin) is
+  // restricted to superadmins.
+  const touchesAdminTier = isAdminRole(role) || isAdminRole(targetProfile?.role)
+  if (touchesAdminTier && !canManageAdmins(callerRole)) {
+    return { error: 'Only a Super Admin can promote or demote administrators' }
   }
-  
-  // Regular admins cannot assign the superadmin role
-  if (role === 'superadmin' && callerRole !== 'superadmin') {
-    return { error: 'Only Super Admin can assign this role' }
+
+  const updates: any = { role }
+  if (role === 'admin' || role === 'superadmin' || role === 'faculty') {
+    updates.roll_no = null
   }
 
   const { error } = await (supabase.from('profiles') as any)
-    .update({ role })
+    .update(updates)
     .eq('id', userId)
 
   if (error) return { error: error.message }
@@ -132,7 +138,7 @@ export async function assignClubLeader(userId: string, clubId: string) {
 
   // Verify the target user is not already an admin
   const { data: targetProfile } = await supabase.from('profiles').select('role').eq('id', userId).single()
-  if (targetProfile?.role === 'admin' || targetProfile?.role === 'superadmin') {
+  if (isAdminRole(targetProfile?.role)) {
     return { error: 'Admins cannot be assigned as club leaders' }
   }
 
