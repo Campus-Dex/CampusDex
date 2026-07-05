@@ -252,15 +252,6 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
                     <h1 className="text-3xl font-bold tracking-tight mb-2">{profile.full_name}</h1>
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[hsl(var(--muted-foreground))] font-medium">
                       <span className="flex items-center gap-1.5"><Shield className="w-4 h-4 text-primary" /> {(profile.role === 'admin' || profile.role === 'superadmin') ? (profile.role === 'superadmin' ? 'Super Administrator' : 'System Administrator') : 'Faculty Member'}</span>
-                      {profile.role !== 'admin' && profile.role !== 'superadmin' && (
-                        <>
-                          <span className="text-[hsl(var(--border))]">•</span>
-                          <span className="flex items-center gap-1.5">
-                            Roll No. {profile.roll_no}
-                            <Copy className="w-3 h-3 cursor-pointer hover:text-[hsl(var(--foreground))] transition-colors" onClick={() => { navigator.clipboard.writeText(profile.roll_no); toast.success('Copied!'); }} />
-                          </span>
-                        </>
-                      )}
                       <span className="text-[hsl(var(--border))]">•</span>
                       <span className="flex items-center gap-1.5"><Mail className="w-4 h-4 opacity-70" /> {profile.email || `${profile.roll_no}@university.edu`}</span>
                     </div>
@@ -272,9 +263,9 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
                           <ScanLine className="w-4 h-4" /> ID Card
                         </button>
                       )}
-                      <button onClick={() => setEditing(true)} className="px-5 py-2.5 rounded-xl bg-[hsl(var(--card))] border border-[hsl(var(--border))] hover:bg-[hsl(var(--muted))] text-sm font-semibold transition-colors flex items-center gap-2 shadow-sm">
+                      <Link href="/settings" className="px-5 py-2.5 rounded-xl bg-[hsl(var(--card))] border border-[hsl(var(--border))] hover:bg-[hsl(var(--muted))] text-sm font-semibold transition-colors flex items-center gap-2 shadow-sm">
                         <Edit3 className="w-4 h-4" /> Edit Profile
-                      </button>
+                      </Link>
                     </div>
                   )}
                 </div>
@@ -283,12 +274,19 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
           </div>
         ) : (
           <div className="glass rounded-3xl p-6 sm:p-8 relative flex-1">
-            <div className="flex flex-col sm:flex-row gap-5 sm:gap-6">
+            {isOwnProfile && (
+              <div className="absolute top-6 right-6 sm:top-8 sm:right-8 flex items-center gap-1.5 z-20">
+                <button onClick={() => setIsIdModalOpen(true)} className="p-1 hover:bg-[hsl(var(--muted))] rounded-full transition-colors text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]" title="Digital ID Card">
+                  <ScanLine className="w-5 h-5 stroke-[2.5]" />
+                </button>
+              </div>
+            )}
+            <div className="flex flex-row gap-4 sm:gap-6 items-start">
               
-              {/* Avatar */}
-              <div className="flex items-start mb-2 sm:mb-0">
+              {/* Avatar Column */}
+              <div className="flex flex-col items-center gap-2.5 shrink-0">
                 <div className="relative shrink-0 group">
-                  <div className="w-20 h-20 sm:w-28 sm:h-28 rounded-full gradient-primary flex items-center justify-center text-white text-3xl font-bold border-4 border-[hsl(var(--background))] shadow-md overflow-hidden">
+                  <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full gradient-primary flex items-center justify-center text-white text-3xl font-bold border-4 border-[hsl(var(--background))] shadow-md overflow-hidden">
                     {profile.avatar_url ? (
                       <img src={profile.avatar_url} alt="" className="w-full h-full object-cover" />
                     ) : (
@@ -310,39 +308,27 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
                     </label>
                   )}
                 </div>
+                {profile.role !== 'admin' && profile.role !== 'superadmin' && profile.role !== 'faculty' && (
+                  <span className="px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-500 text-[10px] font-bold flex items-center gap-1 uppercase tracking-wider shadow-sm">
+                    <Star className="w-3 h-3 fill-current" /> {getStageTitle(level)}
+                  </span>
+                )}
               </div>
 
               {/* Bio & Details Row */}
-              <div className="flex flex-col text-sm text-[hsl(var(--foreground))] flex-1">
+              <div className="flex flex-col text-xs sm:text-sm text-[hsl(var(--foreground))] flex-1 min-w-0">
                 
                 {/* Username Row (Top Level) */}
-                <div className="flex items-center flex-wrap gap-3 mb-2">
-                  <span className="font-bold text-xl sm:text-2xl tracking-tight">
+                <div className="flex items-center flex-wrap gap-2 mb-2 pr-8 sm:pr-0">
+                  <span className="font-bold text-lg sm:text-xl tracking-tight truncate">
                     {profile.username || profile.roll_no}
                   </span>
-                  
-                  {isOwnProfile && (
-                    <button onClick={() => setEditing(true)} className="p-1 hover:bg-[hsl(var(--muted))] rounded-full transition-colors text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]">
-                      <Settings className="w-5 h-5" />
-                    </button>
-                  )}
-                  {profile.role !== 'admin' && profile.role !== 'superadmin' && profile.role !== 'faculty' && (
-                    <span className="ml-auto sm:ml-0 px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-500 text-[10px] font-bold flex items-center gap-1 uppercase tracking-wider">
-                      <Star className="w-3 h-3 fill-current" /> {getStageTitle(level)}
-                    </span>
-                  )}
                 </div>
                 
-                {/* Full Name & Roll No Row */}
-                <div className="text-[hsl(var(--foreground))] font-semibold text-[15px] mb-2 flex items-center gap-2">
+                {/* Full Name Row */}
+                <div className="text-[hsl(var(--foreground))] font-semibold text-sm sm:text-[15px] mb-2 flex items-center gap-1.5 flex-wrap">
                   {profile.full_name} 
                   {profile.is_verified && <VerifiedBadge type={profile.verification_type} />}
-                  {profile.username && profile.role !== 'admin' && profile.role !== 'superadmin' && profile.role !== 'faculty' && (
-                    <span className="text-[hsl(var(--muted-foreground))] font-normal text-xs sm:text-sm flex items-center gap-1">
-                      · Roll No. {profile.roll_no}
-                      <Copy className="w-3 h-3 cursor-pointer hover:text-[hsl(var(--foreground))]" onClick={() => { navigator.clipboard.writeText(profile.roll_no || ''); toast.success('Copied!'); }} />
-                    </span>
-                  )}
                 </div>
 
                 {/* Bio Details */}
@@ -373,20 +359,20 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
 
                 {/* Social Links inside Bio */}
                 {(profile.instagram_url || profile.linkedin_url || profile.github_url) && (
-                  <div className="flex items-center gap-3 mb-4">
+                  <div className="flex items-center gap-2 sm:gap-3 mb-4">
                     {profile.instagram_url && (
-                      <a href={profile.instagram_url} target="_blank" rel="noreferrer" className="w-8 h-8 rounded-full bg-pink-500/10 flex items-center justify-center text-pink-500 hover:bg-pink-500/20 hover:scale-110 transition-all shadow-sm">
-                        <Instagram className="w-4 h-4" />
+                      <a href={profile.instagram_url} target="_blank" rel="noreferrer" className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-pink-500/10 flex items-center justify-center text-pink-500 hover:bg-pink-500/20 hover:scale-110 transition-all shadow-sm">
+                        <Instagram className="w-3.5 h-3.5 sm:w-4 h-4" />
                       </a>
                     )}
                     {profile.linkedin_url && (
-                      <a href={profile.linkedin_url} target="_blank" rel="noreferrer" className="w-8 h-8 rounded-full bg-blue-500/10 flex items-center justify-center text-blue-500 hover:bg-blue-500/20 hover:scale-110 transition-all shadow-sm">
-                        <Linkedin className="w-4 h-4" />
+                      <a href={profile.linkedin_url} target="_blank" rel="noreferrer" className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-blue-500/10 flex items-center justify-center text-blue-500 hover:bg-blue-500/20 hover:scale-110 transition-all shadow-sm">
+                        <Linkedin className="w-3.5 h-3.5 sm:w-4 h-4" />
                       </a>
                     )}
                     {profile.github_url && (
-                      <a href={profile.github_url} target="_blank" rel="noreferrer" className="w-8 h-8 rounded-full bg-[hsl(var(--foreground))]/10 flex items-center justify-center text-[hsl(var(--foreground))] hover:bg-[hsl(var(--foreground))]/20 hover:scale-110 transition-all shadow-sm">
-                        <Github className="w-4 h-4" />
+                      <a href={profile.github_url} target="_blank" rel="noreferrer" className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[hsl(var(--foreground))]/10 flex items-center justify-center text-[hsl(var(--foreground))] hover:bg-[hsl(var(--foreground))]/20 hover:scale-110 transition-all shadow-sm">
+                        <Github className="w-3.5 h-3.5 sm:w-4 h-4" />
                       </a>
                     )}
                   </div>
@@ -394,7 +380,7 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
 
                 {/* Actions Row */}
                 {isOwnProfile && (
-                  <div className="flex items-center mt-auto pt-2">
+                  <div className="hidden sm:flex items-center mt-auto pt-2">
                     <button onClick={() => setIsIdModalOpen(true)} className="flex-1 py-2 rounded-xl bg-[hsl(var(--muted))] hover:bg-[hsl(var(--muted)/0.8)] text-[hsl(var(--foreground))] text-sm font-semibold transition-colors flex justify-center items-center gap-2 shadow-sm border border-[hsl(var(--border)/0.5)]">
                       <ScanLine className="w-4 h-4" /> Digital ID Card
                     </button>
@@ -565,32 +551,61 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
       <Modal isOpen={editing} onClose={() => setEditing(false)} title="Edit Profile" maxWidth="max-w-md">
         <form onSubmit={handleSave} className="space-y-4">
           {profile.role !== 'admin' && profile.role !== 'superadmin' && profile.role !== 'faculty' ? (
-            <div>
-              <label className="block text-sm font-medium mb-1.5 text-[hsl(var(--muted-foreground))] flex items-center justify-between">
-                Roll No
-                {profile.roll_no_updated && <span className="text-xs text-amber-500 font-semibold bg-amber-500/10 px-2 py-0.5 rounded-full">Locked</span>}
-              </label>
-              <input 
-                name="roll_no" 
-                defaultValue={profile.roll_no} 
-                disabled={profile.roll_no_updated || false}
-                required 
-                title={profile.roll_no_updated ? "You have already changed your Roll No once." : "You can only change this once!"}
-                className={cn(
-                  "w-full px-3 py-2 rounded-xl border border-transparent outline-none transition-all text-sm",
-                  profile.roll_no_updated 
-                    ? "bg-[hsl(var(--muted)/0.5)] text-[hsl(var(--muted-foreground))] cursor-not-allowed" 
-                    : "bg-[hsl(var(--muted))] focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)]"
-                )} 
-              />
-              {!profile.roll_no_updated && (
-                <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1.5 flex items-center gap-1">
-                  <Shield className="w-3 h-3 text-amber-500" /> You can only change your Roll No once.
-                </p>
-              )}
-            </div>
+            <>
+              <div>
+                <label className="block text-sm font-medium mb-1.5 text-[hsl(var(--muted-foreground))] flex items-center justify-between">
+                  Roll No
+                  {profile.roll_no_updated && <span className="text-xs text-amber-500 font-semibold bg-amber-500/10 px-2 py-0.5 rounded-full">Locked</span>}
+                </label>
+                <input 
+                  name="roll_no" 
+                  defaultValue={profile.roll_no} 
+                  disabled={profile.roll_no_updated || false}
+                  required 
+                  title={profile.roll_no_updated ? "You have already changed your Roll No once." : "You can only change this once!"}
+                  className={cn(
+                    "w-full px-3 py-2 rounded-xl border border-transparent outline-none transition-all text-sm",
+                    profile.roll_no_updated 
+                      ? "bg-[hsl(var(--muted)/0.5)] text-[hsl(var(--muted-foreground))] cursor-not-allowed" 
+                      : "bg-[hsl(var(--muted))] focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)]"
+                  )} 
+                />
+                {!profile.roll_no_updated && (
+                  <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1.5 flex items-center gap-1">
+                    <Shield className="w-3 h-3 text-amber-500" /> You can only change your Roll No once.
+                  </p>
+                )}
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1.5 text-[hsl(var(--muted-foreground))] flex items-center justify-between">
+                  Batch
+                  {profile.batch_updated && <span className="text-xs text-amber-500 font-semibold bg-amber-500/10 px-2 py-0.5 rounded-full">Locked</span>}
+                </label>
+                <input 
+                  name="batch" 
+                  defaultValue={profile.batch} 
+                  disabled={profile.batch_updated || false}
+                  required 
+                  title={profile.batch_updated ? "You have already changed your Batch once." : "You can only change this once!"}
+                  className={cn(
+                    "w-full px-3 py-2 rounded-xl border border-transparent outline-none transition-all text-sm",
+                    profile.batch_updated 
+                      ? "bg-[hsl(var(--muted)/0.5)] text-[hsl(var(--muted-foreground))] cursor-not-allowed" 
+                      : "bg-[hsl(var(--muted))] focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)]"
+                  )} 
+                />
+                {!profile.batch_updated && (
+                  <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1.5 flex items-center gap-1">
+                    <Shield className="w-3 h-3 text-amber-500" /> You can only change your Batch once.
+                  </p>
+                )}
+              </div>
+            </>
           ) : (
-            <input type="hidden" name="roll_no" value={profile.roll_no || ''} />
+            <>
+              <input type="hidden" name="roll_no" value={profile.roll_no || ''} />
+              <input type="hidden" name="batch" value={profile.batch || ''} />
+            </>
           )}
           <div>
             <label className="block text-sm font-medium mb-1.5 text-[hsl(var(--muted-foreground))]">Full Name</label>

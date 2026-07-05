@@ -35,11 +35,11 @@ export function LandingNav() {
   }
 
   const handleSignIn = () => {
-    router.push('/login')
+    router.push('/portal')
   }
 
   const handleGetStarted = () => {
-    router.push('/login?tab=signup')
+    router.push('/portal')
   }
 
   const closeMobile = () => setMobileOpen(false)

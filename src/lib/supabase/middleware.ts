@@ -33,19 +33,18 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser()
 
-  // Protected routes - redirect to login if not authenticated
-  const protectedPaths = ['/feed', '/profile', '/clubs', '/events', '/leaderboard', '/admin', '/app']
+  // Protected routes - redirect to portal if not authenticated
+  const protectedPaths = ['/feed', '/profile', '/clubs', '/events', '/leaderboard', '/admin']
   const isProtected = protectedPaths.some(path => request.nextUrl.pathname.startsWith(path))
 
   if (!user && isProtected) {
     const url = request.nextUrl.clone()
-    url.pathname = '/login'
+    url.pathname = '/portal'
     return NextResponse.redirect(url)
   }
 
-  // Redirect authenticated users away from auth pages
-  const authPaths = ['/login', '/signup']
-  const isAuthPage = authPaths.some(path => request.nextUrl.pathname === path)
+  // Redirect authenticated users away from the portal (login) into the app.
+  const isAuthPage = request.nextUrl.pathname.startsWith('/portal')
 
   if (user && isAuthPage) {
     const url = request.nextUrl.clone()

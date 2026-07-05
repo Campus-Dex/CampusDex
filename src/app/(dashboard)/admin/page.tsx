@@ -7,7 +7,7 @@ import { fetchClubs } from '@/actions/clubs'
 import { fetchEvents } from '@/actions/events'
 import { deleteClubAdmin, deleteEventAdmin, updateUserDesignation } from '@/actions/admin'
 import { getInitials, cn } from '@/lib/utils'
-import { Shield, Users, CalendarDays, Newspaper, Zap, Search, ChevronDown, Trash2, Loader2, Image as ImageIcon, BadgeCheck } from 'lucide-react'
+import { Shield, Users, CalendarDays, Newspaper, Zap, Search, ChevronDown, Trash2, Loader2, Image as ImageIcon, BadgeCheck, Globe, Building2, Activity } from 'lucide-react'
 import { toast } from 'sonner'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
@@ -24,14 +24,26 @@ import { StatCard } from '@/components/ui/stat-card'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ListSkeleton, CardGridSkeleton } from '@/components/ui/skeleton'
 import { isAdmin, isSuperAdmin, canManageAdmins } from '@/lib/roles'
+import { SuperAdminPanels } from '@/components/admin/superadmin-panels'
+import { AdminInstitutionPanel } from '@/components/admin/institution-panel'
 
 const adminTabs = [
   { value: 'overview', label: 'Overview', icon: Shield },
+  { value: 'institution', label: 'Institution', icon: Building2 },
   { value: 'users', label: 'Users', icon: Users },
   { value: 'clubs', label: 'Clubs', icon: Users },
   { value: 'events', label: 'Events', icon: CalendarDays },
   { value: 'banners', label: 'Banners', icon: ImageIcon },
 ]
+
+// Extra tabs shown ONLY to superadmins — platform-level (multi-tenant) controls.
+// Regular admins never see these; the underlying RPCs are DB-guarded too.
+const superAdminTabs = [
+  { value: 'organizations', label: 'Organizations', icon: Globe },
+  { value: 'institutions', label: 'Institutions', icon: Building2 },
+  { value: 'platform', label: 'Platform', icon: Activity },
+]
+const SUPER_TABS = superAdminTabs.map(t => t.value)
 
 export default function AdminPage() {
   const [activeTab, setActiveTab] = useState('overview')
@@ -44,7 +56,15 @@ export default function AdminPage() {
   const [assigningClubLeaderToUserId, setAssigningClubLeaderToUserId] = useState<string | null>(null)
   const [callerRole, setCallerRole] = useState<string | null>(null)
 
+  // Superadmin-only tabs (each manages its own data/loading).
+  const isSuper = isSuperAdmin(callerRole)
+  const tabs = isSuper ? [...adminTabs, ...superAdminTabs] : adminTabs
+  const isSuperTab = SUPER_TABS.includes(activeTab)
+  // Tabs whose components self-fetch (skip the page-level loading/skeleton).
+  const isPanelTab = isSuperTab || activeTab === 'institution'
+
   useEffect(() => {
+    if (SUPER_TABS.includes(activeTab) || activeTab === 'institution') { setLoading(false); return }
     async function load() {
       setLoading(true)
       if (activeTab === 'overview') {
@@ -141,11 +161,14 @@ export default function AdminPage() {
   }
 
   return (
-    <DashboardContainer title="Admin Dashboard" subtitle="Manage your campus platform">
+    <DashboardContainer
+      title={isSuper ? 'Super Admin Dashboard' : 'Admin Dashboard'}
+      subtitle={isSuper ? 'Manage the platform, organizations and institutions' : 'Manage your campus platform'}
+    >
 
       {/* Tabs */}
       <div className="flex gap-2 overflow-x-auto animate-fade-in">
-        {adminTabs.map(tab => (
+        {tabs.map(tab => (
           <button
             key={tab.value}
             onClick={() => setActiveTab(tab.value)}
@@ -162,7 +185,13 @@ export default function AdminPage() {
         ))}
       </div>
 
-      {loading ? (
+      {/* Institution overview (all admins) — dept/year/batch user breakdown */}
+      {activeTab === 'institution' && <AdminInstitutionPanel />}
+
+      {/* Superadmin-only platform panels (organizations / institutions / analytics) */}
+      {isSuper && isSuperTab && <SuperAdminPanels tab={activeTab} />}
+
+      {isPanelTab ? null : loading ? (
         activeTab === 'overview' ? <CardGridSkeleton /> : <ListSkeleton />
       ) : (
         <>
@@ -272,7 +301,6 @@ export default function AdminPage() {
                         <option value="faculty">Faculty</option>
                         {!isAdmin(user.role) && <option value="club_leader">Club Leader</option>}
                         {canManageAdmins(callerRole) && <option value="admin">Admin</option>}
-                        {canManageAdmins(callerRole) && <option value="superadmin">Super Admin</option>}
                       </select>
                     </div>
                   </div>

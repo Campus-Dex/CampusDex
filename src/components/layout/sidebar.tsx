@@ -190,7 +190,7 @@ export function Sidebar({ user, mobileOpen, setMobileOpen, collapsed, setCollaps
         {/* Admin */}
         {isAdmin(userRole) && (
           <>
-            <NavSection title="Admin" collapsed={collapsed} />
+            <NavSection title={isSuperAdmin(userRole) ? 'Super Admin' : 'Admin'} collapsed={collapsed} />
             {adminItems.map((item) => (
               <NavLink key={item.href} {...item} isActive={isActive(item.href)} collapsed={collapsed}
                 onClick={() => setMobileOpen?.(false)} />

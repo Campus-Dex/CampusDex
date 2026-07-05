@@ -141,7 +141,7 @@ export function NotificationBell() {
       {isOpen && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setIsOpen(false)} />
-          <div className="absolute right-0 top-full mt-2 w-80 glass-strong rounded-2xl shadow-xl border border-[hsl(var(--border))] z-50 overflow-hidden animate-scale-in">
+          <div className="absolute right-0 top-full mt-2 w-80 bg-[hsl(var(--card))] rounded-2xl shadow-xl border border-[hsl(var(--border))] z-50 overflow-hidden animate-scale-in">
             <div className="p-4 border-b border-[hsl(var(--border)/0.5)] flex items-center justify-between">
               <h3 className="font-semibold flex items-center gap-2">
                 Notifications

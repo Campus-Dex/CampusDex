@@ -5,7 +5,7 @@ import { ProfileView } from '@/components/profile/profile-view'
 export default async function ProfilePage() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
-  if (!user) redirect('/login')
+  if (!user) redirect('/portal')
 
   const { data: profile } = await supabase
     .from('profiles')
@@ -13,7 +13,7 @@ export default async function ProfilePage() {
     .eq('id', user.id)
     .single()
 
-  if (!profile) redirect('/login')
+  if (!profile) redirect('/portal')
 
   return <ProfileView profile={profile} isOwnProfile={true} />
 }

@@ -198,8 +198,8 @@ export function LandingView() {
           <button onClick={toggle} className={`w-9 h-9 rounded-xl flex items-center justify-center transition-colors ${dark ? 'bg-white/5 hover:bg-white/10 text-white/60' : 'bg-gray-100 hover:bg-gray-200 text-gray-500'}`}>
             {dark ? <Sun size={16} /> : <Moon size={16} />}
           </button>
-          <button onClick={() => router.push('/login')} className={`hidden sm:block text-sm font-semibold transition-colors ${dark ? 'text-white/40 hover:text-white' : 'text-gray-500 hover:text-gray-900'}`}>Sign In</button>
-          <button onClick={() => router.push('/login?tab=signup')} className="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold px-5 py-2 rounded-full transition-all duration-300 shadow-md shadow-blue-500/25 hover:shadow-blue-500/40 group">
+          <button onClick={() => router.push('/portal')} className={`hidden sm:block text-sm font-semibold transition-colors ${dark ? 'text-white/40 hover:text-white' : 'text-gray-500 hover:text-gray-900'}`}>Sign In</button>
+          <button onClick={() => router.push('/portal')} className="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold px-5 py-2 rounded-full transition-all duration-300 shadow-md shadow-blue-500/25 hover:shadow-blue-500/40 group">
             Get Started <ArrowRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
           </button>
         </motion.div>
@@ -246,7 +246,7 @@ export function LandingView() {
 
           {/* CTA row */}
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.85, delay: 0.42 }} className="flex flex-col sm:flex-row items-center gap-4">
-            <button onClick={() => router.push('/login?tab=signup')}
+            <button onClick={() => router.push('/portal')}
               className="group flex items-center gap-3 bg-blue-600 hover:bg-blue-500 text-white font-black text-base px-10 py-5 rounded-2xl transition-all duration-300 shadow-[0_0_50px_rgba(59,130,246,0.32)] hover:shadow-[0_0_70px_rgba(59,130,246,0.5)]">
               Enter Portal <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
             </button>
@@ -345,7 +345,7 @@ export function LandingView() {
                 </p>
               </Reveal>
               <Reveal delay={0.18}>
-                <button onClick={() => router.push('/login?tab=signup')}
+                <button onClick={() => router.push('/portal')}
                   className="flex items-center gap-3 bg-blue-600 hover:bg-blue-500 text-white font-bold px-8 py-4 rounded-xl transition-all shadow-lg shadow-blue-500/20 group">
                   Start for Free <ArrowRight size={17} className="group-hover:translate-x-1 transition-transform" />
                 </button>
@@ -456,7 +456,7 @@ export function LandingView() {
             <motion.button
               whileHover={{ scale: 1.04 }} 
               whileTap={{ scale: 0.97 }}
-              onClick={() => router.push('/login?tab=signup')}
+              onClick={() => router.push('/portal')}
               className="flex items-center gap-4 bg-blue-600 hover:bg-blue-500 text-white font-black text-lg px-14 py-6 rounded-full transition-all duration-400 shadow-2xl shadow-blue-500/25 hover:shadow-blue-500/40"
             >
               Create Your Account <ArrowRight size={22} />

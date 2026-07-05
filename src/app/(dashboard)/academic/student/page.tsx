@@ -8,7 +8,7 @@ export default async function StudentAcademicPage() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 
-  if (!user) redirect('/login')
+  if (!user) redirect('/portal')
 
   const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
   if (!['student', 'alumni', 'club_leader', 'user'].includes(profile?.role || 'user')) {

@@ -19,8 +19,8 @@ export function MobileNav() {
   const pathname = usePathname()
 
   return (
-    <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-[hsl(var(--background))] dark:bg-[#0A0D14] border-t border-[hsl(var(--border)/0.5)] pb-[env(safe-area-inset-bottom)]">
-      <div className="flex items-center justify-around h-[68px]">
+    <nav className="lg:hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 max-w-[360px] w-[calc(100%-2rem)] bg-[hsl(var(--card))] border border-[hsl(var(--border)/0.5)] rounded-full shadow-[0_12px_30px_rgba(0,0,0,0.15)] px-1.5 py-1.5 backdrop-blur-md">
+      <div className="flex items-center justify-between w-full">
         {primaryNavItems.map((item) => {
           const isActive = pathname === item.href || pathname.startsWith(item.href + '/')
           return (
@@ -28,20 +28,17 @@ export function MobileNav() {
               key={item.href}
               href={item.href}
               prefetch={true}
-              className={cn(
-                'flex flex-col items-center justify-center h-full w-full gap-1.5 transition-all duration-200 relative',
-                isActive
-                  ? 'text-blue-500'
-                  : 'text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]'
-              )}
+              className="flex items-center justify-center relative flex-1"
             >
-              {isActive && (
-                <div className="absolute top-[-1px] left-1/2 -translate-x-1/2 w-10 h-[3px] bg-blue-500 rounded-b-full shadow-[0_0_8px_rgba(59,130,246,0.5)]" />
+              {isActive ? (
+                <div className="flex items-center justify-center bg-blue-500 text-white rounded-full py-2 px-6 shadow-[0_4px_12px_rgba(59,130,246,0.3)] transition-all duration-300 animate-scale-in">
+                  <item.icon className="w-6 h-6 stroke-[2.5]" />
+                </div>
+              ) : (
+                <div className="flex items-center justify-center p-2.5 text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] transition-all duration-200">
+                  <item.icon className="w-6 h-6 stroke-[1.8]" />
+                </div>
               )}
-              
-              <item.icon className={cn('w-[22px] h-[22px] stroke-[1.5]', isActive && 'stroke-[2] drop-shadow-[0_0_8px_rgba(59,130,246,0.4)]')} />
-              
-              <span className="text-[11px] font-medium tracking-wide">{item.label}</span>
             </Link>
           )
         })}

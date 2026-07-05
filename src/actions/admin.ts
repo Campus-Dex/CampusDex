@@ -214,3 +214,74 @@ export async function updateUserDesignation(userId: string, designation: string)
   if (error) return { error: error.message }
   return { success: true }
 }
+
+export interface Breakdown { label: string; count: number }
+export interface InstitutionAnalytics {
+  institution: string
+  totalUsers: number
+  totalStudents: number
+  totalFaculty: number
+  byDepartment: Breakdown[]
+  byYear: Breakdown[]
+  byBatch: Breakdown[]
+}
+
+/**
+ * Institution overview for the admin: how the campus's users break down by
+ * department and by year / batch. Computed from the legacy `profiles` graph
+ * (department, year, batch_id) which is where this data actually lives.
+ */
+export async function getInstitutionAnalytics(): Promise<{ data?: InstitutionAnalytics; error?: string }> {
+  const supabase = await createClient() as any
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { error: 'Unauthorized' }
+
+  const { data: caller } = await supabase.from('profiles').select('role, college, roll_no').eq('id', user.id).single()
+  // Admins and superadmins only (with the break-glass fallback).
+  if (!isAdminRole(caller?.role) && caller?.roll_no !== SUPERADMIN_FALLBACK_ROLLNO) {
+    return { error: 'Unauthorized' }
+  }
+
+  const [{ data: profiles }, { data: batches }] = await Promise.all([
+    supabase.from('profiles').select('role, department, year, batch_id, batch'),
+    supabase.from('student_batches').select('id, name'),
+  ])
+
+  const batchName = new Map<string, string>((batches || []).map((b: any) => [b.id, b.name]))
+
+  const byDept: Record<string, number> = {}
+  const byYear: Record<string, number> = {}
+  const byBatch: Record<string, number> = {}
+  let totalUsers = 0, totalStudents = 0, totalFaculty = 0
+
+  for (const p of (profiles || []) as any[]) {
+    totalUsers++
+    const isStudent = !isAdminRole(p.role) && p.role !== 'faculty'
+    if (p.role === 'faculty') totalFaculty++
+    else if (isStudent) totalStudents++
+
+    if (isStudent) {
+      const dept = p.department || 'Unassigned'
+      byDept[dept] = (byDept[dept] || 0) + 1
+      const yr = p.year ? `Year ${p.year}` : 'Unassigned'
+      byYear[yr] = (byYear[yr] || 0) + 1
+      const batch = p.batch || (p.batch_id ? (batchName.get(p.batch_id) || 'Unknown batch') : 'No batch')
+      byBatch[batch] = (byBatch[batch] || 0) + 1
+    }
+  }
+
+  const toArr = (o: Record<string, number>): Breakdown[] =>
+    Object.entries(o).map(([label, count]) => ({ label, count })).sort((a, b) => b.count - a.count)
+
+  return {
+    data: {
+      institution: caller?.college || 'Your Campus',
+      totalUsers,
+      totalStudents,
+      totalFaculty,
+      byDepartment: toArr(byDept),
+      byYear: toArr(byYear).sort((a, b) => a.label.localeCompare(b.label)),
+      byBatch: toArr(byBatch),
+    },
+  }
+}

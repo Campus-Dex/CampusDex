@@ -6,7 +6,7 @@ export default async function CommunitiesLayout({ children }: { children: React.
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 
-  if (!user) redirect('/login')
+  if (!user) redirect('/portal')
 
   // Fetch user's communities
   const { data: myMemberships } = await supabase

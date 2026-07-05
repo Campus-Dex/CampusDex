@@ -12,7 +12,7 @@ export default async function CommunityDetailLayout(props: {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 
-  if (!user) redirect('/login')
+  if (!user) redirect('/portal')
 
   // Fetch community details and channels
   const [{ data: community }, { data: channels }] = await Promise.all([

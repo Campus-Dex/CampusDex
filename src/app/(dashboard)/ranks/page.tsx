@@ -23,7 +23,7 @@ export default async function RanksPage() {
   const supabase = await createClient()
 
   const { data: { user } } = await supabase.auth.getUser()
-  if (!user) redirect('/login')
+  if (!user) redirect('/portal')
 
   const { data: profile } = await supabase
     .from('profiles')
@@ -31,7 +31,7 @@ export default async function RanksPage() {
     .eq('id', user.id)
     .single()
 
-  if (!profile) redirect('/login')
+  if (!profile) redirect('/portal')
 
   const currentXP = profile.xp_points || 0
   const currentLevel = profile.level || getLevelFromXP(currentXP)
