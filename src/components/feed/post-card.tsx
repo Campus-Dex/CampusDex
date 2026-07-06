@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, type CSSProperties } from 'react'
+import { useState, useEffect, type CSSProperties } from 'react'
 import { likePost, unlikePost, deletePost } from '@/actions/posts'
 import { CommentSection } from './comment-section'
 import { formatRelativeTime, getInitials, cn } from '@/lib/utils'
@@ -11,6 +11,7 @@ import { toast } from 'sonner'
 import Link from 'next/link'
 import type { PostWithAuthor } from '@/types/database'
 import { VerifiedBadge } from '@/components/ui/verified-badge'
+import { createClient } from '@/lib/supabase/client'
 
 interface PostWithStatus extends PostWithAuthor {
   user_has_saved?: boolean
@@ -25,11 +26,147 @@ interface PostCardProps {
   userRole?: string
 }
 
+interface PollWidgetProps {
+  postId: string
+  options: string[]
+  votes: Array<{ id?: string; user_id: string; option_index: number }>
+  currentUser: any
+}
+
+function PollWidget({ postId, options, votes, currentUser }: PollWidgetProps) {
+  const [localVotes, setLocalVotes] = useState(votes)
+  const [voteLoading, setVoteLoading] = useState(false)
+
+  const totalVotes = localVotes.length
+  
+  // Find current user's vote
+  const userVote = currentUser ? localVotes.find((v: any) => v.user_id === currentUser.id) : null
+  const userVotedIndex = userVote ? userVote.option_index : null
+
+  // Realtime subscription for votes
+  useEffect(() => {
+    const supabase = createClient()
+    const channel = supabase.channel(`poll_votes:${postId}`)
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'poll_votes',
+        filter: `post_id=eq.${postId}`
+      }, (payload) => {
+        if (payload.eventType === 'INSERT') {
+          const newVote = payload.new as any
+          setLocalVotes(prev => {
+            if (prev.some(v => v.user_id === newVote.user_id)) return prev
+            return [...prev, newVote]
+          })
+        } else if (payload.eventType === 'DELETE') {
+          const oldVote = payload.old as any
+          setLocalVotes(prev => prev.filter(v => v.id !== oldVote.id && v.user_id !== oldVote.user_id))
+        } else if (payload.eventType === 'UPDATE') {
+          const newVote = payload.new as any
+          setLocalVotes(prev => prev.map(v => v.user_id === newVote.user_id ? newVote : v))
+        }
+      })
+      .subscribe()
+
+    return () => {
+      supabase.removeChannel(channel)
+    }
+  }, [postId])
+
+  async function handleVote(idx: number) {
+    if (!currentUser) {
+      toast.error('Please log in to vote')
+      return
+    }
+    if (voteLoading) return
+    setVoteLoading(true)
+
+    const { voteInPoll } = await import('@/actions/posts')
+    const result = await voteInPoll(postId, idx)
+    
+    if (result.error) {
+      toast.error(result.error)
+    } else {
+      if (result.action === 'retracted') {
+        setLocalVotes(prev => prev.filter(v => v.user_id !== currentUser.id))
+      } else if (result.action === 'updated') {
+        setLocalVotes(prev => prev.map(v => v.user_id === currentUser.id ? { ...v, option_index: idx } : v))
+      } else if (result.action === 'voted') {
+        setLocalVotes(prev => [...prev, { user_id: currentUser.id, option_index: idx }])
+      }
+    }
+    setVoteLoading(false)
+  }
+
+  return (
+    <div className="mb-4 p-4 rounded-xl border border-[hsl(var(--border)/0.5)] bg-[hsl(var(--muted)/0.25)] space-y-3">
+      <div className="space-y-2">
+        {options.map((opt, idx) => {
+          const optVotes = localVotes.filter(v => v.option_index === idx).length
+          const percentage = totalVotes > 0 ? Math.round((optVotes / totalVotes) * 100) : 0
+          const isSelected = userVotedIndex === idx
+
+          return (
+            <button
+              key={idx}
+              onClick={() => handleVote(idx)}
+              disabled={voteLoading}
+              className="relative w-full flex items-center justify-between p-3 rounded-lg border border-[hsl(var(--border)/0.5)] bg-[hsl(var(--card))] overflow-hidden transition-all hover:bg-[hsl(var(--muted)/0.5)] text-left"
+            >
+              <div 
+                className={cn(
+                  "absolute inset-y-0 left-0 transition-all duration-500 ease-out",
+                  isSelected ? "bg-[hsl(var(--primary)/0.15)]" : "bg-[hsl(var(--muted)/0.4)]"
+                )}
+                style={{ width: `${percentage}%` }}
+              />
+
+              <div className="relative z-10 flex items-center gap-2">
+                <span className={cn(
+                  "text-sm font-semibold",
+                  isSelected ? "text-[hsl(var(--primary))]" : "text-[hsl(var(--foreground))]"
+                )}>
+                  {opt}
+                </span>
+                {isSelected && (
+                  <span className="text-[10px] bg-[hsl(var(--primary))] text-primary-foreground px-1.5 py-0.5 rounded font-bold uppercase tracking-wider scale-90">
+                    Voted
+                  </span>
+                )}
+              </div>
+
+              <span className="relative z-10 text-xs font-bold text-[hsl(var(--muted-foreground))]">
+                {percentage}% ({optVotes})
+              </span>
+            </button>
+          )
+        })}
+      </div>
+
+      <div className="text-xs text-[hsl(var(--muted-foreground))] font-medium flex items-center justify-between">
+        <span>{totalVotes} vote{totalVotes !== 1 ? 's' : ''}</span>
+        {userVotedIndex !== null && (
+          <span className="text-[hsl(var(--primary))] font-semibold">Tap your choice again to retract vote</span>
+        )}
+      </div>
+    </div>
+  )
+}
+
 export function PostCard({ post, onLikeToggle, onDelete, style, userRole }: PostCardProps) {
   const [showComments, setShowComments] = useState(false)
   const [likeLoading, setLikeLoading] = useState(false)
   const [animateLike, setAnimateLike] = useState(false)
   const [deleteLoading, setDeleteLoading] = useState(false)
+  const [currentUser, setCurrentUser] = useState<any>(null)
+
+  useEffect(() => {
+    const supabase = createClient()
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      if (user) setCurrentUser(user)
+    })
+  }, [])
 
   async function handleLike() {
     if (likeLoading) return
@@ -150,6 +287,16 @@ export function PostCard({ post, onLikeToggle, onDelete, style, userRole }: Post
 
       {/* Content */}
       <p className="text-sm leading-relaxed whitespace-pre-wrap mb-4">{renderContent(post.content)}</p>
+
+      {/* Poll */}
+      {post.poll_options && Array.isArray(post.poll_options) && post.poll_options.length > 0 && (
+        <PollWidget 
+          postId={post.id} 
+          options={post.poll_options} 
+          votes={(post as any).poll_votes || []} 
+          currentUser={currentUser}
+        />
+      )}
 
       {/* Media */}
       {post.media_urls && post.media_urls.length > 0 && (

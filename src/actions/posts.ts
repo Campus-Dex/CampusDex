@@ -21,9 +21,11 @@ export async function createPost(formData: FormData) {
   const category = (formData.get('category') as string) || 'general'
   const mediaUrlsStr = formData.get('mediaUrls') as string
   const media_urls = mediaUrlsStr ? JSON.parse(mediaUrlsStr) : []
+  const pollOptionsStr = formData.get('pollOptions') as string
+  const poll_options = pollOptionsStr ? JSON.parse(pollOptionsStr) : null
 
   const { data, error } = await (supabase.from('posts') as any)
-    .insert({ author_id: user.id, content, category, media_urls })
+    .insert({ author_id: user.id, content, category, media_urls, poll_options })
     .select('*, profiles(*)')
     .single()
 
@@ -83,7 +85,7 @@ export async function fetchPosts(cursor?: string, category?: string) {
 
   let query = supabase
     .from('posts')
-    .select('*, profiles(*), clubs(name, logo_url)')
+    .select('*, profiles(*), clubs(name, logo_url), poll_votes(*)')
     .order('created_at', { ascending: false })
     .limit(POSTS_PER_PAGE)
 
@@ -138,7 +140,7 @@ export async function fetchPostById(id: string) {
 
   const { data: post, error } = await supabase
     .from('posts')
-    .select('*, profiles(*), clubs(name, logo_url)')
+    .select('*, profiles(*), clubs(name, logo_url), poll_votes(*)')
     .eq('id', id)
     .single()
 
@@ -270,4 +272,45 @@ export async function deleteComment(commentId: string) {
   const { error } = await supabase.from('post_comments').delete().eq('id', commentId)
   if (error) return { error: error.message }
   return { success: true }
+}
+
+export async function voteInPoll(postId: string, optionIndex: number) {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { error: 'Not authenticated' }
+
+  // Check if user has already voted
+  const { data: existingVote } = await supabase
+    .from('poll_votes')
+    .select('id, option_index')
+    .eq('post_id', postId)
+    .eq('user_id', user.id)
+    .maybeSingle()
+
+  if (existingVote) {
+    if (existingVote.option_index === optionIndex) {
+      // If user clicked the same option, retract the vote
+      const { error } = await supabase
+        .from('poll_votes')
+        .delete()
+        .eq('id', existingVote.id)
+      if (error) return { error: error.message }
+      return { success: true, action: 'retracted' }
+    } else {
+      // If user clicked a different option, update the vote
+      const { error } = await supabase
+        .from('poll_votes')
+        .update({ option_index: optionIndex })
+        .eq('id', existingVote.id)
+      if (error) return { error: error.message }
+      return { success: true, action: 'updated' }
+    }
+  } else {
+    // If no existing vote, insert a new one
+    const { error } = await supabase
+      .from('poll_votes')
+      .insert({ post_id: postId, user_id: user.id, option_index: optionIndex })
+    if (error) return { error: error.message }
+    return { success: true, action: 'voted' }
+  }
 }
