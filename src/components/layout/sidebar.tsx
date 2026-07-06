@@ -35,6 +35,7 @@ import { useState } from 'react'
 import { isAdmin, isSuperAdmin, getRoleLabel } from '@/lib/roles'
 import { CustomUsersIcon } from '@/components/icons/custom-users-icon'
 import { CustomClubIcon } from '@/components/icons/custom-club-icon'
+import { motion } from 'framer-motion'
 
 // Navigation sequence as requested
 const mainNavItems = [
@@ -59,39 +60,71 @@ function NavLink({ href, label, icon: Icon, isActive, collapsed, onClick, gradie
       prefetch={true}
       onClick={onClick}
       className={cn(
-        'flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-300 group',
+        'flex items-center px-3 py-3 rounded-xl transition-all duration-300 group',
         isActive
           ? 'bg-blue-500/10 text-blue-600 dark:bg-blue-500/20 dark:text-blue-400 font-semibold shadow-sm'
           : 'text-[hsl(var(--muted-foreground))] hover:text-blue-600 hover:bg-blue-500/5 dark:hover:text-blue-400 dark:hover:bg-blue-500/10',
-        collapsed && 'justify-center px-2'
+        collapsed ? 'justify-center px-2' : 'gap-3 px-3'
       )}
     >
       <div className={cn(
-        "flex items-center justify-center transition-transform duration-300",
+        "flex items-center justify-center transition-transform duration-300 shrink-0",
         !isActive && "group-hover:scale-110",
         gradient && !isActive && "text-purple-500"
       )}>
         {gradient ? (
-          <div className="w-5 h-5 rounded-md bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
-            <Icon className="w-3 h-3 text-white flex-shrink-0" />
+          <div className="w-6 h-6 rounded-md bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
+            <Icon className="w-4 h-4 text-white flex-shrink-0" />
           </div>
         ) : (
-          <Icon className="w-5 h-5 flex-shrink-0" />
+          <Icon className="w-6 h-6 flex-shrink-0" />
         )}
       </div>
-      {!collapsed && (
-        <span className="text-sm tracking-wide">{label}</span>
-      )}
+      
+      <motion.span
+        animate={{
+          opacity: collapsed ? 0 : 1,
+          width: collapsed ? 0 : 'auto',
+        }}
+        transition={{ duration: 0.3, ease: 'easeInOut' }}
+        className={cn(
+          "text-sm tracking-wide whitespace-nowrap overflow-hidden origin-left block",
+          collapsed ? "w-0 opacity-0" : "w-auto opacity-100"
+        )}
+      >
+        {label}
+      </motion.span>
     </Link>
   )
 }
 
 function NavSection({ title, collapsed }: { title: string, collapsed: boolean }) {
-  if (collapsed) return <div className="my-2 mx-3 border-t border-[hsl(var(--border)/0.3)]" />
   return (
-    <p className="px-3 pt-4 pb-1 text-[10px] font-semibold uppercase tracking-widest text-[hsl(var(--muted-foreground)/0.6)]">
-      {title}
-    </p>
+    <div className="relative overflow-hidden">
+      <motion.div
+        animate={{
+          opacity: collapsed ? 0 : 1,
+          height: collapsed ? 0 : 'auto',
+          marginTop: collapsed ? 0 : 16,
+        }}
+        transition={{ duration: 0.3, ease: 'easeInOut' }}
+        className="overflow-hidden"
+      >
+        <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-widest text-[hsl(var(--muted-foreground)/0.6)] whitespace-nowrap">
+          {title}
+        </p>
+      </motion.div>
+      <motion.div
+        animate={{
+          opacity: collapsed ? 1 : 0,
+          height: collapsed ? 'auto' : 0,
+        }}
+        transition={{ duration: 0.3, ease: 'easeInOut' }}
+        className="overflow-hidden"
+      >
+        <div className="my-2 mx-3 border-t border-[hsl(var(--border)/0.3)]" />
+      </motion.div>
+    </div>
   )
 }
 
@@ -118,6 +151,7 @@ export function Sidebar({ user, mobileOpen, setMobileOpen, collapsed, setCollaps
   }
 
   const userRole = user?.role
+  const isCollapsed = collapsed && !mobileOpen
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + '/')
 
@@ -131,68 +165,107 @@ export function Sidebar({ user, mobileOpen, setMobileOpen, collapsed, setCollaps
         />
       )}
 
-      <aside
+      <motion.aside
+        onMouseEnter={() => setCollapsed(false)}
+        onMouseLeave={() => setCollapsed(true)}
+        animate={{
+          width: isCollapsed ? 72 : 252,
+        }}
+        transition={{ type: 'spring', stiffness: 280, damping: 32 }}
         className={cn(
-          'flex flex-col fixed left-0 top-0 h-screen z-50 transition-all duration-300 glass-strong',
-          collapsed ? 'w-[var(--sidebar-collapsed-width)]' : 'w-[var(--sidebar-width)]',
+          'flex flex-col fixed left-0 top-0 h-screen z-50 glass-strong rounded-r-[2rem] overflow-hidden transition-transform duration-300 ease-in-out',
+          isCollapsed ? 'w-[72px]' : 'w-[252px]',
           !mobileOpen ? '-translate-x-full lg:translate-x-0' : 'translate-x-0'
         )}
       >
       {/* Mini Profile */}
-      <div className="flex items-center gap-3 p-6 pb-4 border-b border-[hsl(var(--border)/0.3)] mb-2 min-h-[80px]">
-        <button
-          onClick={() => setCollapsed(!collapsed)}
-          className="p-2 -ml-2 rounded-xl hover:bg-[hsl(var(--muted))] transition-colors text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] shrink-0 hidden lg:block"
-        >
-          <Menu className="w-5 h-5" />
-        </button>
-        {!collapsed && user && (
-          <Link href="/profile" className="animate-fade-in flex items-center gap-3 overflow-hidden flex-1 hover:bg-[hsl(var(--muted))] p-2 -ml-2 rounded-xl transition-colors">
-            <div className="flex-shrink-0 w-10 h-10 rounded-full bg-[hsl(var(--muted))] flex items-center justify-center text-[hsl(var(--muted-foreground))] text-sm font-bold border border-[hsl(var(--border))] shadow-sm overflow-hidden">
+      <div className={cn(
+        "flex items-center border-b border-[hsl(var(--border)/0.3)] mb-2 min-h-[80px] transition-all duration-300",
+        isCollapsed ? "justify-center px-3 py-4" : "p-4 pr-3 pb-4"
+      )}>
+        {user && (
+          <Link 
+            href="/profile" 
+            onClick={() => setMobileOpen?.(false)}
+            className={cn(
+              "flex items-center hover:bg-[hsl(var(--muted))] p-2 rounded-2xl transition-all duration-300 w-full overflow-hidden",
+              isCollapsed ? "justify-center" : "gap-4"
+            )}
+          >
+            {/* Avatar Container */}
+            <motion.div
+              animate={{
+                width: isCollapsed ? 40 : 56,
+                height: isCollapsed ? 40 : 56,
+              }}
+              transition={{ duration: 0.3, ease: 'easeInOut' }}
+              className={cn(
+                "flex-shrink-0 rounded-full bg-[hsl(var(--muted))] flex items-center justify-center text-[hsl(var(--muted-foreground))] font-bold border-2 border-blue-500/80 dark:border-blue-400/80 shadow-md overflow-hidden relative",
+                isCollapsed ? "w-10 h-10" : "w-14 h-14"
+              )}
+            >
               {user.avatar_url ? (
                 <img src={user.avatar_url} alt="" className="w-full h-full object-cover" />
               ) : (
-                getInitials(user.full_name)
+                <motion.span 
+                  animate={{ scale: isCollapsed ? 0.75 : 1 }}
+                  transition={{ duration: 0.3, ease: 'easeInOut' }}
+                  className="text-lg font-bold"
+                >
+                  {getInitials(user.full_name)}
+                </motion.span>
               )}
-            </div>
-            <div className="flex flex-col overflow-hidden min-w-0">
-              <span className="text-sm font-bold truncate text-[hsl(var(--foreground))] flex items-center gap-1.5">
-                {user.full_name}
-                {user.is_verified && <VerifiedBadge type={user.verification_type} />}
+            </motion.div>
+
+            {/* Profile Text Details */}
+            <motion.div
+              animate={{
+                opacity: isCollapsed ? 0 : 1,
+                width: isCollapsed ? 0 : 'auto',
+              }}
+              transition={{ duration: 0.3, ease: 'easeInOut' }}
+              className={cn(
+                "flex flex-col overflow-hidden min-w-0 origin-left",
+                isCollapsed ? "w-0 opacity-0" : "w-auto opacity-100"
+              )}
+            >
+              <span className="text-sm font-bold text-[hsl(var(--foreground))] flex items-center gap-1.5 whitespace-nowrap min-w-0">
+                <span className="truncate">{user.full_name}</span>
+                {user.is_verified && <VerifiedBadge type={user.verification_type} className="flex-shrink-0" />}
               </span>
               {isAdmin(user.role) ? (
                 <span className={cn(
-                  'text-[11px] font-semibold truncate uppercase tracking-widest mt-0.5 flex items-center gap-1',
+                  'text-[11px] font-semibold truncate uppercase tracking-widest mt-0.5 flex items-center gap-1 whitespace-nowrap',
                   isSuperAdmin(user.role) ? 'text-amber-400' : 'text-primary',
                 )}>
                   {isSuperAdmin(user.role) && <Crown className="w-3 h-3 shrink-0" />}
                   {getRoleLabel(user.role)}
                 </span>
               ) : user.role === 'faculty' ? (
-                <span className="text-[11px] font-medium truncate text-primary uppercase tracking-widest mt-0.5">Faculty</span>
+                <span className="text-[11px] font-medium truncate text-primary uppercase tracking-widest mt-0.5 whitespace-nowrap">Faculty</span>
               // ) : user.role === 'alumni' ? (
               //   <span className="text-[11px] font-medium truncate text-emerald-500 uppercase tracking-widest mt-0.5">Alumni</span>
               ) : (
-                <span className="text-xs text-[hsl(var(--muted-foreground))] font-medium truncate">Roll No: {user.roll_no}</span>
+                <span className="text-xs text-[hsl(var(--muted-foreground))] font-medium truncate whitespace-nowrap">{user.roll_no}</span>
               )}
-            </div>
+            </motion.div>
           </Link>
         )}
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 px-3 py-2 space-y-0.5 overflow-y-auto">
+      <nav className="flex-1 px-3 py-2 space-y-2 overflow-y-auto">
         {mainNavItems.map((item) => (
-          <NavLink key={item.href} {...item} isActive={isActive(item.href)} collapsed={collapsed}
+          <NavLink key={item.href} {...item} isActive={isActive(item.href)} collapsed={isCollapsed}
             onClick={() => setMobileOpen?.(false)} />
         ))}
 
         {/* Admin */}
         {isAdmin(userRole) && (
           <>
-            <NavSection title={isSuperAdmin(userRole) ? 'Super Admin' : 'Admin'} collapsed={collapsed} />
+            <NavSection title={isSuperAdmin(userRole) ? 'Super Admin' : 'Admin'} collapsed={isCollapsed} />
             {adminItems.map((item) => (
-              <NavLink key={item.href} {...item} isActive={isActive(item.href)} collapsed={collapsed}
+              <NavLink key={item.href} {...item} isActive={isActive(item.href)} collapsed={isCollapsed}
                 onClick={() => setMobileOpen?.(false)} />
             ))}
             {/* TEMPORARILY DISABLED: Academic Admin Features
@@ -203,7 +276,7 @@ export function Sidebar({ user, mobileOpen, setMobileOpen, collapsed, setCollaps
           </>
         )}
       </nav>
-    </aside>
+    </motion.aside>
     </>
   )
 }

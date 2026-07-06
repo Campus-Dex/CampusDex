@@ -318,17 +318,17 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
               {/* Bio & Details Row */}
               <div className="flex flex-col text-xs sm:text-sm text-[hsl(var(--foreground))] flex-1 min-w-0">
                 
-                {/* Username Row (Top Level) */}
+                {/* Full Name Row (Top Level) */}
                 <div className="flex items-center flex-wrap gap-2 mb-2 pr-8 sm:pr-0">
-                  <span className="font-bold text-lg sm:text-xl tracking-tight truncate">
-                    {profile.username || profile.roll_no}
+                  <span className="font-bold text-lg sm:text-xl tracking-tight truncate flex items-center gap-1.5">
+                    {profile.full_name}
+                    {profile.is_verified && <VerifiedBadge type={profile.verification_type} size="lg" />}
                   </span>
                 </div>
                 
-                {/* Full Name Row */}
+                {/* Username Row */}
                 <div className="text-[hsl(var(--foreground))] font-semibold text-sm sm:text-[15px] mb-2 flex items-center gap-1.5 flex-wrap">
-                  {profile.full_name} 
-                  {profile.is_verified && <VerifiedBadge type={profile.verification_type} />}
+                  {profile.username ? `@${profile.username}` : profile.roll_no}
                 </div>
 
                 {/* Bio Details */}
@@ -344,7 +344,7 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
                     }
                   </p>
                   {profile.role !== 'admin' && profile.role !== 'superadmin' && profile.role !== 'faculty' && (
-                    <p className="text-[hsl(var(--muted-foreground))]">
+                    <p className="text-[hsl(var(--foreground))]">
                       {profile.semester ? `Semester ${profile.semester}` : `Year ${profile.year || '1'}`}
                     </p>
                   )}
