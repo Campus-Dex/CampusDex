@@ -121,7 +121,7 @@ export default function FeedPage() {
       <EventBanner />
       
       {/* Main Feed Header */}
-      <div className="flex items-center justify-between gap-4 animate-fade-in pb-4 border-b border-[hsl(var(--border)/0.5)]">
+      <div className="relative z-20 flex items-center justify-between gap-4 animate-fade-in pb-4 border-b border-[hsl(var(--border)/0.5)]">
         {/* Left Side: Category Filter Dropdown & Heading */}
         <div className="flex items-center gap-2">
           
