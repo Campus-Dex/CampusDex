@@ -32,7 +32,7 @@ function EventSlide({ event, isActive }: { event: EventBannerType, isActive: boo
   const hasInfo = !!(event.title || event.subtitle || event.badge || event.date_text || event.time_text || event.location || event.going_count > 0 || timeLeft)
 
   return (
-    <div className="relative w-full shrink-0 snap-center overflow-hidden bg-black/5 dark:bg-black flex flex-col justify-center min-h-[200px] sm:min-h-[280px]">
+    <div className="relative w-full shrink-0 snap-center overflow-hidden bg-black/5 dark:bg-black flex flex-col justify-center">
       {/* Background Image & Overlay */}
       {hasInfo && (
         <>
@@ -124,7 +124,7 @@ function EventSlide({ event, isActive }: { event: EventBannerType, isActive: boo
           src={event.image_url} 
           alt="Event Banner" 
           className={cn(
-            "w-full h-full min-h-[200px] sm:min-h-[280px] object-cover transition-transform duration-1000",
+            "w-full h-auto block transition-transform duration-1000",
             isActive ? "scale-[1.02]" : "scale-100"
           )}
         />
