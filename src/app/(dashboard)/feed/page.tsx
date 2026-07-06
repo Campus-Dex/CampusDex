@@ -122,8 +122,6 @@ export default function FeedPage() {
       {/* Main Feed Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-fade-in pb-4 border-b border-[hsl(var(--border)/0.5)]">
         <div className="flex items-center gap-6 flex-wrap">
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight shrink-0">Campus Feed</h1>
-          
           <div className="flex items-center gap-2 shrink-0">
             {CATEGORIES.map(cat => (
               <button
