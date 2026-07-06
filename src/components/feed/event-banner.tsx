@@ -323,14 +323,14 @@ export function EventBanner() {
 
       {/* Dots */}
       {events.length > 1 && (
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2 z-20">
+        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-1.5 z-20">
           {events.map((_, i) => (
             <button 
               key={i} 
               onClick={() => goToSlide(i)} 
               className={cn(
-                "w-2 h-2 rounded-full transition-all duration-300",
-                dotIndex === i ? "bg-white w-4" : "bg-white/40 hover:bg-white/60"
+                "w-1.5 h-1.5 rounded-full transition-all duration-300",
+                dotIndex === i ? "bg-white w-3" : "bg-white/40 hover:bg-white/60"
               )}
             />
           ))}
