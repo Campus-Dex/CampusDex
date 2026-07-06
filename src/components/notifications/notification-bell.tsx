@@ -130,7 +130,7 @@ export function NotificationBell() {
     <div className="relative">
       <button 
         onClick={() => setIsOpen(!isOpen)}
-        className="p-2 rounded-xl bg-[hsl(var(--muted))] hover:bg-[hsl(var(--muted)/0.8)] transition-colors relative"
+        className="p-2 rounded-xl hover:bg-[hsl(var(--muted))] transition-colors relative text-[hsl(var(--foreground))]"
       >
         <Bell className="w-5 h-5" />
         {unreadCount > 0 && (

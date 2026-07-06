@@ -24,7 +24,7 @@ export function Topbar({ user, setMobileMenuOpen }: TopbarProps) {
         <div className="flex items-center h-full z-10">
           <button
             type="button"
-            className="lg:hidden p-2 rounded-full text-[hsl(var(--muted-foreground))] hover:text-primary transition-colors hover:bg-[hsl(var(--muted))]"
+            className="lg:hidden p-2 rounded-full text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))] transition-colors"
             onClick={() => setMobileMenuOpen?.(true)}
           >
             <Menu className="w-5 h-5" />
@@ -70,7 +70,7 @@ export function Topbar({ user, setMobileMenuOpen }: TopbarProps) {
               type="button"
               className={cn(
                 "p-2 rounded-full transition-colors",
-                isSearchExpanded ? "text-primary" : "text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]"
+                isSearchExpanded ? "text-primary" : "text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]"
               )}
               onClick={() => {
                 setIsSearchExpanded(!isSearchExpanded)
