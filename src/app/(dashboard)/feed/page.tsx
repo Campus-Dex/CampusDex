@@ -8,7 +8,7 @@ import { PostCard } from '@/components/feed/post-card'
 import { CreatePostModal } from '@/components/feed/create-post-modal'
 import { EventBanner } from '@/components/feed/event-banner'
 import type { PostWithAuthor } from '@/types/database'
-import { Loader2, Plus, Filter } from 'lucide-react'
+import { Loader2, Plus, SlidersHorizontal } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { canCreateContent } from '@/lib/roles'
 
@@ -132,7 +132,7 @@ export default function FeedPage() {
               className="p-1.5 rounded-xl hover:bg-[hsl(var(--muted))] text-[hsl(var(--foreground))] transition-all cursor-pointer flex items-center justify-center"
               title="Filter Posts"
             >
-              <Filter className="w-5 h-5" />
+              <SlidersHorizontal className="w-5 h-5" />
             </button>
 
             {/* Floating Menu */}
