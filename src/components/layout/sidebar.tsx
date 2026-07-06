@@ -28,18 +28,18 @@ import {
   Heart,
   MessageSquare,
   Megaphone,
+  Home,
   Crown,
 } from 'lucide-react'
 import { useState } from 'react'
 import { isAdmin, isSuperAdmin, getRoleLabel } from '@/lib/roles'
 import { CustomUsersIcon } from '@/components/icons/custom-users-icon'
 import { CustomClubIcon } from '@/components/icons/custom-club-icon'
-import { CustomHomeIcon } from '@/components/icons/custom-home-icon'
 import { motion } from 'framer-motion'
 
 // Navigation sequence as requested
 const mainNavItems = [
-  { href: '/feed', label: 'Home', icon: CustomHomeIcon },
+  { href: '/feed', label: 'Home', icon: Home },
   { href: '/events', label: 'Events', icon: CalendarDays },
   { href: '/clubs', label: 'Clubs', icon: CustomClubIcon },
   { href: '/communities', label: 'Communities', icon: CustomUsersIcon },

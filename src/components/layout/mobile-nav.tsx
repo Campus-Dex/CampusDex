@@ -3,14 +3,13 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
-import { CalendarDays, Trophy } from 'lucide-react'
+import { Home, CalendarDays, Trophy } from 'lucide-react'
 import { CustomUsersIcon } from '@/components/icons/custom-users-icon'
 import { CustomClubIcon } from '@/components/icons/custom-club-icon'
-import { CustomHomeIcon } from '@/components/icons/custom-home-icon'
 import { motion } from 'framer-motion'
 
 const primaryNavItems = [
-  { href: '/feed', label: 'Home', icon: CustomHomeIcon },
+  { href: '/feed', label: 'Home', icon: Home },
   { href: '/events', label: 'Events', icon: CalendarDays },
   { href: '/clubs', label: 'Clubs', icon: CustomClubIcon },
   { href: '/communities', label: 'Communities', icon: CustomUsersIcon },
