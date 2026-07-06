@@ -160,7 +160,7 @@ export default function FeedPage() {
             )}
           </div>
 
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[hsl(var(--foreground))] select-none">Discover</h1>
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[hsl(var(--foreground))] select-none">Campus Pulse</h1>
         </div>
 
         {/* Right Side: Create Button */}
