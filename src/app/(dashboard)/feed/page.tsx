@@ -122,18 +122,17 @@ export default function FeedPage() {
       
       {/* Main Feed Header */}
       <div className="flex items-center justify-between gap-4 animate-fade-in pb-4 border-b border-[hsl(var(--border)/0.5)]">
-        {/* Left Side: Heading & Category Filter Dropdown */}
-        <div className="flex items-center gap-4">
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[hsl(var(--foreground))]">Discover</h1>
+        {/* Left Side: Category Filter Dropdown & Heading */}
+        <div className="flex items-center gap-2">
           
           {/* Category Filter Dropdown */}
           <div className="relative">
             <button
               onClick={() => setIsFilterOpen(!isFilterOpen)}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[hsl(var(--border)/0.5)] bg-[hsl(var(--muted)/0.35)] hover:bg-[hsl(var(--muted)/0.7)] text-sm font-semibold text-[hsl(var(--foreground))] transition-all cursor-pointer"
+              className="p-1.5 rounded-xl hover:bg-[hsl(var(--muted))] text-[hsl(var(--foreground))] transition-all cursor-pointer flex items-center justify-center"
+              title="Filter Posts"
             >
-              <Filter className="w-4 h-4 text-[hsl(var(--primary))]" />
-              <span>{CATEGORIES.find(c => c.id === activeCategory)?.label || 'All'}</span>
+              <Filter className="w-5 h-5" />
             </button>
 
             {/* Floating Menu */}
@@ -160,6 +159,8 @@ export default function FeedPage() {
               </>
             )}
           </div>
+
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[hsl(var(--foreground))] select-none">Discover</h1>
         </div>
 
         {/* Right Side: Create Button */}
