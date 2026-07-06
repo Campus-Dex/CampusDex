@@ -27,6 +27,7 @@ export default function FeedPage() {
   const [hasMore, setHasMore] = useState(true)
   const [activeCategory, setActiveCategory] = useState('all')
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
+  const [isFilterOpen, setIsFilterOpen] = useState(false)
   const { ref: loadMoreRef, inView } = useInView()
 
   const loadPosts = useCallback(async (cursor?: string) => {
@@ -105,7 +106,7 @@ export default function FeedPage() {
     setPosts(prev =>
       prev.map(p =>
         p.id === postId
-          ? { ...p, user_has_liked: liked, like_count: liked ? (p.like_count || 0) + 1 : (p.like_count || 0) - 1 }
+          ? { ...p, user_has_liked: liked, like_count: liked ? (p.like_count || 0) + 1 : Math.max(0, (p.like_count || 0) - 1) }
           : p
       )
     )
@@ -120,34 +121,56 @@ export default function FeedPage() {
       <EventBanner />
       
       {/* Main Feed Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-fade-in pb-4 border-b border-[hsl(var(--border)/0.5)]">
-        <div className="flex items-center gap-6 flex-wrap">
-          <div className="flex items-center gap-2 shrink-0">
-            {CATEGORIES.map(cat => (
-              <button
-                key={cat.id}
-                onClick={() => setActiveCategory(cat.id)}
-                className={cn(
-                  "px-4 py-1.5 rounded-full text-sm font-medium transition-all",
-                  activeCategory === cat.id 
-                    ? "bg-[hsl(var(--muted))] text-[hsl(var(--foreground))]" 
-                    : "text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted)/0.5)] hover:text-[hsl(var(--foreground))]"
-                )}
-              >
-                {cat.label}
-              </button>
-            ))}
+      <div className="flex items-center justify-between gap-4 animate-fade-in pb-4 border-b border-[hsl(var(--border)/0.5)]">
+        {/* Left Side: Heading & Category Filter Dropdown */}
+        <div className="flex items-center gap-4">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[hsl(var(--foreground))]">Discover</h1>
+          
+          {/* Category Filter Dropdown */}
+          <div className="relative">
+            <button
+              onClick={() => setIsFilterOpen(!isFilterOpen)}
+              className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[hsl(var(--border)/0.5)] bg-[hsl(var(--muted)/0.35)] hover:bg-[hsl(var(--muted)/0.7)] text-sm font-semibold text-[hsl(var(--foreground))] transition-all cursor-pointer"
+            >
+              <Filter className="w-4 h-4 text-[hsl(var(--primary))]" />
+              <span>{CATEGORIES.find(c => c.id === activeCategory)?.label || 'All'}</span>
+            </button>
+
+            {/* Floating Menu */}
+            {isFilterOpen && (
+              <>
+                <div className="fixed inset-0 z-30" onClick={() => setIsFilterOpen(false)} />
+                <div className="absolute left-0 mt-2 w-48 rounded-xl border border-[hsl(var(--border)/0.5)] bg-[hsl(var(--card))] shadow-lg p-1 z-40 animate-scale-in">
+                  {CATEGORIES.map(cat => (
+                    <button
+                      key={cat.id}
+                      onClick={() => {
+                        setActiveCategory(cat.id)
+                        setIsFilterOpen(false)
+                      }}
+                      className={cn(
+                        "w-full text-left px-3 py-2 rounded-lg text-sm font-medium transition-colors hover:bg-[hsl(var(--muted)/0.5)] cursor-pointer",
+                        activeCategory === cat.id ? "text-[hsl(var(--primary))] font-semibold bg-[hsl(var(--primary)/0.05)]" : "text-[hsl(var(--muted-foreground))]"
+                      )}
+                    >
+                      {cat.label}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
           </div>
         </div>
 
+        {/* Right Side: Create Button */}
         <div className="flex items-center gap-3 shrink-0">
           {canCreateContent(userRole) && (
             <button
               onClick={() => setIsCreateModalOpen(true)}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl gradient-primary text-white font-semibold text-sm shadow-md shadow-[hsl(var(--primary)/0.2)] hover:shadow-lg hover:shadow-[hsl(var(--primary)/0.4)] transition-all"
+              className="flex items-center gap-1.5 px-4 py-2 rounded-xl gradient-primary text-white font-bold text-sm shadow-md shadow-[hsl(var(--primary)/0.2)] hover:shadow-lg hover:shadow-[hsl(var(--primary)/0.4)] transition-all cursor-pointer"
             >
               <Plus className="w-4 h-4" />
-              Create Post
+              <span>Create</span>
             </button>
           )}
         </div>
