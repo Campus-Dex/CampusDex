@@ -105,7 +105,7 @@ export function OrgPortal({
               <img 
                 src="/gateway-logo.png" 
                 alt="Gateway Education Logo" 
-                className="h-24 w-auto object-contain select-none" 
+                className="h-20 w-auto object-contain select-none" 
               />
             </div>
           ) : (
