@@ -356,6 +356,7 @@ export function buildEventReportDocx(data: EventReportData): Document {
             children: [
               new ImageRun({
                 data: Buffer.from(data.creativeImage.base64, 'base64'),
+                type: 'png',
                 transformation: {
                   width: Math.min(500, data.creativeImage.width),
                   height: Math.min(500, data.creativeImage.width) * (data.creativeImage.height / data.creativeImage.width),

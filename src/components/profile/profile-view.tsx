@@ -51,7 +51,7 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
   useEffect(() => {
     fetchUserStats(profile.id).then(setStats)
     fetchUserBadges(profile.id).then(r => setBadges(r.badges || []))
-    getGamificationProfile(profile.roll_no).then(r => {
+    getGamificationProfile(profile.roll_no || '').then(r => {
       if (!r.error) {
         setStreaks(r.streaks || [])
       }

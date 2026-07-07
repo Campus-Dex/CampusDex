@@ -63,13 +63,13 @@ export function ChatInterface({
             .eq('id', payload.new.user_id)
             .single()
 
-          const newMessage = {
+          const newMessage: any = {
             ...payload.new,
             profiles: profile
           }
 
           setMessages(prev => {
-            if (prev.find(m => m.id === newMessage.id)) return prev
+            if (prev.find((m: any) => m.id === newMessage.id)) return prev
             return [...prev, newMessage]
           })
         }

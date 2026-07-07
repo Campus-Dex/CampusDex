@@ -25,6 +25,13 @@ export interface Profile {
   instagram_url?: string
   linkedin_url?: string
   github_url?: string
+  reputation?: number
+  course?: string
+  semester?: string
+  roll_no_updated?: boolean
+  batch_updated?: boolean
+  batch?: string
+  phone?: string
   created_at: string
   updated_at: string
 }
@@ -43,6 +50,9 @@ export interface Event {
   max_participants?: number
   is_featured?: boolean
   status?: string
+  category?: string
+  is_team_event?: boolean
+  clubs?: Club | null
   created_at: string
 }
 
@@ -68,6 +78,8 @@ export interface Post {
   likes_count: number
   comments_count: number
   created_at: string
+  club_id?: string | null
+  poll_options?: string[] | null
 }
 
 export interface PostWithAuthor extends Post {
@@ -112,3 +124,44 @@ export interface UploadState {
   error?: string
   result?: ImageKitUploadResult
 }
+
+export interface DbNotification {
+  id: string
+  user_id: string
+  title: string
+  message: string
+  type: string
+  link?: string
+  is_read: boolean
+  created_at?: string
+}
+
+export interface ClubWithLeader extends Club {
+  profiles?: Profile | null
+  member_count: number
+}
+
+export interface EventWithOrganizer extends Event {
+  profiles?: Profile | null
+  registered_count?: number
+  max_attendees?: number
+}
+
+export type PostWithStatus = PostWithAuthor
+
+export interface CommentWithAuthor {
+  id: string
+  post_id: string
+  author_id: string
+  content: string
+  created_at?: string
+  profiles?: Profile | null
+}
+
+export interface Hashtag {
+  id: string
+  name: string
+  post_count: number
+}
+
+export type Database = any

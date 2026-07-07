@@ -6,7 +6,6 @@ import { fetchClub, joinClub, leaveClub, applyToClub, fetchClubApplications, pro
 import { getInitials, formatRelativeTime } from '@/lib/utils'
 import { isAdmin } from '@/lib/roles'
 import { Users, Calendar, UserPlus, UserMinus, ArrowLeft, Loader2, Check, X, ClipboardList, BarChart3, MessageSquare, Briefcase, Shield, UploadCloud, Globe, Lock, Trash2, BadgeCheck } from 'lucide-react'
-import { ClubJoinButton } from '@/components/clubs/club-join-button'
 import { VerifiedBadge } from '@/components/ui/verified-badge'
 import { toast } from 'sonner'
 import Link from 'next/link'

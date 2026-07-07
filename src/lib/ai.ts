@@ -254,7 +254,7 @@ Return only the JSON array, no other text.`
     const result = await geminiModel.generateContent(prompt)
     const text = result.response.text().trim()
     // Parse JSON array from response
-    const match = text.match(/\[.*\]/s)
+    const match = text.match(/\[[\s\S]*\]/)
     if (match) {
       return JSON.parse(match[0])
     }
@@ -339,7 +339,7 @@ Return ONLY the JSON, no other text.`
   try {
     const result = await geminiModel.generateContent(prompt)
     const text = result.response.text().trim()
-    const match = text.match(/\{[\s\S]*\}/s)
+    const match = text.match(/\{[\s\S]*\}/)
     if (match) {
       return JSON.parse(match[0])
     }
@@ -372,7 +372,7 @@ Return only the JSON array, no other text.`
   try {
     const result = await geminiModel.generateContent(prompt)
     const text = result.response.text().trim()
-    const match = text.match(/\[[\s\S]*\]/s)
+    const match = text.match(/\[[\s\S]*\]/)
     if (match) {
       return JSON.parse(match[0])
     }

@@ -94,7 +94,7 @@ export function DigitalIDCard({ profile }: DigitalIDCardProps) {
               {!isStaff(profile.role) && profile.year && (
                 <div className="flex justify-between items-center text-xs gap-4">
                   <span className="text-blue-200 shrink-0">Valid Till</span>
-                  <span className="font-bold truncate text-right">{parseInt(profile.year) + 3}</span>
+                  <span className="font-bold truncate text-right">{profile.year + 3}</span>
                 </div>
               )}
             </div>

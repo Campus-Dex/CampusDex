@@ -11,7 +11,7 @@ interface EventCardProps {
 }
 
 export function EventCard({ event, index }: EventCardProps) {
-  const isPast = new Date(event.end_date) < new Date()
+  const isPast = event.end_date ? new Date(event.end_date) < new Date() : false
   const isFull = event.max_attendees ? (event.registered_count || 0) >= event.max_attendees : false
 
   return (

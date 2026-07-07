@@ -106,7 +106,7 @@ export default function FeedPage() {
     setPosts(prev =>
       prev.map(p =>
         p.id === postId
-          ? { ...p, user_has_liked: liked, like_count: liked ? (p.like_count || 0) + 1 : Math.max(0, (p.like_count || 0) - 1) }
+          ? { ...p, user_has_liked: liked, likes_count: liked ? (p.likes_count || 0) + 1 : Math.max(0, (p.likes_count || 0) - 1) }
           : p
       )
     )

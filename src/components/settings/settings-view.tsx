@@ -8,7 +8,7 @@ import { createClient } from '@/lib/supabase/client'
 import { DashboardContainer } from '@/components/ui/dashboard-container'
 import { 
   Settings, Moon, Sun, Monitor, Bell, Shield, LogOut, Check, ChevronRight, 
-  User, ChevronDown, Loader2, UploadCloud, Instagram, Linkedin, Github, ArrowLeft
+  User, ChevronDown, Loader2, UploadCloud, ArrowLeft
 } from 'lucide-react'
 import { cn, getInitials } from '@/lib/utils'
 import { toast } from 'sonner'

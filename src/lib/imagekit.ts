@@ -10,9 +10,7 @@ let _imagekit: ImageKit | null = null
 function getImageKit(): ImageKit {
   if (!_imagekit) {
     _imagekit = new ImageKit({
-      publicKey: (process.env.IMAGEKIT_PUBLIC_KEY || '').trim(),
       privateKey: (process.env.IMAGEKIT_PRIVATE_KEY || '').trim(),
-      urlEndpoint: (process.env.IMAGEKIT_URL_ENDPOINT || '').trim(),
     })
   }
   return _imagekit
@@ -47,8 +45,12 @@ export interface ImageKitUploadResult {
 
 export async function serverUpload(options: ServerUploadOptions): Promise<ImageKitUploadResult> {
   const ik = getImageKit()
+  const fileData = Buffer.isBuffer(options.file)
+    ? options.file.toString('base64')
+    : options.file
+
   const response = await ik.files.upload({
-    file: options.file,
+    file: fileData,
     fileName: options.fileName,
     folder: `/CampusDex/${options.folder}`,
     tags: options.tags,

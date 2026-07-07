@@ -121,7 +121,7 @@ export function StudentAcademicClient({ subjects, timetable, attendance, assignm
 
       {activeTab === 'attendance' && selectedSubjectId && (
         <DetailedAttendanceView 
-          stat={attendanceStats.find(s => s.id === selectedSubjectId)}
+          stat={attendanceStats.find((s: any) => s.id === selectedSubjectId)}
           onBack={() => setSelectedSubjectId(null)}
         />
       )}
