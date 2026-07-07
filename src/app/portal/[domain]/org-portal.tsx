@@ -99,16 +99,29 @@ export function OrgPortal({
 
         {/* Org header */}
         <div className="flex flex-col items-center text-center gap-3">
-          <div className="w-14 h-14 rounded-2xl bg-white border border-gray-200 flex items-center justify-center overflow-hidden shadow-sm">
-            {org.logoUrl
-              // eslint-disable-next-line @next/next/no-img-element
-              ? <img src={org.logoUrl} alt="" className="w-full h-full object-cover" />
-              : <Building2 className="w-7 h-7 text-blue-500" />}
-          </div>
-          <div>
-            <h1 className="text-xl font-black tracking-tight">{org.name}</h1>
-            {college && <p className="text-xs text-gray-500">{college.name}</p>}
-          </div>
+          {org.name === 'Gateway Education' ? (
+            <div className="py-2 flex items-center justify-center">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img 
+                src="/gateway-logo.png" 
+                alt="Gateway Education Logo" 
+                className="h-16 w-auto object-contain select-none" 
+              />
+            </div>
+          ) : (
+            <>
+              <div className="w-14 h-14 rounded-2xl bg-white border border-gray-200 flex items-center justify-center overflow-hidden shadow-sm">
+                {org.logoUrl
+                  // eslint-disable-next-line @next/next/no-img-element
+                  ? <img src={org.logoUrl} alt="" className="w-full h-full object-cover" />
+                  : <Building2 className="w-7 h-7 text-blue-500" />}
+              </div>
+              <div>
+                <h1 className="text-xl font-black tracking-tight">{org.name}</h1>
+              </div>
+            </>
+          )}
+          {college && <p className="text-xs text-gray-500 -mt-1">{college.name}</p>}
           <div className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider ${
             isOrgAdmin ? 'bg-gray-900 text-white' : 'bg-blue-50 border border-blue-200 text-blue-600'
           }`}>
