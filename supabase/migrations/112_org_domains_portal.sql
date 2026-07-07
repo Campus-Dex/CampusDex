@@ -89,6 +89,6 @@ BEGIN
   INSERT INTO app.institutions (organization_id, name, code, type, status) VALUES
     (v_org, 'Gateway College of Pharmacy',                    'GCP',  'other',        'active'),
     (v_org, 'Gateway Institute of Engineering & Technology',   'GIET', 'engineering',  'active'),
-    (v_org, 'Gateway College of Architecture and Design',      'GCAD', 'architecture', 'active')
+    (v_org, 'Gateway College of Architecture & Design',      'GCAD', 'architecture', 'active')
   ON CONFLICT (organization_id, code) DO NOTHING;
 END $$;

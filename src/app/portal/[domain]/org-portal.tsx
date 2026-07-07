@@ -67,6 +67,15 @@ export function OrgPortal({
   org: OrgInfo
   institutions: OrgInstitution[]
 }) {
+  const sortedInstitutions = [...institutions].sort((a, b) => {
+    const order: Record<string, number> = {
+      'GIET': 1,
+      'GCAD': 2,
+      'GCP': 3
+    }
+    return (order[a.code.toUpperCase()] || 99) - (order[b.code.toUpperCase()] || 99)
+  })
+
   const isOrgAdmin = role === 'org'
   const isFaculty = role === 'faculty'
   const [college, setCollege] = useState<OrgInstitution | null>(null)
@@ -95,17 +104,17 @@ export function OrgPortal({
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-[#f8f8fc] text-gray-900 px-6 py-12">
-      <div className="w-full max-w-md space-y-6">
+      <div className="w-full max-w-[500px] space-y-6">
 
         {/* Org header */}
         <div className="flex flex-col items-center text-center gap-3">
           {org.name === 'Gateway Education' ? (
-            <div className="py-2 flex items-center justify-center">
+            <div className="py-2 w-full flex items-center justify-center">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img 
                 src="/gateway-logo.png" 
                 alt="Gateway Education Logo" 
-                className="h-40 w-auto object-contain select-none" 
+                className="w-full max-w-[320px] h-auto object-contain select-none" 
               />
             </div>
           ) : (
@@ -147,26 +156,26 @@ export function OrgPortal({
           /* ---- College picker (students & faculty) ---- */
           <div className="space-y-3">
             <p className="text-center text-xs font-semibold text-gray-500 uppercase tracking-wider">Choose your college</p>
-            {institutions.length === 0 ? (
+            {sortedInstitutions.length === 0 ? (
               <div className="rounded-xl border border-gray-200 bg-white p-5 text-center text-sm text-gray-500">
                 No colleges are set up for this campus yet.
               </div>
             ) : (
-              institutions.map((inst) => (
+              sortedInstitutions.map((inst) => (
                 <button
                   key={inst.id}
                   onClick={() => { setCollege(inst); setError(null); setSuccess(null) }}
-                  className="w-full flex items-center gap-3 rounded-2xl border border-gray-200 bg-white p-4 text-left hover:border-blue-400 hover:bg-blue-50/40 transition-all"
+                  className="w-full flex items-center gap-3 rounded-2xl border border-gray-200 bg-white p-3.5 sm:p-4 text-left hover:border-blue-400 hover:bg-blue-50/40 transition-all"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-gray-100 flex items-center justify-center overflow-hidden shrink-0">
+                  <div className="hidden sm:flex w-10 h-10 rounded-xl bg-gray-100 items-center justify-center overflow-hidden shrink-0">
                     {inst.logoUrl
                       // eslint-disable-next-line @next/next/no-img-element
                       ? <img src={inst.logoUrl} alt="" className="w-full h-full object-cover" />
                       : <Building2 className="w-5 h-5 text-gray-400" />}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="font-bold text-sm truncate">{inst.name}</div>
-                    <div className="text-[11px] text-gray-400">{inst.code}</div>
+                    <div className="font-bold text-[12px] sm:text-sm leading-tight sm:leading-snug">{inst.name}</div>
+                    <div className="text-[11px] sm:text-xs text-gray-400">{inst.code}</div>
                   </div>
                   <ChevronRight size={16} className="text-gray-300 shrink-0" />
                 </button>
