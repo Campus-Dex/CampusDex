@@ -181,8 +181,8 @@ export function DigitalIDCard({ profile }: DigitalIDCardProps) {
 
             {/* Top Right Orange Triangle Accent */}
             <div 
-              className="absolute top-0 right-0 w-[60px] h-[100px] bg-[#FF5500] pointer-events-none z-10"
-              style={{ clipPath: 'polygon(35% 0, 100% 0, 100% 80%)' }}
+              className="absolute top-0 left-0 w-full h-[160px] bg-[#FF5500] pointer-events-none z-10"
+              style={{ clipPath: 'polygon(84% 0, 100% 0, 100% 140px)' }}
             />
 
             {/* Back Card Body */}
