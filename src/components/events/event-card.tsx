@@ -40,9 +40,9 @@ export function EventCard({ event, index }: EventCardProps) {
           )}
         </div>
         <div className="absolute bottom-3 left-3">
-          <div className="glass rounded-lg px-3 py-1.5 text-center">
-            <p className="text-lg font-bold text-white leading-none">{format(new Date(event.start_date), 'dd')}</p>
-            <p className="text-[10px] text-white/80 uppercase font-medium">{format(new Date(event.start_date), 'MMM')}</p>
+          <div className="bg-black/60 dark:bg-black/70 backdrop-blur-md rounded-xl px-3 py-1.5 text-center border border-white/10 shadow-lg">
+            <p className="text-lg font-black text-white leading-none">{format(new Date(event.start_date), 'dd')}</p>
+            <p className="text-[10px] text-white/90 uppercase font-bold tracking-wider">{format(new Date(event.start_date), 'MMM')}</p>
           </div>
         </div>
       </div>
