@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import type { Profile } from '@/types/database'
 import { getInitials } from '@/lib/utils'
-import { RefreshCw, Award, Mail, Phone, Calendar } from 'lucide-react'
+import { RefreshCw } from 'lucide-react'
 
 interface DigitalIDCardProps {
   profile: Profile
@@ -13,7 +13,7 @@ function getShortCollege(college?: string) {
   const upper = college.toUpperCase()
   if (upper.includes('ENGINEERING') || upper.includes('GIET')) return 'GIET'
   if (upper.includes('HOTEL') || upper.includes('GIHM')) return 'GIHM'
-  if (upper.includes('PHARMACY') || upper.includes('GIP')) return 'GIP'
+  if (upper.includes('PHARMACY') || upper.includes('GIP') || upper.includes('GCP')) return 'GCP'
   if (upper.includes('ARCHITECTURE') || upper.includes('GCAD') || upper.includes('GSA')) return 'GCAD'
   if (upper.includes('EDUCATION') || upper.includes('CAMPUS')) return 'GE'
   
@@ -98,41 +98,59 @@ export function DigitalIDCard({ profile }: DigitalIDCardProps) {
             </div>
 
             {/* Card Body Details */}
-            <div className="flex flex-col items-center px-6 pt-[95px] pb-5 flex-grow justify-center">
+            <div className="flex flex-col items-center px-6 pt-[90px] pb-4 flex-grow justify-center">
               {/* Role Label */}
-              <span className="text-[#FF5500] font-extrabold text-[11px] tracking-[0.25em] uppercase mb-1">
+              <span className="text-[#FF5500] font-extrabold text-[10px] tracking-[0.2em] uppercase mb-1">
                 {roleLabel}
               </span>
 
               {/* Member Name */}
-              <h2 className="text-xl font-black text-neutral-850 tracking-wide uppercase text-center mb-5 min-h-[28px] leading-tight px-1">
+              <h2 className="text-lg font-black text-neutral-850 tracking-wide uppercase text-center mb-3.5 min-h-[24px] leading-tight px-1">
                 {profile.full_name}
               </h2>
 
               {/* Information Fields */}
-              <div className="w-full space-y-2.5 text-xs text-neutral-700">
-                <div className="flex justify-between items-center border-b border-neutral-200/80 pb-1.5">
-                  <span className="text-neutral-400 font-medium">Roll No / ID</span>
-                  <span className="font-bold text-neutral-900 tracking-wide">{profile.roll_no || 'N/A'}</span>
-                </div>
+              <div className="w-full space-y-2 text-xs text-neutral-700">
                 {isStudent ? (
-                  <div className="flex justify-between items-center border-b border-neutral-200/80 pb-1.5">
-                    <span className="text-neutral-400 font-medium">Batch</span>
-                    <span className="font-bold text-neutral-900">{profile.batch || 'N/A'}</span>
-                  </div>
+                  <>
+                    <div className="flex justify-between items-center border-b border-neutral-200/60 pb-1">
+                      <span className="text-neutral-400 font-medium">Roll No</span>
+                      <span className="font-bold text-neutral-900 tracking-wide">{profile.roll_no || 'N/A'}</span>
+                    </div>
+                    <div className="flex justify-between items-center border-b border-neutral-200/60 pb-1">
+                      <span className="text-neutral-400 font-medium">Course</span>
+                      <span className="font-bold text-neutral-900 truncate max-w-[140px]" title={profile.course}>
+                        {profile.course || 'N/A'}
+                      </span>
+                    </div>
+                    <div className="flex justify-between items-center border-b border-neutral-200/60 pb-1">
+                      <span className="text-neutral-400 font-medium">Batch</span>
+                      <span className="font-bold text-neutral-900">{profile.batch || 'N/A'}</span>
+                    </div>
+                  </>
                 ) : (
-                  <div className="flex justify-between items-center border-b border-neutral-200/80 pb-1.5">
-                    <span className="text-neutral-400 font-medium">Department</span>
-                    <span className="font-bold text-neutral-900 truncate max-w-[140px]" title={profile.department}>
-                      {profile.department || 'N/A'}
-                    </span>
-                  </div>
+                  <>
+                    <div className="flex justify-between items-center border-b border-neutral-200/60 pb-1">
+                      <span className="text-neutral-400 font-medium">Department</span>
+                      <span className="font-bold text-neutral-900 truncate max-w-[140px]" title={profile.department}>
+                        {profile.department || 'N/A'}
+                      </span>
+                    </div>
+                    {profile.designation && (
+                      <div className="flex justify-between items-center border-b border-neutral-200/60 pb-1">
+                        <span className="text-neutral-400 font-medium">Designation</span>
+                        <span className="font-bold text-neutral-900 truncate max-w-[140px]" title={profile.designation}>
+                          {profile.designation}
+                        </span>
+                      </div>
+                    )}
+                  </>
                 )}
-                <div className="flex justify-between items-center border-b border-neutral-200/80 pb-1.5">
+                <div className="flex justify-between items-center border-b border-neutral-200/60 pb-1">
                   <span className="text-neutral-400 font-medium">College</span>
                   <span className="font-bold text-[#FF5500] uppercase font-extrabold">{getShortCollege(profile.college)}</span>
                 </div>
-                <div className="flex justify-between items-center border-b border-neutral-200/80 pb-1.5">
+                <div className="flex justify-between items-center border-b border-neutral-200/60 pb-1">
                   <span className="text-neutral-400 font-medium">Phone No</span>
                   <span className="font-bold text-neutral-900">{profile.phone || 'N/A'}</span>
                 </div>
