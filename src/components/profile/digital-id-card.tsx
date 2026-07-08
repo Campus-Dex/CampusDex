@@ -232,28 +232,17 @@ export function DigitalIDCard({ profile }: DigitalIDCardProps) {
               </div>
 
               {/* Verification Info */}
-              <div className="text-center space-y-1.5 px-2 mb-2 w-full">
-                <p className="font-extrabold text-neutral-800 text-[10px] tracking-wider uppercase">Scan for Verification</p>
+              <div className="text-center space-y-2 px-2 mb-4 w-full">
+                <p className="font-extrabold text-neutral-800 text-[11px] tracking-wider uppercase">Scan for Verification</p>
                 
-                <div className="flex items-center gap-1.5 justify-center py-0.5 px-2.5 rounded-full bg-neutral-100 border border-neutral-200/50 w-fit mx-auto">
+                <div className="flex items-center gap-1.5 justify-center py-1 px-3 rounded-full bg-neutral-100 border border-neutral-200/50 w-fit mx-auto shadow-sm">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-ping"></span>
                   <span className="text-[8px] font-bold text-neutral-600 tracking-wider uppercase">Active Member</span>
-                </div>
-
-                {/* Simulated Security Barcode */}
-                <div className="flex items-end justify-center gap-[1px] h-5 opacity-30 mt-3.5 mb-1.5 select-none pointer-events-none">
-                  {[2, 1, 3, 1, 4, 1, 2, 3, 1, 2, 4, 1, 1, 3, 2, 1, 4, 1, 2, 3, 1, 4, 2].map((w, idx) => (
-                    <div key={idx} className="bg-neutral-900 dark:bg-white h-full" style={{ width: `${w}px` }} />
-                  ))}
-                </div>
-
-                <div className="text-center text-[8px] text-neutral-400 font-mono tracking-widest uppercase leading-none">
-                  ID: {profile.id.substring(0, 8).toUpperCase()}-{getShortCollege(profile.college)}
                 </div>
               </div>
 
               {/* Flip prompt */}
-              <div className="flex items-center justify-center gap-1.5 text-neutral-400 hover:text-neutral-600 text-xs font-semibold mt-1 transition-colors">
+              <div className="flex items-center justify-center gap-1.5 text-neutral-400 hover:text-neutral-600 text-xs font-semibold mt-2 transition-colors">
                 <RefreshCw className="w-3.5 h-3.5" />
                 <span>Tap to flip card</span>
               </div>
