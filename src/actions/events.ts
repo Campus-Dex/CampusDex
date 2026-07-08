@@ -106,6 +106,41 @@ export async function fetchEvent(eventId: string) {
   return { event, isRegistered, isBookmarked, isReminded, attendees: attendees || [] }
 }
 
+async function getClientForEvent(eventId: string, userId: string) {
+  const supabase = await createClient()
+  
+  // 1. Check if admin
+  const { data: profile } = await supabase.from('profiles').select('role').eq('id', userId).single()
+  if (profile?.role === 'admin' || profile?.role === 'superadmin') {
+    return supabase
+  }
+
+  // 2. Check if main organizer
+  const { data: event } = await supabase.from('events').select('organizer_id').eq('id', eventId).single()
+  if (event?.organizer_id === userId) {
+    return supabase
+  }
+
+  // 3. Check if approved coordinator
+  const { data: volunteer } = await supabase
+    .from('event_volunteers')
+    .select('id')
+    .eq('event_id', eventId)
+    .eq('user_id', userId)
+    .eq('status', 'approved')
+    .eq('role', 'coordinator')
+    .maybeSingle()
+
+  if (volunteer) {
+    return createAdminClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.SUPABASE_SERVICE_ROLE_KEY!
+    )
+  }
+
+  throw new Error('Unauthorized')
+}
+
 export async function fetchAllEventRegistrations(eventId: string) {
   const supabase = await createClient()
   
@@ -345,9 +380,19 @@ export async function createEvent(formData: FormData) {
     ? faculty_coordinators_str.split(',').map(s => s.trim()).filter(Boolean)
     : []
   
+  const faculty_coordinators_emails_str = formData.get('faculty_coordinators_emails') as string
+  const faculty_coordinators_emails = faculty_coordinators_emails_str
+    ? faculty_coordinators_emails_str.split(',').map(s => s.trim()).filter(Boolean)
+    : []
+  
   const student_coordinators_str = formData.get('student_coordinators') as string
   const student_coordinators = student_coordinators_str
     ? student_coordinators_str.split(',').map(s => s.trim()).filter(Boolean)
+    : []
+
+  const student_coordinators_emails_str = formData.get('student_coordinators_emails') as string
+  const student_coordinators_emails = student_coordinators_emails_str
+    ? student_coordinators_emails_str.split(',').map(s => s.trim()).filter(Boolean)
     : []
     
   const category = formData.get('category') as string || 'competitive'
@@ -371,12 +416,42 @@ export async function createEvent(formData: FormData) {
       club_id, organizer_id: user.id, max_attendees,
       organizer_name, banner_url, banner_file_id,
       is_team_event, min_team_size, max_team_size, is_club_only,
-      require_daily_attendance, faculty_coordinators, student_coordinators, category
+      require_daily_attendance, faculty_coordinators, student_coordinators,
+      faculty_coordinators_emails, student_coordinators_emails, category
     } as any)
     .select()
     .single()
 
   if (error) return { error: error.message }
+
+  // Assign direct/full access to coordinators by inserting into event_volunteers
+  const eventId = (data as any).id
+  const allEmails = [...faculty_coordinators_emails, ...student_coordinators_emails]
+  if (allEmails.length > 0) {
+    const { data: matchedProfiles } = await supabase
+      .from('profiles')
+      .select('id, email')
+      .in('email', allEmails)
+
+    if (matchedProfiles && matchedProfiles.length > 0) {
+      const volunteersToInsert = matchedProfiles.map(p => ({
+        event_id: eventId,
+        user_id: p.id,
+        role: 'coordinator',
+        status: 'approved',
+        can_scan: true
+      }))
+
+      const supabaseAdmin = createAdminClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.SUPABASE_SERVICE_ROLE_KEY!
+      )
+
+      await supabaseAdmin
+        .from('event_volunteers')
+        .upsert(volunteersToInsert, { onConflict: 'event_id, user_id' })
+    }
+  }
 
   // Award XP
   await supabase.rpc('increment_xp', {
@@ -411,35 +486,35 @@ export async function deleteEvent(eventId: string) {
 }
 
 export async function updateEventCategory(eventId: string, category: string) {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const supabaseUser = await createClient()
+  const { data: { user } } = await supabaseUser.auth.getUser()
   if (!user) return { error: 'Not authenticated' }
 
-  // Check if organizer
-  const { data: event } = await supabase.from('events').select('organizer_id').eq('id', eventId).single()
-  if (event?.organizer_id !== user.id) return { error: 'Only the organizer can update settings' }
+  let client;
+  try {
+    client = await getClientForEvent(eventId, user.id)
+  } catch (e: any) {
+    return { error: e.message || 'Unauthorized' }
+  }
 
-  const { error } = await supabase.from('events').update({ category } as any).eq('id', eventId)
+  const { error } = await client.from('events').update({ category } as any).eq('id', eventId)
   if (error) return { error: error.message }
   return { success: true }
 }
 
 export async function updateEventTiming(eventId: string, start_date: string, end_date: string) {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const supabaseUser = await createClient()
+  const { data: { user } } = await supabaseUser.auth.getUser()
   if (!user) return { error: 'Not authenticated' }
 
-  // Must be admin or organizer
-  const [profileRes, eventRes] = await Promise.all([
-    supabase.from('profiles').select('role').eq('id', user.id).single(),
-    supabase.from('events').select('organizer_id').eq('id', eventId).single()
-  ])
-  
-  if (profileRes.data?.role !== 'admin' && eventRes.data?.organizer_id !== user.id) {
-    return { error: 'Unauthorized' }
+  let client;
+  try {
+    client = await getClientForEvent(eventId, user.id)
+  } catch (e: any) {
+    return { error: e.message || 'Unauthorized' }
   }
 
-  const { error } = await supabase
+  const { error } = await client
     .from('events')
     .update({ start_date, end_date } as any)
     .eq('id', eventId)
@@ -449,13 +524,16 @@ export async function updateEventTiming(eventId: string, start_date: string, end
 }
 
 export async function updateEventBanner(eventId: string, formData: FormData) {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const supabaseUser = await createClient()
+  const { data: { user } } = await supabaseUser.auth.getUser()
   if (!user) return { error: 'Not authenticated' }
 
-  // Check if organizer
-  const { data: event } = await supabase.from('events').select('organizer_id').eq('id', eventId).single()
-  if (event?.organizer_id !== user.id) return { error: 'Only the organizer can update the banner' }
+  let client;
+  try {
+    client = await getClientForEvent(eventId, user.id)
+  } catch (e: any) {
+    return { error: e.message || 'Unauthorized' }
+  }
 
   const banner = formData.get('banner') as File | null
   if (!banner || banner.size === 0) return { error: 'No banner provided' }
@@ -465,9 +543,9 @@ export async function updateEventBanner(eventId: string, formData: FormData) {
   if (uploadResult.error) return { error: 'Failed to upload banner: ' + uploadResult.error }
 
   // Clean up old banner if it has a file ID
-  const { data: oldEvent } = await supabase.from('events').select('banner_file_id').eq('id', eventId).single()
+  const { data: oldEvent } = await client.from('events').select('banner_file_id').eq('id', eventId).single()
   
-  const { error } = await supabase.from('events').update({
+  const { error } = await client.from('events').update({
     banner_url: uploadResult.data!.url,
     banner_file_id: uploadResult.data!.fileId,
   } as any).eq('id', eventId)
@@ -543,9 +621,27 @@ export async function fetchEventTeamsWithMembers(eventId: string) {
 }
 
 export async function processVolunteer(volunteerId: string, status: 'approved' | 'rejected') {
-  const supabase = await createClient()
+  const supabaseUser = await createClient()
+  const { data: { user } } = await supabaseUser.auth.getUser()
+  if (!user) return { error: 'Not authenticated' }
+
+  // Get event_id from volunteer record
+  const { data: volRecord } = await supabaseUser
+    .from('event_volunteers')
+    .select('event_id')
+    .eq('id', volunteerId)
+    .single()
+
+  if (!volRecord) return { error: 'Volunteer record not found' }
+
+  let client;
+  try {
+    client = await getClientForEvent(volRecord.event_id, user.id)
+  } catch (e: any) {
+    return { error: e.message || 'Unauthorized' }
+  }
   
-  const { data: vol, error: updateErr } = await (supabase.from('event_volunteers') as any)
+  const { data: vol, error: updateErr } = await (client.from('event_volunteers') as any)
     .update({ status })
     .eq('id', volunteerId)
     .select('*, events(title)')
@@ -554,7 +650,8 @@ export async function processVolunteer(volunteerId: string, status: 'approved' |
   if (updateErr) return { error: updateErr.message }
 
   // Notify user
-  await (supabase.from('notifications') as any).insert({
+  const notifyClient = await createClient()
+  await (notifyClient.from('notifications') as any).insert({
     user_id: vol.user_id,
     type: 'announcement',
     title: 'Volunteer Application Update',
@@ -566,11 +663,26 @@ export async function processVolunteer(volunteerId: string, status: 'approved' |
 }
 
 export async function updateVolunteerAccess(volunteerId: string, canScan: boolean) {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const supabaseUser = await createClient()
+  const { data: { user } } = await supabaseUser.auth.getUser()
   if (!user) return { error: 'Not authenticated' }
+
+  const { data: volRecord } = await supabaseUser
+    .from('event_volunteers')
+    .select('event_id')
+    .eq('id', volunteerId)
+    .single()
+
+  if (!volRecord) return { error: 'Volunteer record not found' }
+
+  let client;
+  try {
+    client = await getClientForEvent(volRecord.event_id, user.id)
+  } catch (e: any) {
+    return { error: e.message || 'Unauthorized' }
+  }
   
-  const { error } = await supabase
+  const { error } = await client
     .from('event_volunteers')
     .update({ can_scan: canScan } as any)
     .eq('id', volunteerId)
@@ -723,22 +835,19 @@ export async function fetchEventWinners(eventId: string) {
 }
 
 export async function markEventWinner(eventId: string, placement: number, payload: { userId?: string, teamId?: string }) {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const supabaseUser = await createClient()
+  const { data: { user } } = await supabaseUser.auth.getUser()
   if (!user) return { error: 'Not authenticated' }
 
-  // Must be admin or organizer
-  const [profileRes, eventRes] = await Promise.all([
-    supabase.from('profiles').select('role').eq('id', user.id).single(),
-    supabase.from('events').select('organizer_id').eq('id', eventId).single()
-  ])
-  
-  if (profileRes.data?.role !== 'admin' && eventRes.data?.organizer_id !== user.id) {
-    return { error: 'Unauthorized' }
+  let client;
+  try {
+    client = await getClientForEvent(eventId, user.id)
+  } catch (e: any) {
+    return { error: e.message || 'Unauthorized' }
   }
 
   // Ensure placement uniqueness via upsert on constraint
-  const { error } = await (supabase.from('event_winners') as any).upsert({
+  const { error } = await (client.from('event_winners') as any).upsert({
     event_id: eventId,
     placement,
     user_id: payload.userId || null,
@@ -750,37 +859,32 @@ export async function markEventWinner(eventId: string, placement: number, payloa
 }
 
 export async function removeEventWinner(eventId: string, placement: number) {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const supabaseUser = await createClient()
+  const { data: { user } } = await supabaseUser.auth.getUser()
   if (!user) return { error: 'Not authenticated' }
 
-  const [profileRes, eventRes] = await Promise.all([
-    supabase.from('profiles').select('role').eq('id', user.id).single(),
-    supabase.from('events').select('organizer_id').eq('id', eventId).single()
-  ])
-  
-  if (profileRes.data?.role !== 'admin' && eventRes.data?.organizer_id !== user.id) {
-    return { error: 'Unauthorized' }
+  let client;
+  try {
+    client = await getClientForEvent(eventId, user.id)
+  } catch (e: any) {
+    return { error: e.message || 'Unauthorized' }
   }
 
-  const { error } = await supabase.from('event_winners').delete().eq('event_id', eventId).eq('placement', placement)
+  const { error } = await client.from('event_winners').delete().eq('event_id', eventId).eq('placement', placement)
   if (error) return { error: error.message }
   return { success: true }
 }
 
 export async function publishEventFeedback(eventId: string, published: boolean, questions?: { id: string, question: string, type: 'text' | 'rating' }[]) {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const supabaseUser = await createClient()
+  const { data: { user } } = await supabaseUser.auth.getUser()
   if (!user) return { error: 'Not authenticated' }
 
-  // Must be admin or organizer
-  const [profileRes, eventRes] = await Promise.all([
-    supabase.from('profiles').select('role').eq('id', user.id).single(),
-    supabase.from('events').select('organizer_id').eq('id', eventId).single()
-  ])
-  
-  if (profileRes.data?.role !== 'admin' && eventRes.data?.organizer_id !== user.id) {
-    return { error: 'Unauthorized' }
+  let client;
+  try {
+    client = await getClientForEvent(eventId, user.id)
+  } catch (e: any) {
+    return { error: e.message || 'Unauthorized' }
   }
 
   const updatePayload: any = { feedback_published: published }
@@ -788,7 +892,7 @@ export async function publishEventFeedback(eventId: string, published: boolean, 
     updatePayload.feedback_questions = questions
   }
 
-  const { error } = await supabase
+  const { error } = await client
     .from('events')
     .update(updatePayload)
     .eq('id', eventId)
@@ -984,11 +1088,18 @@ export async function upsertScheduleDay(eventId: string, payload: {
   faculty_coordinators?: string[]
   student_coordinators?: string[]
 }) {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const supabaseUser = await createClient()
+  const { data: { user } } = await supabaseUser.auth.getUser()
   if (!user) return { error: 'Not authenticated' }
 
-  const { error } = await supabase
+  let client;
+  try {
+    client = await getClientForEvent(eventId, user.id)
+  } catch (e: any) {
+    return { error: e.message || 'Unauthorized' }
+  }
+
+  const { error } = await client
     .from('event_schedule')
     .upsert({
       event_id: eventId,
@@ -1007,11 +1118,18 @@ export async function upsertScheduleDay(eventId: string, payload: {
 }
 
 export async function deleteScheduleDay(eventId: string, date: string) {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const supabaseUser = await createClient()
+  const { data: { user } } = await supabaseUser.auth.getUser()
   if (!user) return { error: 'Not authenticated' }
 
-  const { error } = await supabase
+  let client;
+  try {
+    client = await getClientForEvent(eventId, user.id)
+  } catch (e: any) {
+    return { error: e.message || 'Unauthorized' }
+  }
+
+  const { error } = await client
     .from('event_schedule')
     .delete()
     .eq('event_id', eventId)

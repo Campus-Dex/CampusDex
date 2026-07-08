@@ -1,23 +1,56 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { createClient as createAdminClient } from '@supabase/supabase-js'
 
-export async function issueCertificate(eventId: string, userId: string, title: string, description: string) {
+async function getClientForCertificates(eventId: string, userId: string) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return { error: 'Not authenticated' }
-
-  // Verify the user is the organizer or admin
-  const { data: event } = await supabase.from('events').select('organizer_id').eq('id', eventId).single()
-  if (!event || event.organizer_id !== user.id) {
-    // If not organizer, check if admin (for now simple check)
-    const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
-    if (profile?.role !== 'admin') {
-      return { error: 'Unauthorized to issue certificates' }
-    }
+  
+  // 1. Check if admin
+  const { data: profile } = await supabase.from('profiles').select('role').eq('id', userId).single()
+  if (profile?.role === 'admin' || profile?.role === 'superadmin') {
+    return supabase
   }
 
-  const { data, error } = await supabase.from('certificates').insert({
+  // 2. Check if organizer
+  const { data: event } = await supabase.from('events').select('organizer_id').eq('id', eventId).single()
+  if (event?.organizer_id === userId) {
+    return supabase
+  }
+
+  // 3. Check if approved coordinator
+  const { data: volunteer } = await supabase
+    .from('event_volunteers')
+    .select('id')
+    .eq('event_id', eventId)
+    .eq('user_id', userId)
+    .eq('status', 'approved')
+    .eq('role', 'coordinator')
+    .maybeSingle()
+
+  if (volunteer) {
+    return createAdminClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.SUPABASE_SERVICE_ROLE_KEY!
+    )
+  }
+
+  throw new Error('Unauthorized')
+}
+
+export async function issueCertificate(eventId: string, userId: string, title: string, description: string) {
+  const supabaseUser = await createClient()
+  const { data: { user } } = await supabaseUser.auth.getUser()
+  if (!user) return { error: 'Not authenticated' }
+
+  let client;
+  try {
+    client = await getClientForCertificates(eventId, user.id)
+  } catch (e: any) {
+    return { error: e.message || 'Unauthorized to issue certificates' }
+  }
+
+  const { data, error } = await client.from('certificates').insert({
     event_id: eventId,
     user_id: userId,
     issuer_id: user.id,
@@ -31,7 +64,8 @@ export async function issueCertificate(eventId: string, userId: string, title: s
   }
 
   // Notify user
-  await (supabase.from('notifications') as any).insert({
+  const notifyClient = await createClient()
+  await (notifyClient.from('notifications') as any).insert({
     user_id: userId,
     type: 'certificate',
     title: 'Certificate Awarded! 🎓',
@@ -69,20 +103,18 @@ export async function fetchEventCertificates(eventId: string) {
 }
 
 export async function resetEventCertificates(eventId: string) {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const supabaseUser = await createClient()
+  const { data: { user } } = await supabaseUser.auth.getUser()
   if (!user) return { error: 'Not authenticated' }
 
-  // Verify the user is the organizer or admin
-  const { data: event } = await supabase.from('events').select('organizer_id').eq('id', eventId).single()
-  if (!event || event.organizer_id !== user.id) {
-    const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
-    if (profile?.role !== 'admin') {
-      return { error: 'Unauthorized to reset certificates' }
-    }
+  let client;
+  try {
+    client = await getClientForCertificates(eventId, user.id)
+  } catch (e: any) {
+    return { error: e.message || 'Unauthorized to reset certificates' }
   }
 
-  const { error } = await supabase.from('certificates').delete().eq('event_id', eventId)
+  const { error } = await client.from('certificates').delete().eq('event_id', eventId)
   
   if (error) return { error: error.message }
   return { success: true }

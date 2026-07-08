@@ -109,9 +109,20 @@ export default function ManageEventPage() {
       let isScan = false
 
       if (user && !isOrg) {
-        const { data: vol } = await supabase.from('event_volunteers').select('can_scan').eq('event_id', eventId).eq('user_id', user.id).eq('status', 'approved').maybeSingle()
-        if (vol?.can_scan) {
-          isScan = true
+        const { data: vol } = await supabase
+          .from('event_volunteers')
+          .select('can_scan, role')
+          .eq('event_id', eventId)
+          .eq('user_id', user.id)
+          .eq('status', 'approved')
+          .maybeSingle()
+          
+        if (vol) {
+          if (vol.role === 'coordinator') {
+            isOrg = true
+          } else if (vol.can_scan) {
+            isScan = true
+          }
         }
       }
 
@@ -1205,7 +1216,12 @@ export default function ManageEventPage() {
                               {getInitials(fc.profiles?.full_name)}
                             </div>
                             <div className="min-w-0">
-                              <p className="text-xs font-medium truncate">{fc.profiles?.full_name}</p>
+                              <p className="text-xs font-medium truncate flex items-center gap-1.5">
+                                {fc.profiles?.full_name}
+                                {fc.role === 'coordinator' && (
+                                  <span className="text-[9px] font-bold bg-blue-500/10 text-blue-500 px-2 py-0.5 rounded-full">Coordinator</span>
+                                )}
+                              </p>
                               <p className="text-[10px] text-[hsl(var(--muted-foreground))] truncate">{fc.profiles?.roll_no || fc.profiles?.email}</p>
                             </div>
                           </div>
@@ -1389,7 +1405,12 @@ export default function ManageEventPage() {
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 rounded-full gradient-accent flex items-center justify-center text-white font-bold">{getInitials(v.profiles?.full_name)}</div>
                       <div>
-                        <p className="font-medium text-sm">{v.profiles?.full_name}</p>
+                        <p className="font-medium text-sm flex items-center gap-2">
+                          {v.profiles?.full_name}
+                          {v.role === 'coordinator' && (
+                            <span className="text-[10px] font-bold bg-blue-500/10 text-blue-500 px-2.5 py-0.5 rounded-full">Coordinator</span>
+                          )}
+                        </p>
                         <p className="text-xs text-[hsl(var(--muted-foreground))]">{v.profiles?.department || 'Student'}</p>
                       </div>
                     </div>
