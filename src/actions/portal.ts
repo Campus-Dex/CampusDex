@@ -213,7 +213,6 @@ export async function portalSignUp(formData: FormData) {
     return { error: 'Username can only contain lowercase letters, numbers, underscores, and periods.' }
   }
   if (role === 'student' && !batch) return { error: 'Please enter your batch.' }
-  if (role === 'student' && !domain) return { error: 'Please enter your course domain (e.g. CSE, CST).' }
   if (password.length < 6) return { error: 'Password must be at least 6 characters.' }
   if (password !== confirm) return { error: 'Passwords do not match.' }
   if (mobileNumber && !/^\d{10}$/.test(mobileNumber)) {
