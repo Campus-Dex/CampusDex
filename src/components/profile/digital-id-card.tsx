@@ -189,7 +189,7 @@ export function DigitalIDCard({ profile }: DigitalIDCardProps) {
             <style dangerouslySetInnerHTML={{__html: `
               @keyframes scan-line {
                 0%, 100% { top: 10px; }
-                50% { top: 140px; }
+                50% { top: 130px; }
               }
               .laser-line {
                 animation: scan-line 3s ease-in-out infinite;
@@ -197,14 +197,19 @@ export function DigitalIDCard({ profile }: DigitalIDCardProps) {
             `}} />
 
             {/* Subtle Tech Grid Background */}
-            <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808007_1px,transparent_1px),linear-gradient(to_bottom,#80808007_1px,transparent_1px)] bg-[size:16px_20px] pointer-events-none opacity-60" />
-            <div className="absolute top-[200px] left-1/2 -translate-x-1/2 w-48 h-48 bg-gradient-to-r from-orange-500/5 to-transparent blur-3xl rounded-full pointer-events-none" />
+            <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808007_1px,transparent_1px),linear-gradient(to_bottom,#80808007_1px,transparent_1px)] bg-[size:16px_20px] pointer-events-none opacity-60 z-0" />
+            <div className="absolute top-[200px] left-1/2 -translate-x-1/2 w-48 h-48 bg-gradient-to-r from-orange-500/5 to-transparent blur-3xl rounded-full pointer-events-none z-0" />
+
+            {/* Faint Security Watermark Logo in Background */}
+            <div className="absolute top-[250px] left-1/2 -translate-x-1/2 -translate-y-1/2 text-neutral-900/[0.03] dark:text-white/[0.02] font-black text-3xl select-none pointer-events-none -rotate-12 tracking-[0.2em] text-center leading-relaxed whitespace-nowrap z-0">
+              GATEWAY<br />EDUCATION
+            </div>
 
             {/* Back Card Body */}
             <div className="flex flex-col items-center justify-center flex-grow px-6 pt-[20px] pb-3 relative z-10">
               
               {/* Scan target container */}
-              <div className="relative p-3 mb-4 select-none">
+              <div className="relative p-3 mb-3 select-none">
                 {/* Corner Brackets */}
                 <div className="absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-[#FF5500] rounded-tl-md" />
                 <div className="absolute top-0 right-0 w-4 h-4 border-t-2 border-r-2 border-[#FF5500] rounded-tr-md" />
@@ -218,7 +223,7 @@ export function DigitalIDCard({ profile }: DigitalIDCardProps) {
                   
                   <QRCodeSVG 
                     value={qrData}
-                    size={130}
+                    size={120}
                     level="H"
                     includeMargin={false}
                     fgColor="#0c0c0c"
@@ -227,15 +232,22 @@ export function DigitalIDCard({ profile }: DigitalIDCardProps) {
               </div>
 
               {/* Verification Info */}
-              <div className="text-center space-y-2 px-2 mb-3">
-                <p className="font-extrabold text-neutral-805 text-xs tracking-wider uppercase">Scan for Verification</p>
+              <div className="text-center space-y-1.5 px-2 mb-2 w-full">
+                <p className="font-extrabold text-neutral-800 text-[10px] tracking-wider uppercase">Scan for Verification</p>
                 
-                <div className="flex items-center gap-1.5 justify-center py-1 px-3 rounded-full bg-neutral-100 border border-neutral-200/50">
+                <div className="flex items-center gap-1.5 justify-center py-0.5 px-2.5 rounded-full bg-neutral-100 border border-neutral-200/50 w-fit mx-auto">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-ping"></span>
-                  <span className="text-[9px] font-bold text-neutral-600 tracking-wider uppercase">Active Member</span>
+                  <span className="text-[8px] font-bold text-neutral-600 tracking-wider uppercase">Active Member</span>
                 </div>
 
-                <div className="text-center text-[9px] text-neutral-450 font-mono tracking-widest uppercase">
+                {/* Simulated Security Barcode */}
+                <div className="flex items-end justify-center gap-[1px] h-5 opacity-30 mt-3.5 mb-1.5 select-none pointer-events-none">
+                  {[2, 1, 3, 1, 4, 1, 2, 3, 1, 2, 4, 1, 1, 3, 2, 1, 4, 1, 2, 3, 1, 4, 2].map((w, idx) => (
+                    <div key={idx} className="bg-neutral-900 dark:bg-white h-full" style={{ width: `${w}px` }} />
+                  ))}
+                </div>
+
+                <div className="text-center text-[8px] text-neutral-400 font-mono tracking-widest uppercase leading-none">
                   ID: {profile.id.substring(0, 8).toUpperCase()}-{getShortCollege(profile.college)}
                 </div>
               </div>
