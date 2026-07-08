@@ -279,10 +279,39 @@ export function SettingsView({ userRole }: { userRole: string | null }) {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {profile.role !== 'admin' && profile.role !== 'superadmin' && profile.role !== 'faculty' && (
-                    <div>
-                      <label className="block text-xs font-semibold mb-1.5 text-[hsl(var(--muted-foreground))]">Course</label>
-                      <input name="course" placeholder="e.g. B.Tech, M.Tech" defaultValue={profile.course || ''} className="w-full px-3 py-2 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm" />
-                    </div>
+                    <>
+                      <div>
+                        <label className="block text-xs font-semibold mb-1.5 text-[hsl(var(--muted-foreground))]">Course</label>
+                        <input name="course" placeholder="e.g. B.Tech, M.Tech" defaultValue={profile.course || ''} className="w-full px-3 py-2 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm font-medium" />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold mb-1.5 text-[hsl(var(--muted-foreground))] flex items-center justify-between">
+                          Domain
+                          {profile.domain_updated && <span className="text-[10px] text-amber-500 font-bold bg-amber-500/10 px-2 py-0.5 rounded-full">Locked</span>}
+                        </label>
+                        <input 
+                          name="domain" 
+                          placeholder="e.g. CSE, CST" 
+                          defaultValue={profile.domain || ''} 
+                          disabled={profile.domain_updated || false}
+                          title={profile.domain_updated ? "You have already set your Domain once." : "You can only change this once!"}
+                          className={cn(
+                            "w-full px-3 py-2 rounded-xl border border-transparent outline-none transition-all text-sm font-medium",
+                            profile.domain_updated 
+                              ? "bg-[hsl(var(--muted)/0.5)] text-[hsl(var(--muted-foreground))] cursor-not-allowed" 
+                              : "bg-[hsl(var(--muted))] focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)]"
+                          )} 
+                        />
+                        {!profile.domain_updated && (
+                          <p className="text-[10px] text-[hsl(var(--muted-foreground))] mt-1 flex items-center gap-1">
+                            <Shield className="w-3 h-3 text-amber-500" /> You can only set your Domain once.
+                          </p>
+                        )}
+                      </div>
+                    </>
+                  )}
+                  {(profile.role === 'admin' || profile.role === 'superadmin' || profile.role === 'faculty') && (
+                    <input type="hidden" name="domain" value={profile.domain || ''} />
                   )}
                   <div className={(profile.role === 'admin' || profile.role === 'superadmin' || profile.role === 'faculty') ? "col-span-2" : ""}>
                     <label className="block text-xs font-semibold mb-1.5 text-[hsl(var(--muted-foreground))]">{(profile.role === 'admin' || profile.role === 'superadmin') ? 'Organization' : 'Department'}</label>

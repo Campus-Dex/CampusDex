@@ -36,7 +36,8 @@ export function DigitalIDCard({ profile }: DigitalIDCardProps) {
     roll_no: profile.roll_no,
     name: profile.full_name,
     role: profile.role,
-    college: getShortCollege(profile.college)
+    college: getShortCollege(profile.college),
+    domain: profile.domain
   })
 
   const isStudent = profile.role === 'student' || (!profile.role && !profile.designation)
@@ -119,8 +120,8 @@ export function DigitalIDCard({ profile }: DigitalIDCardProps) {
                     </div>
                     <div className="flex justify-between items-center border-b border-neutral-200/60 pb-1">
                       <span className="text-neutral-400 font-medium">Course</span>
-                      <span className="font-bold text-neutral-900 truncate max-w-[140px]" title={profile.course}>
-                        {profile.course || 'N/A'}
+                      <span className="font-bold text-neutral-900 truncate max-w-[140px]" title={profile.course ? `${profile.course}${profile.domain ? ` (${profile.domain.toUpperCase()})` : ''}` : 'N/A'}>
+                        {profile.course ? `${profile.course}${profile.domain ? ` (${profile.domain.toUpperCase()})` : ''}` : 'N/A'}
                       </span>
                     </div>
                     <div className="flex justify-between items-center border-b border-neutral-200/60 pb-1">

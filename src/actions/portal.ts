@@ -201,6 +201,7 @@ export async function portalSignUp(formData: FormData) {
   const department = String(formData.get('department') || '').trim()
   const mobileNumber = String(formData.get('mobileNumber') || '').trim()
   const collegeName = String(formData.get('collegeName') || '').trim()
+  const domain = String(formData.get('domain') || '').trim()
 
   // Only self-registerable roles are permitted through the portal.
   const role = rawRole === 'faculty' ? 'faculty' : rawRole === 'student' ? 'student' : null
@@ -212,6 +213,7 @@ export async function portalSignUp(formData: FormData) {
     return { error: 'Username can only contain lowercase letters, numbers, underscores, and periods.' }
   }
   if (role === 'student' && !batch) return { error: 'Please enter your batch.' }
+  if (role === 'student' && !domain) return { error: 'Please enter your course domain (e.g. CSE, CST).' }
   if (password.length < 6) return { error: 'Password must be at least 6 characters.' }
   if (password !== confirm) return { error: 'Passwords do not match.' }
   if (mobileNumber && !/^\d{10}$/.test(mobileNumber)) {
@@ -250,6 +252,7 @@ export async function portalSignUp(formData: FormData) {
         department: department || undefined,
         mobile_number: mobileNumber || undefined,
         college: collegeName || undefined,
+        domain: domain || undefined,
       },
     },
   })

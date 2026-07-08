@@ -220,6 +220,7 @@ export function OrgPortal({
                   <>
                     <Field label="Roll / Student ID" icon={BookOpen} name="rollNo" placeholder="Your student ID" required />
                     <Field label="Batch" icon={BookOpen} name="batch" placeholder="e.g. 2023-2027" required />
+                    <Field label="Course Domain" icon={Building2} name="domain" placeholder="e.g. CSE, CST, ME" required />
                   </>
                 )}
                 <Field label={isFaculty ? 'Department' : 'Branch / Department'} icon={Building2} name="department" placeholder="e.g. Computer Science" />

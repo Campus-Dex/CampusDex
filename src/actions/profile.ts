@@ -13,6 +13,7 @@ export async function updateProfile(formData: FormData) {
   const designation = formData.get('designation') as string
   const college = formData.get('college') as string
   const course = formData.get('course') as string
+  const domain = formData.get('domain') as string
   const phone = formData.get('phone') as string | null
   const email = formData.get('email') as string | null
   const year = parseInt(formData.get('year') as string) || null
@@ -28,7 +29,7 @@ export async function updateProfile(formData: FormData) {
   const username = formData.get('username') as string | null
   
   // First, get the current profile to check if roll_no_updated and batch_updated are true
-  const { data: currentProfile } = await supabase.from('profiles').select('roll_no_updated, roll_no, batch_updated, batch, college_updated, college').eq('id', user.id).single()
+  const { data: currentProfile } = await supabase.from('profiles').select('roll_no_updated, roll_no, batch_updated, batch, college_updated, college, domain_updated, domain').eq('id', user.id).single()
   
   const updates: any = { 
     full_name, bio, department, designation, course, year, semester, skills,
@@ -57,6 +58,12 @@ export async function updateProfile(formData: FormData) {
   if (college && currentProfile && !currentProfile.college_updated && college !== currentProfile.college) {
     updates.college = college
     updates.college_updated = true
+  }
+
+  // Only update domain if they haven't updated it yet
+  if (domain && currentProfile && !currentProfile.domain_updated && domain !== currentProfile.domain) {
+    updates.domain = domain.trim()
+    updates.domain_updated = true
   }
 
   const { data, error } = await (supabase.from('profiles') as any)

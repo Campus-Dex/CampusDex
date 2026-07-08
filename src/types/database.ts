@@ -31,8 +31,10 @@ export interface Profile {
   roll_no_updated?: boolean
   batch_updated?: boolean
   college_updated?: boolean
+  domain_updated?: boolean
   batch?: string
   phone?: string
+  domain?: string
   created_at: string
   updated_at: string
 }
