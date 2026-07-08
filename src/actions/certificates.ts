@@ -29,10 +29,14 @@ async function getClientForCertificates(eventId: string, userId: string) {
     .maybeSingle()
 
   if (volunteer) {
-    return createAdminClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY!
-    )
+    if (process.env.SUPABASE_SERVICE_ROLE_KEY) {
+      return createAdminClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.SUPABASE_SERVICE_ROLE_KEY
+      )
+    }
+    console.warn("SUPABASE_SERVICE_ROLE_KEY is not defined. Falling back to default user client. RLS policies will apply.")
+    return supabase
   }
 
   throw new Error('Unauthorized')

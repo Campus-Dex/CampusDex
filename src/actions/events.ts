@@ -132,10 +132,14 @@ async function getClientForEvent(eventId: string, userId: string) {
     .maybeSingle()
 
   if (volunteer) {
-    return createAdminClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY!
-    )
+    if (process.env.SUPABASE_SERVICE_ROLE_KEY) {
+      return createAdminClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.SUPABASE_SERVICE_ROLE_KEY
+      )
+    }
+    console.warn("SUPABASE_SERVICE_ROLE_KEY is not defined. Falling back to default user client. RLS policies will apply.")
+    return supabase
   }
 
   throw new Error('Unauthorized')
@@ -442,12 +446,17 @@ export async function createEvent(formData: FormData) {
         can_scan: true
       }))
 
-      const supabaseAdmin = createAdminClient(
-        process.env.NEXT_PUBLIC_SUPABASE_URL!,
-        process.env.SUPABASE_SERVICE_ROLE_KEY!
-      )
+      let clientToUse = supabase
+      if (process.env.SUPABASE_SERVICE_ROLE_KEY) {
+        clientToUse = createAdminClient(
+          process.env.NEXT_PUBLIC_SUPABASE_URL!,
+          process.env.SUPABASE_SERVICE_ROLE_KEY
+        )
+      } else {
+        console.warn("SUPABASE_SERVICE_ROLE_KEY is not defined. Using user client for volunteer creation.")
+      }
 
-      await supabaseAdmin
+      await clientToUse
         .from('event_volunteers')
         .upsert(volunteersToInsert, { onConflict: 'event_id, user_id' })
     }
@@ -1165,12 +1174,17 @@ export async function grantFacultyAccess(eventId: string, identifier: string) {
   if (faculty.role !== 'faculty' && faculty.role !== 'admin') return { error: 'User is not a faculty member' }
 
   // Add to volunteers with can_scan, bypassing RLS as this is an administrative action
-  const supabaseAdmin = createAdminClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
-  )
+  let clientToUse = supabase
+  if (process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    clientToUse = createAdminClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.SUPABASE_SERVICE_ROLE_KEY
+    )
+  } else {
+    console.warn("SUPABASE_SERVICE_ROLE_KEY is not defined. Using user client for faculty access grant.")
+  }
 
-  const { error } = await supabaseAdmin
+  const { error } = await clientToUse
     .from('event_volunteers')
     .upsert({
       event_id: eventId,
