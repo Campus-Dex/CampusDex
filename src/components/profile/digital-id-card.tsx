@@ -169,66 +169,34 @@ export function DigitalIDCard({ profile }: DigitalIDCardProps) {
             className="absolute inset-0 w-full h-full rounded-[2rem] overflow-hidden shadow-2xl border border-neutral-200/70 bg-[#ffffff] flex flex-col justify-between select-none"
             style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}
           >
-            {/* Black Header (Diagonal Cut) */}
-            <div 
-              className="bg-[#0c0c0c] w-full h-[160px] pt-6 pl-6 flex flex-col items-start relative z-0 shrink-0"
-              style={{ clipPath: 'polygon(0 0, 82% 0, 0 100%)' }}
-            >
-              <span className="text-[#FF5500] font-black text-[1.75rem] tracking-wider leading-none">GATEWAY</span>
-              <span className="text-white font-extrabold text-xs tracking-[0.25em] mt-1 leading-none">EDUCATION</span>
-              <span className="text-neutral-400 text-[8px] font-bold tracking-widest mt-1.5 uppercase">Delhi-NCR, Sonipat</span>
+            {/* Black Header (Straight / Horizontal) */}
+            <div className="bg-[#0c0c0c] w-full h-[130px] pt-6 flex flex-col items-center justify-center relative shrink-0">
+              <span className="text-[#FF5500] font-black text-[2rem] tracking-wider leading-none">GATEWAY</span>
+              <span className="text-white font-extrabold text-sm tracking-[0.25em] mt-1 leading-none">EDUCATION</span>
+              <span className="text-neutral-400 text-[9px] font-bold tracking-widest mt-2 uppercase">Delhi-NCR, Sonipat</span>
             </div>
-
-            {/* Top Right Orange Triangle Accent */}
-            <div 
-              className="absolute top-0 left-0 w-full h-[160px] bg-[#FF5500] pointer-events-none z-10"
-              style={{ clipPath: 'polygon(84% 0, 100% 0, 100% 140px)' }}
-            />
-
-            {/* Embedded styles for scan animation */}
-            <style dangerouslySetInnerHTML={{__html: `
-              @keyframes scan-line {
-                0%, 100% { top: 10px; }
-                50% { top: 130px; }
-              }
-              .laser-line {
-                animation: scan-line 3s ease-in-out infinite;
-              }
-            `}} />
 
             {/* Subtle Tech Grid Background */}
             <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808007_1px,transparent_1px),linear-gradient(to_bottom,#80808007_1px,transparent_1px)] bg-[size:16px_20px] pointer-events-none opacity-60 z-0" />
             <div className="absolute top-[200px] left-1/2 -translate-x-1/2 w-48 h-48 bg-gradient-to-r from-orange-500/5 to-transparent blur-3xl rounded-full pointer-events-none z-0" />
 
             {/* Faint Security Watermark Logo in Background */}
-            <div className="absolute top-[250px] left-1/2 -translate-x-1/2 -translate-y-1/2 text-neutral-900/[0.03] dark:text-white/[0.02] font-black text-3xl select-none pointer-events-none -rotate-12 tracking-[0.2em] text-center leading-relaxed whitespace-nowrap z-0">
+            <div className="absolute top-[260px] left-1/2 -translate-x-1/2 -translate-y-1/2 text-neutral-900/[0.03] dark:text-white/[0.02] font-black text-3xl select-none pointer-events-none -rotate-12 tracking-[0.2em] text-center leading-relaxed whitespace-nowrap z-0">
               GATEWAY<br />EDUCATION
             </div>
 
             {/* Back Card Body */}
-            <div className="flex flex-col items-center justify-center flex-grow px-6 pt-[20px] pb-3 relative z-10">
+            <div className="flex flex-col items-center justify-center flex-grow px-6 pt-[10px] pb-3 relative z-10">
               
-              {/* Scan target container */}
-              <div className="relative p-3 mb-3 select-none">
-                {/* Corner Brackets */}
-                <div className="absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-[#FF5500] rounded-tl-md" />
-                <div className="absolute top-0 right-0 w-4 h-4 border-t-2 border-r-2 border-[#FF5500] rounded-tr-md" />
-                <div className="absolute bottom-0 left-0 w-4 h-4 border-b-2 border-l-2 border-[#FF5500] rounded-bl-md" />
-                <div className="absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-[#FF5500] rounded-br-md" />
-
-                {/* QR Code Wrapper */}
-                <div className="bg-white p-2.5 rounded-xl shadow-lg border border-neutral-100/60 relative overflow-hidden flex items-center justify-center">
-                  {/* Animated laser line */}
-                  <div className="absolute left-2.5 right-2.5 h-[2px] bg-red-500/80 shadow-[0_0_8px_#ef4444] laser-line pointer-events-none" />
-                  
-                  <QRCodeSVG 
-                    value={qrData}
-                    size={120}
-                    level="H"
-                    includeMargin={false}
-                    fgColor="#0c0c0c"
-                  />
-                </div>
+              {/* QR Code Container */}
+              <div className="bg-white p-3 rounded-2xl mx-auto w-fit shadow-lg border border-neutral-100/60 mb-5 flex items-center justify-center">
+                <QRCodeSVG 
+                  value={qrData}
+                  size={120}
+                  level="H"
+                  includeMargin={false}
+                  fgColor="#0c0c0c"
+                />
               </div>
 
               {/* Verification Info */}
