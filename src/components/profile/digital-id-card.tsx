@@ -62,14 +62,22 @@ export function DigitalIDCard({ profile }: DigitalIDCardProps) {
           className="relative w-full h-full"
           style={{ 
             transformStyle: 'preserve-3d', 
+            WebkitTransformStyle: 'preserve-3d',
             transform: isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
-            transition: 'transform 0.8s cubic-bezier(0.4, 0, 0.2, 1)'
+            WebkitTransform: isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
+            transition: 'transform 0.8s cubic-bezier(0.4, 0, 0.2, 1)',
+            WebkitTransition: '-webkit-transform 0.8s cubic-bezier(0.4, 0, 0.2, 1)'
           }}
         >
           {/* FRONT SIDE */}
           <div 
             className="absolute inset-0 w-full h-full rounded-[2rem] overflow-hidden shadow-2xl border border-neutral-200/70 bg-[#fcfcfc] flex flex-col justify-between"
-            style={{ backfaceVisibility: 'hidden' }}
+            style={{ 
+              backfaceVisibility: 'hidden',
+              WebkitBackfaceVisibility: 'hidden',
+              transform: 'translate3d(0, 0, 0)',
+              WebkitTransform: 'translate3d(0, 0, 0)'
+            }}
           >
             {/* Black Header (Diagonal Cut) */}
             <div 
@@ -82,7 +90,13 @@ export function DigitalIDCard({ profile }: DigitalIDCardProps) {
             </div>
 
             {/* Profile Photo (overlapping header/body) */}
-            <div className="absolute top-[105px] left-1/2 -translate-x-1/2 w-[110px] h-[135px] bg-white border border-neutral-300 p-1.5 shadow-md z-10">
+            <div 
+              className="absolute top-[105px] left-0 right-0 mx-auto w-[110px] h-[135px] bg-white border border-neutral-300 p-1.5 shadow-md z-10"
+              style={{ 
+                backfaceVisibility: 'hidden',
+                WebkitBackfaceVisibility: 'hidden'
+              }}
+            >
               <div className="relative w-full h-full bg-neutral-100 overflow-hidden">
                 {profile.avatar_url ? (
                   <img 
@@ -168,7 +182,12 @@ export function DigitalIDCard({ profile }: DigitalIDCardProps) {
           {/* BACK SIDE */}
           <div 
             className="absolute inset-0 w-full h-full rounded-[2rem] overflow-hidden shadow-2xl border border-neutral-200/70 bg-[#ffffff] flex flex-col justify-between select-none"
-            style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}
+            style={{ 
+              backfaceVisibility: 'hidden',
+              WebkitBackfaceVisibility: 'hidden',
+              transform: 'rotateY(180deg) translate3d(0, 0, 0)',
+              WebkitTransform: 'rotateY(180deg) translate3d(0, 0, 0)'
+            }}
           >
             {/* Black Header (Straight / Horizontal) */}
             <div className="bg-[#0c0c0c] w-full h-[130px] pt-6 flex flex-col items-center justify-center relative shrink-0">
@@ -179,15 +198,27 @@ export function DigitalIDCard({ profile }: DigitalIDCardProps) {
 
             {/* Subtle Tech Grid Background */}
             <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808007_1px,transparent_1px),linear-gradient(to_bottom,#80808007_1px,transparent_1px)] bg-[size:16px_20px] pointer-events-none opacity-60 z-0" />
-            <div className="absolute top-[200px] left-1/2 -translate-x-1/2 w-48 h-48 bg-gradient-to-r from-orange-500/5 to-transparent blur-3xl rounded-full pointer-events-none z-0" />
+            <div className="absolute top-[200px] left-0 right-0 mx-auto w-48 h-48 bg-gradient-to-r from-orange-500/5 to-transparent blur-3xl rounded-full pointer-events-none z-0" />
 
             {/* Faint Security Watermark Logo in Background */}
-            <div className="absolute top-[260px] left-1/2 -translate-x-1/2 -translate-y-1/2 text-neutral-900/[0.03] dark:text-white/[0.02] font-black text-3xl select-none pointer-events-none -rotate-12 tracking-[0.2em] text-center leading-relaxed whitespace-nowrap z-0">
+            <div 
+              className="absolute top-[260px] left-1/2 -translate-x-1/2 -translate-y-1/2 text-neutral-900/[0.03] dark:text-white/[0.02] font-black text-3xl select-none pointer-events-none -rotate-12 tracking-[0.2em] text-center leading-relaxed whitespace-nowrap z-0"
+              style={{ 
+                backfaceVisibility: 'hidden',
+                WebkitBackfaceVisibility: 'hidden'
+              }}
+            >
               GATEWAY<br />EDUCATION
             </div>
 
             {/* Back Card Body */}
-            <div className="flex flex-col items-center justify-center flex-grow px-6 pt-[10px] pb-3 relative z-10">
+            <div 
+              className="flex flex-col items-center justify-center flex-grow px-6 pt-[10px] pb-3 relative z-10"
+              style={{ 
+                backfaceVisibility: 'hidden',
+                WebkitBackfaceVisibility: 'hidden'
+              }}
+            >
               
               {/* QR Code Container */}
               <div className="bg-white p-3 rounded-2xl mx-auto w-fit shadow-lg border border-neutral-100/60 mb-5 flex items-center justify-center">
