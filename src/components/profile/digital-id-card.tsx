@@ -185,25 +185,58 @@ export function DigitalIDCard({ profile }: DigitalIDCardProps) {
               style={{ clipPath: 'polygon(84% 0, 100% 0, 100% 140px)' }}
             />
 
+            {/* Embedded styles for scan animation */}
+            <style dangerouslySetInnerHTML={{__html: `
+              @keyframes scan-line {
+                0%, 100% { top: 10px; }
+                50% { top: 140px; }
+              }
+              .laser-line {
+                animation: scan-line 3s ease-in-out infinite;
+              }
+            `}} />
+
+            {/* Subtle Tech Grid Background */}
+            <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808007_1px,transparent_1px),linear-gradient(to_bottom,#80808007_1px,transparent_1px)] bg-[size:16px_20px] pointer-events-none opacity-60" />
+            <div className="absolute top-[200px] left-1/2 -translate-x-1/2 w-48 h-48 bg-gradient-to-r from-orange-500/5 to-transparent blur-3xl rounded-full pointer-events-none" />
+
             {/* Back Card Body */}
-            <div className="flex flex-col items-center justify-center flex-grow px-6 pt-[20px] pb-3">
-              {/* QR Code Container */}
-              <div className="bg-white p-3 rounded-2xl mx-auto w-fit shadow-md border border-neutral-100/85 mb-3.5 flex items-center justify-center">
-                <QRCodeSVG 
-                  value={qrData}
-                  size={140}
-                  level="H"
-                  includeMargin={false}
-                  fgColor="#0c0c0c"
-                />
+            <div className="flex flex-col items-center justify-center flex-grow px-6 pt-[20px] pb-3 relative z-10">
+              
+              {/* Scan target container */}
+              <div className="relative p-3 mb-4 select-none">
+                {/* Corner Brackets */}
+                <div className="absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-[#FF5500] rounded-tl-md" />
+                <div className="absolute top-0 right-0 w-4 h-4 border-t-2 border-r-2 border-[#FF5500] rounded-tr-md" />
+                <div className="absolute bottom-0 left-0 w-4 h-4 border-b-2 border-l-2 border-[#FF5500] rounded-bl-md" />
+                <div className="absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-[#FF5500] rounded-br-md" />
+
+                {/* QR Code Wrapper */}
+                <div className="bg-white p-2.5 rounded-xl shadow-lg border border-neutral-100/60 relative overflow-hidden flex items-center justify-center">
+                  {/* Animated laser line */}
+                  <div className="absolute left-2.5 right-2.5 h-[2px] bg-red-500/80 shadow-[0_0_8px_#ef4444] laser-line pointer-events-none" />
+                  
+                  <QRCodeSVG 
+                    value={qrData}
+                    size={130}
+                    level="H"
+                    includeMargin={false}
+                    fgColor="#0c0c0c"
+                  />
+                </div>
               </div>
 
               {/* Verification Info */}
-              <div className="text-center text-[10px] text-neutral-500 space-y-1.5 px-2 mb-2">
-                <p className="font-bold text-neutral-700 text-[11px] tracking-wide">Scan for Official Verification</p>
-                <div className="flex items-center justify-center gap-1.5 text-emerald-600 font-semibold">
+              <div className="text-center space-y-2 px-2 mb-3">
+                <p className="font-extrabold text-neutral-805 text-xs tracking-wider uppercase">Scan for Verification</p>
+                
+                <div className="flex items-center gap-1.5 justify-center py-1 px-3 rounded-full bg-neutral-100 border border-neutral-200/50">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-ping"></span>
-                  <span>Active Member Status</span>
+                  <span className="text-[9px] font-bold text-neutral-600 tracking-wider uppercase">Active Member</span>
+                </div>
+
+                <div className="text-center text-[9px] text-neutral-450 font-mono tracking-widest uppercase">
+                  ID: {profile.id.substring(0, 8).toUpperCase()}-{getShortCollege(profile.college)}
                 </div>
               </div>
 
