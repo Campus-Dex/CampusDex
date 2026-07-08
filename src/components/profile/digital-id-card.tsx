@@ -166,44 +166,56 @@ export function DigitalIDCard({ profile }: DigitalIDCardProps) {
 
           {/* BACK SIDE */}
           <div 
-            className="absolute inset-0 w-full h-full rounded-[2rem] overflow-hidden shadow-2xl border border-neutral-200/70 bg-[#ffffff] flex flex-col justify-between p-6"
+            className="absolute inset-0 w-full h-full rounded-[2rem] overflow-hidden shadow-2xl border border-neutral-200/70 bg-[#ffffff] flex flex-col justify-between select-none"
             style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}
           >
-            {/* Logo and title */}
-            <div className="flex flex-col items-center pt-2">
-              <span className="text-[#FF5500] font-black text-2xl tracking-wider leading-none">GATEWAY</span>
-              <span className="text-neutral-900 font-extrabold text-xs tracking-[0.25em] mt-0.5 leading-none">EDUCATION</span>
-              <span className="text-neutral-400 text-[8px] font-bold tracking-widest mt-2 uppercase">Digital ID Verification</span>
+            {/* Black Header (Diagonal Cut) */}
+            <div 
+              className="bg-[#0c0c0c] w-full h-[160px] pt-6 pl-6 flex flex-col items-start relative z-0 shrink-0"
+              style={{ clipPath: 'polygon(0 0, 82% 0, 0 100%)' }}
+            >
+              <span className="text-[#FF5500] font-black text-[1.75rem] tracking-wider leading-none">GATEWAY</span>
+              <span className="text-white font-extrabold text-xs tracking-[0.25em] mt-1 leading-none">EDUCATION</span>
+              <span className="text-neutral-400 text-[8px] font-bold tracking-widest mt-1.5 uppercase">Delhi-NCR, Sonipat</span>
             </div>
 
-            {/* QR Code Container */}
-            <div className="bg-white p-3 rounded-2xl mx-auto w-fit shadow-md border border-neutral-100/80 my-4 flex items-center justify-center">
-              <QRCodeSVG 
-                value={qrData}
-                size={140}
-                level="H"
-                includeMargin={false}
-                fgColor="#0c0c0c"
-              />
-            </div>
+            {/* Top Right Orange Triangle Accent */}
+            <div 
+              className="absolute top-0 right-0 w-[60px] h-[100px] bg-[#FF5500] pointer-events-none z-10"
+              style={{ clipPath: 'polygon(35% 0, 100% 0, 100% 80%)' }}
+            />
 
-            {/* Verification Instructions */}
-            <div className="text-center text-[10px] text-neutral-500 space-y-2 mt-auto mb-2 px-2">
-              <p className="font-bold text-neutral-700 text-[11px] tracking-wide">Scan for Official Verification</p>
-              <p className="leading-relaxed">
-                This digital identity card is officially issued by Gateway Education. It is non-transferable and remains the property of the institution.
-              </p>
-              <div className="flex items-center justify-center gap-1 text-emerald-600 font-semibold mt-1">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-ping"></span>
-                <span>Active Member Status</span>
+            {/* Back Card Body */}
+            <div className="flex flex-col items-center justify-center flex-grow px-6 pt-[20px] pb-3">
+              {/* QR Code Container */}
+              <div className="bg-white p-3 rounded-2xl mx-auto w-fit shadow-md border border-neutral-100/85 mb-3.5 flex items-center justify-center">
+                <QRCodeSVG 
+                  value={qrData}
+                  size={140}
+                  level="H"
+                  includeMargin={false}
+                  fgColor="#0c0c0c"
+                />
+              </div>
+
+              {/* Verification Info */}
+              <div className="text-center text-[10px] text-neutral-500 space-y-1.5 px-2 mb-2">
+                <p className="font-bold text-neutral-700 text-[11px] tracking-wide">Scan for Official Verification</p>
+                <div className="flex items-center justify-center gap-1.5 text-emerald-600 font-semibold">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-ping"></span>
+                  <span>Active Member Status</span>
+                </div>
+              </div>
+
+              {/* Flip prompt */}
+              <div className="flex items-center justify-center gap-1.5 text-neutral-400 hover:text-neutral-600 text-xs font-semibold mt-1 transition-colors">
+                <RefreshCw className="w-3.5 h-3.5" />
+                <span>Tap to flip card</span>
               </div>
             </div>
 
-            {/* Flip prompt */}
-            <div className="flex items-center justify-center gap-1.5 text-neutral-400 hover:text-neutral-600 text-xs font-semibold mt-2 transition-colors">
-              <RefreshCw className="w-3.5 h-3.5" />
-              <span>Tap to flip card</span>
-            </div>
+            {/* Flat Orange Footer (Empty as requested) */}
+            <div className="bg-[#FF5500] w-full h-[55px] shrink-0" />
           </div>
         </div>
       </div>
