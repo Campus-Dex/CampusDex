@@ -238,22 +238,44 @@ export function SettingsView({ userRole }: { userRole: string | null }) {
                 </div>
 
                 {profile.role === 'faculty' && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-xs font-semibold mb-1.5 text-[hsl(var(--muted-foreground))]">Designation</label>
-                      <input name="designation" placeholder="e.g. Assistant Professor" defaultValue={profile.designation || ''} required className="w-full px-3 py-2 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm" />
+                  <div>
+                    <label className="block text-xs font-semibold mb-1.5 text-[hsl(var(--muted-foreground))]">Designation</label>
+                    <input name="designation" placeholder="e.g. Assistant Professor" defaultValue={profile.designation || ''} required className="w-full px-3 py-2 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm font-medium" />
+                  </div>
+                )}
+
+                <div>
+                  <label className="block text-xs font-semibold mb-1.5 text-[hsl(var(--muted-foreground))] flex items-center justify-between">
+                    College
+                    {profile.college_updated && <span className="text-[10px] text-amber-500 font-bold bg-amber-500/10 px-2 py-0.5 rounded-full">Locked</span>}
+                  </label>
+                  {profile.college_updated ? (
+                    <div className="w-full px-3 py-2 rounded-xl bg-[hsl(var(--muted)/0.5)] text-[hsl(var(--muted-foreground))] text-sm cursor-not-allowed border border-transparent font-medium">
+                      {profile.college || 'N/A'}
+                      <input type="hidden" name="college" value={profile.college || ''} />
                     </div>
-                    <div>
-                      <label className="block text-xs font-semibold mb-1.5 text-[hsl(var(--muted-foreground))]">College</label>
-                      <select name="college" defaultValue={profile.college || ''} required className="w-full px-3 py-2 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm appearance-none">
+                  ) : (
+                    <div className="relative">
+                      <select 
+                        name="college" 
+                        defaultValue={profile.college || ''} 
+                        required 
+                        className="w-full px-3 py-2 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm appearance-none font-medium"
+                      >
                         <option value="">Select College...</option>
                         <option value="Gateway Institute of Engineering & Technology (GIET)">Gateway Institute of Engineering & Technology (GIET)</option>
                         <option value="Gateway College of Architecture (GCAD)">Gateway College of Architecture (GCAD)</option>
                         <option value="Gateway College of Pharmacy (GCP)">Gateway College of Pharmacy (GCP)</option>
                       </select>
+                      <span className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-[hsl(var(--muted-foreground))] text-[10px]">▼</span>
                     </div>
-                  </div>
-                )}
+                  )}
+                  {!profile.college_updated && (
+                    <p className="text-[10px] text-[hsl(var(--muted-foreground))] mt-1 flex items-center gap-1">
+                      <Shield className="w-3 h-3 text-amber-500" /> You can only choose your college once.
+                    </p>
+                  )}
+                </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {profile.role !== 'admin' && profile.role !== 'superadmin' && profile.role !== 'faculty' && (

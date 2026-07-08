@@ -28,10 +28,10 @@ export async function updateProfile(formData: FormData) {
   const username = formData.get('username') as string | null
   
   // First, get the current profile to check if roll_no_updated and batch_updated are true
-  const { data: currentProfile } = await supabase.from('profiles').select('roll_no_updated, roll_no, batch_updated, batch').eq('id', user.id).single()
+  const { data: currentProfile } = await supabase.from('profiles').select('roll_no_updated, roll_no, batch_updated, batch, college_updated, college').eq('id', user.id).single()
   
   const updates: any = { 
-    full_name, bio, department, designation, college, course, year, semester, skills,
+    full_name, bio, department, designation, course, year, semester, skills,
     instagram_url, linkedin_url, github_url,
     updated_at: new Date().toISOString() 
   }
@@ -51,6 +51,12 @@ export async function updateProfile(formData: FormData) {
   if (batch && currentProfile && !currentProfile.batch_updated && batch !== currentProfile.batch) {
     updates.batch = batch.trim()
     updates.batch_updated = true
+  }
+
+  // Only update college if they haven't updated it yet
+  if (college && currentProfile && !currentProfile.college_updated && college !== currentProfile.college) {
+    updates.college = college
+    updates.college_updated = true
   }
 
   const { data, error } = await (supabase.from('profiles') as any)

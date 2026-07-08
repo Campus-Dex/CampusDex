@@ -200,6 +200,7 @@ export async function portalSignUp(formData: FormData) {
   const batch = String(formData.get('batch') || '').trim()
   const department = String(formData.get('department') || '').trim()
   const mobileNumber = String(formData.get('mobileNumber') || '').trim()
+  const collegeName = String(formData.get('collegeName') || '').trim()
 
   // Only self-registerable roles are permitted through the portal.
   const role = rawRole === 'faculty' ? 'faculty' : rawRole === 'student' ? 'student' : null
@@ -248,6 +249,7 @@ export async function portalSignUp(formData: FormData) {
         batch: role === 'student' ? batch || undefined : undefined,
         department: department || undefined,
         mobile_number: mobileNumber || undefined,
+        college: collegeName || undefined,
       },
     },
   })

@@ -30,6 +30,7 @@ export interface Profile {
   semester?: string
   roll_no_updated?: boolean
   batch_updated?: boolean
+  college_updated?: boolean
   batch?: string
   phone?: string
   created_at: string

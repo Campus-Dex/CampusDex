@@ -209,6 +209,7 @@ export function OrgPortal({
             ) : (
               <form onSubmit={onSignUp} className="space-y-3.5">
                 <input type="hidden" name="institutionId" value={college.id} />
+                <input type="hidden" name="collegeName" value={college.name} />
                 <input type="hidden" name="role" value={role} />
                 <Field label="Full Name" icon={User} name="fullName" placeholder="Jane Doe" required />
                 <Field label="Username" icon={User} name="username" placeholder="johndoe123" required />
