@@ -26,7 +26,7 @@ export function RankProgression({ currentLevel }: RankProgressionProps) {
   )
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-24 pt-6 sm:px-6">
+    <div className="mx-auto max-w-4xl px-4 pb-24 pt-6 sm:px-6">
       {/* Header */}
       <motion.header
         initial={{ opacity: 0, y: -12 }}

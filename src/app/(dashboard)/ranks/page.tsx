@@ -23,7 +23,7 @@ export default async function RanksPage() {
 
   return (
     <div className="space-y-6">
-      <div className="mx-auto max-w-6xl">
+      <div className="mx-auto max-w-4xl">
         <Link
           href="/profile"
           className="inline-flex items-center gap-2 rounded-full border border-[hsl(var(--border))] bg-card px-3 py-1.5 text-xs font-semibold text-[hsl(var(--muted-foreground))] transition-colors hover:bg-[hsl(var(--muted))]"
