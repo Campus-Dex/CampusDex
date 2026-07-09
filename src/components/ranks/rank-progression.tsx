@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { Sparkles } from 'lucide-react'
 import { StageCard } from './stage-card'
@@ -25,6 +25,14 @@ export function RankProgression({ currentLevel }: RankProgressionProps) {
       : null,
   )
 
+  useEffect(() => {
+    const originalBg = document.body.style.backgroundColor
+    document.body.style.backgroundColor = '#020813'
+    return () => {
+      document.body.style.backgroundColor = originalBg
+    }
+  }, [])
+
   return (
     <div className="mx-auto max-w-6xl px-4 pb-24 pt-6 sm:px-6">
       {/* Header */}
@@ -32,15 +40,26 @@ export function RankProgression({ currentLevel }: RankProgressionProps) {
         initial={{ opacity: 0, y: -12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-        className="mb-8 text-center"
+        className="mb-12 text-center"
       >
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-[hsl(var(--border))] bg-card px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#2F80FF]">
-          <Sparkles className="h-3.5 w-3.5" /> Progression
-        </span>
-        <h1 className="mt-3 text-3xl font-black tracking-tight text-[hsl(var(--foreground))] sm:text-4xl lg:text-5xl">
-          Ranks <span className="text-[#2F80FF]">&amp;</span> Levels
-        </h1>
-        <p className="mt-2 text-sm font-medium uppercase tracking-[0.25em] text-[hsl(var(--muted-foreground))]">
+        <div className="flex items-center justify-center gap-4 sm:gap-8">
+          {/* Left flare */}
+          <div className="hidden md:flex items-center gap-1.5 opacity-60">
+            <div className="h-[1px] w-24 bg-gradient-to-r from-transparent to-blue-500" />
+            <Sparkles className="h-4 w-4 text-blue-400" />
+          </div>
+
+          <h1 className="text-3xl font-black tracking-wider text-white sm:text-4xl lg:text-5xl uppercase">
+            Ranks <span className="text-[#2F80FF]">&amp;</span> Levels
+          </h1>
+
+          {/* Right flare */}
+          <div className="hidden md:flex items-center gap-1.5 opacity-60">
+            <Sparkles className="h-4 w-4 text-blue-400" />
+            <div className="h-[1px] w-24 bg-gradient-to-l from-transparent to-blue-500" />
+          </div>
+        </div>
+        <p className="mt-3 text-xs font-semibold uppercase tracking-[0.3em] text-slate-400">
           Grow · Contribute · Lead · Inspire
         </p>
       </motion.header>
@@ -59,7 +78,7 @@ export function RankProgression({ currentLevel }: RankProgressionProps) {
         ))}
       </div>
 
-      <p className="mt-8 text-center text-xs text-[hsl(var(--muted-foreground))]/80">
+      <p className="mt-8 text-center text-xs text-slate-500">
         Every rank evolves — a base badge earns a star, then wings, a laurel, and finally a crown.
       </p>
     </div>

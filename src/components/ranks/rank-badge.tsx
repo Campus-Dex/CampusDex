@@ -78,7 +78,7 @@ export function RankBadge({ stage, tier, size = 84, locked = false, current = fa
 
   return (
     <div
-      className={cn('group relative', locked && 'opacity-45 grayscale', className)}
+      className={cn('group relative', locked && 'opacity-[0.85]', className)}
       style={{ width: size, height: size }}
     >
       {/* Outer glow */}
