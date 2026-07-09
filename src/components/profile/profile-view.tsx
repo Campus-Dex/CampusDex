@@ -385,9 +385,9 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
 
         {/* Right Card: Rank */}
         {profile.role !== 'admin' && profile.role !== 'superadmin' && profile.role !== 'faculty' && (
-          <Link href="/ranks" className="glass rounded-3xl p-6 w-full lg:w-80 shrink-0 relative group hover:border-[hsl(var(--ring)/0.5)] transition-all overflow-hidden flex flex-col">
+          <Link href="/ranks" className="glass rounded-3xl p-5 w-full lg:w-80 shrink-0 relative group hover:border-[hsl(var(--ring)/0.5)] transition-all overflow-hidden flex flex-col">
             <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-purple-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-            <div className="absolute top-6 right-6 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-x-2 group-hover:translate-x-0">
+            <div className="absolute top-5 right-5 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-x-2 group-hover:translate-x-0">
               <ArrowRight className="w-5 h-5 text-[hsl(var(--muted-foreground))]" />
             </div>
             
@@ -402,8 +402,8 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
               )}
             </div>
             
-            <div className="flex flex-col items-center justify-center py-6 relative z-10">
-              <div className="relative mb-5">
+            <div className="flex flex-col items-center justify-center py-4 relative z-10">
+              <div className="relative mb-3">
                 <div className="absolute inset-0 bg-blue-500 blur-xl opacity-20 group-hover:opacity-40 transition-opacity duration-500 rounded-full" />
                 <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-[hsl(var(--background))] to-[hsl(var(--muted))] border-2 border-[hsl(var(--border))] group-hover:border-blue-500/30 flex items-center justify-center relative z-10 shadow-xl group-hover:scale-105 transition-all duration-500 rotate-3 group-hover:rotate-6">
                   <Star className="w-8 h-8 text-blue-500 drop-shadow-md -rotate-3 group-hover:-rotate-6 transition-transform duration-500" fill="currentColor" />
@@ -428,7 +428,7 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
             </div>
             
             {isOwnProfile && (
-              <div className="mt-auto pt-5 border-t border-[hsl(var(--border)/0.5)] relative z-10">
+              <div className="mt-auto pt-4 border-t border-[hsl(var(--border)/0.5)] relative z-10">
                 <div className="flex items-end justify-between mb-2">
                   <p className="text-xs font-semibold text-[hsl(var(--muted-foreground))]">
                     Next: <span className="text-[hsl(var(--foreground))]">{getStageTitle(level + 1)}</span>
