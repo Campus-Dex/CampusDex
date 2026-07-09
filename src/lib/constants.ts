@@ -67,22 +67,7 @@ export function getStageTitle(level: number): string {
   return `${STAGES[stageIndex]} ${NUMERALS[subLevelIndex]}`
 }
 
-// Rank tiers based on XP
-export const RANK_TIERS = [
-  { name: 'Bronze', minXP: 0, color: '#CD7F32', gradient: 'from-amber-700 to-amber-500' },
-  { name: 'Silver', minXP: 1000, color: '#C0C0C0', gradient: 'from-gray-400 to-gray-300' },
-  { name: 'Gold', minXP: 5000, color: '#FFD700', gradient: 'from-yellow-500 to-amber-400' },
-  { name: 'Platinum', minXP: 15000, color: '#E5E4E2', gradient: 'from-slate-300 to-zinc-200' },
-  { name: 'Diamond', minXP: 35000, color: '#B9F2FF', gradient: 'from-cyan-300 to-blue-300' },
-  { name: 'Legend', minXP: 75000, color: '#FF6B6B', gradient: 'from-rose-500 to-purple-500' },
-] as const
 
-export function getRankTier(xp: number): typeof RANK_TIERS[number] {
-  for (let i = RANK_TIERS.length - 1; i >= 0; i--) {
-    if (xp >= RANK_TIERS[i].minXP) return RANK_TIERS[i]
-  }
-  return RANK_TIERS[0]
-}
 
 // Post categories
 export const POST_CATEGORIES = [
