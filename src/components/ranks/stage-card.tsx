@@ -69,7 +69,7 @@ export function StageCard({ stage, index, currentLevel, selected, onSelect }: St
                 type="button"
                 role="listitem"
                 onClick={() => onSelect(stage.key, tier)}
-                aria-label={`${stage.name} ${numeral}, level ${level}, ${xp.toLocaleString()} XP${isCurrent ? ', your current rank' : isLocked ? ', locked' : ''}`}
+                aria-label={`${stage.name} ${numeral}, level ${level}, ${xp.toLocaleString('en-US')} XP${isCurrent ? ', your current rank' : isLocked ? ', locked' : ''}`}
                 aria-pressed={isSelected}
                 className={cn(
                   'group/badge relative flex w-[104px] shrink-0 snap-start flex-col items-center gap-2 rounded-2xl px-2 py-3 text-center outline-none transition-all sm:w-[116px] lg:w-auto',
@@ -89,7 +89,7 @@ export function StageCard({ stage, index, currentLevel, selected, onSelect }: St
                 <RankBadge stage={stage.key} tier={tier} size={96} locked={isLocked} current={isCurrent} selected={isSelected} />
                 <div className="min-w-0">
                   <p className="truncate text-xs font-bold text-[hsl(var(--foreground))] mt-1.5">{stage.name} {numeral}</p>
-                  <p className="mt-0.5 text-[10px] font-semibold tabular-nums text-[hsl(var(--muted-foreground))]">{xp.toLocaleString()} XP</p>
+                  <p className="mt-0.5 text-[10px] font-semibold tabular-nums text-[hsl(var(--muted-foreground))]">{xp.toLocaleString('en-US')} XP</p>
                 </div>
               </button>
             )
