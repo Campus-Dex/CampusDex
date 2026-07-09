@@ -3,8 +3,11 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { motion, useInView } from 'framer-motion'
-import { Star, Trophy, ArrowUpRight } from 'lucide-react'
+import { Trophy, ArrowUpRight } from 'lucide-react'
 import { getStageTitle } from '@/lib/constants'
+import { RankBadge } from '@/components/ranks/rank-badge'
+import { stageForLevel } from '@/components/ranks/data'
+import type { RankTier } from '@/components/ranks/types'
 
 /** Ease-out count-up that runs once the element scrolls into view. */
 function useCountUp(target: number, active: boolean, duration = 1000) {
@@ -51,6 +54,9 @@ export function RankCard({
 }: RankCardProps) {
   const ref = useRef<HTMLAnchorElement>(null)
   const inView = useInView(ref, { once: true, amount: 0.4 })
+
+  const currentStage = stageForLevel(level)
+  const tier = (((level - 1) % 5) + 1) as RankTier
 
   const rankCount = useCountUp(actualRank ?? 0, inView)
   const xpCount = useCountUp(xpPoints, inView)
@@ -127,10 +133,9 @@ export function RankCard({
               <motion.div
                 animate={{ y: [0, -3, 0] }}
                 transition={{ duration: 3, ease: 'easeInOut', repeat: Infinity }}
-                className="relative flex h-14 w-14 items-center justify-center rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--background))] shadow-lg"
+                className="relative flex items-center justify-center"
               >
-                <div className="absolute inset-0 rounded-2xl opacity-30 blur-md bg-blue-500" />
-                <Star className="relative h-6 w-6 lg:h-8 lg:w-8 drop-shadow text-blue-500" fill="currentColor" />
+                <RankBadge stage={currentStage.key} tier={tier} size={54} />
               </motion.div>
             </div>
 
