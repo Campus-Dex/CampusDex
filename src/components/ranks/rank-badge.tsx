@@ -106,7 +106,7 @@ export function RankBadge({ stage, tier, size = 84, locked = false, current = fa
           </defs>
 
           {/* Wings (III) */}
-          {showWings && stage !== 'explorer' && (
+          {showWings && stage !== 'explorer' && !(stage === 'contributor' && tier === 3) && (
             <g fill={`url(#orn-${id})`} opacity="0.92">
               <path d={WING} />
               <path d={WING} transform="translate(120,0) scale(-1,1)" />
@@ -145,13 +145,19 @@ export function RankBadge({ stage, tier, size = 84, locked = false, current = fa
               width={tier === 3 ? "108" : tier === 4 ? "94" : tier === 5 ? "104" : "76"}
               height={tier === 3 ? "108" : tier === 4 ? "94" : tier === 5 ? "104" : "76"}
             />
-          ) : stage === 'contributor' && (tier === 1 || tier === 2) ? (
+          ) : stage === 'contributor' && (tier === 1 || tier === 2 || tier === 3) ? (
             <image
-              href={tier === 2 ? "/contributor_2.png" : "/contributor_1.png"}
-              x="22"
-              y="24"
-              width="76"
-              height="76"
+              href={
+                tier === 3
+                  ? "/contributor_3.png"
+                  : tier === 2
+                    ? "/contributor_2.png"
+                    : "/contributor_1.png"
+              }
+              x={tier === 3 ? "6" : "22"}
+              y={tier === 3 ? "8" : "24"}
+              width={tier === 3 ? "108" : "76"}
+              height={tier === 3 ? "108" : "76"}
             />
           ) : (
             <>
@@ -203,7 +209,7 @@ export function RankBadge({ stage, tier, size = 84, locked = false, current = fa
         </svg>
 
         {/* Themed glyph (crisp Lucide / custom SVG) */}
-        {stage !== 'explorer' && !(stage === 'contributor' && (tier === 1 || tier === 2)) && (
+        {stage !== 'explorer' && !(stage === 'contributor' && (tier === 1 || tier === 2 || tier === 3)) && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center" style={{ transform: `translateY(${size * 0.0167}px)` }}>
             <StageGlyph stage={stage} size={glyphSize} className="text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.55)]" />
           </div>
