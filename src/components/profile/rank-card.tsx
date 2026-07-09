@@ -102,13 +102,13 @@ export function RankCard({
         {/* Body — horizontal side-by-side on all viewports */}
         <div className="relative z-10 flex flex-row items-center gap-2 py-0.5">
           {/* Rank Badge Container */}
-          <div className="relative shrink-0 h-[150px] w-[150px] flex items-center justify-center">
+          <div className="relative shrink-0 h-[110px] w-[110px] flex items-center justify-center">
             <motion.div
               animate={{ y: [0, -3, 0] }}
               transition={{ duration: 3, ease: 'easeInOut', repeat: Infinity }}
               className="relative flex items-center justify-center"
             >
-              <RankBadge stage={currentStage.key} tier={tier} size={150} />
+              <RankBadge stage={currentStage.key} tier={tier} size={110} />
             </motion.div>
           </div>
 
