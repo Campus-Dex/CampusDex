@@ -146,12 +146,14 @@ export function RankBadge({ stage, tier, size = 84, locked = false, current = fa
                     ? "/explorer_3.png" 
                     : tier === 4
                       ? "/explorer_4.png"
-                      : "/explorer_1.png"
+                      : tier === 5
+                        ? "/explorer_5.png"
+                        : "/explorer_1.png"
               }
-              x={tier === 3 ? "6" : tier === 4 ? "13" : "22"}
-              y={tier === 3 ? "8" : tier === 4 ? "15" : "24"}
-              width={tier === 3 ? "108" : tier === 4 ? "94" : "76"}
-              height={tier === 3 ? "108" : tier === 4 ? "94" : "76"}
+              x={tier === 3 ? "6" : tier === 4 ? "13" : tier === 5 ? "8" : "22"}
+              y={tier === 3 ? "8" : tier === 4 ? "15" : tier === 5 ? "10" : "24"}
+              width={tier === 3 ? "108" : tier === 4 ? "94" : tier === 5 ? "104" : "76"}
+              height={tier === 3 ? "108" : tier === 4 ? "94" : tier === 5 ? "104" : "76"}
             />
           ) : (
             <>
