@@ -74,7 +74,7 @@ export function RankBadge({ stage, tier, size = 84, locked = false, current = fa
   const showCrown = tier >= 5
   const glowStrength = 0.3 + tier * 0.09 // brighter for higher tiers
 
-  const glyphSize = Math.round(size * 0.42)
+  const glyphSize = Math.round(size * 0.24)
 
   return (
     <div
@@ -139,6 +139,10 @@ export function RankBadge({ stage, tier, size = 84, locked = false, current = fa
 
           {/* Hex face */}
           <path d={HEX} fill={`url(#face-${id})`} stroke={`url(#edge-${id})`} strokeWidth="3.5" strokeLinejoin="round" />
+          
+          {/* Central circular ring matching the reference mockup */}
+          <circle cx="60" cy="62" r="21" fill="rgba(0, 0, 0, 0.25)" stroke="#ffffff" strokeWidth="2.5" />
+
           {/* Inner metallic rim + top gloss (3D lighting) */}
           <path d={HEX_INNER} fill="none" stroke="#ffffff" strokeOpacity="0.28" strokeWidth="1.5" />
           <path d={HEX} fill={`url(#gloss-${id})`} />
