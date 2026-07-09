@@ -101,55 +101,15 @@ export function RankCard({
 
         {/* Body — horizontal side-by-side on all viewports */}
         <div className="relative z-10 flex flex-row items-center gap-4 py-3.5">
-          {/* Progress ring + floating badge */}
-          <div className="relative shrink-0 h-[92px] w-[92px]">
-            <svg viewBox="0 0 110 110" className="h-full w-full -rotate-90">
-              <defs>
-                <linearGradient id="rankRing" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="#3b82f6" />
-                  <stop offset="100%" stopColor="#8b5cf6" />
-                </linearGradient>
-              </defs>
-              <circle cx="55" cy="55" r={R} fill="none" strokeWidth="7" className="stroke-[hsl(var(--muted))]" />
-              {isOwnProfile && (
-                <motion.circle
-                  cx="55"
-                  cy="55"
-                  r={R}
-                  fill="none"
-                  stroke="url(#rankRing)"
-                  strokeWidth="7"
-                  strokeLinecap="round"
-                  strokeDasharray={CIRC}
-                  initial={{ strokeDashoffset: CIRC }}
-                  animate={inView ? { strokeDashoffset: CIRC * (1 - progress / 100) } : {}}
-                  transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
-                />
-              )}
-            </svg>
-
-            {/* Center badge */}
-            <div className="absolute inset-0 flex items-center justify-center">
-              <motion.div
-                animate={{ y: [0, -3, 0] }}
-                transition={{ duration: 3, ease: 'easeInOut', repeat: Infinity }}
-                className="relative flex items-center justify-center"
-              >
-                <RankBadge stage={currentStage.key} tier={tier} size={54} />
-              </motion.div>
-            </div>
-
-            {/* Level bubble */}
-            {isOwnProfile && (
-              <motion.div
-                initial={{ scale: 0 }}
-                animate={inView ? { scale: 1 } : {}}
-                transition={{ type: 'spring', stiffness: 400, damping: 18, delay: 0.5 }}
-                className="absolute bottom-0 right-0 flex h-7 w-7 items-center justify-center rounded-full border-[3px] border-[hsl(var(--card))] text-[11px] font-black text-white shadow-sm bg-blue-500"
-              >
-                {level}
-              </motion.div>
-            )}
+          {/* Rank Badge Container */}
+          <div className="relative shrink-0 h-[92px] w-[92px] flex items-center justify-center">
+            <motion.div
+              animate={{ y: [0, -3, 0] }}
+              transition={{ duration: 3, ease: 'easeInOut', repeat: Infinity }}
+              className="relative flex items-center justify-center"
+            >
+              <RankBadge stage={currentStage.key} tier={tier} size={92} />
+            </motion.div>
           </div>
 
           {/* Rank + stage */}
