@@ -116,7 +116,7 @@ export function RankBadge({ stage, tier, size = 84, locked = false, current = fa
           </defs>
 
           {/* Wings (III) */}
-          {showWings && (
+          {showWings && stage !== 'explorer' && (
             <g fill={`url(#orn-${id})`} opacity="0.92">
               <path d={WING} />
               <path d={WING} transform="translate(120,0) scale(-1,1)" />
@@ -139,11 +139,17 @@ export function RankBadge({ stage, tier, size = 84, locked = false, current = fa
 
           {stage === 'explorer' ? (
             <image
-              href={tier === 2 ? "/explorer_2.png" : "/explorer_1.png"}
-              x="22"
-              y="24"
-              width="76"
-              height="76"
+              href={
+                tier === 2 
+                  ? "/explorer_2.png" 
+                  : tier === 3 
+                    ? "/explorer_3.png" 
+                    : "/explorer_1.png"
+              }
+              x={tier === 3 ? "6" : "22"}
+              y={tier === 3 ? "8" : "24"}
+              width={tier === 3 ? "108" : "76"}
+              height={tier === 3 ? "108" : "76"}
             />
           ) : (
             <>
