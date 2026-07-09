@@ -81,15 +81,6 @@ export function RankBadge({ stage, tier, size = 84, locked = false, current = fa
       className={cn('group relative', locked && 'opacity-[0.85]', className)}
       style={{ width: size, height: size }}
     >
-      {/* Outer glow */}
-      <div
-        className={cn(
-          'pointer-events-none absolute inset-1 rounded-full blur-xl transition-opacity duration-300',
-          'group-hover:opacity-90',
-          selected && 'animate-pulse',
-        )}
-        style={{ background: p.glow, opacity: current || selected ? Math.min(0.85, glowStrength + 0.25) : glowStrength }}
-      />
 
       {/* Lift wrapper (hover raises the badge) */}
       <div className="relative h-full w-full transition-transform duration-[250ms] ease-out group-hover:-translate-y-[6%] group-hover:scale-[1.05]">
