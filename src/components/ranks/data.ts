@@ -24,16 +24,16 @@ export const STAGES: Stage[] = [
 
 /** Distinct, dark-navy-friendly palette per stage. */
 export const STAGE_PALETTES: Record<StageKey, StagePalette> = {
-  explorer:    { from: '#3B82F6', to: '#1D4ED8', edge: '#93C5FD', glow: '#2F80FF', text: '#7DB0FF' },
-  contributor: { from: '#4F6BFF', to: '#2536C7', edge: '#A5B4FC', glow: '#4F6BFF', text: '#93A4FF' },
-  achiever:    { from: '#22D3EE', to: '#0E7490', edge: '#A5F3FC', glow: '#22D3EE', text: '#67E8F9' },
-  leader:      { from: '#A78BFA', to: '#6D28D9', edge: '#DDD6FE', glow: '#8B5CF6', text: '#C4B5FD' },
-  champion:    { from: '#FB923C', to: '#C2410C', edge: '#FED7AA', glow: '#F97316', text: '#FDBA74' },
-  ambassador:  { from: '#38BDF8', to: '#0369A1', edge: '#BAE6FD', glow: '#38BDF8', text: '#7DD3FC' },
-  visionary:   { from: '#FBBF24', to: '#B45309', edge: '#FDE68A', glow: '#F59E0B', text: '#FCD34D' },
-  elite:       { from: '#93C5FD', to: '#1E40AF', edge: '#E0F2FE', glow: '#60A5FA', text: '#BFDBFE' },
-  legend:      { from: '#E879F9', to: '#9333EA', edge: '#F5D0FE', glow: '#D946EF', text: '#F0ABFC' },
-  sovereign:   { from: '#FCD34D', to: '#92400E', edge: '#FEF08A', glow: '#EAB308', text: '#FDE68A' },
+  explorer:    { from: '#3B82F6', to: '#1D4ED8', edge: '#93C5FD', glow: '#2F80FF', text: '#2563EB' },
+  contributor: { from: '#4F6BFF', to: '#2536C7', edge: '#A5B4FC', glow: '#4F6BFF', text: '#4F46E5' },
+  achiever:    { from: '#22D3EE', to: '#0E7490', edge: '#A5F3FC', glow: '#22D3EE', text: '#0891B2' },
+  leader:      { from: '#A78BFA', to: '#6D28D9', edge: '#DDD6FE', glow: '#8B5CF6', text: '#7C3AED' },
+  champion:    { from: '#FB923C', to: '#C2410C', edge: '#FED7AA', glow: '#F97316', text: '#EA580C' },
+  ambassador:  { from: '#38BDF8', to: '#0369A1', edge: '#BAE6FD', glow: '#38BDF8', text: '#0284C7' },
+  visionary:   { from: '#FBBF24', to: '#B45309', edge: '#FDE68A', glow: '#F59E0B', text: '#D97706' },
+  elite:       { from: '#93C5FD', to: '#1E40AF', edge: '#E0F2FE', glow: '#60A5FA', text: '#2563EB' },
+  legend:      { from: '#E879F9', to: '#9333EA', edge: '#F5D0FE', glow: '#D946EF', text: '#D946EF' },
+  sovereign:   { from: '#FCD34D', to: '#92400E', edge: '#FEF08A', glow: '#EAB308', text: '#D97706' },
 }
 
 /** All 50 ranks (mock JSON), generated from the stages. */

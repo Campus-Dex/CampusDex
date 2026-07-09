@@ -74,7 +74,7 @@ export function RankBadge({ stage, tier, size = 84, locked = false, current = fa
   const showCrown = tier >= 5
   const glowStrength = 0.3 + tier * 0.09 // brighter for higher tiers
 
-  const glyphSize = Math.round(size * 0.34)
+  const glyphSize = Math.round(size * 0.40)
 
   return (
     <div
