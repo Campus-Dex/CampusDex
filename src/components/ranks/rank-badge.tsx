@@ -82,9 +82,8 @@ export function RankBadge({ stage, tier, size = 84, locked = false, current = fa
       style={{ width: size, height: size }}
     >
 
-      {/* Lift wrapper (hover raises the badge) */}
       <div className="relative h-full w-full transition-transform duration-[250ms] ease-out group-hover:-translate-y-[6%] group-hover:scale-[1.05]">
-        <svg viewBox="0 0 120 120" className="h-full w-full overflow-visible drop-shadow-[0_6px_10px_rgba(0,0,0,0.45)]">
+        <svg viewBox="0 0 120 120" className="h-full w-full overflow-visible">
           <defs>
             <linearGradient id={`face-${id}`} x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor={p.from} />
