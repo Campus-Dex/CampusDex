@@ -139,7 +139,7 @@ export function RankBadge({ stage, tier, size = 84, locked = false, current = fa
 
           {stage === 'explorer' ? (
             <image
-              href="/explorer_1.png"
+              href={tier === 2 ? "/explorer_2.png" : "/explorer_1.png"}
               x="22"
               y="24"
               width="76"
@@ -172,7 +172,7 @@ export function RankBadge({ stage, tier, size = 84, locked = false, current = fa
           )}
 
           {/* Star pip (II+) */}
-          {showStar && (
+          {showStar && !(stage === 'explorer' && tier === 2) && (
             <g>
               <path d={starPath(60, 93, 5.5)} fill={`url(#orn-${id})`} stroke={p.edge} strokeWidth="0.5" strokeLinejoin="round" />
             </g>
