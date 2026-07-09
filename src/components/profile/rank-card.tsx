@@ -69,12 +69,12 @@ export function RankCard({
       initial={{ opacity: 0, y: 16 }}
       animate={inView ? { opacity: 1, y: 0 } : {}}
       transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-      className="w-full lg:w-80 shrink-0 h-fit"
+      className="w-full lg:w-[260px] shrink-0 h-fit"
     >
       <Link
         ref={ref}
         href="/ranks"
-        className="group relative block overflow-hidden rounded-3xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-4 sm:p-5 transition-colors hover:border-[hsl(var(--ring)/0.5)]"
+        className="group relative block overflow-hidden rounded-[22px] border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-2.5 sm:p-3 transition-colors hover:border-[hsl(var(--ring)/0.5)]"
       >
         {/* Tier-tinted ambient glow */}
         <div
@@ -90,8 +90,8 @@ export function RankCard({
         />
 
         {/* Header */}
-        <div className="relative z-10 flex items-center justify-between gap-2">
-          <p className="text-xs sm:text-sm font-bold text-[hsl(var(--muted-foreground))] transition-colors group-hover:text-[hsl(var(--foreground))]">
+        <div className="relative z-10 flex items-center justify-between gap-2 mb-1.5">
+          <p className="text-xs font-bold text-[hsl(var(--muted-foreground))] transition-colors group-hover:text-[hsl(var(--foreground))]">
             {isOwnProfile ? 'Your Rank' : 'Global Rank'}
           </p>
           <div className="flex items-center gap-2 shrink-0">
@@ -100,7 +100,7 @@ export function RankCard({
         </div>
 
         {/* Body — horizontal side-by-side on all viewports */}
-        <div className="relative z-10 flex flex-row items-center gap-4 py-3.5">
+        <div className="relative z-10 flex flex-row items-center gap-2 py-0.5">
           {/* Rank Badge Container */}
           <div className="relative shrink-0 h-[150px] w-[150px] flex items-center justify-center">
             <motion.div
@@ -135,8 +135,8 @@ export function RankCard({
 
         {/* Footer: XP toward next stage */}
         {isOwnProfile && (
-          <div className="relative z-10 mt-auto border-t border-[hsl(var(--border)/0.5)] pt-3.5">
-            <div className="mb-2 flex items-end justify-between gap-2">
+          <div className="relative z-10 mt-auto border-t border-[hsl(var(--border)/0.5)] pt-1.5">
+            <div className="mb-1 flex items-end justify-between gap-2">
               <p className="truncate text-[11px] sm:text-xs font-semibold text-[hsl(var(--muted-foreground))]">
                 Next: <span className="text-[hsl(var(--foreground))]">{getStageTitle(level + 1)}</span>
               </p>
