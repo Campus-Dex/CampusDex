@@ -146,9 +146,9 @@ export function RankBadge({ stage, tier, size = 84, locked = false, current = fa
               width={tier === 3 ? "108" : tier === 4 ? "94" : tier === 5 ? "104" : "76"}
               height={tier === 3 ? "108" : tier === 4 ? "94" : tier === 5 ? "104" : "76"}
             />
-          ) : stage === 'contributor' && tier === 1 ? (
+          ) : stage === 'contributor' && (tier === 1 || tier === 2) ? (
             <image
-              href="/contributor_1.png"
+              href={tier === 2 ? "/contributor_2.png" : "/contributor_1.png"}
               x="22"
               y="24"
               width="76"
@@ -181,7 +181,7 @@ export function RankBadge({ stage, tier, size = 84, locked = false, current = fa
           )}
 
           {/* Star pip (II+) */}
-          {showStar && stage !== 'explorer' && (
+          {showStar && stage !== 'explorer' && !(stage === 'contributor' && tier === 2) && (
             <g>
               <path d={starPath(60, 93, 5.5)} fill={`url(#orn-${id})`} stroke={p.edge} strokeWidth="0.5" strokeLinejoin="round" />
             </g>
@@ -204,7 +204,7 @@ export function RankBadge({ stage, tier, size = 84, locked = false, current = fa
         </svg>
 
         {/* Themed glyph (crisp Lucide / custom SVG) */}
-        {stage !== 'explorer' && !(stage === 'contributor' && tier === 1) && (
+        {stage !== 'explorer' && !(stage === 'contributor' && (tier === 1 || tier === 2)) && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center" style={{ transform: `translateY(${size * 0.0167}px)` }}>
             <StageGlyph stage={stage} size={glyphSize} className="text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.55)]" />
           </div>
