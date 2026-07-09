@@ -47,6 +47,16 @@ export function StageGlyph({
   strokeWidth?: number
   className?: string
 }) {
+  if (stage === 'explorer') {
+    return (
+      <img
+        src="/explorer_1.png"
+        alt="Explorer"
+        style={{ width: size, height: size, objectFit: 'contain' }}
+        className={className}
+      />
+    )
+  }
   if (stage === 'sovereign') return <RoyalCrown size={size} className={className} />
   const Icon = LUCIDE[stage] ?? Star
   return <Icon size={size} strokeWidth={strokeWidth} className={className} />
