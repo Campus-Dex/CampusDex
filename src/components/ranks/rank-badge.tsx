@@ -114,7 +114,7 @@ export function RankBadge({ stage, tier, size = 84, locked = false, current = fa
           )}
 
           {/* Laurel (IV, V) */}
-          {showLaurel && stage !== 'explorer' && (
+          {showLaurel && stage !== 'explorer' && !(stage === 'contributor' && tier === 4) && (
             <g>
               {[1, -1].map((side) => (
                 <g key={side} transform={side === -1 ? 'translate(120,0) scale(-1,1)' : undefined}>
@@ -145,19 +145,21 @@ export function RankBadge({ stage, tier, size = 84, locked = false, current = fa
               width={tier === 3 ? "108" : tier === 4 ? "94" : tier === 5 ? "104" : "76"}
               height={tier === 3 ? "108" : tier === 4 ? "94" : tier === 5 ? "104" : "76"}
             />
-          ) : stage === 'contributor' && (tier === 1 || tier === 2 || tier === 3) ? (
+          ) : stage === 'contributor' && (tier === 1 || tier === 2 || tier === 3 || tier === 4) ? (
             <image
               href={
-                tier === 3
-                  ? "/contributor_3.png"
-                  : tier === 2
-                    ? "/contributor_2.png"
-                    : "/contributor_1.png"
+                tier === 4
+                  ? "/contributor_4.png"
+                  : tier === 3
+                    ? "/contributor_3.png"
+                    : tier === 2
+                      ? "/contributor_2.png"
+                      : "/contributor_1.png"
               }
-              x={tier === 3 ? "6" : "22"}
-              y={tier === 3 ? "8" : "24"}
-              width={tier === 3 ? "108" : "76"}
-              height={tier === 3 ? "108" : "76"}
+              x={tier === 3 ? "6" : tier === 4 ? "13" : "22"}
+              y={tier === 3 ? "8" : tier === 4 ? "15" : "24"}
+              width={tier === 3 ? "108" : tier === 4 ? "94" : "76"}
+              height={tier === 3 ? "108" : tier === 4 ? "94" : "76"}
             />
           ) : (
             <>
@@ -186,7 +188,7 @@ export function RankBadge({ stage, tier, size = 84, locked = false, current = fa
           )}
 
           {/* Star pip (II+) */}
-          {showStar && stage !== 'explorer' && !(stage === 'contributor' && tier === 2) && (
+          {showStar && stage !== 'explorer' && !(stage === 'contributor' && (tier === 2 || tier === 4)) && (
             <g>
               <path d={starPath(60, 93, 5.5)} fill={`url(#orn-${id})`} stroke={p.edge} strokeWidth="0.5" strokeLinejoin="round" />
             </g>
@@ -209,7 +211,7 @@ export function RankBadge({ stage, tier, size = 84, locked = false, current = fa
         </svg>
 
         {/* Themed glyph (crisp Lucide / custom SVG) */}
-        {stage !== 'explorer' && !(stage === 'contributor' && (tier === 1 || tier === 2 || tier === 3)) && (
+        {stage !== 'explorer' && !(stage === 'contributor' && (tier === 1 || tier === 2 || tier === 3 || tier === 4)) && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center" style={{ transform: `translateY(${size * 0.0167}px)` }}>
             <StageGlyph stage={stage} size={glyphSize} className="text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.55)]" />
           </div>
