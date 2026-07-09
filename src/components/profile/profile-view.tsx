@@ -215,7 +215,7 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
   return (
     <div className="max-w-6xl mx-auto space-y-6">
       {/* Top Header Row */}
-      <div className="flex flex-col lg:flex-row gap-6 animate-fade-in">
+      <div className="flex flex-col lg:flex-row gap-6 animate-fade-in lg:items-start">
         {/* Left Card: Identity */}
         {/* Left Card: Identity */}
         {isAdminOrFaculty ? (
