@@ -68,7 +68,7 @@ export function RankBadge({ stage, tier, size = 84, locked = false, current = fa
   const id = rawId.replace(/[:]/g, '')
   const p = STAGE_PALETTES[stage]
 
-  const showStar = tier >= 2
+  const showStar = tier === 2 || tier === 4 || tier === 5
   const showWings = tier === 3
   const showLaurel = tier >= 4
   const showCrown = tier >= 5
