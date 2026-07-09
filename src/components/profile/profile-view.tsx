@@ -273,7 +273,7 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
             </div>
           </div>
         ) : (
-          <div className="glass rounded-3xl p-5 sm:p-6 relative flex-1 lg:max-w-xl h-fit">
+          <div className="glass rounded-3xl p-5 sm:p-6 relative flex-1 lg:max-w-[430px] h-fit">
             {isOwnProfile && (
               <div className="absolute top-6 right-6 sm:top-8 sm:right-8 flex items-center gap-1.5 z-20">
                 <button onClick={() => setIsIdModalOpen(true)} className="p-1 hover:bg-[hsl(var(--muted))] rounded-full transition-colors text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]" title="Digital ID Card">
