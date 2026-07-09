@@ -178,7 +178,7 @@ export function RankBadge({ stage, tier, size = 84, locked = false, current = fa
         </svg>
 
         {/* Themed glyph (crisp Lucide / custom SVG) */}
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center" style={{ transform: `translateY(-${size * 0.03}px)` }}>
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center" style={{ transform: `translateY(${size * 0.0167}px)` }}>
           <StageGlyph stage={stage} size={glyphSize} className="text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.55)]" />
         </div>
       </div>
