@@ -138,18 +138,20 @@ export function RankBadge({ stage, tier, size = 84, locked = false, current = fa
           )}
 
           {/* Hex face */}
-          <path d={HEX} fill={`url(#face-${id})`} stroke={`url(#edge-${id})`} strokeWidth="3.5" strokeLinejoin="round" />
+          <path d={HEX} fill={`url(#face-${id})`} stroke={`url(#edge-${id})`} strokeWidth="1.8" strokeLinejoin="round" />
           
           {/* Central circular ring matching the reference mockup */}
-          <circle cx="60" cy="62" r="21" fill="rgba(0, 0, 0, 0.25)" stroke="#ffffff" strokeWidth="2.5" />
+          <circle cx="60" cy="62" r="21" fill="rgba(0, 0, 0, 0.35)" />
+          <circle cx="60" cy="62" r="21" fill="none" stroke="#ffffff" strokeWidth="1.8" strokeOpacity="0.85" />
+          <circle cx="60" cy="62" r="19" fill="none" stroke="rgba(255,255,255,0.15)" strokeWidth="1" />
 
           {/* Inner metallic rim + top gloss (3D lighting) */}
-          <path d={HEX_INNER} fill="none" stroke="#ffffff" strokeOpacity="0.28" strokeWidth="1.5" />
+          <path d={HEX_INNER} fill="none" stroke="#ffffff" strokeOpacity="0.2" strokeWidth="1" />
           <path d={HEX} fill={`url(#gloss-${id})`} />
 
           {/* Crown (V) */}
           {showCrown && (
-            <g fill={`url(#orn-${id})`} stroke={p.to} strokeWidth="0.8" strokeLinejoin="round">
+            <g fill={`url(#orn-${id})`} stroke={p.edge} strokeWidth="0.6" strokeLinejoin="round">
               <path d={CROWN} />
               <circle cx="45" cy="21" r="2.3" />
               <circle cx="60" cy="16" r="2.6" />
@@ -160,8 +162,7 @@ export function RankBadge({ stage, tier, size = 84, locked = false, current = fa
           {/* Star pip (II+) */}
           {showStar && (
             <g>
-              <circle cx="60" cy="92" r="9" fill={p.glow} opacity="0.35" />
-              <path d={starPath(60, 92, 7.5)} fill={`url(#orn-${id})`} stroke={p.to} strokeWidth="0.6" strokeLinejoin="round" />
+              <path d={starPath(60, 93, 5.5)} fill={`url(#orn-${id})`} stroke={p.edge} strokeWidth="0.5" strokeLinejoin="round" />
             </g>
           )}
 

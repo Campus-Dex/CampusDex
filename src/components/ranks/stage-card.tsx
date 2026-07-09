@@ -79,7 +79,7 @@ export function StageCard({ stage, index, currentLevel, selected, onSelect }: St
                   'group/badge relative flex w-[104px] shrink-0 snap-start flex-col items-center gap-2 rounded-2xl px-2 py-3 text-center outline-none transition-all sm:w-[116px] lg:w-auto',
                   'focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent',
                   isCurrent ? 'bg-white/[0.06]' : 'hover:bg-white/[0.03]',
-                  'lg:border-r lg:border-dashed lg:border-slate-800/40 lg:rounded-none lg:px-4 last:border-r-0'
+                  'lg:border-r lg:border-dashed lg:border-white/[0.04] lg:rounded-none lg:px-4 last:border-r-0'
                 )}
                 style={{ '--tw-ring-color': p.glow } as React.CSSProperties}
               >
