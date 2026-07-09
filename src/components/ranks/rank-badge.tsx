@@ -124,7 +124,7 @@ export function RankBadge({ stage, tier, size = 84, locked = false, current = fa
           )}
 
           {/* Laurel (IV, V) */}
-          {showLaurel && (
+          {showLaurel && stage !== 'explorer' && (
             <g>
               {[1, -1].map((side) => (
                 <g key={side} transform={side === -1 ? 'translate(120,0) scale(-1,1)' : undefined}>
@@ -144,12 +144,14 @@ export function RankBadge({ stage, tier, size = 84, locked = false, current = fa
                   ? "/explorer_2.png" 
                   : tier === 3 
                     ? "/explorer_3.png" 
-                    : "/explorer_1.png"
+                    : tier === 4
+                      ? "/explorer_4.png"
+                      : "/explorer_1.png"
               }
-              x={tier === 3 ? "6" : "22"}
-              y={tier === 3 ? "8" : "24"}
-              width={tier === 3 ? "108" : "76"}
-              height={tier === 3 ? "108" : "76"}
+              x={tier === 3 ? "6" : tier === 4 ? "13" : "22"}
+              y={tier === 3 ? "8" : tier === 4 ? "15" : "24"}
+              width={tier === 3 ? "108" : tier === 4 ? "94" : "76"}
+              height={tier === 3 ? "108" : tier === 4 ? "94" : "76"}
             />
           ) : (
             <>
@@ -168,7 +170,7 @@ export function RankBadge({ stage, tier, size = 84, locked = false, current = fa
           )}
 
           {/* Crown (V) */}
-          {showCrown && (
+          {showCrown && stage !== 'explorer' && (
             <g fill={`url(#orn-${id})`} stroke={p.edge} strokeWidth="0.6" strokeLinejoin="round">
               <path d={CROWN} />
               <circle cx="45" cy="21" r="2.3" />
@@ -178,7 +180,7 @@ export function RankBadge({ stage, tier, size = 84, locked = false, current = fa
           )}
 
           {/* Star pip (II+) */}
-          {showStar && !(stage === 'explorer' && tier === 2) && (
+          {showStar && stage !== 'explorer' && (
             <g>
               <path d={starPath(60, 93, 5.5)} fill={`url(#orn-${id})`} stroke={p.edge} strokeWidth="0.5" strokeLinejoin="round" />
             </g>
