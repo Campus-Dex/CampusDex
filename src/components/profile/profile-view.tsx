@@ -332,7 +332,7 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
                 </div>
 
                 {/* Bio Details */}
-                <div className="space-y-0.5 font-medium mb-3">
+                <div className="space-y-0.5 font-medium mb-3 last:mb-0">
                   <p>
                     {profile.role === 'superadmin'
                       ? 'System Super Administrator'
@@ -352,14 +352,14 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
 
                 {/* Bio Text */}
                 {profile.bio && (
-                  <div className="whitespace-pre-wrap text-[15px] text-[hsl(var(--foreground))] mb-3 leading-snug">
+                  <div className="whitespace-pre-wrap text-[15px] text-[hsl(var(--foreground))] mb-3 leading-snug last:mb-0">
                     {profile.bio}
                   </div>
                 )}
 
                 {/* Social Links inside Bio */}
                 {(profile.instagram_url || profile.linkedin_url || profile.github_url) && (
-                  <div className="flex items-center gap-2 sm:gap-3 mb-4">
+                  <div className="flex items-center gap-2 sm:gap-3 mb-4 last:mb-0">
                     {profile.instagram_url && (
                       <a href={profile.instagram_url} target="_blank" rel="noreferrer" className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-pink-500/10 flex items-center justify-center text-pink-500 hover:bg-pink-500/20 hover:scale-110 transition-all shadow-sm">
                         <Instagram className="w-3.5 h-3.5 sm:w-4 h-4" />
@@ -375,15 +375,6 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
                         <Github className="w-3.5 h-3.5 sm:w-4 h-4" />
                       </a>
                     )}
-                  </div>
-                )}
-
-                {/* Actions Row */}
-                {isOwnProfile && (
-                  <div className="hidden sm:flex items-center mt-auto pt-2">
-                    <button onClick={() => setIsIdModalOpen(true)} className="flex-1 py-2 rounded-xl bg-[hsl(var(--muted))] hover:bg-[hsl(var(--muted)/0.8)] text-[hsl(var(--foreground))] text-sm font-semibold transition-colors flex justify-center items-center gap-2 shadow-sm border border-[hsl(var(--border)/0.5)]">
-                      <ScanLine className="w-4 h-4" /> Digital ID Card
-                    </button>
                   </div>
                 )}
               </div>
