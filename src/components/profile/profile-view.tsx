@@ -273,7 +273,7 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
             </div>
           </div>
         ) : (
-          <div className="glass rounded-3xl p-6 sm:p-8 relative flex-1">
+          <div className="glass rounded-3xl p-5 sm:p-6 relative flex-1 h-fit">
             {isOwnProfile && (
               <div className="absolute top-6 right-6 sm:top-8 sm:right-8 flex items-center gap-1.5 z-20">
                 <button onClick={() => setIsIdModalOpen(true)} className="p-1 hover:bg-[hsl(var(--muted))] rounded-full transition-colors text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]" title="Digital ID Card">
@@ -286,7 +286,7 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
               {/* Avatar Column */}
               <div className="flex flex-col items-center gap-2.5 shrink-0">
                 <div className="relative shrink-0 group">
-                  <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full gradient-primary flex items-center justify-center text-white text-3xl font-bold border-4 border-[hsl(var(--background))] shadow-md overflow-hidden">
+                  <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full gradient-primary flex items-center justify-center text-white text-3xl font-bold border-4 border-[hsl(var(--background))] shadow-md overflow-hidden">
                     {profile.avatar_url ? (
                       <img src={profile.avatar_url} alt="" className="w-full h-full object-cover" />
                     ) : (
@@ -385,7 +385,7 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
 
         {/* Right Card: Rank */}
         {profile.role !== 'admin' && profile.role !== 'superadmin' && profile.role !== 'faculty' && (
-          <Link href="/ranks" className="glass rounded-3xl p-5 w-full lg:w-80 shrink-0 relative group hover:border-[hsl(var(--ring)/0.5)] transition-all overflow-hidden flex flex-col">
+          <Link href="/ranks" className="glass rounded-3xl p-5 w-full lg:w-80 shrink-0 relative group hover:border-[hsl(var(--ring)/0.5)] transition-all overflow-hidden flex flex-col h-fit">
             <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-purple-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
             <div className="absolute top-5 right-5 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-x-2 group-hover:translate-x-0">
               <ArrowRight className="w-5 h-5 text-[hsl(var(--muted-foreground))]" />
