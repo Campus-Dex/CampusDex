@@ -34,6 +34,7 @@ export default function EventDetailPage() {
   const [isVolunteering, setIsVolunteering] = useState(false)
   const [volunteerStatus, setVolunteerStatus] = useState<string | null>(null)
   const [canScan, setCanScan] = useState(false)
+  const [isCoordinator, setIsCoordinator] = useState(false)
 
   // Interaction State
   const [isBookmarked, setIsBookmarked] = useState(false)
@@ -67,11 +68,12 @@ export default function EventDetailPage() {
       const { data: { user } } = await supabase.auth.getUser()
       if (user) {
         setUserId(user.id)
-        const { data: vol } = await supabase.from('event_volunteers').select('*').eq('event_id', eventId).eq('user_id', user.id).single()
+        const { data: vol } = await supabase.from('event_volunteers').select('*').eq('event_id', eventId).eq('user_id', user.id).maybeSingle()
         if (vol) {
           setIsVolunteering(true)
           setVolunteerStatus(vol.status)
           if (vol.can_scan && vol.status === 'approved') setCanScan(true)
+          if (vol.role === 'coordinator' && vol.status === 'approved') setIsCoordinator(true)
         }
 
         const { data: attLogs } = await supabase
@@ -222,20 +224,21 @@ export default function EventDetailPage() {
               <button onClick={handleShare} className="p-2 rounded-xl bg-[hsl(var(--muted)/0.5)] hover:bg-[hsl(var(--muted))] transition-colors text-[hsl(var(--muted-foreground))] hover:text-blue-400">
                 <Share2 className="w-5 h-5" />
               </button>
-              {!isOrganizer && (
+              {!isOrganizer && !isCoordinator && (
                 <button onClick={handleBookmark} disabled={bookmarkLoading} className={`p-2 rounded-xl transition-colors ${isBookmarked ? 'bg-blue-500/10 text-blue-400' : 'bg-[hsl(var(--muted)/0.5)] hover:bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] hover:text-blue-400'}`}>
                   {bookmarkLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Bookmark className={`w-5 h-5 ${isBookmarked ? 'fill-current' : ''}`} />}
                 </button>
               )}
-              {canScan && !isOrganizer && (
-                <Link href={`/events/${eventId}/manage`} className="flex items-center gap-2 px-4 py-2 bg-purple-500 hover:bg-purple-600 text-white rounded-xl text-sm font-medium transition-colors">
-                  <QrCode className="w-4 h-4" /> Scan Tickets
-                </Link>
-              )}
-              {isOrganizer && (
+              {(isOrganizer || isCoordinator) ? (
                 <Link href={`/events/${eventId}/manage`} className="flex items-center gap-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-xl text-sm font-medium transition-colors">
                   <Settings className="w-4 h-4" /> Manage
                 </Link>
+              ) : (
+                canScan && (
+                  <Link href={`/events/${eventId}/manage`} className="flex items-center gap-2 px-4 py-2 bg-purple-500 hover:bg-purple-600 text-white rounded-xl text-sm font-medium transition-colors">
+                    <QrCode className="w-4 h-4" /> Scan Tickets
+                  </Link>
+                )
               )}
             </div>
           </div>
@@ -299,7 +302,7 @@ export default function EventDetailPage() {
           )}
 
           {/* User Actions */}
-          {!isOrganizer && !isPast && (
+          {!isOrganizer && !isCoordinator && !isPast && (
             <div className="mt-6 flex flex-col sm:flex-row gap-3">
               {isRegistered ? (
                 <>
