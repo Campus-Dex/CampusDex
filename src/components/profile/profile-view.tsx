@@ -274,13 +274,6 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
           </div>
         ) : (
           <div className="glass rounded-3xl p-5 sm:p-6 relative flex-1 h-fit">
-            {isOwnProfile && (
-              <div className="absolute top-6 right-6 sm:top-8 sm:right-8 flex items-center gap-1.5 z-20">
-                <button onClick={() => setIsIdModalOpen(true)} className="p-1 hover:bg-[hsl(var(--muted))] rounded-full transition-colors text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]" title="Digital ID Card">
-                  <ScanLine className="w-5 h-5 stroke-[2.5]" />
-                </button>
-              </div>
-            )}
             <div className="flex flex-row gap-4 sm:gap-6 items-start">
               
               {/* Avatar Column */}
@@ -319,7 +312,7 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
               <div className="flex flex-col text-xs sm:text-sm text-[hsl(var(--foreground))] flex-1 min-w-0">
                 
                 {/* Full Name Row (Top Level) */}
-                <div className="flex items-center flex-wrap gap-2 mb-2 pr-8 sm:pr-0">
+                <div className="flex items-center flex-wrap gap-2 mb-2">
                   <span className="font-bold text-lg sm:text-xl tracking-tight truncate flex items-center gap-1.5">
                     {profile.full_name}
                     {profile.is_verified && <VerifiedBadge type={profile.verification_type} size="lg" />}
@@ -357,23 +350,28 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
                   </div>
                 )}
 
-                {/* Social Links inside Bio */}
-                {(profile.instagram_url || profile.linkedin_url || profile.github_url) && (
+                {/* Social Links & ID Card Trigger inside Bio */}
+                {((profile.instagram_url || profile.linkedin_url || profile.github_url) || isOwnProfile) && (
                   <div className="flex items-center gap-2 sm:gap-3 mb-4 last:mb-0">
                     {profile.instagram_url && (
-                      <a href={profile.instagram_url} target="_blank" rel="noreferrer" className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-pink-500/10 flex items-center justify-center text-pink-500 hover:bg-pink-500/20 hover:scale-110 transition-all shadow-sm">
+                      <a href={profile.instagram_url} target="_blank" rel="noreferrer" className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-pink-500/10 flex items-center justify-center text-pink-500 hover:bg-pink-500/20 hover:scale-110 transition-all shadow-sm" title="Instagram">
                         <Instagram className="w-3.5 h-3.5 sm:w-4 h-4" />
                       </a>
                     )}
                     {profile.linkedin_url && (
-                      <a href={profile.linkedin_url} target="_blank" rel="noreferrer" className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-blue-500/10 flex items-center justify-center text-blue-500 hover:bg-blue-500/20 hover:scale-110 transition-all shadow-sm">
+                      <a href={profile.linkedin_url} target="_blank" rel="noreferrer" className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-blue-500/10 flex items-center justify-center text-blue-500 hover:bg-blue-500/20 hover:scale-110 transition-all shadow-sm" title="LinkedIn">
                         <Linkedin className="w-3.5 h-3.5 sm:w-4 h-4" />
                       </a>
                     )}
                     {profile.github_url && (
-                      <a href={profile.github_url} target="_blank" rel="noreferrer" className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[hsl(var(--foreground))]/10 flex items-center justify-center text-[hsl(var(--foreground))] hover:bg-[hsl(var(--foreground))]/20 hover:scale-110 transition-all shadow-sm">
+                      <a href={profile.github_url} target="_blank" rel="noreferrer" className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[hsl(var(--foreground))]/10 flex items-center justify-center text-[hsl(var(--foreground))] hover:bg-[hsl(var(--foreground))]/20 hover:scale-110 transition-all shadow-sm" title="GitHub">
                         <Github className="w-3.5 h-3.5 sm:w-4 h-4" />
                       </a>
+                    )}
+                    {isOwnProfile && (
+                      <button onClick={() => setIsIdModalOpen(true)} className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-blue-500/10 flex items-center justify-center text-blue-500 hover:bg-blue-500/20 hover:scale-110 transition-all shadow-sm border border-blue-500/20" title="Digital ID Card">
+                        <ScanLine className="w-3.5 h-3.5 sm:w-4 h-4 stroke-[2.5]" />
+                      </button>
                     )}
                   </div>
                 )}
