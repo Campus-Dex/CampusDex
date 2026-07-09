@@ -28,18 +28,14 @@ export function StageCard({ stage, index, currentLevel, selected, onSelect }: St
       aria-label={`${stage.name}, levels ${stage.levelStart} to ${stage.levelEnd}`}
       className="relative overflow-hidden rounded-[24px] border border-[hsl(var(--border))] bg-card/60 backdrop-blur-xl transition-colors hover:border-[hsl(var(--border))]/80 hover:bg-card/80"
     >
-      {/* Stage tint */}
-      <div className="pointer-events-none absolute -left-10 top-1/2 h-40 w-40 -translate-y-1/2 rounded-full opacity-[0.06] blur-3xl" style={{ background: p.glow }} />
-
       <div className="relative flex flex-col gap-5 p-4 sm:p-5 lg:flex-row lg:items-center lg:gap-6">
         {/* Left — stage identity */}
         <div className="flex items-center gap-4 lg:w-56 lg:shrink-0 lg:border-r lg:border-[hsl(var(--border))]/80 lg:pr-6">
           <div
             className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border sm:h-16 sm:w-16"
             style={{
-              borderColor: `${p.edge}44`,
-              background: `linear-gradient(145deg, ${p.from}12, ${p.to}06)`,
-              boxShadow: `0 0 20px -6px ${p.glow}30`,
+              borderColor: `${p.edge}33`,
+              background: `linear-gradient(145deg, ${p.from}10, ${p.to}04)`,
               color: p.text,
             }}
           >
