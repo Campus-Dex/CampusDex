@@ -94,7 +94,7 @@ export function StageCard({ stage, index, currentLevel, selected, onSelect }: St
                     You
                   </span>
                 )}
-                <RankBadge stage={stage.key} tier={tier} size={86} locked={isLocked} current={isCurrent} selected={isSelected} />
+                <RankBadge stage={stage.key} tier={tier} size={96} locked={isLocked} current={isCurrent} selected={isSelected} />
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold text-[hsl(var(--foreground))]">{stage.name} {numeral}</p>
                   <p className="mt-0.5 text-[10px] font-medium tabular-nums text-[hsl(var(--muted-foreground))]">{xp.toLocaleString()} XP</p>
