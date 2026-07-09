@@ -93,10 +93,10 @@ export function RankCard({
           </div>
         </div>
 
-        {/* Body — horizontal on mobile, centered column on desktop */}
-        <div className="relative z-10 flex flex-row items-center gap-4 py-4 lg:flex-col lg:gap-4 lg:py-5">
+        {/* Body — horizontal side-by-side on all viewports */}
+        <div className="relative z-10 flex flex-row items-center gap-4 py-3.5">
           {/* Progress ring + floating badge */}
-          <div className="relative shrink-0 h-[92px] w-[92px] lg:h-[112px] lg:w-[112px]">
+          <div className="relative shrink-0 h-[92px] w-[92px]">
             <svg viewBox="0 0 110 110" className="h-full w-full -rotate-90">
               <defs>
                 <linearGradient id="rankRing" x1="0" y1="0" x2="1" y2="1">
@@ -127,7 +127,7 @@ export function RankCard({
               <motion.div
                 animate={{ y: [0, -3, 0] }}
                 transition={{ duration: 3, ease: 'easeInOut', repeat: Infinity }}
-                className="relative flex h-14 w-14 items-center justify-center rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--background))] shadow-lg lg:h-[68px] lg:w-[68px]"
+                className="relative flex h-14 w-14 items-center justify-center rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--background))] shadow-lg"
               >
                 <div className="absolute inset-0 rounded-2xl opacity-30 blur-md bg-blue-500" />
                 <Star className="relative h-6 w-6 lg:h-8 lg:w-8 drop-shadow text-blue-500" fill="currentColor" />
@@ -140,7 +140,7 @@ export function RankCard({
                 initial={{ scale: 0 }}
                 animate={inView ? { scale: 1 } : {}}
                 transition={{ type: 'spring', stiffness: 400, damping: 18, delay: 0.5 }}
-                className="absolute bottom-0 right-0 flex h-7 w-7 items-center justify-center rounded-full border-[3px] border-[hsl(var(--card))] text-[11px] font-black text-white shadow-sm lg:h-8 lg:w-8 lg:text-xs bg-blue-500"
+                className="absolute bottom-0 right-0 flex h-7 w-7 items-center justify-center rounded-full border-[3px] border-[hsl(var(--card))] text-[11px] font-black text-white shadow-sm bg-blue-500"
               >
                 {level}
               </motion.div>
@@ -148,10 +148,10 @@ export function RankCard({
           </div>
 
           {/* Rank + stage */}
-          <div className="min-w-0 text-left lg:text-center">
-            <div className="flex items-baseline gap-0.5 lg:justify-center">
+          <div className="min-w-0 text-left">
+            <div className="flex items-baseline gap-0.5">
               <span className="text-2xl font-black text-[hsl(var(--muted-foreground))] leading-none">#</span>
-              <span className="text-4xl lg:text-5xl font-black leading-none tracking-tight text-[hsl(var(--foreground))] tabular-nums">
+              <span className="text-4xl font-black leading-none tracking-tight text-[hsl(var(--foreground))] tabular-nums">
                 {actualRank ? rankCount : '—'}
               </span>
             </div>
