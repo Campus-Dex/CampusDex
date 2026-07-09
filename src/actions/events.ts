@@ -430,7 +430,7 @@ export async function createEvent(formData: FormData) {
 
   // Assign direct/full access to coordinators by inserting into event_volunteers
   const eventId = (data as any).id
-  const allEmails = [...faculty_coordinators_emails, ...student_coordinators_emails]
+  const allEmails = [...faculty_coordinators_emails, ...student_coordinators_emails].map(e => e.toLowerCase().trim())
   if (allEmails.length > 0) {
     const { data: matchedProfiles } = await supabase
       .from('profiles')
@@ -456,9 +456,13 @@ export async function createEvent(formData: FormData) {
         console.warn("SUPABASE_SERVICE_ROLE_KEY is not defined. Using user client for volunteer creation.")
       }
 
-      await clientToUse
+      const { error: upsertError } = await clientToUse
         .from('event_volunteers')
         .upsert(volunteersToInsert, { onConflict: 'event_id, user_id' })
+      
+      if (upsertError) {
+        console.error("Failed to upsert coordinators:", upsertError)
+      }
     }
   }
 
@@ -1164,10 +1168,11 @@ export async function grantFacultyAccess(eventId: string, identifier: string) {
   }
 
   // Find the faculty by email or roll no
+  const searchIdentifier = identifier.toLowerCase().trim()
   const { data: faculty } = await supabase
     .from('profiles')
     .select('id, role')
-    .or(`email.eq.${identifier},roll_no.eq.${identifier}`)
+    .or(`email.eq.${searchIdentifier},roll_no.eq.${identifier.trim()}`)
     .maybeSingle()
 
   if (!faculty) return { error: 'User not found with that Email or Roll No' }
@@ -1189,6 +1194,7 @@ export async function grantFacultyAccess(eventId: string, identifier: string) {
     .upsert({
       event_id: eventId,
       user_id: faculty.id,
+      role: 'coordinator',
       status: 'approved',
       can_scan: true
     }, { onConflict: 'event_id, user_id' })
