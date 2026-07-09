@@ -26,8 +26,8 @@ export function StageCard({ stage, index, currentLevel, selected, onSelect }: St
       viewport={{ once: true, amount: 0.25 }}
       transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1], delay: Math.min(index * 0.05, 0.3) }}
       aria-label={`${stage.name}, levels ${stage.levelStart} to ${stage.levelEnd}`}
-      className="relative overflow-hidden rounded-[20px] border border-white/10 bg-white/[0.03] backdrop-blur-xl transition-colors hover:border-white/20"
-      style={{ boxShadow: `inset 0 1px 0 0 rgba(255,255,255,0.05)` }}
+      className="relative overflow-hidden rounded-[20px] glass transition-colors hover:border-[hsl(var(--border))]"
+      style={{ boxShadow: `inset 0 1px 0 0 hsl(var(--border)/0.2)` }}
     >
       {/* Stage tint */}
       <div className="pointer-events-none absolute -left-10 top-1/2 h-40 w-40 -translate-y-1/2 rounded-full opacity-[0.12] blur-3xl" style={{ background: p.glow }} />
@@ -50,13 +50,13 @@ export function StageCard({ stage, index, currentLevel, selected, onSelect }: St
             <h3 className="text-xl font-bold tracking-tight sm:text-2xl" style={{ color: p.text }}>
               {stage.name}
             </h3>
-            <p className="text-sm font-medium text-white/50">Levels {stage.levelStart} – {stage.levelEnd}</p>
-            <p className="mt-0.5 hidden text-xs text-white/35 sm:block">{stage.description}</p>
+            <p className="text-sm font-medium text-[hsl(var(--muted-foreground))]">Levels {stage.levelStart} – {stage.levelEnd}</p>
+            <p className="mt-0.5 hidden text-xs text-[hsl(var(--muted-foreground))]/80 sm:block">{stage.description}</p>
           </div>
         </div>
 
         {/* Divider */}
-        <div className="hidden h-16 w-px shrink-0 bg-white/10 lg:block" />
+        <div className="hidden h-16 w-px shrink-0 bg-[hsl(var(--border))/0.5] lg:block" />
 
         {/* Middle — five evolving badges (scrollable on small screens) */}
         <div
@@ -82,13 +82,13 @@ export function StageCard({ stage, index, currentLevel, selected, onSelect }: St
                 className={cn(
                   'group/badge relative flex w-[104px] shrink-0 snap-start flex-col items-center gap-2 rounded-2xl px-2 py-3 text-center outline-none transition-colors sm:w-[116px] lg:w-auto',
                   'focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent',
-                  isCurrent ? 'bg-white/[0.06]' : 'hover:bg-white/[0.04]',
+                  isCurrent ? 'bg-[hsl(var(--muted))]' : 'hover:bg-[hsl(var(--muted))/0.5]',
                 )}
                 style={{ '--tw-ring-color': p.glow } as React.CSSProperties}
               >
                 {isCurrent && (
                   <span
-                    className="absolute right-2 top-2 rounded-full px-1.5 py-0.5 text-[8px] font-black uppercase tracking-wider text-[#081326]"
+                    className="absolute right-2 top-2 rounded-full px-1.5 py-0.5 text-[8px] font-black uppercase tracking-wider text-[hsl(var(--background))]"
                     style={{ background: p.edge }}
                   >
                     You
@@ -96,8 +96,8 @@ export function StageCard({ stage, index, currentLevel, selected, onSelect }: St
                 )}
                 <RankBadge stage={stage.key} tier={tier} size={78} locked={isLocked} current={isCurrent} selected={isSelected} />
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-white/90">{stage.name} {numeral}</p>
-                  <p className="mt-0.5 text-[10px] font-medium tabular-nums text-white/40">{xp.toLocaleString()} XP</p>
+                  <p className="truncate text-sm font-semibold text-[hsl(var(--foreground))]">{stage.name} {numeral}</p>
+                  <p className="mt-0.5 text-[10px] font-medium tabular-nums text-[hsl(var(--muted-foreground))]">{xp.toLocaleString()} XP</p>
                 </div>
               </button>
             )

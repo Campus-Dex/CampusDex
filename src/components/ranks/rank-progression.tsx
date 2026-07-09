@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { Sparkles } from 'lucide-react'
 import { StageCard } from './stage-card'
@@ -25,14 +25,6 @@ export function RankProgression({ currentLevel }: RankProgressionProps) {
       : null,
   )
 
-  useEffect(() => {
-    const originalBg = document.body.style.backgroundColor
-    document.body.style.backgroundColor = '#081326'
-    return () => {
-      document.body.style.backgroundColor = originalBg
-    }
-  }, [])
-
   return (
     <div className="mx-auto max-w-6xl px-4 pb-24 pt-6 sm:px-6">
       {/* Header */}
@@ -42,13 +34,13 @@ export function RankProgression({ currentLevel }: RankProgressionProps) {
         transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
         className="mb-8 text-center"
       >
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#7DB0FF]">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-[hsl(var(--border))] bg-card px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#2F80FF]">
           <Sparkles className="h-3.5 w-3.5" /> Progression
         </span>
-        <h1 className="mt-3 text-3xl font-black tracking-tight text-white sm:text-4xl lg:text-5xl">
+        <h1 className="mt-3 text-3xl font-black tracking-tight text-[hsl(var(--foreground))] sm:text-4xl lg:text-5xl">
           Ranks <span className="text-[#2F80FF]">&amp;</span> Levels
         </h1>
-        <p className="mt-2 text-sm font-medium uppercase tracking-[0.25em] text-white/40">
+        <p className="mt-2 text-sm font-medium uppercase tracking-[0.25em] text-[hsl(var(--muted-foreground))]">
           Grow · Contribute · Lead · Inspire
         </p>
       </motion.header>
@@ -67,7 +59,7 @@ export function RankProgression({ currentLevel }: RankProgressionProps) {
         ))}
       </div>
 
-      <p className="mt-8 text-center text-xs text-white/30">
+      <p className="mt-8 text-center text-xs text-[hsl(var(--muted-foreground))]/80">
         Every rank evolves — a base badge earns a star, then wings, a laurel, and finally a crown.
       </p>
     </div>
