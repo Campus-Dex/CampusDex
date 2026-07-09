@@ -26,31 +26,31 @@ export function StageCard({ stage, index, currentLevel, selected, onSelect }: St
       viewport={{ once: true, amount: 0.25 }}
       transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1], delay: Math.min(index * 0.05, 0.3) }}
       aria-label={`${stage.name}, levels ${stage.levelStart} to ${stage.levelEnd}`}
-      className="relative overflow-hidden rounded-[24px] border border-slate-800/80 bg-[#071329]/40 backdrop-blur-xl transition-colors hover:border-slate-700/80"
+      className="relative overflow-hidden rounded-[24px] border border-[hsl(var(--border))] bg-card/60 backdrop-blur-xl transition-colors hover:border-[hsl(var(--border))]/80 hover:bg-card/80"
     >
       {/* Stage tint */}
-      <div className="pointer-events-none absolute -left-10 top-1/2 h-40 w-40 -translate-y-1/2 rounded-full opacity-[0.08] blur-3xl" style={{ background: p.glow }} />
+      <div className="pointer-events-none absolute -left-10 top-1/2 h-40 w-40 -translate-y-1/2 rounded-full opacity-[0.06] blur-3xl" style={{ background: p.glow }} />
 
       <div className="relative flex flex-col gap-5 p-4 sm:p-5 lg:flex-row lg:items-center lg:gap-6">
         {/* Left — stage identity */}
-        <div className="flex items-center gap-4 lg:w-56 lg:shrink-0 lg:border-r lg:border-slate-800/80 lg:pr-6">
+        <div className="flex items-center gap-4 lg:w-56 lg:shrink-0 lg:border-r lg:border-[hsl(var(--border))]/80 lg:pr-6">
           <div
             className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border sm:h-16 sm:w-16"
             style={{
-              borderColor: `${p.edge}33`,
-              background: `linear-gradient(145deg, ${p.from}1a, ${p.to}0d)`,
-              boxShadow: `0 0 20px -6px ${p.glow}40`,
-              color: p.glow,
+              borderColor: `${p.edge}44`,
+              background: `linear-gradient(145deg, ${p.from}12, ${p.to}06)`,
+              boxShadow: `0 0 20px -6px ${p.glow}30`,
+              color: p.text,
             }}
           >
             <StageGlyph stage={stage.key} size={30} className="drop-shadow" />
           </div>
           <div className="min-w-0">
-            <h3 className="text-lg font-black tracking-wider uppercase" style={{ color: p.glow }}>
+            <h3 className="text-lg font-black tracking-wider uppercase" style={{ color: p.text }}>
               {stage.name}
             </h3>
-            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-0.5">Levels {stage.levelStart} – {stage.levelEnd}</p>
-            <p className="mt-1 hidden text-[11px] text-slate-500 sm:block">{stage.description}</p>
+            <p className="text-[10px] font-bold text-[hsl(var(--muted-foreground))] uppercase tracking-wider mt-0.5">Levels {stage.levelStart} – {stage.levelEnd}</p>
+            <p className="mt-1 hidden text-[11px] text-[hsl(var(--muted-foreground))]/80 sm:block">{stage.description}</p>
           </div>
         </div>
 
@@ -78,8 +78,8 @@ export function StageCard({ stage, index, currentLevel, selected, onSelect }: St
                 className={cn(
                   'group/badge relative flex w-[104px] shrink-0 snap-start flex-col items-center gap-2 rounded-2xl px-2 py-3 text-center outline-none transition-all sm:w-[116px] lg:w-auto',
                   'focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent',
-                  isCurrent ? 'bg-white/[0.06]' : 'hover:bg-white/[0.03]',
-                  'lg:border-r lg:border-dashed lg:border-white/[0.04] lg:rounded-none lg:px-4 last:border-r-0'
+                  isCurrent ? 'bg-[hsl(var(--muted))]' : 'hover:bg-[hsl(var(--muted))]/40',
+                  'lg:border-r lg:border-dashed lg:border-[hsl(var(--border))]/60 lg:rounded-none lg:px-4 last:border-r-0'
                 )}
                 style={{ '--tw-ring-color': p.glow } as React.CSSProperties}
               >
@@ -92,8 +92,8 @@ export function StageCard({ stage, index, currentLevel, selected, onSelect }: St
                 )}
                 <RankBadge stage={stage.key} tier={tier} size={96} locked={isLocked} current={isCurrent} selected={isSelected} />
                 <div className="min-w-0">
-                  <p className="truncate text-xs font-bold text-slate-200 mt-1.5">{stage.name} {numeral}</p>
-                  <p className="mt-0.5 text-[10px] font-semibold tabular-nums text-slate-500">{xp.toLocaleString()} XP</p>
+                  <p className="truncate text-xs font-bold text-[hsl(var(--foreground))] mt-1.5">{stage.name} {numeral}</p>
+                  <p className="mt-0.5 text-[10px] font-semibold tabular-nums text-[hsl(var(--muted-foreground))]">{xp.toLocaleString()} XP</p>
                 </div>
               </button>
             )

@@ -22,11 +22,11 @@ export default async function RanksPage() {
   const currentLevel = profile.level || getLevelFromXP(profile.xp_points || 0)
 
   return (
-    <div className="-m-4 min-h-screen bg-[#020813] text-white sm:-m-6 lg:-m-8">
-      <div className="mx-auto max-w-6xl px-4 pt-4 sm:px-6">
+    <div className="space-y-6">
+      <div className="mx-auto max-w-6xl">
         <Link
           href="/profile"
-          className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-semibold text-white/70 transition-colors hover:bg-white/[0.08]"
+          className="inline-flex items-center gap-2 rounded-full border border-[hsl(var(--border))] bg-card px-3 py-1.5 text-xs font-semibold text-[hsl(var(--muted-foreground))] transition-colors hover:bg-[hsl(var(--muted))]"
         >
           <ArrowLeft className="h-4 w-4" /> Back to profile
         </Link>
