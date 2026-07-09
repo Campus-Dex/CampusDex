@@ -2,8 +2,8 @@ import { GoogleGenerativeAI } from '@google/generative-ai'
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '')
 
-export const geminiModel = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' })
-export const geminiVisionModel = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' })
+export const geminiModel = genAI.getGenerativeModel({ model: 'gemini-3.1-flash-lite' })
+export const geminiVisionModel = genAI.getGenerativeModel({ model: 'gemini-3.1-flash-lite' })
 
 // System prompts for different roles
 export const SYSTEM_PROMPTS = {
