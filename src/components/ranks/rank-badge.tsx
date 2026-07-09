@@ -146,6 +146,14 @@ export function RankBadge({ stage, tier, size = 84, locked = false, current = fa
               width={tier === 3 ? "108" : tier === 4 ? "94" : tier === 5 ? "104" : "76"}
               height={tier === 3 ? "108" : tier === 4 ? "94" : tier === 5 ? "104" : "76"}
             />
+          ) : stage === 'contributor' && tier === 1 ? (
+            <image
+              href="/contributor_1.png"
+              x="22"
+              y="24"
+              width="76"
+              height="76"
+            />
           ) : (
             <>
               {/* Hex face */}
@@ -196,7 +204,7 @@ export function RankBadge({ stage, tier, size = 84, locked = false, current = fa
         </svg>
 
         {/* Themed glyph (crisp Lucide / custom SVG) */}
-        {stage !== 'explorer' && (
+        {stage !== 'explorer' && !(stage === 'contributor' && tier === 1) && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center" style={{ transform: `translateY(${size * 0.0167}px)` }}>
             <StageGlyph stage={stage} size={glyphSize} className="text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.55)]" />
           </div>
