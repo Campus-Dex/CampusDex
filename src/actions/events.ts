@@ -1202,3 +1202,66 @@ export async function grantFacultyAccess(eventId: string, identifier: string) {
   if (error) return { error: error.message }
   return { success: true }
 }
+
+export async function grantCoordinatorAccess(eventId: string, identifier: string) {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { error: 'Not authenticated' }
+
+  // Must be admin or organizer or existing coordinator
+  const [profileRes, eventRes] = await Promise.all([
+    supabase.from('profiles').select('role').eq('id', user.id).single(),
+    supabase.from('events').select('organizer_id').eq('id', eventId).single()
+  ])
+  
+  let isCo = false
+  if (user) {
+    const { data: vol } = await supabase
+      .from('event_volunteers')
+      .select('role, status')
+      .eq('event_id', eventId)
+      .eq('user_id', user.id)
+      .eq('status', 'approved')
+      .maybeSingle()
+    if (vol?.role === 'coordinator') isCo = true
+  }
+
+  if (profileRes.data?.role !== 'admin' && eventRes.data?.organizer_id !== user.id && !isCo) {
+    return { error: 'Unauthorized' }
+  }
+
+  // Find user by email or roll no
+  const searchIdentifier = identifier.toLowerCase().trim()
+  const { data: targetUser } = await supabase
+    .from('profiles')
+    .select('id, full_name, email')
+    .or(`email.eq.${searchIdentifier},roll_no.eq.${identifier.trim()}`)
+    .maybeSingle()
+
+  if (!targetUser) return { error: 'User not found with that Email or Roll No' }
+
+  // Add/Upsert to event_volunteers with role: 'coordinator' and status: 'approved'
+  let clientToUse = supabase
+  if (process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    clientToUse = createAdminClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.SUPABASE_SERVICE_ROLE_KEY
+    )
+  } else {
+    console.warn("SUPABASE_SERVICE_ROLE_KEY is not defined. Using user client for coordinator access grant.")
+  }
+
+  const { error } = await clientToUse
+    .from('event_volunteers')
+    .upsert({
+      event_id: eventId,
+      user_id: targetUser.id,
+      role: 'coordinator',
+      status: 'approved',
+      can_scan: true
+    }, { onConflict: 'event_id, user_id' })
+
+  if (error) return { error: error.message }
+  return { success: true }
+}
+

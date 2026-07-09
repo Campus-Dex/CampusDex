@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { useParams, useRouter } from 'next/navigation'
-import { fetchEvent, fetchEventVolunteers, processVolunteer, fetchEventAttendees, checkInAttendee, fetchEventTeamsWithMembers, fetchAllEventRegistrations, fetchEventWinners, markEventWinner, removeEventWinner, publishEventFeedback, fetchDailyAttendanceLogs, fetchAllDailyAttendanceLogs, markDailyCheckIn, markDailyCheckOut, updateEventCategory, updateVolunteerAccess, updateEventBanner, processSmartScan, deleteEvent, fetchEventSchedule, upsertScheduleDay, deleteScheduleDay, updateEventTiming, grantFacultyAccess } from '@/actions/events'
+import { fetchEvent, fetchEventVolunteers, processVolunteer, fetchEventAttendees, checkInAttendee, fetchEventTeamsWithMembers, fetchAllEventRegistrations, fetchEventWinners, markEventWinner, removeEventWinner, publishEventFeedback, fetchDailyAttendanceLogs, fetchAllDailyAttendanceLogs, markDailyCheckIn, markDailyCheckOut, updateEventCategory, updateVolunteerAccess, updateEventBanner, processSmartScan, deleteEvent, fetchEventSchedule, upsertScheduleDay, deleteScheduleDay, updateEventTiming, grantFacultyAccess, grantCoordinatorAccess } from '@/actions/events'
 import { fetchEventCertificates, issueCertificate, resetEventCertificates } from '@/actions/certificates'
 import { sendEventBroadcast, getEventBroadcasts } from '@/actions/communications'
 import { getEventReport } from '@/actions/ai'
@@ -145,7 +145,7 @@ export default function ManageEventPage() {
   }, [eventId, router])
 
   useEffect(() => {
-    if (activeTab === 'volunteers') {
+    if (activeTab === 'volunteers' || activeTab === 'settings') {
       setLoadingVols(true)
       fetchEventVolunteers(eventId).then(res => {
         setVolunteers(res.volunteers || [])
@@ -326,20 +326,18 @@ export default function ManageEventPage() {
     }
   }
 
-  async function handleGrantFacultyAccess(e: React.FormEvent) {
+  async function handleGrantCoordinatorAccess(e: React.FormEvent) {
     e.preventDefault()
     if (!facultyIdentifier.trim()) return
     setIsGrantingAccess(true)
-    const res = await grantFacultyAccess(eventId, facultyIdentifier.trim())
+    const res = await grantCoordinatorAccess(eventId, facultyIdentifier.trim())
     setIsGrantingAccess(false)
     if (res.error) {
       toast.error(res.error)
     } else {
-      toast.success('Access granted successfully!')
+      toast.success('Coordinator access granted successfully!')
       setFacultyIdentifier('')
-      if (activeTab === 'volunteers') {
-        fetchEventVolunteers(eventId).then(r => setVolunteers(r.volunteers || []))
-      }
+      fetchEventVolunteers(eventId).then(r => setVolunteers(r.volunteers || []))
     }
   }
 
@@ -736,6 +734,7 @@ export default function ManageEventPage() {
 
   const studentVolunteers = volunteers.filter(v => v.profiles?.role !== 'faculty' && v.profiles?.role !== 'admin')
   const facultyCoordinators = volunteers.filter(v => (v.profiles?.role === 'faculty' || v.profiles?.role === 'admin') && v.status === 'approved')
+  const grantedCoordinators = volunteers.filter(v => v.role === 'coordinator' && v.status === 'approved')
 
   if (loading) return <div className="max-w-4xl mx-auto p-6"><div className="glass h-64 rounded-2xl animate-pulse" /></div>
   if (!event) return null
@@ -1189,16 +1188,16 @@ export default function ManageEventPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium mb-1.5 text-[hsl(var(--muted-foreground))]">Faculty Coordinator Access</label>
-                <form onSubmit={handleGrantFacultyAccess} className="space-y-3 p-4 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.3)]">
+                <label className="block text-sm font-medium mb-1.5 text-[hsl(var(--muted-foreground))]">Event Coordinator Access (Faculty & Student)</label>
+                <form onSubmit={handleGrantCoordinatorAccess} className="space-y-3 p-4 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.3)]">
                   <div>
-                    <label className="block text-xs font-medium mb-1">Grant Scanner & Attendance Access</label>
+                    <label className="block text-xs font-medium mb-1">Grant Full Event Management Access</label>
                     <div className="flex gap-2">
                       <input 
                         type="text" 
                         value={facultyIdentifier}
                         onChange={(e) => setFacultyIdentifier(e.target.value)}
-                        placeholder="Faculty Email or Roll No" 
+                        placeholder="Email or Roll No of coordinator" 
                         className="flex-1 px-3 py-2 rounded-lg bg-[hsl(var(--background))] border border-[hsl(var(--border))] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50" 
                       />
                       <button type="submit" disabled={isGrantingAccess || !facultyIdentifier.trim()} className="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg text-sm font-medium flex items-center justify-center transition-colors disabled:opacity-50">
@@ -1206,21 +1205,25 @@ export default function ManageEventPage() {
                       </button>
                     </div>
                   </div>
-                  {facultyCoordinators.length > 0 && (
+                  {grantedCoordinators.length > 0 && (
                     <div className="mt-4 space-y-2 pt-2 border-t border-[hsl(var(--border)/0.5)]">
-                      <p className="text-xs font-semibold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">Granted Faculty</p>
-                      {facultyCoordinators.map(fc => (
+                      <p className="text-xs font-semibold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">Granted Coordinators</p>
+                      {grantedCoordinators.map(fc => (
                         <div key={fc.id} className="flex items-center justify-between p-2 rounded-lg bg-[hsl(var(--background))] border border-[hsl(var(--border)/0.5)]">
                           <div className="flex items-center gap-2 min-w-0">
                             <div className="w-6 h-6 rounded-full bg-blue-500/10 text-blue-500 flex items-center justify-center text-[10px] font-bold flex-shrink-0">
                               {getInitials(fc.profiles?.full_name)}
                             </div>
                             <div className="min-w-0">
-                              <p className="text-xs font-medium truncate flex items-center gap-1.5">
+                              <p className="text-xs font-medium truncate flex items-center gap-1.5 flex-wrap">
                                 {fc.profiles?.full_name}
-                                {fc.role === 'coordinator' && (
-                                  <span className="text-[9px] font-bold bg-blue-500/10 text-blue-500 px-2 py-0.5 rounded-full">Coordinator</span>
-                                )}
+                                <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full ${
+                                  fc.profiles?.role === 'faculty' 
+                                    ? 'bg-purple-500/10 text-purple-500' 
+                                    : 'bg-blue-500/10 text-blue-500'
+                                }`}>
+                                  {fc.profiles?.role === 'faculty' ? 'Faculty Coordinator' : 'Student Coordinator'}
+                                </span>
                               </p>
                               <p className="text-[10px] text-[hsl(var(--muted-foreground))] truncate">{fc.profiles?.roll_no || fc.profiles?.email}</p>
                             </div>
@@ -1228,7 +1231,7 @@ export default function ManageEventPage() {
                           <button 
                             type="button"
                             onClick={() => {
-                              if (window.confirm('Revoke access for this faculty member?')) {
+                              if (window.confirm('Revoke coordinator access for this user?')) {
                                 handleProcessVolunteer(fc.id, 'rejected')
                               }
                             }}
