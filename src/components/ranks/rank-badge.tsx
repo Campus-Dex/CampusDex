@@ -137,17 +137,29 @@ export function RankBadge({ stage, tier, size = 84, locked = false, current = fa
             </g>
           )}
 
-          {/* Hex face */}
-          <path d={HEX} fill={`url(#face-${id})`} stroke={`url(#edge-${id})`} strokeWidth="1.8" strokeLinejoin="round" />
-          
-          {/* Central circular ring matching the reference mockup */}
-          <circle cx="60" cy="62" r="21" fill="rgba(0, 0, 0, 0.35)" />
-          <circle cx="60" cy="62" r="21" fill="none" stroke="#ffffff" strokeWidth="1.8" strokeOpacity="0.85" />
-          <circle cx="60" cy="62" r="19" fill="none" stroke="rgba(255,255,255,0.15)" strokeWidth="1" />
+          {stage === 'explorer' ? (
+            <image
+              href="/explorer_1.png"
+              x="22"
+              y="24"
+              width="76"
+              height="76"
+            />
+          ) : (
+            <>
+              {/* Hex face */}
+              <path d={HEX} fill={`url(#face-${id})`} stroke={`url(#edge-${id})`} strokeWidth="1.8" strokeLinejoin="round" />
+              
+              {/* Central circular ring matching the reference mockup */}
+              <circle cx="60" cy="62" r="21" fill="rgba(0, 0, 0, 0.35)" />
+              <circle cx="60" cy="62" r="21" fill="none" stroke="#ffffff" strokeWidth="1.8" strokeOpacity="0.85" />
+              <circle cx="60" cy="62" r="19" fill="none" stroke="rgba(255,255,255,0.15)" strokeWidth="1" />
 
-          {/* Inner metallic rim + top gloss (3D lighting) */}
-          <path d={HEX_INNER} fill="none" stroke="#ffffff" strokeOpacity="0.2" strokeWidth="1" />
-          <path d={HEX} fill={`url(#gloss-${id})`} />
+              {/* Inner metallic rim + top gloss (3D lighting) */}
+              <path d={HEX_INNER} fill="none" stroke="#ffffff" strokeOpacity="0.2" strokeWidth="1" />
+              <path d={HEX} fill={`url(#gloss-${id})`} />
+            </>
+          )}
 
           {/* Crown (V) */}
           {showCrown && (
@@ -183,9 +195,11 @@ export function RankBadge({ stage, tier, size = 84, locked = false, current = fa
         </svg>
 
         {/* Themed glyph (crisp Lucide / custom SVG) */}
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center" style={{ transform: `translateY(${size * 0.0167}px)` }}>
-          <StageGlyph stage={stage} size={glyphSize} className="text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.55)]" />
-        </div>
+        {stage !== 'explorer' && (
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center" style={{ transform: `translateY(${size * 0.0167}px)` }}>
+            <StageGlyph stage={stage} size={glyphSize} className="text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.55)]" />
+          </div>
+        )}
       </div>
     </div>
   )
