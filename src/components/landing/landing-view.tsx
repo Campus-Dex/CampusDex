@@ -211,14 +211,6 @@ export function LandingView() {
           <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             {/* Left: Text */}
             <div className="space-y-4 lg:space-y-7 text-left max-w-xl lg:col-span-5 lg:translate-x-18 order-1 lg:order-1 relative z-10">
-              {/* Badge */}
-              <Reveal>
-                <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[13px] font-bold ${dark ? 'bg-blue-500/10 text-blue-400' : 'bg-[#eef2ff] text-blue-600'}`}>
-                  <Sparkles size={14} className="fill-blue-600/20" />
-                  <span className="lg:hidden">One Campus. Infinite Possibilities.</span>
-                  <span className="hidden lg:inline">One Campus. Endless Connections.</span>
-                </div>
-              </Reveal>
 
               {/* Headline */}
               <Reveal delay={0.08}>
