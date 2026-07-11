@@ -1,43 +1,19 @@
 import { NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+
+// ─── DISABLED: one-off maintenance endpoint ─────────────────────────
+// This route was a one-time data fix that shifted "Samsung Solve" event
+// dates back by 5.5 hours. It was NOT idempotent: every call by ANY
+// logged-in user shifted the dates again, silently corrupting event data.
+// The fix has already been applied, so the endpoint is permanently
+// disabled (410 Gone). The original code is in git history (see commit
+// log for api/fix-samsung) if it ever needs to be referenced.
+//
+// SECURITY NOTE: one-off data-fix scripts should run as local scripts or
+// SQL migrations — never as deployed API routes reachable in production.
 
 export async function GET() {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  
-  if (!user) {
-    return NextResponse.json({ error: 'Please log in to CampusDex first before running this script.' })
-  }
-
-  const { data: events, error } = await supabase
-    .from('events')
-    .select('id, title, start_date, end_date')
-    .ilike('title', '%Samsung%Solve%')
-
-  if (error) return NextResponse.json({ error: error.message })
-  
-  if (!events || events.length === 0) {
-    return NextResponse.json({ message: 'No events found matching the title.' })
-  }
-
-  const updatedEvents = []
-
-  for (const event of events) {
-    // Current times are 5.5 hours ahead of what they should be. We shift them back to correctly align with IST.
-    const newStartDate = new Date(new Date(event.start_date).getTime() - (5.5 * 60 * 60 * 1000)).toISOString()
-    const newEndDate = new Date(new Date(event.end_date).getTime() - (5.5 * 60 * 60 * 1000)).toISOString()
-    
-    const { error: updateError } = await supabase
-      .from('events')
-      .update({ start_date: newStartDate, end_date: newEndDate })
-      .eq('id', event.id)
-
-    if (updateError) {
-      return NextResponse.json({ error: `Error updating event ${event.id}: ${updateError.message}` })
-    }
-    
-    updatedEvents.push({ id: event.id, title: event.title, oldStart: event.start_date, newStart: newStartDate })
-  }
-
-  return NextResponse.json({ success: true, message: 'Successfully fixed timings!', updatedEvents })
+  return NextResponse.json(
+    { error: 'This one-time maintenance endpoint has been disabled.' },
+    { status: 410 }
+  )
 }

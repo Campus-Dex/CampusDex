@@ -96,7 +96,7 @@ export default function PortalDomainPage() {
           /* ---- Domain entry ---- */
           <form onSubmit={handleContinue} className="space-y-4">
             <div className="space-y-1.5">
-              <label className="block text-[10px] font-black uppercase tracking-[0.25em] text-gray-400">
+              <label className="block text-[10px] font-black uppercase tracking-[0.25em] text-gray-600">
                 Portal Domain
               </label>
               <div className="relative">
@@ -128,7 +128,7 @@ export default function PortalDomainPage() {
         )}
 
         <div className="text-center">
-          <Link href="/" className="inline-flex items-center gap-2 text-xs font-bold text-gray-400 hover:text-gray-700">
+          <Link href="/" className="inline-flex items-center gap-2 text-xs font-bold text-gray-600 hover:text-gray-700">
             <ArrowLeft size={13} /> Back to homepage
           </Link>
         </div>

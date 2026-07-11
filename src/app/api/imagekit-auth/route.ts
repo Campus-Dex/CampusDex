@@ -22,14 +22,8 @@ export async function GET() {
     }
 
     // Generate ImageKit auth parameters
+    // SECURITY: never log authParams — the token/signature grant upload access.
     const authParams = getAuthParams()
-
-    console.log('--- IMAGEKIT DEBUG ---')
-    console.log('Public Key env:', process.env.IMAGEKIT_PUBLIC_KEY ? 'Present' : 'Missing')
-    console.log('Private Key env:', process.env.IMAGEKIT_PRIVATE_KEY ? 'Present' : 'Missing')
-    console.log('Generated Signature length:', authParams.signature?.length)
-    console.log('Generated Token:', authParams.token)
-    console.log('----------------------')
 
     return NextResponse.json({
       ...authParams,

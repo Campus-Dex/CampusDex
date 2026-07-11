@@ -93,7 +93,7 @@ const TICKER_WORDS = ['Smart Academics', 'XP Leaderboard', 'QR Check-ins', 'Club
 function Marquee({ dark }: { dark: boolean }) {
   const items = [...TICKER_WORDS, ...TICKER_WORDS]
   const border = dark ? 'border-white/5' : 'border-gray-200'
-  const text = dark ? 'text-white/20' : 'text-gray-400'
+  const text = dark ? 'text-white/20' : 'text-gray-600'
   const dot = dark ? 'text-blue-500' : 'text-blue-400'
   
   return (
@@ -195,7 +195,7 @@ export function LandingView() {
         {/* Right side */}
         <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.7 }} className="flex items-center gap-3">
           {/* Theme toggle */}
-          <button onClick={toggle} className={`w-9 h-9 rounded-xl flex items-center justify-center transition-colors ${dark ? 'bg-white/5 hover:bg-white/10 text-white/60' : 'bg-gray-100 hover:bg-gray-200 text-gray-500'}`}>
+          <button onClick={toggle} aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'} className={`w-9 h-9 rounded-xl flex items-center justify-center transition-colors ${dark ? 'bg-white/5 hover:bg-white/10 text-white/60' : 'bg-gray-100 hover:bg-gray-200 text-gray-500'}`}>
             {dark ? <Sun size={16} /> : <Moon size={16} />}
           </button>
           <button onClick={() => router.push('/portal')} className={`hidden sm:block text-sm font-semibold transition-colors ${dark ? 'text-white/40 hover:text-white' : 'text-gray-500 hover:text-gray-900'}`}>Sign In</button>
@@ -469,10 +469,10 @@ export function LandingView() {
       <footer className={`border-t py-14 px-6 lg:px-16 transition-colors duration-500 ${dark ? 'border-white/[0.05]' : 'border-gray-200'}`}>
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-3">
-            <span className={`font-black tracking-tight ${dark ? 'text-white/50' : 'text-gray-600'}`}>Campus<span className="text-blue-500">Dex</span></span>
+            <span className={`font-black tracking-tight ${dark ? 'text-white/50' : 'text-gray-600'}`}>Campus<span className="text-blue-600">Dex</span></span>
           </div>
-          <p className={`text-xs font-bold tracking-[0.2em] uppercase ${dark ? 'text-white/20' : 'text-gray-400'}`}>&copy; 2026 CampusDex</p>
-          <div className={`flex items-center gap-6 text-xs font-bold uppercase tracking-widest ${dark ? 'text-white/20 hover:[&>a]:text-white' : 'text-gray-400 hover:[&>a]:text-gray-900'}`}>
+          <p className={`text-xs font-bold tracking-[0.2em] uppercase ${dark ? 'text-white/20' : 'text-gray-600'}`}>&copy; 2026 CampusDex</p>
+          <div className={`flex items-center gap-6 text-xs font-bold uppercase tracking-widest ${dark ? 'text-white/20 hover:[&>a]:text-white' : 'text-gray-600 hover:[&>a]:text-gray-900'}`}>
             <a href="#">Privacy</a>
             <a href="#">Terms</a>
             <a href="#">Contact</a>

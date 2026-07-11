@@ -4,6 +4,8 @@ import { Packer } from 'docx'
 import { buildEventReportDocx, EventReportData } from '@/lib/docx-report'
 import { geminiModel, geminiVisionModel } from '@/lib/ai'
 import { format } from 'date-fns'
+import { isAdmin } from '@/lib/roles'
+import { isUuid } from '@/lib/security/validate'
 
 export async function POST(request: NextRequest) {
   try {
@@ -17,8 +19,8 @@ export async function POST(request: NextRequest) {
     const body = await request.json()
     const { eventId, userOverrides } = body
 
-    if (!eventId) {
-      return NextResponse.json({ error: 'Event ID is required' }, { status: 400 })
+    if (!isUuid(eventId)) {
+      return NextResponse.json({ error: 'A valid event ID is required' }, { status: 400 })
     }
 
     // userOverrides is the data the user provided via the modal form
@@ -41,7 +43,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Event not found' }, { status: 404 })
     }
 
-    if (profile?.role !== 'admin' && event.organizer_id !== user.id) {
+    if (!isAdmin(profile?.role) && event.organizer_id !== user.id) {
       return NextResponse.json({ error: 'Not authorized' }, { status: 403 })
     }
 

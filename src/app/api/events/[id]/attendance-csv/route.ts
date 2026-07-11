@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { isAdmin } from '@/lib/roles'
+import { isIsoDateString, isUuid, isValidTimeZone, sanitizeCsvCell } from '@/lib/security/validate'
 
 export async function GET(
   request: NextRequest,
@@ -10,21 +12,44 @@ export async function GET(
   const date = searchParams.get('date')
   const tz = searchParams.get('tz') || 'UTC'
 
-  if (!date) {
-    return new NextResponse('Date parameter is required', { status: 400 })
+  if (!isUuid(eventId)) {
+    return new NextResponse('Invalid event ID', { status: 400 })
+  }
+  if (!date || !isIsoDateString(date)) {
+    return new NextResponse('Date parameter is required (YYYY-MM-DD)', { status: 400 })
+  }
+  // An unchecked tz would throw inside toLocaleTimeString → 500.
+  if (!isValidTimeZone(tz)) {
+    return new NextResponse('Invalid time zone', { status: 400 })
   }
 
   const supabase = await createClient()
 
-  // 1. Fetch Event details for filename
+  // SECURITY: this export contains PII (names, roll numbers, attendance
+  // times) — only the event organizer or an admin may download it.
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) {
+    return new NextResponse('Authentication required', { status: 401 })
+  }
+
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('role')
+    .eq('id', user.id)
+    .single()
+
+  // 1. Fetch Event details for filename + authorization
   const { data: event } = await supabase
     .from('events')
-    .select('title')
+    .select('title, organizer_id')
     .eq('id', eventId)
     .single()
 
   if (!event) {
     return new NextResponse('Event not found', { status: 404 })
+  }
+  if (!isAdmin(profile?.role) && event.organizer_id !== user.id) {
+    return new NextResponse('Not authorized to export attendance', { status: 403 })
   }
 
   // 2. Fetch all registrations for this event
@@ -76,7 +101,8 @@ export async function GET(
       checkIn,
       checkOut,
       status
-    ].map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')
+    // sanitizeCsvCell also neutralizes spreadsheet formula injection.
+    ].map(sanitizeCsvCell).join(',')
   })
 
   const csvContent = [headers.join(','), ...rows].join('\n')

@@ -1,13 +1,32 @@
 import { NextResponse } from 'next/server'
 import { geminiVisionModel } from '@/lib/ai'
+import { createClient } from '@/lib/supabase/server'
+import { isOptionalString, isValidBase64Image } from '@/lib/security/validate'
 
 export async function POST(req: Request) {
   try {
+    // SECURITY: this route forwards images to the paid Gemini Vision API.
+    // Without auth it was an open proxy anyone could use to burn quota.
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+
     const body = await req.json()
     const { creativeImage, eventTitle, eventDescription, organizingDepartment } = body
 
-    if (!creativeImage) {
-      return NextResponse.json({ error: 'No creative image provided' }, { status: 400 })
+    // Require a real, size-capped image and bound the text fields that
+    // get interpolated into the AI prompt.
+    if (!isValidBase64Image(creativeImage)) {
+      return NextResponse.json({ error: 'A valid creative image (png/jpeg/webp/gif, max 8MB) is required' }, { status: 400 })
+    }
+    if (
+      !isOptionalString(eventTitle, 300) ||
+      !isOptionalString(eventDescription, 2000) ||
+      !isOptionalString(organizingDepartment, 300)
+    ) {
+      return NextResponse.json({ error: 'Event details exceed allowed length' }, { status: 400 })
     }
 
     const aiPrompt = `You are assisting in extracting information from an event poster/creative to help fill out an Event/Activity Report.

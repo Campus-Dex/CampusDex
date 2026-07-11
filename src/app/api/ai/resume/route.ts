@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { scoreResumeATS, generateMockQuestions } from '@/lib/ai'
+import { isNonEmptyString, isUuid } from '@/lib/security/validate'
 
 // ATS Resume Scoring
 export async function POST(request: NextRequest) {
@@ -17,6 +18,10 @@ export async function POST(request: NextRequest) {
     switch (action) {
       case 'score_resume': {
         const { resumeId } = params
+
+        if (!isUuid(resumeId)) {
+          return NextResponse.json({ error: 'A valid resume ID is required' }, { status: 400 })
+        }
 
         const { data: resume } = await supabase
           .from('resumes')
@@ -47,6 +52,15 @@ export async function POST(request: NextRequest) {
 
       case 'mock_interview': {
         const { type, domain } = params
+
+        // type must be a known interview type; domain is interpolated
+        // into the AI prompt, so bound its length.
+        if (type !== 'technical' && type !== 'behavioral' && type !== 'hr') {
+          return NextResponse.json({ error: 'Invalid interview type' }, { status: 400 })
+        }
+        if (!isNonEmptyString(domain, 100)) {
+          return NextResponse.json({ error: 'Interview domain is required (max 100 characters)' }, { status: 400 })
+        }
 
         const questions = await generateMockQuestions(type, domain)
 

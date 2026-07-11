@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { generateAIResponse, SYSTEM_PROMPTS, buildStudentContext, buildFacultyContext, buildAdminContext } from '@/lib/ai'
 import { isAdmin } from '@/lib/roles'
+import { isNonEmptyString, isUuid } from '@/lib/security/validate'
 
 export async function POST(request: NextRequest) {
   try {
@@ -14,8 +15,13 @@ export async function POST(request: NextRequest) {
 
     const { message, sessionId } = await request.json()
 
-    if (!message) {
-      return NextResponse.json({ error: 'Message is required' }, { status: 400 })
+    // Bound message size so one client can't inflate Gemini API costs,
+    // and require a real UUID for sessionId (used in the session lookup).
+    if (!isNonEmptyString(message, 4000)) {
+      return NextResponse.json({ error: 'Message is required (max 4000 characters)' }, { status: 400 })
+    }
+    if (sessionId != null && !isUuid(sessionId)) {
+      return NextResponse.json({ error: 'Invalid session ID' }, { status: 400 })
     }
 
     // Get user profile

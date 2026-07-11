@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { generateEventReportAI } from '@/lib/ai'
+import { isAdmin } from '@/lib/roles'
+import { isOptionalString, isUuid } from '@/lib/security/validate'
 
 export async function POST(request: NextRequest) {
   try {
@@ -13,8 +15,12 @@ export async function POST(request: NextRequest) {
 
     const { eventId, userPrompt } = await request.json()
 
-    if (!eventId) {
-      return NextResponse.json({ error: 'Event ID is required' }, { status: 400 })
+    if (!isUuid(eventId)) {
+      return NextResponse.json({ error: 'A valid event ID is required' }, { status: 400 })
+    }
+    // userPrompt is interpolated into the AI prompt — bound its size.
+    if (!isOptionalString(userPrompt, 2000)) {
+      return NextResponse.json({ error: 'Prompt too long (max 2000 characters)' }, { status: 400 })
     }
 
     // Verify user is organizer or admin
@@ -34,7 +40,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Event not found' }, { status: 404 })
     }
 
-    if (profile?.role !== 'admin' && event.organizer_id !== user.id) {
+    if (!isAdmin(profile?.role) && event.organizer_id !== user.id) {
       return NextResponse.json({ error: 'Not authorized to generate report' }, { status: 403 })
     }
 

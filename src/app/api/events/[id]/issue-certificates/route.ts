@@ -2,24 +2,41 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { GlobalFonts, createCanvas, loadImage } from '@napi-rs/canvas'
 import path from 'path'
+import { isAdmin } from '@/lib/roles'
+import { isUuid } from '@/lib/security/validate'
 
 export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id: eventId } = await params
-  
+
   try {
     const supabase = await createClient()
+
+    // SECURITY: issuing certificates writes to the certificates table and
+    // uploads to ImageKit — only the event organizer or an admin may do it.
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return new NextResponse('Authentication required', { status: 401 })
+    if (!isUuid(eventId)) return new NextResponse('Invalid event ID', { status: 400 })
+
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', user.id)
+      .single()
 
     // 1. Fetch Event and Certificate configurations
     const { data: event } = await supabase
       .from('events')
-      .select('title, certificate_template_url, cert_text_x, cert_text_y, cert_font_size, cert_text_color')
+      .select('organizer_id, title, certificate_template_url, cert_text_x, cert_text_y, cert_font_size, cert_text_color')
       .eq('id', eventId)
       .single()
 
     if (!event) return new NextResponse('Event not found', { status: 404 })
+    if (!isAdmin(profile?.role) && event.organizer_id !== user.id) {
+      return new NextResponse('Not authorized to issue certificates', { status: 403 })
+    }
     if (!event.certificate_template_url || event.cert_text_x == null || event.cert_text_y == null) {
       return new NextResponse('Certificate template or coordinates not configured', { status: 400 })
     }
@@ -28,7 +45,10 @@ export async function POST(
     let targetUserId = null
     try {
       const body = await request.json()
-      if (body.userId) targetUserId = body.userId
+      if (body.userId) {
+        if (!isUuid(body.userId)) return new NextResponse('Invalid user ID', { status: 400 })
+        targetUserId = body.userId
+      }
     } catch (e) {
       // Ignore JSON parse error if body is empty
     }
@@ -115,8 +135,8 @@ export async function POST(
       // Get Buffer
       const buffer = canvas.toBuffer('image/png')
 
-      // Upload to ImageKit
-      const issuerId = (await supabase.auth.getUser()).data.user?.id
+      // Upload to ImageKit (issuer is the authenticated caller verified above)
+      const issuerId = user.id
       const certFileName = `${eventId}_${userId}_${Date.now()}.png`
       
       console.log(`Uploading certificate for user ${userId}, file: ${certFileName}`)
