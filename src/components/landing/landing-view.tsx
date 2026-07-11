@@ -5,8 +5,9 @@ import { motion, useScroll, useTransform, useMotionValue, useSpring } from 'fram
 import { useRouter } from 'next/navigation'
 import {
   Users, Calendar, Award, ArrowRight, Zap, Star, Shield, 
-  ChevronDown, Sun, Moon, CheckCircle2, Trophy, Sparkles, BookOpen, Wallet
+  ChevronDown, Sun, Moon, CheckCircle2, Trophy, Sparkles, BookOpen, Wallet, Play
 } from 'lucide-react'
+import Image from 'next/image'
 
 /* THEME HOOK */
 function useTheme() {
@@ -177,105 +178,131 @@ export function LandingView() {
 
       {/* FLOATING NAVBAR */}
       <div className="fixed top-6 inset-x-0 z-[100] flex justify-center px-4 sm:px-6 pointer-events-none">
-        <nav className={`pointer-events-auto flex items-center justify-between px-4 sm:px-6 h-[60px] w-full max-w-5xl rounded-full border backdrop-blur-xl transition-all duration-500 shadow-xl hover:shadow-2xl hover:border-blue-500/20 ${dark ? 'bg-[#12121a]/80 border-white/10 shadow-black/50' : 'bg-white/80 border-gray-200 shadow-blue-500/5'}`}>
-        {/* Logo */}
-        <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.7 }} className="flex items-center gap-3 select-none">
-          <span className={`text-xl font-extrabold tracking-tight ${dark ? 'text-white' : 'text-gray-900'}`}>
-            Campus<span className="text-blue-500">Dex</span>
-          </span>
-        </motion.div>
+        <nav className={`pointer-events-auto flex items-center justify-between px-6 sm:px-8 h-[60px] w-full max-w-7xl rounded-full border backdrop-blur-xl transition-all duration-500 shadow-xl hover:shadow-2xl hover:border-blue-500/20 ${dark ? 'bg-[#12121a]/80 border-white/10 shadow-black/50' : 'bg-white/80 border-gray-200 shadow-blue-500/5'}`}>
+          {/* Logo */}
+          <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.7 }} className="flex items-center gap-3 select-none">
+            <span className={`text-xl font-extrabold tracking-tight ${dark ? 'text-white' : 'text-gray-900'}`}>
+              Campus<span className="text-blue-500">Dex</span>
+            </span>
+          </motion.div>
 
-        {/* Centre links */}
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }} className={`hidden md:flex items-center gap-8 text-sm font-semibold ${dark ? 'text-white/40' : 'text-gray-500'}`}>
-          {['Features', 'How it works', 'Community'].map(l => (
-            <a key={l} href={l === 'Features' ? '#features' : l === 'How it works' ? '#how' : '#'} className={`hover:${dark ? 'text-white' : 'text-gray-900'} transition-colors duration-200`}>{l}</a>
-          ))}
-        </motion.div>
+          {/* Centre links */}
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }} className={`hidden md:flex items-center gap-8 text-sm font-semibold ${dark ? 'text-white/40' : 'text-gray-500'}`}>
+            {['Features', 'How it works', 'Community'].map(l => (
+              <a key={l} href={l === 'Features' ? '#features' : l === 'How it works' ? '#how' : '#'} className={`hover:${dark ? 'text-white' : 'text-gray-900'} transition-colors duration-200`}>{l}</a>
+            ))}
+          </motion.div>
 
-        {/* Right side */}
-        <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.7 }} className="flex items-center gap-3">
-          {/* Theme toggle */}
-          <button onClick={toggle} aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'} className={`w-9 h-9 rounded-xl flex items-center justify-center transition-colors ${dark ? 'bg-white/5 hover:bg-white/10 text-white/60' : 'bg-gray-100 hover:bg-gray-200 text-gray-500'}`}>
-            {dark ? <Sun size={16} /> : <Moon size={16} />}
-          </button>
-          <button onClick={() => router.push('/portal')} className={`hidden sm:block text-sm font-semibold transition-colors ${dark ? 'text-white/40 hover:text-white' : 'text-gray-500 hover:text-gray-900'}`}>Sign In</button>
-          <button onClick={() => router.push('/portal')} className="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold px-5 py-2 rounded-full transition-all duration-300 shadow-md shadow-blue-500/25 hover:shadow-blue-500/40 group">
-            Get Started <ArrowRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
-          </button>
-        </motion.div>
+          {/* Right side */}
+          <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.7 }} className="flex items-center gap-4">
+            <button onClick={() => router.push('/portal')} className={`hidden sm:block text-sm font-semibold transition-colors ${dark ? 'text-white/40 hover:text-white' : 'text-gray-500 hover:text-gray-900'}`}>Sign In</button>
+            <button onClick={() => router.push('/portal')} className="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold px-5 py-2 rounded-full transition-all duration-300 shadow-md shadow-blue-500/25 hover:shadow-blue-500/40 group">
+              Get Started <ArrowRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
+            </button>
+          </motion.div>
         </nav>
       </div>
 
-      {/* HERO */}
-      <section ref={heroRef} className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden px-6 pt-20">
-        {/* Blob */}
-        <motion.div style={{ x: blobX, y: blobY }} aria-hidden className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <div className={`w-[800px] h-[800px] rounded-full blur-3xl ${dark ? 'bg-blue-600/15' : 'bg-blue-400/15'}`} />
-        </motion.div>
+      <section ref={heroRef} className="relative pt-[12vh] pb-40 md:pt-[22vh] md:pb-48 lg:pb-36 overflow-hidden bg-white dark:bg-[#07070a]">
+        {/* Clean background to blend the illustration */}
+        <div aria-hidden className={`pointer-events-none absolute inset-0 ${dark ? 'bg-[#07070a]' : 'bg-white'}`} />
 
-        {/* Grid */}
-        <div aria-hidden className={`pointer-events-none absolute inset-0 ${dark ? 'opacity-[0.018]' : 'opacity-[0.06]'}`}
-          style={{ backgroundImage: 'repeating-linear-gradient(0deg,currentColor 0,currentColor 1px,transparent 1px,transparent 56px),repeating-linear-gradient(90deg,currentColor 0,currentColor 1px,transparent 1px,transparent 56px)' }} />
+        <div className="relative z-10 w-full max-w-none mx-auto px-5 sm:px-8 lg:px-20">
+          <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            {/* Left: Text */}
+            <div className="space-y-4 lg:space-y-7 text-left max-w-xl lg:col-span-5 lg:translate-x-18 order-1 lg:order-1 relative z-10">
+              {/* Badge */}
+              <Reveal>
+                <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[13px] font-bold ${dark ? 'bg-blue-500/10 text-blue-400' : 'bg-[#eef2ff] text-blue-600'}`}>
+                  <Sparkles size={14} className="fill-blue-600/20" />
+                  <span className="lg:hidden">One Campus. Infinite Possibilities.</span>
+                  <span className="hidden lg:inline">One Campus. Endless Connections.</span>
+                </div>
+              </Reveal>
 
-        <motion.div style={{ y: heroY, opacity: heroO }} className="relative z-10 w-full max-w-5xl mx-auto flex flex-col items-center text-center gap-9">
+              {/* Headline */}
+              <Reveal delay={0.08}>
+                <h1 className={`text-[44px] lg:text-[5.2rem] font-black leading-[1.1] lg:leading-[1.05] tracking-tight ${dark ? 'text-white' : 'text-[#0f172a]'}`}>
+                  Your Campus.<br/>
+                  <span className="text-blue-600">Connected.</span><br/>
+                  <span className="text-blue-600">Empowered.</span>
+                </h1>
+              </Reveal>
 
-          {/* Badge */}
-          <motion.div initial={{ opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8 }}
-            className={`inline-flex items-center gap-2.5 px-4 py-2 rounded-full border text-xs font-bold uppercase tracking-[0.2em] backdrop-blur-sm ${dark ? 'border-white/10 bg-white/[0.03] text-blue-400' : 'border-blue-200 bg-blue-50 text-blue-600'}`}>
-            <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
-            The Campus Operating System
-          </motion.div>
+              {/* Subtitle */}
+              <Reveal delay={0.14}>
+                <div>
+                  <p className={`lg:hidden text-sm sm:text-base leading-[1.6] max-w-[290px] sm:max-w-md ${dark ? 'text-white/60' : 'text-gray-500'}`}>
+                    Join, collaborate, and create impact with thousands of students across campuses.
+                  </p>
+                  <p className={`hidden lg:block text-base sm:text-[18px] leading-[1.6] max-w-[460px] ${dark ? 'text-white/60' : 'text-gray-500'}`}>
+                    Campusdex is your all-in-one platform to connect, collaborate, and create impact on campus. Discover opportunities, join communities, and grow together.
+                  </p>
+                </div>
+              </Reveal>
 
-          {/* Headline */}
-          <div className="overflow-hidden">
-            <motion.h1
-              initial={{ y: 130, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1], delay: 0.08 }}
-              className={`text-[14vw] sm:text-[11vw] lg:text-[8rem] font-black leading-none tracking-tighter ${dark ? 'text-white' : 'text-gray-950'} select-none`}
-            >
-              Campus<span className="text-blue-500">Dex</span>
-            </motion.h1>
+              {/* CTA Buttons */}
+              <Reveal delay={0.2}>
+                <div>
+                  {/* Mobile views: stacked rounded-2xl buttons */}
+                  <div className="flex flex-col gap-3 w-full lg:hidden pt-2">
+                    <motion.button
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
+                      onClick={() => router.push('/portal')}
+                      className="flex items-center justify-center gap-2 bg-blue-600 dark:bg-blue-500 hover:bg-blue-700 dark:hover:bg-blue-600 text-white font-bold text-xs px-5 py-2.5 rounded-full shadow-md shadow-blue-500/20 w-fit"
+                    >
+                      Explore <ArrowRight size={14} strokeWidth={2.5} />
+                    </motion.button>
+                  </div>
+
+                  {/* Desktop views: approved pill-shaped button */}
+                  <div className="hidden lg:flex flex-row items-center gap-6 pt-2">
+                    <motion.button
+                      whileHover={{ scale: 1.03 }}
+                      whileTap={{ scale: 0.97 }}
+                      onClick={() => router.push('/portal')}
+                      className="flex items-center gap-2.5 bg-blue-600 dark:bg-blue-500 hover:bg-blue-700 dark:hover:bg-blue-600 text-white font-semibold text-sm px-8 py-3.5 rounded-full transition-all duration-300 shadow-md shadow-blue-500/20 group"
+                    >
+                      Explore <ArrowRight size={16} strokeWidth={2} className="group-hover:translate-x-0.5 transition-transform opacity-90" />
+                    </motion.button>
+                  </div>
+                </div>
+              </Reveal>
+            </div>
+
+            {/* Right: Hero illustration */}
+            <Reveal delay={0.15} className="relative flex justify-center lg:justify-end w-full lg:col-span-7 order-2 lg:order-2 -mt-12 lg:mt-0 z-0">
+              {/* Mobile Hero illustration */}
+              <motion.div
+                style={{ y: heroY }}
+                className="relative w-[calc(100%+40px)] -mx-5 sm:w-[calc(100%+64px)] sm:-mx-8 aspect-[1.05] scale-[1.75] lg:hidden origin-center"
+              >
+                <Image
+                  src="/hero-section-mobile-1.png"
+                  alt="Campusdex hero illustration"
+                  fill
+                  className="object-contain"
+                  priority
+                />
+              </motion.div>
+
+              {/* Desktop Hero illustration */}
+              <motion.div
+                style={{ y: heroY }}
+                className="relative hidden lg:block lg:w-[136%] aspect-[1.7] lg:-translate-x-20 lg:scale-[1.46] origin-center"
+              >
+                <Image
+                  src="/hero-section-3.png"
+                  alt="Campusdex hero illustration"
+                  fill
+                  className="object-contain lg:object-right"
+                  priority
+                />
+              </motion.div>
+            </Reveal>
           </div>
-
-          {/* Subheadline */}
-          <motion.p initial={{ opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 0.28 }}
-            className={`max-w-2xl text-lg sm:text-xl font-medium leading-relaxed ${dark ? 'text-white/60' : 'text-gray-500'}`}>
-            The all-in-one engagement engine where campus life comes alive. Verify attendance via QR, own the leaderboard with participation streaks, and unlock achievements as you build your academic legacy.
-          </motion.p>
-
-          {/* CTA row */}
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.85, delay: 0.42 }} className="flex flex-col sm:flex-row items-center gap-4">
-            <button onClick={() => router.push('/portal')}
-              className="group flex items-center gap-3 bg-blue-600 hover:bg-blue-500 text-white font-black text-base px-10 py-5 rounded-2xl transition-all duration-300 shadow-[0_0_50px_rgba(59,130,246,0.32)] hover:shadow-[0_0_70px_rgba(59,130,246,0.5)]">
-              Enter Portal <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
-            </button>
-            <a href="#how"
-              className={`flex items-center gap-2 text-sm font-bold transition-colors ${dark ? 'text-white/35 hover:text-white' : 'text-gray-400 hover:text-gray-700'}`}>
-              See how it works <ChevronDown size={16} />
-            </a>
-          </motion.div>
-
-          {/* Trust row */}
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.7 }}
-            className={`flex flex-wrap justify-center gap-6 pt-4 text-xs font-bold uppercase tracking-widest ${dark ? 'text-white/20' : 'text-gray-400'}`}>
-            {['Zero Setup', 'Role-based Access', 'Real-time Updates', 'Secure by Design'].map(t => (
-              <span key={t} className="flex items-center gap-2">
-                <CheckCircle2 size={13} className="text-emerald-500 shrink-0" />
-                {t}
-              </span>
-            ))}
-          </motion.div>
-        </motion.div>
-
-        {/* Scroll mouse */}
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.4 }}
-          className="absolute bottom-10 left-1/2 -translate-x-1/2">
-          <motion.div animate={{ y: [0, 8, 0] }} transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
-            className={`w-6 h-9 rounded-full border-2 ${dark ? 'border-white/15' : 'border-gray-300'} flex items-start justify-center pt-1.5`}>
-            <div className={`w-1 h-2 rounded-full ${dark ? 'bg-white/30' : 'bg-gray-400'}`} />
-          </motion.div>
-        </motion.div>
+        </div>
       </section>
 
       {/* MARQUEE */}
