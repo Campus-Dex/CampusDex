@@ -48,6 +48,9 @@ export default function EventDetailPage() {
   const [showFeedbackModal, setShowFeedbackModal] = useState(false)
 
   useEffect(() => {
+    let channel: any
+    let supabaseClient: any
+
     async function load() {
       const result = await fetchEvent(eventId)
       if (result.error || !result.event) { router.push('/events'); return }
@@ -65,6 +68,41 @@ export default function EventDetailPage() {
       
       const { createClient } = await import('@/lib/supabase/client')
       const supabase = createClient()
+      supabaseClient = supabase
+
+      channel = supabase
+        .channel(`event-announcements-${eventId}`)
+        .on(
+          'postgres_changes',
+          {
+            event: '*',
+            schema: 'public',
+            table: 'broadcast_messages',
+          },
+          (payload) => {
+            const msg = payload.new as any
+            if (msg.target_type === 'event_participants' && msg.target_id === eventId && msg.status === 'sent') {
+              if (payload.eventType === 'INSERT') {
+                setAnnouncements((prev) => {
+                  if (prev.some((m) => m.id === msg.id)) return prev
+                  return [msg, ...prev]
+                })
+              } else if (payload.eventType === 'UPDATE') {
+                setAnnouncements((prev) => {
+                  const idx = prev.findIndex((m) => m.id === msg.id)
+                  if (idx !== -1) {
+                    const copy = [...prev]
+                    copy[idx] = msg
+                    return copy
+                  }
+                  return [msg, ...prev]
+                })
+              }
+            }
+          }
+        )
+        .subscribe()
+
       const { data: { user } } = await supabase.auth.getUser()
       if (user) {
         setUserId(user.id)
@@ -88,6 +126,12 @@ export default function EventDetailPage() {
       setLoading(false)
     }
     load()
+
+    return () => {
+      if (channel && supabaseClient) {
+        supabaseClient.removeChannel(channel)
+      }
+    }
   }, [eventId, router])
 
   async function handleRegister() {

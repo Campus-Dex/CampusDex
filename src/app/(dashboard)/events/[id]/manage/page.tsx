@@ -81,6 +81,7 @@ export default function ManageEventPage() {
   const [loadingBroadcasts, setLoadingBroadcasts] = useState(false)
   const [broadcastForm, setBroadcastForm] = useState({ title: '', content: '', message_type: 'general' })
   const [sendingBroadcast, setSendingBroadcast] = useState(false)
+  const [showTypeDropdown, setShowTypeDropdown] = useState(false)
 
   // Daily Attendance State
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0])
@@ -220,6 +221,60 @@ export default function ManageEventPage() {
       })
     }
   }, [activeTab, eventId, event?.is_team_event, selectedDate])
+
+  useEffect(() => {
+    if (activeTab !== 'broadcast' || !eventId) return
+
+    let channel: any
+    let supabaseClient: any
+
+    async function initRealtime() {
+      const { createClient } = await import('@/lib/supabase/client')
+      const supabase = createClient()
+      supabaseClient = supabase
+
+      channel = supabase
+        .channel(`event-manage-broadcasts-${eventId}`)
+        .on(
+          'postgres_changes',
+          {
+            event: '*',
+            schema: 'public',
+            table: 'broadcast_messages',
+          },
+          (payload) => {
+            const msg = payload.new as any
+            if (msg.target_type === 'event_participants' && msg.target_id === eventId) {
+              if (payload.eventType === 'INSERT') {
+                setBroadcasts((prev) => {
+                  if (prev.some((m) => m.id === msg.id)) return prev
+                  return [msg, ...prev]
+                })
+              } else if (payload.eventType === 'UPDATE') {
+                setBroadcasts((prev) => {
+                  const idx = prev.findIndex((m) => m.id === msg.id)
+                  if (idx !== -1) {
+                    const copy = [...prev]
+                    copy[idx] = msg
+                    return copy
+                  }
+                  return [msg, ...prev]
+                })
+              }
+            }
+          }
+        )
+        .subscribe()
+    }
+
+    initRealtime()
+
+    return () => {
+      if (channel && supabaseClient) {
+        supabaseClient.removeChannel(channel)
+      }
+    }
+  }, [activeTab, eventId])
 
   async function handleProcessVolunteer(volId: string, status: 'approved' | 'rejected') {
     const res = await processVolunteer(volId, status)
@@ -810,53 +865,108 @@ export default function ManageEventPage() {
       <div className="glass rounded-2xl p-6 min-h-[400px]">
         {activeTab === 'overview' && (
           <div className="space-y-6">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <h2 className="text-xl font-bold">Event Overview</h2>
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-[hsl(var(--border)/0.5)]">
+              <div>
+                <h2 className="text-xl font-bold text-[hsl(var(--foreground))]">Event Overview</h2>
+                <p className="text-xs text-[hsl(var(--muted-foreground))]">Real-time metrics and administration controls</p>
+              </div>
               <div className="flex flex-wrap gap-2 w-full sm:w-auto">
-                <button onClick={handleToggleFeedback} disabled={togglingFeedback} className={`px-4 py-2 rounded-xl text-sm font-medium flex items-center gap-2 transition-colors disabled:opacity-50 ${event.feedback_published ? 'bg-red-500/10 text-red-500 hover:bg-red-500/20' : 'bg-blue-500/10 text-blue-500 hover:bg-blue-500/20'}`}>
-                  {togglingFeedback ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileText className="w-4 h-4" />}
+                <button
+                  onClick={handleToggleFeedback}
+                  disabled={togglingFeedback}
+                  className={`px-4 py-2.5 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all disabled:opacity-50 active:scale-[0.98] cursor-pointer ${
+                    event.feedback_published
+                      ? 'bg-rose-500/10 text-rose-600 hover:bg-rose-500/20 border border-rose-200/50 dark:border-rose-500/25'
+                      : 'bg-blue-500/10 text-blue-600 hover:bg-blue-500/20 border border-blue-200/50 dark:border-blue-500/25'
+                  }`}
+                >
+                  {togglingFeedback ? <Loader2 className="w-4 h-4 animate-spin" /> : <MessageSquare className="w-4 h-4" />}
                   {event.feedback_published ? 'Close Feedback' : 'Publish Feedback'}
                 </button>
-                <button onClick={() => setShowReportModal(true)} disabled={generatingReport} className="px-4 py-2 gradient-accent text-white rounded-xl text-sm font-medium flex items-center gap-2 transition-colors shadow-md hover:shadow-lg active:scale-95 disabled:opacity-50">
-                  {generatingReport ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-                  {generatingReport ? 'Generating...' : 'AI Report'}
-                </button>
-                <button onClick={() => setShowDocxModal(true)} className="px-4 py-2 bg-indigo-500 hover:bg-indigo-600 text-white rounded-xl text-sm font-medium flex items-center gap-2 transition-colors">
+                <button
+                  onClick={() => setShowDocxModal(true)}
+                  className="px-4 py-2.5 bg-violet-600 hover:bg-violet-500 text-white rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-md shadow-violet-500/10 hover:shadow-lg hover:shadow-violet-500/20 active:scale-[0.98] cursor-pointer"
+                >
                   <FileText className="w-4 h-4" />
                   Generate DOCX
                 </button>
-                <button onClick={handleExportCSV} disabled={exporting} className="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl text-sm font-medium flex items-center gap-2 transition-colors disabled:opacity-50">
+                <button
+                  onClick={handleExportCSV}
+                  disabled={exporting}
+                  className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-md shadow-emerald-500/10 hover:shadow-lg hover:shadow-emerald-500/20 active:scale-[0.98] disabled:opacity-50 cursor-pointer"
+                >
                   {exporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
                   Export CSV
                 </button>
               </div>
             </div>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div className="p-4 rounded-xl bg-[hsl(var(--muted)/0.5)] border border-[hsl(var(--border))] text-center">
-                <p className="text-3xl font-bold text-blue-400">{event.registered_count}</p>
-                <p className="text-xs text-[hsl(var(--muted-foreground))]">Registrations</p>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {/* Registrations */}
+              <div className="relative group overflow-hidden rounded-2xl p-5 border border-[hsl(var(--border))] bg-[hsl(var(--card))] shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
+                <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                <div className="flex items-center justify-between">
+                  <div className="space-y-1">
+                    <p className="text-2xl font-black tracking-tight text-[hsl(var(--foreground))]">{event.registered_count}</p>
+                    <p className="text-xs font-bold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">Registrations</p>
+                  </div>
+                  <div className="w-12 h-12 rounded-xl flex items-center justify-center bg-blue-500/10 text-blue-500 dark:bg-blue-500/20 dark:text-blue-400 shrink-0">
+                    <Users className="w-6 h-6" strokeWidth={1.5} />
+                  </div>
+                </div>
               </div>
-              <div className="p-4 rounded-xl bg-[hsl(var(--muted)/0.5)] border border-[hsl(var(--border))] text-center">
-                <p className="text-3xl font-bold text-emerald-400">{event.max_attendees || '∞'}</p>
-                <p className="text-xs text-[hsl(var(--muted-foreground))]">Capacity</p>
+
+              {/* Capacity */}
+              <div className="relative group overflow-hidden rounded-2xl p-5 border border-[hsl(var(--border))] bg-[hsl(var(--card))] shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
+                <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                <div className="flex items-center justify-between">
+                  <div className="space-y-1">
+                    <p className="text-2xl font-black tracking-tight text-[hsl(var(--foreground))]">{event.max_attendees || '∞'}</p>
+                    <p className="text-xs font-bold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">Capacity</p>
+                  </div>
+                  <div className="w-12 h-12 rounded-xl flex items-center justify-center bg-emerald-500/10 text-emerald-500 dark:bg-emerald-500/20 dark:text-emerald-400 shrink-0">
+                    <Award className="w-6 h-6" strokeWidth={1.5} />
+                  </div>
+                </div>
               </div>
-              <div className="p-4 rounded-xl bg-[hsl(var(--muted)/0.5)] border border-[hsl(var(--border))] text-center">
-                <p className="text-3xl font-bold text-amber-400">{volunteers.length}</p>
-                <p className="text-xs text-[hsl(var(--muted-foreground))]">Volunteers</p>
+
+              {/* Volunteers */}
+              <div className="relative group overflow-hidden rounded-2xl p-5 border border-[hsl(var(--border))] bg-[hsl(var(--card))] shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
+                <div className="absolute inset-0 bg-gradient-to-br from-amber-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                <div className="flex items-center justify-between">
+                  <div className="space-y-1">
+                    <p className="text-2xl font-black tracking-tight text-[hsl(var(--foreground))]">{volunteers.length}</p>
+                    <p className="text-xs font-bold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">Volunteers</p>
+                  </div>
+                  <div className="w-12 h-12 rounded-xl flex items-center justify-center bg-amber-500/10 text-amber-500 dark:bg-amber-500/20 dark:text-amber-400 shrink-0">
+                    <HandHeart className="w-6 h-6" strokeWidth={1.5} />
+                  </div>
+                </div>
               </div>
-              <div className="p-4 rounded-xl bg-[hsl(var(--muted)/0.5)] border border-[hsl(var(--border))] text-center">
-                <p className="text-3xl font-bold text-sky-400">{checkedInList.length}</p>
-                <p className="text-xs text-[hsl(var(--muted-foreground))]">Checked-In</p>
+
+              {/* Checked-In */}
+              <div className="relative group overflow-hidden rounded-2xl p-5 border border-[hsl(var(--border))] bg-[hsl(var(--card))] shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
+                <div className="absolute inset-0 bg-gradient-to-br from-sky-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                <div className="flex items-center justify-between">
+                  <div className="space-y-1">
+                    <p className="text-2xl font-black tracking-tight text-[hsl(var(--foreground))]">{checkedInList.length}</p>
+                    <p className="text-xs font-bold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">Checked-In</p>
+                  </div>
+                  <div className="w-12 h-12 rounded-xl flex items-center justify-center bg-sky-500/10 text-sky-500 dark:bg-sky-500/20 dark:text-sky-400 shrink-0">
+                    <ClipboardCheck className="w-6 h-6" strokeWidth={1.5} />
+                  </div>
+                </div>
               </div>
             </div>
+
             {event.max_attendees && (
-              <div className="p-4 rounded-xl bg-[hsl(var(--muted)/0.3)]">
+              <div className="p-5 rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] shadow-sm">
                 <div className="flex items-center justify-between text-sm mb-2">
-                  <span>Registration Fill Rate</span>
-                  <span className="font-bold">{Math.round((event.registered_count / event.max_attendees) * 100)}%</span>
+                  <span className="font-bold text-[hsl(var(--muted-foreground))]">Registration Fill Rate</span>
+                  <span className="font-extrabold text-blue-500">{Math.round((event.registered_count / event.max_attendees) * 100)}%</span>
                 </div>
-                <div className="w-full h-2 rounded-full bg-[hsl(var(--muted))]">
-                  <div className="h-full rounded-full gradient-primary" style={{ width: `${Math.min((event.registered_count / event.max_attendees) * 100, 100)}%` }} />
+                <div className="w-full h-2.5 rounded-full bg-[hsl(var(--muted))] overflow-hidden">
+                  <div className="h-full rounded-full bg-gradient-to-r from-blue-500 to-indigo-600 transition-all duration-500" style={{ width: `${Math.min((event.registered_count / event.max_attendees) * 100, 100)}%` }} />
                 </div>
               </div>
             )}
@@ -1147,162 +1257,205 @@ export default function ManageEventPage() {
             <h2 className="text-xl font-bold flex items-center gap-2 mb-6">
               <Settings className="w-6 h-6 text-blue-500" /> Event Settings
             </h2>
-            <div className="max-w-md space-y-6">
-              <div>
-                <label className="block text-sm font-medium mb-1.5 text-[hsl(var(--muted-foreground))]">Event Category</label>
-                <div className="relative">
-                  <select
-                    value={event.category || 'competitive'}
-                    onChange={(e) => handleUpdateCategory(e.target.value)}
-                    className="w-full pl-4 pr-10 py-2.5 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all appearance-none text-sm"
-                  >
-                    <option value="competitive">Competitive</option>
-                    <option value="workshop">Workshop</option>
-                    <option value="seminar">Seminar</option>
-                  </select>
-                  <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[hsl(var(--muted-foreground))] pointer-events-none" />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start mt-6">
+              {/* Left Column: General & Timing */}
+              <div className="space-y-6">
+                {/* Event Category */}
+                <div className="p-5 rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] shadow-sm space-y-3">
+                  <label className="block text-sm font-bold text-[hsl(var(--foreground))]">Event Category</label>
+                  <div className="relative">
+                    <select
+                      value={event.category || 'competitive'}
+                      onChange={(e) => handleUpdateCategory(e.target.value)}
+                      className="w-full pl-4 pr-10 py-3 rounded-xl bg-[hsl(var(--muted)/0.5)] border border-[hsl(var(--border))] focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/20 outline-none transition-all appearance-none text-sm font-medium cursor-pointer"
+                    >
+                      <option value="competitive">Competitive</option>
+                      <option value="workshop">Workshop</option>
+                      <option value="seminar">Seminar</option>
+                    </select>
+                    <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[hsl(var(--muted-foreground))] pointer-events-none" />
+                  </div>
+                  <p className="text-xs text-[hsl(var(--muted-foreground))] leading-normal">Only Competitive events have a Winner Leaderboard section.</p>
                 </div>
-                <p className="text-xs text-[hsl(var(--muted-foreground))] mt-2">Only Competitive events have a Winner Leaderboard section.</p>
-              </div>
 
-              <div>
-                <label className="block text-sm font-medium mb-1.5 text-[hsl(var(--muted-foreground))]">Event Duration</label>
-                <form onSubmit={handleUpdateTiming} className="space-y-3 p-4 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.3)]">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-xs font-medium mb-1">Start Date & Time</label>
-                      <input type="datetime-local" name="start_date" defaultValue={event.start_date?.slice(0, 16)} required className="w-full px-3 py-2 rounded-lg bg-[hsl(var(--background))] border border-[hsl(var(--border))] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50" />
+                {/* Event Duration */}
+                <div className="p-5 rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] shadow-sm space-y-4">
+                  <label className="block text-sm font-bold text-[hsl(var(--foreground))]">Event Duration</label>
+                  <form onSubmit={handleUpdateTiming} className="space-y-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="space-y-1">
+                        <label className="block text-xs font-semibold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">Start Date & Time</label>
+                        <input
+                          type="datetime-local"
+                          name="start_date"
+                          defaultValue={event.start_date?.slice(0, 16)}
+                          required
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-[hsl(var(--muted)/0.5)] border border-[hsl(var(--border))] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="block text-xs font-semibold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">End Date & Time</label>
+                        <input
+                          type="datetime-local"
+                          name="end_date"
+                          defaultValue={event.end_date?.slice(0, 16)}
+                          required
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-[hsl(var(--muted)/0.5)] border border-[hsl(var(--border))] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+                        />
+                      </div>
                     </div>
-                    <div>
-                      <label className="block text-xs font-medium mb-1">End Date & Time</label>
-                      <input type="datetime-local" name="end_date" defaultValue={event.end_date?.slice(0, 16)} required className="w-full px-3 py-2 rounded-lg bg-[hsl(var(--background))] border border-[hsl(var(--border))] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50" />
-                    </div>
-                  </div>
-                  <div className="flex justify-end">
-                    <button type="submit" disabled={isUpdatingTiming} className="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg text-xs font-medium flex items-center gap-2 transition-colors disabled:opacity-50">
-                      {isUpdatingTiming ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Calendar className="w-3.5 h-3.5" />}
-                      Update Dates
-                    </button>
-                  </div>
-                </form>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium mb-1.5 text-[hsl(var(--muted-foreground))]">Event Coordinator Access (Faculty & Student)</label>
-                <form onSubmit={handleGrantCoordinatorAccess} className="space-y-3 p-4 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.3)]">
-                  <div>
-                    <label className="block text-xs font-medium mb-1">Grant Full Event Management Access</label>
-                    <div className="flex gap-2">
-                      <input 
-                        type="text" 
-                        value={facultyIdentifier}
-                        onChange={(e) => setFacultyIdentifier(e.target.value)}
-                        placeholder="Email or Roll No of coordinator" 
-                        className="flex-1 px-3 py-2 rounded-lg bg-[hsl(var(--background))] border border-[hsl(var(--border))] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50" 
-                      />
-                      <button type="submit" disabled={isGrantingAccess || !facultyIdentifier.trim()} className="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg text-sm font-medium flex items-center justify-center transition-colors disabled:opacity-50">
-                        {isGrantingAccess ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Grant'}
+                    <div className="flex justify-end pt-1">
+                      <button
+                        type="submit"
+                        disabled={isUpdatingTiming}
+                        className="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold flex items-center gap-2 transition-all shadow-md shadow-blue-500/10 hover:shadow-lg active:scale-95 disabled:opacity-50 cursor-pointer"
+                      >
+                        {isUpdatingTiming ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Calendar className="w-3.5 h-3.5" />}
+                        Update Dates
                       </button>
                     </div>
-                  </div>
-                  {grantedCoordinators.length > 0 && (
-                    <div className="mt-4 space-y-2 pt-2 border-t border-[hsl(var(--border)/0.5)]">
-                      <p className="text-xs font-semibold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">Granted Coordinators</p>
-                      {grantedCoordinators.map(fc => (
-                        <div key={fc.id} className="flex items-center justify-between p-2 rounded-lg bg-[hsl(var(--background))] border border-[hsl(var(--border)/0.5)]">
-                          <div className="flex items-center gap-2 min-w-0">
-                            <div className="w-6 h-6 rounded-full bg-blue-500/10 text-blue-500 flex items-center justify-center text-[10px] font-bold flex-shrink-0">
-                              {getInitials(fc.profiles?.full_name)}
-                            </div>
-                            <div className="min-w-0">
-                              <p className="text-xs font-medium truncate flex items-center gap-1.5 flex-wrap">
-                                {fc.profiles?.full_name}
-                                <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full ${
-                                  fc.profiles?.role === 'faculty' 
-                                    ? 'bg-purple-500/10 text-purple-500' 
-                                    : 'bg-blue-500/10 text-blue-500'
-                                }`}>
-                                  {fc.profiles?.role === 'faculty' ? 'Faculty Coordinator' : 'Student Coordinator'}
-                                </span>
-                              </p>
-                              <p className="text-[10px] text-[hsl(var(--muted-foreground))] truncate">{fc.profiles?.roll_no || fc.profiles?.email}</p>
-                            </div>
-                          </div>
-                          <button 
-                            type="button"
-                            onClick={() => {
-                              if (window.confirm('Revoke coordinator access for this user?')) {
-                                handleProcessVolunteer(fc.id, 'rejected')
-                              }
-                            }}
-                            className="p-1.5 text-[hsl(var(--muted-foreground))] hover:text-red-500 hover:bg-red-500/10 rounded-md transition-colors"
-                            title="Revoke Access"
-                          >
-                            <X className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </form>
-              </div>
+                  </form>
+                </div>
 
-              <div>
-                <label className="block text-sm font-medium mb-1.5 text-[hsl(var(--muted-foreground))]">Event Banner</label>
-                <div className="relative border-2 border-dashed border-[hsl(var(--border))] rounded-xl p-4 text-center hover:bg-[hsl(var(--muted)/0.5)] transition-colors cursor-pointer" onClick={() => document.getElementById('banner-update-upload')?.click()}>
-                  {isUpdatingBanner ? (
-                    <div className="flex flex-col items-center gap-2">
-                      <Loader2 className="w-8 h-8 text-blue-500 animate-spin" />
-                      <span className="text-sm text-[hsl(var(--muted-foreground))]">Uploading...</span>
-                    </div>
-                  ) : (
-                    <>
-                      {event.banner_url ? (
-                        <div className="w-full h-32 relative rounded-lg overflow-hidden mb-3">
-                          <img src={event.banner_url} alt="Current banner" className="w-full h-full object-cover" />
-                          <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
-                            <span className="text-white text-sm font-medium bg-black/50 px-3 py-1.5 rounded-full">Click to Change</span>
+                {/* Event Banner */}
+                <div className="p-5 rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] shadow-sm space-y-3">
+                  <label className="block text-sm font-bold text-[hsl(var(--foreground))]">Event Banner</label>
+                  <div
+                    className="relative border-2 border-dashed border-[hsl(var(--border))] rounded-2xl p-6 text-center hover:bg-[hsl(var(--muted)/0.3)] hover:border-blue-500/50 transition-all cursor-pointer group"
+                    onClick={() => document.getElementById('banner-update-upload')?.click()}
+                  >
+                    {isUpdatingBanner ? (
+                      <div className="flex flex-col items-center gap-2 py-6">
+                        <Loader2 className="w-8 h-8 text-blue-500 animate-spin" />
+                        <span className="text-sm font-semibold text-[hsl(var(--muted-foreground))]">Uploading Banner...</span>
+                      </div>
+                    ) : (
+                      <>
+                        {event.banner_url ? (
+                          <div className="w-full h-40 relative rounded-xl overflow-hidden mb-2 border border-[hsl(var(--border))]">
+                            <img src={event.banner_url} alt="Current banner" className="w-full h-full object-cover" />
+                            <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                              <span className="text-white text-xs font-bold bg-black/60 px-4 py-2 rounded-full flex items-center gap-1.5"><ImagePlus className="w-4 h-4" /> Change Banner Image</span>
+                            </div>
                           </div>
-                        </div>
-                      ) : (
-                        <div className="w-12 h-12 rounded-full bg-blue-500/10 flex items-center justify-center mx-auto mb-3">
-                          <ImagePlus className="w-6 h-6 text-blue-500" />
-                        </div>
-                      )}
-                      {!event.banner_url && (
-                        <>
-                          <p className="text-sm font-medium mb-1">Click to upload a new banner</p>
-                          <p className="text-xs text-[hsl(var(--muted-foreground))]">PNG, JPG, WEBP up to 5MB</p>
-                        </>
-                      )}
-                    </>
-                  )}
-                  <input
-                    id="banner-update-upload"
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={handleUpdateBanner}
-                    disabled={isUpdatingBanner}
-                  />
+                        ) : (
+                          <div className="flex flex-col items-center py-6 gap-3">
+                            <div className="w-12 h-12 rounded-full bg-blue-500/10 text-blue-500 flex items-center justify-center">
+                              <ImagePlus className="w-6 h-6" />
+                            </div>
+                            <div>
+                              <p className="text-sm font-bold text-[hsl(var(--foreground))]">Click to upload a new banner</p>
+                              <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1">PNG, JPG, WEBP up to 5MB</p>
+                            </div>
+                          </div>
+                        )}
+                      </>
+                    )}
+                    <input
+                      id="banner-update-upload"
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={handleUpdateBanner}
+                      disabled={isUpdatingBanner}
+                    />
+                  </div>
                 </div>
               </div>
 
-              <div className="pt-8 border-t border-[hsl(var(--border)/0.5)]">
-                <h3 className="text-lg font-bold text-red-500 mb-4">Danger Zone</h3>
-                <div className="p-4 rounded-xl border border-red-500/30 bg-red-500/5">
-                  <h4 className="font-semibold text-sm mb-1">Delete this event</h4>
-                  <p className="text-xs text-[hsl(var(--muted-foreground))] mb-4">
-                    Once you delete an event, there is no going back. Please be certain. All data including registrations, teams, and attendees will be removed.
-                  </p>
-                  <button
-                    onClick={handleDeleteEvent}
-                    disabled={isDeleting}
-                    className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg text-sm font-medium flex items-center gap-2 transition-colors disabled:opacity-50"
-                  >
-                    {isDeleting ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-                    {isDeleting ? 'Deleting...' : 'Delete Event'}
-                  </button>
+              {/* Right Column: Access & Danger Zone */}
+              <div className="space-y-6">
+                {/* Event Coordinator Access */}
+                <div className="p-5 rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] shadow-sm space-y-4">
+                  <div>
+                    <label className="block text-sm font-bold text-[hsl(var(--foreground))]">Event Coordinator Access</label>
+                    <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1 leading-normal">Grant administration permissions to other faculty or students</p>
+                  </div>
+                  <form onSubmit={handleGrantCoordinatorAccess} className="space-y-4 pt-1">
+                    <div className="space-y-1.5">
+                      <label className="block text-xs font-semibold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">Grant Full Event Management Access</label>
+                      <div className="flex flex-col sm:flex-row gap-2">
+                        <input
+                          type="text"
+                          value={facultyIdentifier}
+                          onChange={(e) => setFacultyIdentifier(e.target.value)}
+                          placeholder="Email or Roll No of coordinator"
+                          className="w-full sm:flex-1 px-3.5 py-2.5 rounded-xl bg-[hsl(var(--muted)/0.5)] border border-[hsl(var(--border))] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+                        />
+                        <button
+                          type="submit"
+                          disabled={isGrantingAccess || !facultyIdentifier.trim()}
+                          className="w-full sm:w-auto px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-sm font-bold flex items-center justify-center transition-all disabled:opacity-50 cursor-pointer active:scale-[0.98] shrink-0"
+                        >
+                          {isGrantingAccess ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Grant'}
+                        </button>
+                      </div>
+                    </div>
+
+                    {grantedCoordinators.length > 0 && (
+                      <div className="space-y-2 pt-4 border-t border-[hsl(var(--border)/0.5)]">
+                        <p className="text-xs font-semibold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">Granted Coordinators</p>
+                        <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
+                          {grantedCoordinators.map(fc => (
+                            <div key={fc.id} className="flex items-center justify-between p-3 rounded-xl bg-[hsl(var(--muted)/0.2)] border border-[hsl(var(--border)/0.5)]">
+                              <div className="flex items-center gap-2.5 min-w-0">
+                                <div className="w-7 h-7 rounded-full bg-blue-500/10 text-blue-500 flex items-center justify-center text-[10px] font-bold flex-shrink-0 border border-blue-500/10">
+                                  {getInitials(fc.profiles?.full_name)}
+                                </div>
+                                <div className="min-w-0">
+                                  <p className="text-xs font-bold truncate flex items-center gap-1.5 flex-wrap">
+                                    {fc.profiles?.full_name}
+                                    <span className={`text-[9px] font-extrabold px-2 py-0.5 rounded-full ${
+                                      fc.profiles?.role === 'faculty'
+                                        ? 'bg-purple-500/10 text-purple-600 dark:text-purple-400'
+                                        : 'bg-blue-500/10 text-blue-600 dark:text-blue-400'
+                                    }`}>
+                                      {fc.profiles?.role === 'faculty' ? 'Faculty' : 'Student'}
+                                    </span>
+                                  </p>
+                                  <p className="text-[10px] text-[hsl(var(--muted-foreground))] truncate mt-0.5">{fc.profiles?.roll_no || fc.profiles?.email}</p>
+                                </div>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (window.confirm('Revoke coordinator access for this user?')) {
+                                    handleProcessVolunteer(fc.id, 'rejected')
+                                  }
+                                }}
+                                className="p-2 text-[hsl(var(--muted-foreground))] hover:text-red-500 hover:bg-red-500/10 rounded-lg transition-colors cursor-pointer"
+                                title="Revoke Access"
+                              >
+                                <X className="w-4 h-4" />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </form>
+                </div>
+
+                {/* Danger Zone */}
+                <div className="p-5 rounded-2xl border border-rose-500/20 bg-rose-500/[0.02] dark:bg-rose-500/[0.01] shadow-sm space-y-4">
+                  <div>
+                    <h3 className="text-sm font-bold text-rose-500">Danger Zone</h3>
+                    <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1 leading-normal">Actions here are permanent and cannot be undone</p>
+                  </div>
+                  <div className="p-4 rounded-xl border border-rose-500/20 bg-rose-500/[0.03] dark:bg-rose-500/[0.02] space-y-3">
+                    <h4 className="font-bold text-sm text-[hsl(var(--foreground))]">Delete Event</h4>
+                    <p className="text-xs text-[hsl(var(--muted-foreground))] leading-relaxed">
+                      Permanently delete this event. All registrations, attendance records, coordinator assignments, and certificates will be permanently removed.
+                    </p>
+                    <button
+                      onClick={handleDeleteEvent}
+                      disabled={isDeleting}
+                      className="w-full sm:w-auto px-4 py-2.5 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all shadow-md shadow-rose-500/10 hover:shadow-lg active:scale-95 disabled:opacity-50 cursor-pointer"
+                    >
+                      {isDeleting ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
+                      {isDeleting ? 'Deleting...' : 'Delete Event'}
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1329,11 +1482,48 @@ export default function ManageEventPage() {
                 </button>
               </div>
 
-              <div className={`rounded-2xl overflow-hidden border-2 shadow-xl transition-colors duration-300 ${scannerMode === 'in' ? 'border-emerald-500/30 shadow-emerald-500/10' : 'border-amber-500/30 shadow-amber-500/10'}`}>
+              <div className={`relative rounded-2xl overflow-hidden border-2 shadow-xl transition-colors duration-300 ${scannerMode === 'in' ? 'border-emerald-500/30 shadow-emerald-500/10' : 'border-amber-500/30 shadow-amber-500/10'}`}>
                 <Scanner 
                   onScan={(result) => handleScan(result[0].rawValue)}
                   allowMultiple={false}
-                />
+                  components={{ finder: false }}
+                >
+                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
+                    {/* Viewfinder Cutout Box */}
+                    <div className="relative w-64 h-64 md:w-72 md:h-72 rounded-2xl shadow-[0_0_0_9999px_rgba(0,0,0,0.65)] overflow-hidden">
+                      
+                      {/* Laser Scan Line */}
+                      <div className={`absolute left-0 right-0 h-0.5 bg-gradient-to-r ${
+                        scannerMode === 'in' 
+                          ? 'from-transparent via-emerald-400 to-transparent shadow-[0_0_10px_2px_rgba(16,185,129,0.5)]' 
+                          : 'from-transparent via-amber-400 to-transparent shadow-[0_0_10px_2px_rgba(245,158,11,0.5)]'
+                      } animate-scan-line`} />
+
+                      {/* Corner Brackets */}
+                      {/* Top Left */}
+                      <div className={`absolute top-0 left-0 w-6 h-6 border-t-4 border-l-4 rounded-tl-xl ${
+                        scannerMode === 'in' ? 'border-emerald-500' : 'border-amber-500'
+                      }`} />
+                      {/* Top Right */}
+                      <div className={`absolute top-0 right-0 w-6 h-6 border-t-4 border-r-4 rounded-tr-xl ${
+                        scannerMode === 'in' ? 'border-emerald-500' : 'border-amber-500'
+                      }`} />
+                      {/* Bottom Left */}
+                      <div className={`absolute bottom-0 left-0 w-6 h-6 border-b-4 border-l-4 rounded-bl-xl ${
+                        scannerMode === 'in' ? 'border-emerald-500' : 'border-amber-500'
+                      }`} />
+                      {/* Bottom Right */}
+                      <div className={`absolute bottom-0 right-0 w-6 h-6 border-b-4 border-r-4 rounded-br-xl ${
+                        scannerMode === 'in' ? 'border-emerald-500' : 'border-amber-500'
+                      }`} />
+
+                      {/* Subtle Inner Border */}
+                      <div className={`absolute inset-1 rounded-xl border border-dashed opacity-25 ${
+                        scannerMode === 'in' ? 'border-emerald-500' : 'border-amber-500'
+                      }`} />
+                    </div>
+                  </div>
+                </Scanner>
               </div>
               <p className="text-xs text-[hsl(var(--muted-foreground))] mt-4 text-center">Point the camera at a student's CampusDex Ticket QR code to check them {scannerMode}.</p>
             </div>
@@ -1404,39 +1594,39 @@ export default function ManageEventPage() {
             {loadingVols ? <div className="animate-pulse space-y-3"><div className="h-16 bg-[hsl(var(--muted))] rounded-xl" /></div> : studentVolunteers.length === 0 ? <p className="text-[hsl(var(--muted-foreground))] text-sm">No student applications yet.</p> : (
               <div className="space-y-3">
                 {studentVolunteers.map(v => (
-                  <div key={v.id} className="flex items-center justify-between p-4 rounded-xl bg-[hsl(var(--muted)/0.5)]">
+                  <div key={v.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 p-4 rounded-xl bg-[hsl(var(--muted)/0.5)]">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full gradient-accent flex items-center justify-center text-white font-bold">{getInitials(v.profiles?.full_name)}</div>
-                      <div>
-                        <p className="font-medium text-sm flex items-center gap-2">
+                      <div className="w-10 h-10 rounded-full gradient-accent flex items-center justify-center text-white font-bold shrink-0">{getInitials(v.profiles?.full_name)}</div>
+                      <div className="min-w-0">
+                        <p className="font-semibold text-sm flex items-center gap-2 flex-wrap">
                           {v.profiles?.full_name}
                           {v.role === 'coordinator' && (
-                            <span className="text-[10px] font-bold bg-blue-500/10 text-blue-500 px-2.5 py-0.5 rounded-full">Coordinator</span>
+                            <span className="text-[10px] font-bold bg-blue-500/10 text-blue-600 dark:text-blue-400 px-2.5 py-0.5 rounded-full">Coordinator</span>
                           )}
                         </p>
-                        <p className="text-xs text-[hsl(var(--muted-foreground))]">{v.profiles?.department || 'Student'}</p>
+                        <p className="text-xs text-[hsl(var(--muted-foreground))] mt-0.5">{v.profiles?.department || 'Student'}</p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto pt-3 sm:pt-0 border-t border-[hsl(var(--border)/0.3)] sm:border-t-0">
                       {v.status === 'pending' ? (
-                        <>
-                          <button onClick={() => handleProcessVolunteer(v.id, 'approved')} className="p-2 rounded-lg bg-green-500/10 text-green-500 hover:bg-green-500/20"><Check className="w-4 h-4" /></button>
-                          <button onClick={() => handleProcessVolunteer(v.id, 'rejected')} className="p-2 rounded-lg bg-red-500/10 text-red-500 hover:bg-red-500/20"><X className="w-4 h-4" /></button>
-                        </>
+                        <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+                          <button onClick={() => handleProcessVolunteer(v.id, 'approved')} className="p-2 rounded-lg bg-green-500/10 text-green-500 hover:bg-green-500/20 cursor-pointer transition-colors"><Check className="w-4 h-4" /></button>
+                          <button onClick={() => handleProcessVolunteer(v.id, 'rejected')} className="p-2 rounded-lg bg-red-500/10 text-red-500 hover:bg-red-500/20 cursor-pointer transition-colors"><X className="w-4 h-4" /></button>
+                        </div>
                       ) : (
-                        <div className="flex items-center gap-3">
+                        <div className="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto">
                           {v.status === 'approved' && (
-                            <label className="flex items-center gap-2 cursor-pointer bg-[hsl(var(--background))] px-3 py-1.5 rounded-lg border border-[hsl(var(--border)/0.5)]">
+                            <label className="flex items-center gap-2 cursor-pointer bg-[hsl(var(--background))] px-3 py-1.5 rounded-lg border border-[hsl(var(--border)/0.5)] select-none">
                               <span className="text-xs font-medium text-[hsl(var(--muted-foreground))]">Scanner Access</span>
                               <input 
                                 type="checkbox" 
                                 checked={!!v.can_scan}
                                 onChange={() => handleToggleScannerAccess(v.id, !!v.can_scan)}
-                                className="w-3.5 h-3.5 rounded border-[hsl(var(--border))] text-blue-500 focus:ring-blue-500/20 bg-[hsl(var(--muted))]"
+                                className="w-3.5 h-3.5 rounded border-[hsl(var(--border))] text-blue-500 focus:ring-blue-500/20 bg-[hsl(var(--muted))] cursor-pointer"
                               />
                             </label>
                           )}
-                          <span className={`text-xs font-medium px-2 py-1 rounded-full ${v.status === 'approved' ? 'bg-green-500/10 text-green-500' : 'bg-red-500/10 text-red-500'}`}>
+                          <span className={`text-xs font-bold px-3 py-1 rounded-full ${v.status === 'approved' ? 'bg-green-500/10 text-green-600 dark:text-green-400' : 'bg-red-500/10 text-red-600 dark:text-red-400'}`}>
                             {v.status.toUpperCase()}
                           </span>
                         </div>
@@ -1450,124 +1640,85 @@ export default function ManageEventPage() {
         )}
 
         {activeTab === 'certificates' && (
-          <div className="space-y-8">
-            <CertificateConfig 
-              eventId={eventId}
-              initialConfig={{
-                template_url: event.certificate_template_url,
-                text_x: event.cert_text_x,
-                text_y: event.cert_text_y,
-                font_size: event.cert_font_size,
-                text_color: event.cert_text_color
-              }}
-              onUpdate={() => {
-                fetchEvent(eventId).then(res => setEvent(res.event))
-              }}
-            />
-
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-lg font-bold mb-2">Issue Certificates</h3>
-                <p className="text-sm text-[hsl(var(--muted-foreground))]">Award certificates to verified attendees and approved volunteers.</p>
-              </div>
-              {certificates.length > 0 && (
-                <button
-                  onClick={handleResetCertificates}
-                  disabled={issuingAllCerts}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-500/10 text-red-500 text-xs font-medium hover:bg-red-500/20 transition-colors disabled:opacity-50"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                  Reset All
-                </button>
-              )}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start mt-6 animate-in fade-in duration-200">
+            {/* Left Column: Template Config */}
+            <div className="space-y-6">
+              <CertificateConfig 
+                eventId={eventId}
+                initialConfig={{
+                  template_url: event.certificate_template_url,
+                  text_x: event.cert_text_x,
+                  text_y: event.cert_text_y,
+                  font_size: event.cert_font_size,
+                  text_color: event.cert_text_color
+                }}
+                onUpdate={() => {
+                  fetchEvent(eventId).then(res => setEvent(res.event))
+                }}
+              />
             </div>
 
-            {/* Participants Section */}
-            <div className="space-y-4">
-              <div className="flex items-center justify-between border-b border-[hsl(var(--border))] pb-2">
-                <h4 className="font-semibold flex items-center gap-2">
-                  <Users className="w-4 h-4 text-blue-500" />
-                  Checked-in Participants
-                </h4>
-                {checkedInList.length > 0 && (
+            {/* Right Column: Issue Certificates */}
+            <div className="p-5 rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] shadow-sm space-y-6">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-[hsl(var(--border)/0.5)]">
+                <div>
+                  <h3 className="text-lg font-bold text-[hsl(var(--foreground))]">Issue Certificates</h3>
+                  <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1 leading-normal">Award certificates to verified attendees and approved volunteers</p>
+                </div>
+                {certificates.length > 0 && (
                   <button
-                    onClick={() => handleIssueAllCertificates('participants')}
+                    onClick={handleResetCertificates}
                     disabled={issuingAllCerts}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-500 text-white text-xs font-medium hover:bg-blue-600 transition-colors disabled:opacity-50"
+                    className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-500/10 text-rose-600 hover:bg-rose-500/20 text-xs font-bold transition-all disabled:opacity-50 cursor-pointer active:scale-95 border border-rose-200/50 dark:border-rose-500/25 shrink-0"
                   >
-                    {issuingAllCerts ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Award className="w-3.5 h-3.5" />}
-                    Issue All
+                    <Trash2 className="w-3.5 h-3.5" />
+                    Reset All
                   </button>
                 )}
               </div>
-              {checkedInList.length === 0 ? (
-                <p className="text-sm text-amber-500 p-4 bg-amber-500/10 rounded-xl">No attendees have checked in yet.</p>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {checkedInList.map(a => {
-                    const hasCert = certificates.some(c => c.user_id === a.user_id)
-                    return (
-                      <div key={a.id} className="flex items-center justify-between p-4 rounded-xl bg-[hsl(var(--muted)/0.5)] border border-[hsl(var(--border))]">
-                        <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-full bg-[hsl(var(--muted))] flex items-center justify-center font-bold text-xs">
-                            {getInitials(a.profiles?.full_name)}
-                          </div>
-                          <p className="font-medium text-sm">{a.profiles?.full_name}</p>
-                        </div>
-                        <button 
-                          onClick={() => handleIssueCertificate(a.user_id, false)}
-                          disabled={hasCert || issuingAllCerts}
-                          className={`text-xs font-medium px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors ${hasCert ? 'bg-blue-500/10 text-blue-400 cursor-not-allowed' : 'bg-blue-500 text-white hover:bg-blue-600'}`}
-                        >
-                          <Award className="w-3.5 h-3.5" />
-                          {hasCert ? 'Issued' : 'Issue Cert'}
-                        </button>
-                      </div>
-                    )
-                  })}
-                </div>
-              )}
-            </div>
 
-            {/* Volunteers Section */}
-            {volunteers.length > 0 && (
+              {/* Participants Section */}
               <div className="space-y-4">
-                <div className="flex items-center justify-between border-b border-[hsl(var(--border))] pb-2">
-                  <h4 className="font-semibold flex items-center gap-2">
-                    <HandHeart className="w-4 h-4 text-purple-500" />
-                    Approved Volunteers
+                <div className="flex items-center justify-between">
+                  <h4 className="font-bold text-sm flex items-center gap-2">
+                    <Users className="w-4 h-4 text-blue-500 shrink-0" />
+                    Checked-in Participants
                   </h4>
-                  {volunteers.some(v => v.status === 'approved') && (
+                  {checkedInList.length > 0 && (
                     <button
-                      onClick={() => handleIssueAllCertificates('volunteers')}
+                      onClick={() => handleIssueAllCertificates('participants')}
                       disabled={issuingAllCerts}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-purple-500 text-white text-xs font-medium hover:bg-purple-600 transition-colors disabled:opacity-50"
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-all disabled:opacity-50 cursor-pointer active:scale-95 shadow-md shadow-blue-500/10 hover:shadow-lg"
                     >
                       {issuingAllCerts ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Award className="w-3.5 h-3.5" />}
                       Issue All
                     </button>
                   )}
                 </div>
-                {volunteers.filter(v => v.status === 'approved').length === 0 ? (
-                  <p className="text-sm text-[hsl(var(--muted-foreground))] p-4 bg-[hsl(var(--muted)/0.5)] rounded-xl border border-[hsl(var(--border))]">No approved volunteers found.</p>
+                {checkedInList.length === 0 ? (
+                  <p className="text-xs text-amber-500 p-4 bg-amber-500/10 rounded-xl font-medium border border-amber-500/20">No attendees have checked in yet.</p>
                 ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {volunteers.filter(v => v.status === 'approved').map(v => {
-                      const hasCert = certificates.some(c => c.user_id === v.user_id)
+                  <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
+                    {checkedInList.map(a => {
+                      const hasCert = certificates.some(c => c.user_id === a.user_id)
                       return (
-                        <div key={v.id} className="flex items-center justify-between p-4 rounded-xl bg-[hsl(var(--muted)/0.5)] border border-[hsl(var(--border))]">
-                          <div className="flex items-center gap-3">
-                            <div className="w-8 h-8 rounded-full bg-[hsl(var(--muted))] flex items-center justify-center font-bold text-xs text-purple-500">
-                              {getInitials(v.profiles?.full_name)}
+                        <div key={a.id} className="flex items-center justify-between p-3 rounded-xl bg-[hsl(var(--muted)/0.2)] border border-[hsl(var(--border)/0.5)]">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="w-7 h-7 rounded-full bg-blue-500/10 text-blue-500 flex items-center justify-center font-bold text-[10px] shrink-0 border border-blue-500/10">
+                              {getInitials(a.profiles?.full_name)}
                             </div>
-                            <p className="font-medium text-sm">{v.profiles?.full_name}</p>
+                            <p className="font-bold text-xs truncate">{a.profiles?.full_name}</p>
                           </div>
                           <button 
-                            onClick={() => handleIssueCertificate(v.user_id, true)}
+                            onClick={() => handleIssueCertificate(a.user_id, false)}
                             disabled={hasCert || issuingAllCerts}
-                            className={`text-xs font-medium px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors ${hasCert ? 'bg-purple-500/10 text-purple-400 cursor-not-allowed' : 'bg-purple-500 text-white hover:bg-purple-600'}`}
+                            className={`text-[10px] font-bold px-3 py-1.5 rounded-lg flex items-center gap-1 transition-all active:scale-[0.98] ${
+                              hasCert 
+                                ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400 cursor-not-allowed border border-blue-200/50 dark:border-blue-500/25' 
+                                : 'bg-blue-600 hover:bg-blue-500 text-white shadow-md shadow-blue-500/10 hover:shadow-lg cursor-pointer'
+                            }`}
                           >
-                            <Award className="w-3.5 h-3.5" />
+                            <Award className="w-3 h-3" />
                             {hasCert ? 'Issued' : 'Issue Cert'}
                           </button>
                         </div>
@@ -1576,7 +1727,60 @@ export default function ManageEventPage() {
                   </div>
                 )}
               </div>
-            )}
+
+              {/* Volunteers Section */}
+              {volunteers.length > 0 && (
+                <div className="space-y-4 pt-4 border-t border-[hsl(var(--border)/0.5)]">
+                  <div className="flex items-center justify-between">
+                    <h4 className="font-bold text-sm flex items-center gap-2">
+                      <HandHeart className="w-4 h-4 text-purple-500 shrink-0" />
+                      Approved Volunteers
+                    </h4>
+                    {volunteers.some(v => v.status === 'approved') && (
+                      <button
+                        onClick={() => handleIssueAllCertificates('volunteers')}
+                        disabled={issuingAllCerts}
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold transition-all disabled:opacity-50 cursor-pointer active:scale-95 shadow-md shadow-purple-500/10 hover:shadow-lg"
+                      >
+                        {issuingAllCerts ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Award className="w-3.5 h-3.5" />}
+                        Issue All
+                      </button>
+                    )}
+                  </div>
+                  {volunteers.filter(v => v.status === 'approved').length === 0 ? (
+                    <p className="text-xs text-[hsl(var(--muted-foreground))] p-4 bg-[hsl(var(--muted)/0.5)] rounded-xl border border-[hsl(var(--border))]">No approved volunteers found.</p>
+                  ) : (
+                    <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
+                      {volunteers.filter(v => v.status === 'approved').map(v => {
+                        const hasCert = certificates.some(c => c.user_id === v.user_id)
+                        return (
+                          <div key={v.id} className="flex items-center justify-between p-3 rounded-xl bg-[hsl(var(--muted)/0.2)] border border-[hsl(var(--border)/0.5)]">
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <div className="w-7 h-7 rounded-full bg-purple-500/10 text-purple-600 flex items-center justify-center font-bold text-[10px] shrink-0 border border-purple-500/10">
+                                {getInitials(v.profiles?.full_name)}
+                              </div>
+                              <p className="font-bold text-xs truncate">{v.profiles?.full_name}</p>
+                            </div>
+                            <button 
+                              onClick={() => handleIssueCertificate(v.user_id, true)}
+                              disabled={hasCert || issuingAllCerts}
+                              className={`text-[10px] font-bold px-3 py-1.5 rounded-lg flex items-center gap-1 transition-all active:scale-[0.98] ${
+                                hasCert 
+                                  ? 'bg-purple-500/10 text-purple-600 dark:text-purple-400 cursor-not-allowed border border-purple-200/50 dark:border-purple-500/25' 
+                                  : 'bg-purple-600 hover:bg-purple-500 text-white shadow-md shadow-purple-500/10 hover:shadow-lg cursor-pointer'
+                              }`}
+                            >
+                              <Award className="w-3 h-3" />
+                              {hasCert ? 'Issued' : 'Issue Cert'}
+                            </button>
+                          </div>
+                        )
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
         )}
 
@@ -1735,77 +1939,119 @@ export default function ManageEventPage() {
           </div>
         )}
 
-        {activeTab === 'broadcast' && (
-          <div className="space-y-6">
-            <div>
-              <h3 className="text-lg font-bold mb-1 flex items-center gap-2"><Megaphone className="w-5 h-5 text-blue-500" /> Broadcast to Participants</h3>
-              <p className="text-sm text-[hsl(var(--muted-foreground))] mb-4">Send announcements to all registered participants of this event.</p>
-            </div>
+        {activeTab === 'broadcast' && (() => {
+          const broadcastTypes = [
+            { value: 'general', label: 'General', emoji: '📢' },
+            { value: 'event_reminder', label: 'Reminder', emoji: '⏰' },
+            { value: 'venue_change', label: 'Venue Change', emoji: '📍' },
+            { value: 'food_announcement', label: 'Food Update', emoji: '🍕' },
+            { value: 'emergency', label: 'Emergency', emoji: '🚨' },
+            { value: 'deadline_update', label: 'Deadline Update', emoji: '📅' }
+          ]
 
-            {/* Compose Form */}
-            <form onSubmit={handleSendBroadcast} className="p-5 rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--background))] space-y-4">
+          return (
+            <div className="space-y-6">
               <div>
-                <label className="block text-sm font-medium mb-1.5">Title *</label>
-                <input type="text" required value={broadcastForm.title}
-                  onChange={(e) => setBroadcastForm({ ...broadcastForm, title: e.target.value })}
-                  placeholder="e.g., Venue Changed to Hall B"
-                  className="w-full px-4 py-2.5 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.3)] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50" />
+                <h3 className="text-lg font-bold mb-1 flex items-center gap-2"><Megaphone className="w-5 h-5 text-blue-500" /> Broadcast to Participants</h3>
+                <p className="text-sm text-[hsl(var(--muted-foreground))] mb-4">Send announcements to all registered participants of this event.</p>
               </div>
-              <div>
-                <label className="block text-sm font-medium mb-1.5">Message *</label>
-                <textarea required value={broadcastForm.content}
-                  onChange={(e) => setBroadcastForm({ ...broadcastForm, content: e.target.value })}
-                  placeholder="Write your announcement..."
-                  rows={3}
-                  className="w-full px-4 py-2.5 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.3)] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50" />
-              </div>
-              <div className="flex items-center justify-between">
-                <select value={broadcastForm.message_type}
-                  onChange={(e) => setBroadcastForm({ ...broadcastForm, message_type: e.target.value })}
-                  className="px-4 py-2 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.3)] text-sm">
-                  <option value="general">📢 General</option>
-                  <option value="event_reminder">⏰ Reminder</option>
-                  <option value="venue_change">📍 Venue Change</option>
-                  <option value="food_announcement">🍕 Food Update</option>
-                  <option value="emergency">🚨 Emergency</option>
-                  <option value="deadline_update">📅 Deadline Update</option>
-                </select>
-                <button type="submit" disabled={sendingBroadcast}
-                  className="flex items-center gap-2 px-5 py-2 rounded-xl bg-gradient-to-r from-blue-500 to-purple-600 text-white text-sm font-medium disabled:opacity-50 shadow-md hover:shadow-lg transition-all active:scale-95">
-                  {sendingBroadcast ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-                  {sendingBroadcast ? 'Sending...' : 'Send Now'}
-                </button>
-              </div>
-            </form>
 
-            {/* Broadcast History */}
-            <div>
-              <h4 className="text-sm font-bold text-[hsl(var(--muted-foreground))] mb-3">Broadcast History</h4>
-              {loadingBroadcasts ? (
-                <div className="space-y-3">{Array.from({ length: 2 }).map((_, i) => <div key={i} className="h-16 bg-[hsl(var(--muted))] rounded-xl animate-pulse" />)}</div>
-              ) : broadcasts.length === 0 ? (
-                <p className="text-sm text-[hsl(var(--muted-foreground))] p-4 bg-[hsl(var(--muted)/0.3)] rounded-xl text-center">No broadcasts sent for this event yet.</p>
-              ) : (
-                <div className="space-y-3">
-                  {broadcasts.map(b => (
-                    <div key={b.id} className="p-4 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--background))]">
-                      <div className="flex items-center justify-between mb-1">
-                        <h5 className="font-semibold text-sm">{b.title}</h5>
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 font-medium">
-                          {b.recipients_count} recipients
+              {/* Compose Form */}
+              <form onSubmit={handleSendBroadcast} className="p-5 rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] shadow-sm space-y-4">
+                <div>
+                  <label className="block text-sm font-bold mb-1.5 text-[hsl(var(--foreground))]">Title *</label>
+                  <input type="text" required value={broadcastForm.title}
+                    onChange={(e) => setBroadcastForm({ ...broadcastForm, title: e.target.value })}
+                    placeholder="e.g., Venue Changed to Hall B"
+                    className="w-full px-4 py-2.5 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.3)] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
+                </div>
+                <div>
+                  <label className="block text-sm font-bold mb-1.5 text-[hsl(var(--foreground))]">Message *</label>
+                  <textarea required value={broadcastForm.content}
+                    onChange={(e) => setBroadcastForm({ ...broadcastForm, content: e.target.value })}
+                    placeholder="Write your announcement..."
+                    rows={3}
+                    className="w-full px-4 py-2.5 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.3)] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30" />
+                </div>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                  {/* Custom Dropdown Select */}
+                  <div className="relative w-full sm:w-64">
+                    <button
+                      type="button"
+                      onClick={() => setShowTypeDropdown(!showTypeDropdown)}
+                      className="w-full flex items-center justify-between px-4 py-2.5 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.3)] text-sm font-medium text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted)/0.5)] transition-all cursor-pointer select-none"
+                    >
+                      <span className="flex items-center gap-2">
+                        <span>{broadcastTypes.find(t => t.value === broadcastForm.message_type)?.emoji}</span>
+                        <span>{broadcastTypes.find(t => t.value === broadcastForm.message_type)?.label}</span>
+                      </span>
+                      <ChevronDown className={`w-4 h-4 text-[hsl(var(--muted-foreground))] transition-transform duration-200 ${showTypeDropdown ? 'rotate-180' : ''}`} />
+                    </button>
+
+                    {showTypeDropdown && (
+                      <>
+                        <div className="fixed inset-0 z-40" onClick={() => setShowTypeDropdown(false)} />
+                        <div className="absolute left-0 right-0 mt-2 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] shadow-xl z-50 py-1.5 animate-in fade-in slide-in-from-top-2 duration-150">
+                          {broadcastTypes.map(t => (
+                            <button
+                              key={t.value}
+                              type="button"
+                              onClick={() => {
+                                setBroadcastForm({ ...broadcastForm, message_type: t.value })
+                                setShowTypeDropdown(false)
+                              }}
+                              className={`w-full flex items-center gap-2.5 px-4 py-2 text-left text-sm transition-colors cursor-pointer select-none ${
+                                broadcastForm.message_type === t.value 
+                                  ? 'bg-[#0052FF]/10 text-[#0052FF] font-bold' 
+                                  : 'text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted)/0.5)]'
+                              }`}
+                            >
+                              <span>{t.emoji}</span>
+                              <span>{t.label}</span>
+                            </button>
+                          ))}
+                        </div>
+                      </>
+                    )}
+                  </div>
+
+                  <button type="submit" disabled={sendingBroadcast}
+                    className="w-full sm:w-auto justify-center flex items-center gap-2 px-6 py-2.5 rounded-xl bg-[#0052FF] hover:bg-[#0046d6] text-white text-sm font-bold disabled:opacity-50 shadow-md shadow-blue-500/10 hover:shadow-lg hover:shadow-blue-500/20 transition-all active:scale-[0.98] cursor-pointer">
+                    {sendingBroadcast && <Loader2 className="w-4 h-4 animate-spin" />}
+                    {sendingBroadcast ? 'Sending...' : 'Send Now'}
+                  </button>
+                </div>
+              </form>
+
+              {/* Broadcast History */}
+              <div>
+                <h4 className="text-sm font-bold text-[hsl(var(--muted-foreground))] mb-3">Broadcast History</h4>
+                {loadingBroadcasts ? (
+                  <div className="space-y-3">{Array.from({ length: 2 }).map((_, i) => <div key={i} className="h-16 bg-[hsl(var(--muted))] rounded-xl animate-pulse" />)}</div>
+                ) : broadcasts.length === 0 ? (
+                  <p className="text-sm text-[hsl(var(--muted-foreground))] p-4 bg-[hsl(var(--muted)/0.3)] rounded-xl text-center">No broadcasts sent for this event yet.</p>
+                ) : (
+                  <div className="space-y-3">
+                    {broadcasts.map(b => (
+                      <div key={b.id} className="p-4 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] shadow-sm">
+                        <div className="flex items-center justify-between mb-1">
+                          <h5 className="font-semibold text-sm">{b.title}</h5>
+                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 font-medium">
+                            {b.recipients_count} recipients
+                          </span>
+                        </div>
+                        <p className="text-xs text-[hsl(var(--muted-foreground))] line-clamp-2 mb-2">{b.content}</p>
+                        <span className="text-[10px] text-[hsl(var(--muted-foreground))]">
+                          {b.sent_at ? new Date(b.sent_at).toLocaleString() : new Date(b.created_at).toLocaleString()}
                         </span>
                       </div>
-                      <p className="text-xs text-[hsl(var(--muted-foreground))] line-clamp-2 mb-2">{b.content}</p>
-                      <span className="text-[10px] text-[hsl(var(--muted-foreground))]">
-                        {b.sent_at ? new Date(b.sent_at).toLocaleString() : new Date(b.created_at).toLocaleString()}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              )}
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
-        )}
+          )
+        })()}
         {activeTab === 'daily-attendance' && (
           <div className="space-y-6">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">

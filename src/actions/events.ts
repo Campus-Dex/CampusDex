@@ -3,6 +3,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { createClient as createAdminClient } from '@supabase/supabase-js'
 import { XP_REWARDS } from '@/lib/constants'
+import { sanitizeFilterValue } from '@/lib/sanitize'
 import { isAdmin, isClubLeader } from '@/lib/roles'
 import { awardXP, awardCC } from './gamification'
 
@@ -597,12 +598,12 @@ export async function volunteerForEvent(eventId: string) {
   // Notify organizer
   const { data: ev } = await supabase.from('events').select('organizer_id, title').eq('id', eventId).single()
   if (ev && ev.organizer_id) {
-    await (supabase.from('notifications') as any).insert({
-      user_id: ev.organizer_id,
-      type: 'announcement',
-      title: 'New Volunteer',
-      message: `Someone volunteered for ${ev.title}.`,
-      link: `/events/${eventId}`
+    await supabase.rpc('create_notification', {
+      p_user_id: ev.organizer_id,
+      p_type: 'announcement',
+      p_title: 'New Volunteer',
+      p_message: `Someone volunteered for ${ev.title}.`,
+      p_link: `/events/${eventId}`
     })
   }
 
@@ -664,12 +665,12 @@ export async function processVolunteer(volunteerId: string, status: 'approved' |
 
   // Notify user
   const notifyClient = await createClient()
-  await (notifyClient.from('notifications') as any).insert({
-    user_id: vol.user_id,
-    type: 'announcement',
-    title: 'Volunteer Application Update',
-    message: `Your volunteer application for ${vol.events?.title} was ${status}.`,
-    link: `/events/${vol.event_id}`
+  await notifyClient.rpc('create_notification', {
+    p_user_id: vol.user_id,
+    p_type: 'announcement',
+    p_title: 'Volunteer Application Update',
+    p_message: `Your volunteer application for ${vol.events?.title} was ${status}.`,
+    p_link: `/events/${vol.event_id}`
   })
 
   return { success: true }
@@ -717,12 +718,12 @@ export async function checkInAttendee(eventId: string, targetUserId: string) {
   }
 
   // Notify user
-  await (supabase.from('notifications') as any).insert({
-    user_id: targetUserId,
-    type: 'announcement',
-    title: 'Checked In! ✅',
-    message: `You have successfully checked in. Thanks for attending!`,
-    link: `/events/${eventId}`
+  await supabase.rpc('create_notification', {
+    p_user_id: targetUserId,
+    p_type: 'announcement',
+    p_title: 'Checked In! ✅',
+    p_message: `You have successfully checked in. Thanks for attending!`,
+    p_link: `/events/${eventId}`
   })
 
   // --- Gamification: Event Streaks ---
@@ -821,12 +822,12 @@ export async function toggleEventReminder(eventId: string) {
     // Stub: Schedule a reminder notification in the future
     // In a real app, this would use a cron job or background worker
     // For now, we just insert a notification that they opted in
-    await (supabase.from('notifications') as any).insert({
-      user_id: user.id,
-      type: 'announcement',
-      title: 'Reminder Set! ⏰',
-      message: `We'll remind you 24 hours before this event starts.`,
-      link: `/events/${eventId}`
+    await supabase.rpc('create_notification', {
+      p_user_id: user.id,
+      p_type: 'announcement',
+      p_title: 'Reminder Set! ⏰',
+      p_message: `We'll remind you 24 hours before this event starts.`,
+      p_link: `/events/${eventId}`
     })
 
     return { reminded: true }
@@ -1172,7 +1173,7 @@ export async function grantFacultyAccess(eventId: string, identifier: string) {
   const { data: faculty } = await supabase
     .from('profiles')
     .select('id, role')
-    .or(`email.eq.${searchIdentifier},roll_no.eq.${identifier.trim()}`)
+    .or(`email.eq.${sanitizeFilterValue(searchIdentifier)},roll_no.eq.${sanitizeFilterValue(identifier)}`)
     .maybeSingle()
 
   if (!faculty) return { error: 'User not found with that Email or Roll No' }
@@ -1235,7 +1236,7 @@ export async function grantCoordinatorAccess(eventId: string, identifier: string
   const { data: targetUser } = await supabase
     .from('profiles')
     .select('id, full_name, email')
-    .or(`email.eq.${searchIdentifier},roll_no.eq.${identifier.trim()}`)
+    .or(`email.eq.${sanitizeFilterValue(searchIdentifier)},roll_no.eq.${sanitizeFilterValue(identifier)}`)
     .maybeSingle()
 
   if (!targetUser) return { error: 'User not found with that Email or Roll No' }

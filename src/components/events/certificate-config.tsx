@@ -122,7 +122,7 @@ export function CertificateConfig({ eventId, initialConfig, onUpdate }: Certific
   }
 
   return (
-    <div className="p-5 rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--background))] space-y-4">
+    <div className="p-5 rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] shadow-sm space-y-4">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-[hsl(var(--border))] pb-4">
         <div>
           <h4 className="font-semibold">Certificate Template</h4>

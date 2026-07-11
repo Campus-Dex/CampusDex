@@ -37,7 +37,22 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Event not found' }, { status: 404 })
     }
 
-    if (!isAdmin(profile?.role) && event.organizer_id !== user.id) {
+    const { data: volunteer } = await supabase
+      .from('event_volunteers')
+      .select('id')
+      .eq('event_id', eventId)
+      .eq('user_id', user.id)
+      .eq('status', 'approved')
+      .eq('role', 'coordinator')
+      .maybeSingle()
+
+    const isAuthorized =
+      profile?.role === 'admin' ||
+      profile?.role === 'superadmin' ||
+      event.organizer_id === user.id ||
+      !!volunteer
+
+    if (!isAuthorized) {
       return NextResponse.json({ error: 'Not authorized' }, { status: 403 })
     }
 

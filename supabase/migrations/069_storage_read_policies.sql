@@ -1,7 +1,7 @@
 -- Add missing SELECT policies for public storage buckets
 DO $$
 DECLARE
-    pub_buckets text[] := ARRAY['avatars', 'posts', 'clubs', 'events', 'submissions', 'banners', 'feed_media', 'event_banners', 'academic-resources', 'announcement-attachments', 'club-assets', 'certificates', 'marketplace', 'community_files'];
+    pub_buckets text[] := ARRAY['avatars', 'posts', 'clubs', 'events', 'submissions', 'banners', 'feed_media', 'event_banners', 'academic-resources', 'announcement-attachments', 'club-assets', 'certificates', 'community_files'];
     b text;
 BEGIN
     FOREACH b IN ARRAY pub_buckets

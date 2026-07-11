@@ -266,12 +266,12 @@ export async function applyToClub(clubId: string, message: string, positionId?: 
   // Notify leader
   const { data: club } = await supabase.from('clubs').select('leader_id, name').eq('id', clubId).single()
   if (club && club.leader_id) {
-    await (supabase.from('notifications') as any).insert({
-      user_id: club.leader_id,
-      type: 'club_application',
-      title: 'New Club Application',
-      message: `Someone applied to join ${club.name}.`,
-      link: `/clubs/${clubId}`
+    await supabase.rpc('create_notification', {
+      p_user_id: club.leader_id,
+      p_type: 'club_application',
+      p_title: 'New Club Application',
+      p_message: `Someone applied to join ${club.name}.`,
+      p_link: `/clubs/${clubId}`
     })
   }
 
@@ -317,21 +317,21 @@ export async function processApplication(applicationId: string, status: 'approve
     await awardCC(app.user_id, 20, 'Joined a Club')
     
     // Notify user
-    await (supabase.from('notifications') as any).insert({
-      user_id: app.user_id,
-      type: 'announcement',
-      title: 'Application Approved! 🎉',
-      message: `You are now a member of ${club?.name}.`,
-      link: `/clubs/${app.club_id}`
+    await supabase.rpc('create_notification', {
+      p_user_id: app.user_id,
+      p_type: 'announcement',
+      p_title: 'Application Approved! 🎉',
+      p_message: `You are now a member of ${club?.name}.`,
+      p_link: `/clubs/${app.club_id}`
     })
   } else {
     // Notify user
-    await (supabase.from('notifications') as any).insert({
-      user_id: app.user_id,
-      type: 'announcement',
-      title: 'Application Status Update',
-      message: `Your application to ${club?.name} was not approved at this time.`,
-      link: `/clubs/${app.club_id}`
+    await supabase.rpc('create_notification', {
+      p_user_id: app.user_id,
+      p_type: 'announcement',
+      p_title: 'Application Status Update',
+      p_message: `Your application to ${club?.name} was not approved at this time.`,
+      p_link: `/clubs/${app.club_id}`
     })
   }
 
@@ -499,12 +499,12 @@ export async function promoteClubMember(clubId: string, targetUserId: string, ne
   
   // Notify user
   const { data: club } = await supabase.from('clubs').select('name').eq('id', clubId).single()
-  await (supabase.from('notifications') as any).insert({
-    user_id: targetUserId,
-    type: 'announcement',
-    title: 'Role Promoted! 🏆',
-    message: `You have been promoted to ${newRole.replace('_', ' ')} in ${club?.name}.`,
-    link: `/clubs/${clubId}`
+  await supabase.rpc('create_notification', {
+    p_user_id: targetUserId,
+    p_type: 'announcement',
+    p_title: 'Role Promoted! 🏆',
+    p_message: `You have been promoted to ${newRole.replace('_', ' ')} in ${club?.name}.`,
+    p_link: `/clubs/${clubId}`
   })
 
   return { success: true }

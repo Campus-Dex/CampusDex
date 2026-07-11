@@ -69,12 +69,12 @@ export async function issueCertificate(eventId: string, userId: string, title: s
 
   // Notify user
   const notifyClient = await createClient()
-  await (notifyClient.from('notifications') as any).insert({
-    user_id: userId,
-    type: 'certificate',
-    title: 'Certificate Awarded! 🎓',
-    message: `You have been awarded a certificate for ${title}.`,
-    link: `/verify/${(data as any).id}`
+  await notifyClient.rpc('create_notification', {
+    p_user_id: userId,
+    p_type: 'certificate',
+    p_title: 'Certificate Awarded! 🎓',
+    p_message: `You have been awarded a certificate for ${title}.`,
+    p_link: `/verify/${(data as any).id}`
   })
 
   return { data }

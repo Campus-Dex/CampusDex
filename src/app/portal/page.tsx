@@ -44,8 +44,8 @@ export default function PortalDomainPage() {
             Campus<span className="text-blue-500">Dex</span>
           </span>
           <h1 className="text-3xl font-black tracking-tight pt-2">Enter your campus</h1>
-          <p className="text-sm text-gray-500">
-            Enter your college portal domain. It decides who you are and which campus you reach.
+          <p className="text-sm text-gray-500 sm:whitespace-nowrap">
+            Enter your college domain to access your campus.
           </p>
         </div>
 

@@ -43,20 +43,14 @@ export async function createPost(formData: FormData) {
     xp_source_id: data!.id,
   } as any)
 
-  // Broadcast Notification to all other users
-  const { data: allUsers } = await supabase.from('profiles').select('id').neq('id', user.id)
-  if (allUsers && allUsers.length > 0) {
-    const notifications = allUsers.map((u: any) => ({
-      user_id: u.id,
-      type: 'announcement',
-      title: `New Post by ${profile.full_name || 'Someone'}`,
-      message: content.length > 50 ? content.substring(0, 47) + '...' : content,
-      link: '/feed'
-    }))
-    
-    // Batch insert notifications
-    // Supabase allows inserting up to 1000 rows at once safely.
-    const { error: notifError } = await supabase.from('notifications').insert(notifications)
+  // Broadcast Notification to all other users (staff-gated in the DB function).
+  {
+    const { error: notifError } = await supabase.rpc('broadcast_notification', {
+      p_type: 'announcement',
+      p_title: `New Post by ${profile.full_name || 'Someone'}`,
+      p_message: content.length > 50 ? content.substring(0, 47) + '...' : content,
+      p_link: '/feed',
+    })
     if (notifError) {
       console.error('Failed to broadcast notifications:', notifError)
     }

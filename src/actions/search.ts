@@ -2,15 +2,17 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
+import { sanitizeFilterValue } from '@/lib/sanitize'
 
 export async function globalSearch(query: string) {
   const supabase = await createClient()
+  const q = sanitizeFilterValue(query)
 
   // Search posts
   const { data: posts } = await supabase
     .from('posts')
     .select('*, profiles!posts_author_id_fkey(*), clubs(*)')
-    .ilike('content', `%${query}%`)
+    .ilike('content', `%${q}%`)
     .order('created_at', { ascending: false })
     .limit(5)
 
@@ -19,14 +21,14 @@ export async function globalSearch(query: string) {
     .from('profiles')
     .select('*')
     .neq('role', 'superadmin')
-    .or(`full_name.ilike.%${query}%,roll_no.ilike.%${query}%,username.ilike.%${query}%`)
+    .or(`full_name.ilike.%${q}%,roll_no.ilike.%${q}%,username.ilike.%${q}%`)
     .limit(5)
 
   // Search clubs
   const { data: clubs } = await supabase
     .from('clubs')
     .select('*')
-    .ilike('name', `%${query}%`)
+    .ilike('name', `%${q}%`)
     .limit(5)
 
   return {

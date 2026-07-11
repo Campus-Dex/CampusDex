@@ -40,6 +40,11 @@ export interface EventReportData {
     width: number
     height: number
   }
+  photos?: {
+    base64: string
+    width: number
+    height: number
+  }[]
 }
 
 // ─── Helpers ────────────────────────────────────────────────────────
@@ -366,6 +371,51 @@ export function buildEventReportDocx(data: EventReportData): Document {
           }),
         ],
       }] : []),
+      ...(data.photos ? data.photos.map((p, idx) => ({
+        properties: {
+          page: {
+            size: {
+              orientation: PageOrientation.PORTRAIT,
+              width: convertInchesToTwip(8.27),
+              height: convertInchesToTwip(11.69),
+            },
+            margin: {
+              top: convertInchesToTwip(1),
+              bottom: convertInchesToTwip(1),
+              left: convertInchesToTwip(1),
+              right: convertInchesToTwip(1),
+            },
+          },
+        },
+        children: [
+          new Paragraph({
+            alignment: AlignmentType.CENTER,
+            spacing: { after: 240 },
+            children: [
+              new TextRun({
+                text: `ANNEXURE: EVENT PHOTO ${idx + 1}`,
+                bold: true,
+                font: FONT,
+                size: HEADING_SIZE,
+                color: '000000',
+              }),
+            ],
+          }),
+          new Paragraph({
+            alignment: AlignmentType.CENTER,
+            children: [
+              new ImageRun({
+                data: Buffer.from(p.base64, 'base64'),
+                type: 'png',
+                transformation: {
+                  width: Math.min(500, p.width),
+                  height: Math.min(500, p.width) * (p.height / p.width),
+                },
+              }),
+            ],
+          }),
+        ],
+      })) : []),
     ],
   })
 

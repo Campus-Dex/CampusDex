@@ -57,6 +57,8 @@ export function DocxReportModal({ eventId, open, onClose }: DocxReportModalProps
   const [rulesAndRegulations, setRulesAndRegulations] = useState('')
   const [creativeImage, setCreativeImage] = useState<{ base64: string, mimeType: string, width: number, height: number, dataUrl: string } | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const [eventPhotos, setEventPhotos] = useState<{ base64: string, mimeType: string, width: number, height: number, dataUrl: string }[]>([])
+  const photoInputRef = useRef<HTMLInputElement>(null)
 
   // Fetch preflight data when modal opens
   useEffect(() => {
@@ -119,6 +121,7 @@ export function DocxReportModal({ eventId, open, onClose }: DocxReportModalProps
       setAssessmentCriteria('')
       setRulesAndRegulations('')
       setCreativeImage(null)
+      setEventPhotos([])
     }
   }, [open])
 
@@ -230,7 +233,7 @@ export function DocxReportModal({ eventId, open, onClose }: DocxReportModalProps
       const res = await fetch('/api/ai/event-report/docx', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ eventId, userOverrides, creativeImage }),
+        body: JSON.stringify({ eventId, userOverrides, creativeImage, photos: eventPhotos }),
       })
 
       if (!res.ok) {
@@ -613,6 +616,86 @@ export function DocxReportModal({ eventId, open, onClose }: DocxReportModalProps
                       className="w-full px-4 py-3 rounded-xl bg-[hsl(var(--muted)/0.5)] border border-[hsl(var(--border))] text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
                     />
                   )}
+                </div>
+
+                {/* Event Photos */}
+                <div>
+                  <label className="block text-sm font-medium mb-2">
+                    Event Photos (Optional)
+                  </label>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    className="hidden"
+                    ref={photoInputRef}
+                    onChange={(e) => {
+                      const files = Array.from(e.target.files || [])
+                      if (files.length === 0) return
+                      
+                      files.forEach((file) => {
+                        if (!file.type.startsWith('image/')) {
+                          toast.error(`${file.name} is not an image file`)
+                          return
+                        }
+                        if (file.size > 4 * 1024 * 1024) {
+                          toast.error(`${file.name} must be less than 4MB`)
+                          return
+                        }
+
+                        const reader = new FileReader()
+                        reader.onload = (event) => {
+                          const dataUrl = event.target?.result as string
+                          const base64String = dataUrl.split(',')[1]
+                          const img = new Image()
+                          img.onload = () => {
+                            setEventPhotos((prev) => [
+                              ...prev,
+                              {
+                                base64: base64String,
+                                mimeType: file.type,
+                                width: img.naturalWidth,
+                                height: img.naturalHeight,
+                                dataUrl,
+                              },
+                            ])
+                          }
+                          img.src = dataUrl
+                        }
+                        reader.readAsDataURL(file)
+                      })
+                      e.target.value = ''
+                    }}
+                  />
+                  
+                  <div className="grid grid-cols-3 gap-3 mt-2">
+                    {eventPhotos.map((photo, index) => (
+                      <div key={index} className="relative aspect-video rounded-xl overflow-hidden border border-[hsl(var(--border))] group">
+                        <img src={photo.dataUrl} alt={`Event photo ${index + 1}`} className="w-full h-full object-cover" />
+                        <button
+                          type="button"
+                          onClick={() => setEventPhotos((prev) => prev.filter((_, i) => i !== index))}
+                          className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-xs font-bold text-red-400 hover:text-red-300"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    ))}
+                    
+                    {eventPhotos.length < 6 && (
+                      <button
+                        type="button"
+                        onClick={() => photoInputRef.current?.click()}
+                        className="aspect-video rounded-xl border-2 border-dashed border-[hsl(var(--border))] hover:border-indigo-500/50 flex flex-col items-center justify-center gap-1 text-[hsl(var(--muted-foreground))] hover:text-indigo-500 transition-all bg-[hsl(var(--muted)/0.2)] hover:bg-[hsl(var(--muted)/0.4)]"
+                      >
+                        <ImagePlus className="w-5 h-5" />
+                        <span className="text-[10px] font-bold uppercase tracking-wider">Add Photo</span>
+                      </button>
+                    )}
+                  </div>
+                  <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1.5">
+                    Upload up to 6 event photos to append as report annexures.
+                  </p>
                 </div>
               </div>
             </div>

@@ -2,15 +2,14 @@
 
 import { createClient } from '@/lib/supabase/server'
 // Aliased: several functions here use a local `const isAdmin = await verifyAdmin()`.
-import { isAdmin as isAdminRole, isSuperAdmin, canManageAdmins, SUPERADMIN_FALLBACK_ROLLNO } from '@/lib/roles'
+import { isAdmin as isAdminRole, isSuperAdmin, canManageAdmins } from '@/lib/roles'
+import { sanitizeFilterValue } from '@/lib/sanitize'
 
 async function verifyAdmin() {
   const supabase = await createClient() as any
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return false
-  const { data: profile } = await supabase.from('profiles').select('role, roll_no').eq('id', user.id).single()
-  // Break-glass fallback so the platform operator is never locked out.
-  if (profile?.roll_no === SUPERADMIN_FALLBACK_ROLLNO) return true
+  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
   return isAdminRole(profile?.role)
 }
 
@@ -57,7 +56,8 @@ export async function fetchAllUsers(search?: string) {
     .limit(50)
 
   if (search) {
-    query = query.or(`full_name.ilike.%${search}%,roll_no.ilike.%${search}%,department.ilike.%${search}%`)
+    const s = sanitizeFilterValue(search)
+    query = query.or(`full_name.ilike.%${s}%,roll_no.ilike.%${s}%,department.ilike.%${s}%`)
   }
 
   const { data, error } = await query
@@ -236,9 +236,9 @@ export async function getInstitutionAnalytics(): Promise<{ data?: InstitutionAna
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return { error: 'Unauthorized' }
 
-  const { data: caller } = await supabase.from('profiles').select('role, college, roll_no').eq('id', user.id).single()
-  // Admins and superadmins only (with the break-glass fallback).
-  if (!isAdminRole(caller?.role) && caller?.roll_no !== SUPERADMIN_FALLBACK_ROLLNO) {
+  const { data: caller } = await supabase.from('profiles').select('role, college').eq('id', user.id).single()
+  // Admins and superadmins only.
+  if (!isAdminRole(caller?.role)) {
     return { error: 'Unauthorized' }
   }
 

@@ -1,6 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { sanitizeFilterValue } from '@/lib/sanitize'
 
 // ─── Alumni Directory ───────────────────────────────────────────────
 
@@ -19,7 +20,8 @@ export async function getAlumniDirectory(filters?: {
   if (filters?.industry) query = query.eq('industry', filters.industry)
   if (filters?.department) query = query.eq('profiles.department', filters.department)
   if (filters?.search) {
-    query = query.or(`company.ilike.%${filters.search}%,position.ilike.%${filters.search}%,profiles.full_name.ilike.%${filters.search}%`)
+    const s = sanitizeFilterValue(filters.search)
+    query = query.or(`company.ilike.%${s}%,position.ilike.%${s}%,profiles.full_name.ilike.%${s}%`)
   }
 
   const { data, error } = await query.limit(50)

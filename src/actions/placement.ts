@@ -2,6 +2,7 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { generateMockQuestions, evaluateMockAnswer, generateMockInterviewFeedback } from '@/lib/ai'
+import { sanitizeFilterValue } from '@/lib/sanitize'
 
 // ─── Resume ─────────────────────────────────────────────────────────
 
@@ -67,7 +68,8 @@ export async function getInternshipListings(filters?: {
 
   if (filters?.workType) query = query.eq('work_type', filters.workType)
   if (filters?.search) {
-    query = query.or(`company.ilike.%${filters.search}%,role_title.ilike.%${filters.search}%`)
+    const s = sanitizeFilterValue(filters.search)
+    query = query.or(`company.ilike.%${s}%,role_title.ilike.%${s}%`)
   }
 
   const { data, error } = await query.limit(50)

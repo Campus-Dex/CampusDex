@@ -14,7 +14,6 @@ export const XP_REWARDS = {
   EVENT_REGISTER: 5,
   MENTORSHIP_COMPLETE: 40,
   MOCK_INTERVIEW: 15,
-  MARKETPLACE_SALE: 10,
   ALUMNI_STORY: 20,
 } as const
 
@@ -137,24 +136,6 @@ export const CERTIFICATE_PLATFORMS = [
   { value: 'other', label: 'Other', icon: '📄' },
 ] as const
 
-// Marketplace categories
-export const MARKETPLACE_CATEGORIES = [
-  { value: 'books', label: 'Books', icon: '📚' },
-  { value: 'electronics', label: 'Electronics', icon: '💻' },
-  { value: 'notes', label: 'Notes', icon: '📝' },
-  { value: 'lab_equipment', label: 'Lab Equipment', icon: '🔬' },
-  { value: 'hostel_essentials', label: 'Hostel Essentials', icon: '🏠' },
-  { value: 'other', label: 'Other', icon: '📦' },
-] as const
-
-// Marketplace item conditions
-export const ITEM_CONDITIONS = [
-  { value: 'new', label: 'New' },
-  { value: 'like_new', label: 'Like New' },
-  { value: 'good', label: 'Good' },
-  { value: 'fair', label: 'Fair' },
-  { value: 'poor', label: 'Poor' },
-] as const
 
 // Broadcast message types
 export const BROADCAST_MESSAGE_TYPES = [
@@ -183,7 +164,6 @@ export const BADGE_DEFINITIONS = [
   { name: 'Volunteer Hero', description: 'Complete 5 volunteer duties', criteria: 'volunteer_5_events', icon: '🦸' },
   { name: 'Certified Pro', description: 'Verify 3 certificates', criteria: 'verify_3_certs', icon: '📜' },
   { name: 'Mentor Guide', description: 'Complete 3 mentorship sessions', criteria: 'mentor_3_sessions', icon: '🧭' },
-  { name: 'Marketplace Star', description: 'Complete 5 sales', criteria: 'marketplace_5_sales', icon: '⭐' },
   { name: 'Interview Ready', description: 'Complete 3 mock interviews', criteria: 'mock_3_interviews', icon: '🎤' },
 ] as const
 

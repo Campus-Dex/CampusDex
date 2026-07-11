@@ -118,6 +118,27 @@ body {
   background: hsl(var(--muted-foreground) / 0.5);
 }
 
+@media (max-width: 768px) {
+  ::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+  body, html, div, main, section, aside {
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+  }
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none !important;
+}
+
+.scrollbar-none {
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
+}
+
 /* Glass Effect */
 .glass {
   background: hsl(var(--card) / 0.6);
@@ -209,6 +230,16 @@ body {
 @keyframes legend-glow {
   0%, 100% { box-shadow: 0 0 15px hsl(0 72% 51% / 0.3), 0 0 30px hsl(270 70% 50% / 0.1); }
   50% { box-shadow: 0 0 25px hsl(0 72% 51% / 0.5), 0 0 50px hsl(270 70% 50% / 0.2); }
+}
+
+@keyframes scan-line {
+  0% { top: 0%; }
+  50% { top: 100%; }
+  100% { top: 0%; }
+}
+
+.animate-scan-line {
+  animation: scan-line 3s linear infinite;
 }
 
 .animate-fade-in {
@@ -323,12 +354,6 @@ body {
   height: 100%;
   background: linear-gradient(90deg, transparent, hsl(221 83% 53% / 0.05), transparent);
   animation: shimmer 3s linear infinite;
-}
-
-/* Marketplace Card Image Hover */
-.marketplace-img-hover:hover img {
-  transform: scale(1.05);
-  transition: transform 0.3s ease;
 }
 
 /* Portfolio Section */

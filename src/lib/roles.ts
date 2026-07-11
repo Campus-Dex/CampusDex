@@ -121,12 +121,3 @@ export function getRoleBadge(role?: string | null): RoleBadge {
       return { label: getRoleLabel(role), icon: null, className: 'bg-muted text-foreground', accent: 'text-primary' }
   }
 }
-
-/**
- * Break-glass superadmin identity used as a fallback in server-side admin
- * checks so the platform operator is never locked out (e.g. before the DB role
- * is set). Overridable via env; defaults to the historical value to preserve
- * existing access. Server-only — do not rely on this client-side.
- */
-export const SUPERADMIN_FALLBACK_ROLLNO =
-  process.env.SUPERADMIN_FALLBACK_ROLLNO || 'harshit_kumar_fa06'

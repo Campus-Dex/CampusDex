@@ -103,14 +103,14 @@ export async function updateRedemptionStatus(redemptionId: string, status: 'fulf
   }
 
   // Notify user
-  await (supabase.from('notifications') as any).insert({
-    user_id: redemption.user_id,
-    type: 'announcement',
-    title: status === 'fulfilled' ? 'Reward Fulfilled! 🎉' : 'Reward Refunded',
-    message: status === 'fulfilled' 
+  await supabase.rpc('create_notification', {
+    p_user_id: redemption.user_id,
+    p_type: 'announcement',
+    p_title: status === 'fulfilled' ? 'Reward Fulfilled! 🎉' : 'Reward Refunded',
+    p_message: status === 'fulfilled'
       ? `Your reward "${(redemption as any).rewards?.title}" has been successfully fulfilled by the admin.`
       : `Your reward redemption was cancelled and you have been refunded ${redemption.cost_at_redemption} CC.`,
-    link: `/wallet`
+    p_link: `/wallet`
   })
 
   return { success: true }
