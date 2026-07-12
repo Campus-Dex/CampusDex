@@ -591,8 +591,8 @@ export function LandingView() {
                         {/* SVG Connection Lines */}
                         {isFirst && (
                           <svg className="absolute inset-0 w-full h-full" fill="none">
-                            {/* Vertical line going down from center (y=36) to bottom (y=100%) */}
-                            <line x1="16" y1="36" x2="16" y2="100%" stroke={strokeColor} strokeWidth="2" strokeDasharray="4 4" />
+                            {/* Vertical line going down from curve connection point (y=52) to bottom (y=100%) */}
+                            <line x1="16" y1="52" x2="16" y2="100%" stroke={strokeColor} strokeWidth="2" strokeDasharray="4 4" />
                             {/* Curve from bubble center (44, 36) to vertical line (16, 52) */}
                             <path d="M 44,36 C 24,36 16,40 16,52" stroke={strokeColor} strokeWidth="2" strokeDasharray="4 4" />
                           </svg>
