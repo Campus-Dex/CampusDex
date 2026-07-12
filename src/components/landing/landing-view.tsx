@@ -548,54 +548,78 @@ export function LandingView() {
                 const Icon = s.icon
                 const isFirst = i === 0
                 const isLast = i === steps.length - 1
-                const lineColors = [
-                  '#3b82f6', // Blue (01)
-                  '#6366f1', // Indigo (02)
-                  '#10b981', // Emerald (03)
-                  '#f59e0b', // Amber (04)
-                  '#f43f5e', // Rose (05)
-                  '#2563eb'  // Blue (06)
+                const strokeColor = dark ? 'rgba(255, 255, 255, 0.1)' : '#e2e8f0'
+                const themeColors = [
+                  {
+                    bg: 'bg-blue-50/50 dark:bg-blue-950/20',
+                    border: 'border-blue-100/80 dark:border-blue-900/30',
+                    text: 'text-blue-600 dark:text-blue-400',
+                    dot: '#3b82f6'
+                  },
+                  {
+                    bg: 'bg-indigo-50/50 dark:bg-indigo-950/20',
+                    border: 'border-indigo-100/80 dark:border-indigo-900/30',
+                    text: 'text-indigo-600 dark:text-indigo-400',
+                    dot: '#6366f1'
+                  },
+                  {
+                    bg: 'bg-emerald-50/50 dark:bg-emerald-950/20',
+                    border: 'border-emerald-100/80 dark:border-emerald-900/30',
+                    text: 'text-emerald-600 dark:text-emerald-400',
+                    dot: '#10b981'
+                  },
+                  {
+                    bg: 'bg-amber-50/50 dark:bg-amber-950/20',
+                    border: 'border-amber-100/80 dark:border-amber-900/30',
+                    text: 'text-amber-600 dark:text-amber-400',
+                    dot: '#f59e0b'
+                  },
+                  {
+                    bg: 'bg-rose-50/50 dark:bg-rose-950/20',
+                    border: 'border-rose-100/80 dark:border-rose-900/30',
+                    text: 'text-rose-600 dark:text-rose-400',
+                    dot: '#f43f5e'
+                  },
+                  {
+                    bg: 'bg-blue-50/50 dark:bg-blue-950/20',
+                    border: 'border-blue-100/80 dark:border-blue-900/30',
+                    text: 'text-blue-600 dark:text-blue-400',
+                    dot: '#2563eb'
+                  }
                 ]
-                const currentStroke = lineColors[i] + (dark ? '55' : '44')
-                const prevStroke = i > 0 ? (lineColors[i - 1] + (dark ? '55' : '44')) : ''
+                const theme = themeColors[i]
 
                 return (
                   <Reveal key={i} delay={i * 0.08}>
                     <div className="relative flex items-stretch gap-4 sm:gap-6 group">
                       
                       {/* Left: SVG connecting line and Bubble */}
-                      <div className="relative w-16 flex items-start justify-end shrink-0 pt-4">
+                      <div className="relative w-20 flex items-start justify-end shrink-0 pt-4">
                         {/* SVG Connection Lines */}
                         {isFirst && (
                           <svg className="absolute inset-0 w-full h-full" fill="none">
-                            {/* Vertical line going down from curve connection point (y=52) to bottom (y=100%) */}
-                            <line x1="16" y1="52" x2="16" y2="100%" stroke={currentStroke} strokeWidth="2" strokeDasharray="4 4" />
-                            {/* Curve from bubble center (44, 36) to vertical line (16, 52) */}
-                            <path d="M 44,36 C 24,36 16,40 16,52" stroke={currentStroke} strokeWidth="2" strokeDasharray="4 4" />
+                            <line x1="16" y1="36" x2="16" y2="100%" stroke={strokeColor} strokeWidth="2" strokeDasharray="4 4" />
+                            <line x1="16" y1="36" x2="36" y2="36" stroke={strokeColor} strokeWidth="2" strokeDasharray="4 4" />
+                            <circle cx="16" cy="36" r="4.5" fill={theme.dot} />
                           </svg>
                         )}
                         {!isFirst && !isLast && (
                           <svg className="absolute inset-0 w-full h-full" fill="none">
-                            {/* Upper vertical line from top (y=0) to bubble center (y=36) */}
-                            <line x1="16" y1="0" x2="16" y2="36" stroke={prevStroke} strokeWidth="2" strokeDasharray="4 4" />
-                            {/* Lower vertical line from bubble center (y=36) to bottom (y=100%) */}
-                            <line x1="16" y1="36" x2="16" y2="100%" stroke={currentStroke} strokeWidth="2" strokeDasharray="4 4" />
-                            {/* Horizontal connection from dot (16, 36) to bubble (44, 36) */}
-                            <line x1="16" y1="36" x2="44" y2="36" stroke={currentStroke} strokeWidth="2" strokeDasharray="4 4" opacity="0.6" />
-                            <circle cx="16" cy="36" r="4" fill={lineColors[i]} />
+                            <line x1="16" y1="0" x2="16" y2="100%" stroke={strokeColor} strokeWidth="2" strokeDasharray="4 4" />
+                            <line x1="16" y1="36" x2="36" y2="36" stroke={strokeColor} strokeWidth="2" strokeDasharray="4 4" />
+                            <circle cx="16" cy="36" r="4.5" fill={theme.dot} />
                           </svg>
                         )}
                         {isLast && (
                           <svg className="absolute inset-0 w-full h-full" fill="none">
-                            {/* Vertical line from top (y=0) to curve start (y=24) */}
-                            <line x1="16" y1="0" x2="16" y2="24" stroke={prevStroke} strokeWidth="2" strokeDasharray="4 4" />
-                            {/* Curve from vertical line (16, 24) to bubble center (44, 36) */}
-                            <path d="M 16,0 L 16,24 Q 16,36 44,36" stroke={prevStroke} strokeWidth="2" strokeDasharray="4 4" />
+                            <line x1="16" y1="0" x2="16" y2="36" stroke={strokeColor} strokeWidth="2" strokeDasharray="4 4" />
+                            <line x1="16" y1="36" x2="36" y2="36" stroke={strokeColor} strokeWidth="2" strokeDasharray="4 4" />
+                            <circle cx="16" cy="36" r="4.5" fill={theme.dot} />
                           </svg>
                         )}
 
                         {/* Number Indicator Bubble */}
-                        <div className={`relative z-10 w-10 h-10 rounded-full flex items-center justify-center font-bold text-xs sm:text-sm border-2 border-white dark:border-[#07070a] shadow-sm shrink-0 ${s.numBg}`}>
+                        <div className={`relative z-10 w-11 h-11 rounded-[14px] flex items-center justify-center font-extrabold text-sm border shadow-sm shrink-0 transition-colors ${theme.bg} ${theme.border} ${theme.text}`}>
                           {s.number}
                         </div>
                       </div>
