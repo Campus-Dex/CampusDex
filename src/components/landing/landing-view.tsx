@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import {
   Users, Calendar, Award, ArrowRight, Zap, Star, Shield, 
   ChevronDown, Sun, Moon, CheckCircle2, Trophy, Sparkles, BookOpen, Wallet, Play,
-  GraduationCap, Heart, TrendingUp
+  GraduationCap, Heart, TrendingUp, Mail, Briefcase, Lock, ChevronRight, MessageSquare
 } from 'lucide-react'
 import Image from 'next/image'
 
@@ -81,22 +81,6 @@ function Marquee({ dark }: { dark: boolean }) {
   )
 }
 
-/* STEP CARD (How it works) */
-function StepCard({ number, title, body, dark, index }: any) {
-  return (
-    <Reveal delay={index * 0.12}>
-      <div className="flex gap-6 items-start group">
-        <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 font-black text-lg transition-all duration-300 group-hover:scale-110 ${dark ? 'bg-blue-600/20 text-blue-400 border border-blue-500/20' : 'bg-blue-50 text-blue-600 border border-blue-200'}`}>
-          {number}
-        </div>
-        <div className="pt-1 space-y-1.5 text-left">
-          <h4 className={`font-bold text-lg ${dark ? 'text-white' : 'text-gray-900'}`}>{title}</h4>
-          <p className={`text-sm leading-relaxed ${dark ? 'text-white/40' : 'text-gray-500'}`}>{body}</p>
-        </div>
-      </div>
-    </Reveal>
-  )
-}
 
 /* MAIN LANDING VIEW */
 export function LandingView() {
@@ -122,12 +106,54 @@ export function LandingView() {
   const navBg = dark ? 'bg-[#07070a]/85 border-white/[0.05]' : 'bg-white/90 border-gray-200/80'
 
   const steps = [
-    { number: '01', title: 'Join Campus Portal', body: 'Enter your college email domain to instantly connect with your private university ecosystem.' },
-    { number: '02', title: 'Discover & Join Clubs', body: 'Explore active clubs on campus, coordinate with teams, and participate in discussions.' },
-    { number: '03', title: 'Attend Campus Events', body: 'Register for events, get alerts, and scan your personal QR code at venues to check in.' },
-    { number: '04', title: 'Manage Academics', body: 'Keep track of your daily timetable, monitor subject attendance, and handle assignments effortlessly.' },
-    { number: '05', title: 'Earn Achievements', body: 'Level up your status, gain XP, and unlock rare digital badges for your contributions.' },
-    { number: '06', title: 'Build Your Profile', body: 'Showcase your verified involvement, activity stats, streaks, and department rankings.' },
+    {
+      number: '01',
+      title: 'Join Campus Portal',
+      body: 'Enter your college email domain to instantly connect with your private university ecosystem.',
+      icon: Mail,
+      numBg: 'bg-blue-500 text-white',
+      iconBg: 'bg-blue-50 dark:bg-blue-950/40 text-blue-500 dark:text-blue-400'
+    },
+    {
+      number: '02',
+      title: 'Discover & Join Clubs',
+      body: 'Explore active clubs on campus, coordinate with teams, and participate in discussions.',
+      icon: Users,
+      numBg: 'bg-indigo-500 text-white',
+      iconBg: 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-500 dark:text-indigo-400'
+    },
+    {
+      number: '03',
+      title: 'Attend Campus Events',
+      body: 'Register for events, get alerts, and scan your personal QR code at venues to check in.',
+      icon: Calendar,
+      numBg: 'bg-emerald-500 text-white',
+      iconBg: 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-500 dark:text-emerald-400'
+    },
+    {
+      number: '04',
+      title: 'Explore Opportunities',
+      body: 'Find internships, hackathons, projects, and collaborations to grow your skills.',
+      icon: Briefcase,
+      numBg: 'bg-amber-500 text-white',
+      iconBg: 'bg-amber-50 dark:bg-amber-950/40 text-amber-500 dark:text-amber-400'
+    },
+    {
+      number: '05',
+      title: 'Earn Achievements',
+      body: 'Level up your status, gain XP, and unlock rare digital badges for your contributions.',
+      icon: Award,
+      numBg: 'bg-rose-500 text-white',
+      iconBg: 'bg-rose-50 dark:bg-rose-950/40 text-rose-500 dark:text-rose-400'
+    },
+    {
+      number: '06',
+      title: 'Build Your Profile',
+      body: 'Showcase your involvement, activity stats, streaks, and department rankings.',
+      icon: TrendingUp,
+      numBg: 'bg-blue-600 text-white',
+      iconBg: 'bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400'
+    },
   ]
 
   return (
@@ -461,37 +487,242 @@ export function LandingView() {
       </section>
 
       {/* HOW IT WORKS */}
-      <section id="how" className="py-36 px-6 lg:px-16">
+      <section id="how" className="py-24 sm:py-36 px-6 lg:px-16 overflow-hidden">
         <div className="max-w-7xl mx-auto">
-          <div className="grid lg:grid-cols-2 gap-20 items-center">
-            {/* Left */}
-            <div className="space-y-5 text-left">
-              <Reveal>
-                <p className="text-xs font-black uppercase tracking-[0.3em] text-blue-500">Getting started</p>
+          <div className="grid lg:grid-cols-2 gap-16 lg:gap-20 items-start">
+            
+            {/* Left Column: Heading, Paragraph, Illustration, and Buttons */}
+            <div className="space-y-8 text-left lg:sticky lg:top-28 self-start">
+              <div className="space-y-4">
+                {/* GETTING STARTED Badge */}
+                <Reveal>
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400 border border-blue-100/50 dark:border-blue-900/30">
+                    <Star size={11} className="fill-current text-blue-600 dark:text-blue-400" /> Getting started
+                  </div>
+                </Reveal>
+
+                {/* Headline */}
+                <Reveal delay={0.08}>
+                  <h2 className={`text-4xl md:text-5xl font-black tracking-tight leading-[1.1] ${dark ? 'text-white' : 'text-gray-950'}`}>
+                    From zero to<br />
+                    campus hero<br />
+                    in <span className="text-blue-600 dark:text-blue-500 relative inline-block">
+                      six steps.
+                      <span className="absolute left-0 -bottom-0.5 w-full h-[3px] bg-blue-500/30 rounded-full" />
+                    </span>
+                  </h2>
+                </Reveal>
+
+                {/* Paragraph Description */}
+                <Reveal delay={0.12}>
+                  <p className={`text-sm sm:text-base leading-relaxed max-w-md ${dark ? 'text-white/40' : 'text-gray-500'}`}>
+                    CampusDex is designed to get out of your way. Sign up once, and your campus universe is instantly unlocked.
+                  </p>
+                </Reveal>
+              </div>
+
+              {/* 3D-effect floating Illustration layer */}
+              <Reveal delay={0.16}>
+                <div className="relative w-full max-w-sm aspect-[1.1] my-8 overflow-visible">
+                  {/* Campus building background */}
+                  <div className="absolute inset-0 z-0 opacity-40 dark:opacity-20 pointer-events-none scale-100">
+                    <Image
+                      src="/hero-campus.png"
+                      alt="Campus background"
+                      fill
+                      className="object-contain"
+                    />
+                  </div>
+                  
+                  {/* High-five students foreground */}
+                  <div className="absolute inset-0 z-10 scale-[1.05] pointer-events-none translate-y-2">
+                    <Image
+                      src="/community-students-2.png"
+                      alt="Students high-fiving"
+                      fill
+                      className="object-contain"
+                    />
+                  </div>
+
+                  {/* Floating Chat Bubble */}
+                  <motion.div
+                    animate={{ y: [0, -10, 0] }}
+                    transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+                    className={`absolute top-[18%] left-[2%] z-20 p-2.5 rounded-2xl border shadow-lg ${dark ? 'bg-[#0f0f15]/90 border-white/10 text-blue-400' : 'bg-white/95 border-gray-100 text-blue-500'}`}
+                  >
+                    <div className="flex items-center justify-center w-7 h-7 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-500 dark:text-blue-400">
+                      <MessageSquare size={14} className="fill-current" />
+                    </div>
+                  </motion.div>
+
+                  {/* Floating Community users icon */}
+                  <motion.div
+                    animate={{ y: [0, 8, 0] }}
+                    transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
+                    className={`absolute bottom-[22%] left-[-4%] z-20 p-2.5 rounded-2xl border shadow-lg ${dark ? 'bg-[#0f0f15]/90 border-white/10 text-indigo-400' : 'bg-white/95 border-gray-100 text-indigo-500'}`}
+                  >
+                    <div className="flex items-center justify-center w-7 h-7 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-500 dark:text-indigo-400">
+                      <Users size={14} />
+                    </div>
+                  </motion.div>
+
+                  {/* Floating Trophy icon */}
+                  <motion.div
+                    animate={{ y: [0, -12, 0] }}
+                    transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
+                    className={`absolute top-[35%] right-[2%] z-20 p-2.5 rounded-2xl border shadow-lg ${dark ? 'bg-[#0f0f15]/90 border-white/10 text-amber-400' : 'bg-white/95 border-gray-100 text-amber-500'}`}
+                  >
+                    <div className="flex items-center justify-center w-7 h-7 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-500 dark:text-amber-400">
+                      <Trophy size={14} className="fill-current" />
+                    </div>
+                  </motion.div>
+                </div>
               </Reveal>
-              <Reveal delay={0.08}>
-                <h2 className={`text-4xl md:text-5xl font-black tracking-tighter leading-tight ${dark ? 'text-white' : 'text-gray-950'}`}>
-                  From zero to campus hero<br />in six steps.
-                </h2>
-              </Reveal>
-              <Reveal delay={0.12}>
-                <p className={`text-base leading-relaxed max-w-md ${dark ? 'text-white/40' : 'text-gray-500'}`}>
-                  CampusDex is designed to get out of your way. Sign up once, and your campus universe is instantly unlocked.
-                </p>
-              </Reveal>
-              <Reveal delay={0.18}>
-                <button onClick={() => router.push('/portal')}
-                  className="flex items-center gap-3 bg-blue-600 hover:bg-blue-500 text-white font-bold px-8 py-4 rounded-xl transition-all shadow-lg shadow-blue-500/20 group">
-                  Start for Free <ArrowRight size={17} className="group-hover:translate-x-1 transition-transform" />
-                </button>
+
+              {/* Side-by-side CTA Buttons */}
+              <Reveal delay={0.2}>
+                <div className="flex flex-wrap gap-4 pt-2">
+                  <button
+                    onClick={() => router.push('/portal')}
+                    className="flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm px-6 py-3.5 rounded-full transition-all duration-300 shadow-md shadow-blue-500/25 hover:shadow-blue-500/40 group"
+                  >
+                    Start for Free <ArrowRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
+                  </button>
+                  <button
+                    onClick={() => router.push('/portal')}
+                    className={`flex items-center gap-2 border text-sm font-bold px-6 py-3.5 rounded-full transition-all duration-300 ${dark ? 'border-white/10 hover:bg-white/5 text-white bg-white/[0.02]' : 'border-gray-200 hover:bg-gray-50 text-gray-700 bg-white'}`}
+                  >
+                    <Play size={13} className="fill-current text-blue-500" /> Watch how it works
+                  </button>
+                </div>
               </Reveal>
             </div>
 
-            {/* Right: steps */}
-            <div className="space-y-8">
-              {steps.map((s, i) => <StepCard key={i} {...s} dark={dark} index={i} />)}
+            {/* Right Column: Dash connector line and Steps list */}
+            <div className="relative pl-0 space-y-6">
+              
+              {steps.map((s, i) => {
+                const Icon = s.icon
+                const isFirst = i === 0
+                const isLast = i === steps.length - 1
+                const strokeColor = dark ? 'rgba(96, 165, 250, 0.25)' : '#bfdbfe'
+
+                return (
+                  <Reveal key={i} delay={i * 0.08}>
+                    <div className="relative flex items-stretch gap-4 sm:gap-6 group">
+                      
+                      {/* Left: SVG connecting line and Bubble */}
+                      <div className="relative w-16 flex items-start justify-end shrink-0 pt-4">
+                        {/* SVG Connection Lines */}
+                        {isFirst && (
+                          <>
+                            {/* Vertical line going down from center (y=36) to bottom (y=100%) */}
+                            <div className="absolute left-[16px] top-[36px] bottom-0 w-[2px] border-l border-dashed border-blue-200 dark:border-blue-900/30" />
+                            {/* Curve from bubble center (44, 36) to vertical line (16, 52) */}
+                            <svg className="absolute inset-0 w-full h-full" fill="none">
+                              <path d="M 44,36 C 24,36 16,40 16,52" stroke={strokeColor} strokeWidth="2" strokeDasharray="4 4" />
+                            </svg>
+                          </>
+                        )}
+                        {!isFirst && !isLast && (
+                          <>
+                            {/* Full vertical line from top (y=0) to bottom (y=100%) */}
+                            <div className="absolute left-[16px] top-0 bottom-0 w-[2px] border-l border-dashed border-blue-200 dark:border-blue-900/30" />
+                            {/* Horizontal connection from dot (16, 36) to bubble (44, 36) */}
+                            <svg className="absolute inset-0 w-full h-full" fill="none">
+                              <line x1="16" y1="36" x2="44" y2="36" stroke={s.color} strokeWidth="2" strokeDasharray="4 4" opacity="0.6" />
+                              <circle cx="16" cy="36" r="4" fill={s.color} />
+                            </svg>
+                          </>
+                        )}
+                        {isLast && (
+                          <>
+                            {/* Vertical line from top (y=0) to curve start (y=24) */}
+                            <div className="absolute left-[16px] top-0 h-[24px] w-[2px] border-l border-dashed border-blue-200 dark:border-blue-900/30" />
+                            {/* Curve from vertical line (16, 24) to bubble center (44, 36) */}
+                            <svg className="absolute inset-0 w-full h-full" fill="none">
+                              <path d="M 16,0 L 16,24 Q 16,36 44,36" stroke={strokeColor} strokeWidth="2" strokeDasharray="4 4" />
+                            </svg>
+                          </>
+                        )}
+
+                        {/* Number Indicator Bubble */}
+                        <div className={`relative z-10 w-10 h-10 rounded-full flex items-center justify-center font-bold text-xs sm:text-sm border-2 border-white dark:border-[#07070a] shadow-sm shrink-0 ${s.numBg}`}>
+                          {s.number}
+                        </div>
+                      </div>
+
+                      {/* Card Content */}
+                      <div className={`flex-1 flex items-center justify-between p-4 sm:p-5 rounded-2xl border transition-all duration-300 ${dark ? 'bg-[#0e0e12] border-white/5 hover:border-white/10 shadow-black/40 shadow-md' : 'bg-white border-gray-100 hover:border-gray-200 shadow-sm hover:shadow-md'}`}>
+                        <div className="flex items-center gap-3 sm:gap-4 text-left">
+                          {/* Colored Icon Container */}
+                          <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center shrink-0 ${s.iconBg}`}>
+                            <Icon className="w-5 h-5 sm:w-6 sm:h-6" strokeWidth={1.8} />
+                          </div>
+                          {/* Title & Body */}
+                          <div className="space-y-0.5 max-w-[170px] sm:max-w-none">
+                            <h4 className={`font-extrabold text-sm sm:text-base ${dark ? 'text-white' : 'text-gray-900'}`}>{s.title}</h4>
+                            <p className={`text-[11px] sm:text-xs leading-relaxed ${dark ? 'text-white/40' : 'text-gray-500'}`}>{s.body}</p>
+                          </div>
+                        </div>
+                        {/* Chevron Arrow */}
+                        <div className={`w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center border shrink-0 transition-colors group-hover:border-blue-500/30 group-hover:text-blue-500 ${dark ? 'border-white/10 text-white/40 bg-white/[0.02]' : 'border-gray-100 text-gray-400 bg-gray-50'}`}>
+                          <ChevronRight size={12} className="sm:w-3.5 sm:h-3.5" />
+                        </div>
+                      </div>
+                    </div>
+                  </Reveal>
+                )
+              })}
             </div>
+
           </div>
+
+          {/* Bottom Feature Verification Bar */}
+          <Reveal delay={0.35}>
+            <div className={`mt-16 md:mt-24 p-6 sm:p-8 rounded-[2rem] border grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 ${dark ? 'bg-[#0c0c10] border-white/5 shadow-black/50 shadow-xl' : 'bg-white border-gray-100 shadow-sm'}`}>
+              {[
+                {
+                  title: 'Secure & Private',
+                  desc: 'Your data is always safe with us.',
+                  icon: Shield,
+                  colors: 'bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400'
+                },
+                {
+                  title: 'Quick & Easy',
+                  desc: 'Get started in just a few minutes.',
+                  icon: Zap,
+                  colors: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400'
+                },
+                {
+                  title: 'Verified Community',
+                  desc: 'Only students from your college can join.',
+                  icon: Lock,
+                  colors: 'bg-indigo-50 text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-400'
+                },
+                {
+                  title: 'Grow & Stand Out',
+                  desc: 'Unlock opportunities and make your impact.',
+                  icon: Star,
+                  colors: 'bg-amber-50 text-amber-600 dark:bg-amber-950/40 dark:text-amber-400'
+                }
+              ].map((item, idx) => {
+                const Icon = item.icon
+                return (
+                  <div key={idx} className="flex items-start gap-3.5 text-left">
+                    <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${item.colors}`}>
+                      <Icon className="w-5 h-5" strokeWidth={2} />
+                    </div>
+                    <div className="space-y-0.5">
+                      <h5 className={`font-extrabold text-sm ${dark ? 'text-white' : 'text-gray-900'}`}>{item.title}</h5>
+                      <p className={`text-xs ${dark ? 'text-white/40' : 'text-gray-500'}`}>{item.desc}</p>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          </Reveal>
+
         </div>
       </section>
 
