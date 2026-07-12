@@ -535,15 +535,6 @@ export function LandingView() {
                     />
                   </div>
 
-                  {/* Floating Asset (float1.png) */}
-                  <div className="absolute top-[12%] left-[-6%] z-20 w-[32%] aspect-square pointer-events-none">
-                    <Image
-                      src="/float1-updated.png"
-                      alt="Floating illustration asset"
-                      fill
-                      className="object-contain"
-                    />
-                  </div>
                 </div>
               </Reveal>
 
