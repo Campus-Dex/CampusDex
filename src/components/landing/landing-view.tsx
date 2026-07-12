@@ -542,7 +542,7 @@ export function LandingView() {
             </div>
 
             {/* Right Column: Dash connector line and Steps list */}
-            <div className="relative pl-0 space-y-10">
+            <div className="relative pl-0 space-y-0">
               
               {steps.map((s, i) => {
                 const Icon = s.icon
@@ -591,7 +591,7 @@ export function LandingView() {
 
                 return (
                   <Reveal key={i} delay={i * 0.08}>
-                    <div className="relative flex items-start gap-4 sm:gap-6 group">
+                    <div className={`relative flex items-stretch gap-4 sm:gap-6 group ${isLast ? '' : 'pb-10'}`}>
                       
                       {/* Left: SVG connecting line and Bubble */}
                       <div className="relative w-20 flex items-start justify-end shrink-0 pt-4">
