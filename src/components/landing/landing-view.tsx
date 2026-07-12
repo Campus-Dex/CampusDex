@@ -536,18 +536,14 @@ export function LandingView() {
                   </div>
 
                   {/* Floating Asset (float1.png) */}
-                  <motion.div
-                    animate={{ y: [0, -12, 0] }}
-                    transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-                    className="absolute top-[12%] left-[-6%] z-20 w-[32%] aspect-square pointer-events-none"
-                  >
+                  <div className="absolute top-[12%] left-[-6%] z-20 w-[32%] aspect-square pointer-events-none">
                     <Image
                       src="/float1-updated.png"
                       alt="Floating illustration asset"
                       fill
                       className="object-contain"
                     />
-                  </motion.div>
+                  </div>
                 </div>
               </Reveal>
 
