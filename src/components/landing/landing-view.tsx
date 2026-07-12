@@ -471,7 +471,7 @@ export function LandingView() {
           <div className="grid lg:grid-cols-2 gap-16 lg:gap-20 items-start">
             
             {/* Left Column: Heading, Paragraph, Illustration, and Buttons */}
-            <div className="space-y-8 text-left lg:sticky lg:top-28 self-start relative">
+            <div className="space-y-8 text-left lg:sticky lg:top-28 self-start relative overflow-hidden">
               <div className="space-y-4 relative z-20">
                 {/* GETTING STARTED Badge */}
                 <Reveal>
