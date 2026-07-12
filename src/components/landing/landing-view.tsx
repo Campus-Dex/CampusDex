@@ -542,7 +542,7 @@ export function LandingView() {
             </div>
 
             {/* Right Column: Dash connector line and Steps list */}
-            <div className="relative pl-0 space-y-6">
+            <div className="relative pl-0 space-y-10">
               
               {steps.map((s, i) => {
                 const Icon = s.icon
@@ -591,30 +591,30 @@ export function LandingView() {
 
                 return (
                   <Reveal key={i} delay={i * 0.08}>
-                    <div className="relative flex items-stretch gap-4 sm:gap-6 group">
+                    <div className="relative flex items-start gap-4 sm:gap-6 group">
                       
                       {/* Left: SVG connecting line and Bubble */}
                       <div className="relative w-20 flex items-start justify-end shrink-0 pt-4">
                         {/* SVG Connection Lines */}
                         {isFirst && (
                           <svg className="absolute inset-0 w-full h-full" fill="none">
-                            <line x1="16" y1="36" x2="16" y2="100%" stroke={strokeColor} strokeWidth="2" strokeDasharray="4 4" />
-                            <line x1="16" y1="36" x2="36" y2="36" stroke={strokeColor} strokeWidth="2" strokeDasharray="4 4" />
-                            <circle cx="16" cy="36" r="4.5" fill={theme.dot} />
+                            <line x1="16" y1="38" x2="16" y2="100%" stroke={strokeColor} strokeWidth="2" strokeDasharray="4 4" />
+                            <line x1="16" y1="38" x2="36" y2="38" stroke={strokeColor} strokeWidth="2" strokeDasharray="4 4" />
+                            <circle cx="16" cy="38" r="4.5" fill={theme.dot} />
                           </svg>
                         )}
                         {!isFirst && !isLast && (
                           <svg className="absolute inset-0 w-full h-full" fill="none">
                             <line x1="16" y1="0" x2="16" y2="100%" stroke={strokeColor} strokeWidth="2" strokeDasharray="4 4" />
-                            <line x1="16" y1="36" x2="36" y2="36" stroke={strokeColor} strokeWidth="2" strokeDasharray="4 4" />
-                            <circle cx="16" cy="36" r="4.5" fill={theme.dot} />
+                            <line x1="16" y1="38" x2="36" y2="38" stroke={strokeColor} strokeWidth="2" strokeDasharray="4 4" />
+                            <circle cx="16" cy="38" r="4.5" fill={theme.dot} />
                           </svg>
                         )}
                         {isLast && (
                           <svg className="absolute inset-0 w-full h-full" fill="none">
-                            <line x1="16" y1="0" x2="16" y2="36" stroke={strokeColor} strokeWidth="2" strokeDasharray="4 4" />
-                            <line x1="16" y1="36" x2="36" y2="36" stroke={strokeColor} strokeWidth="2" strokeDasharray="4 4" />
-                            <circle cx="16" cy="36" r="4.5" fill={theme.dot} />
+                            <line x1="16" y1="0" x2="16" y2="38" stroke={strokeColor} strokeWidth="2" strokeDasharray="4 4" />
+                            <line x1="16" y1="38" x2="36" y2="38" stroke={strokeColor} strokeWidth="2" strokeDasharray="4 4" />
+                            <circle cx="16" cy="38" r="4.5" fill={theme.dot} />
                           </svg>
                         )}
 
@@ -624,23 +624,14 @@ export function LandingView() {
                         </div>
                       </div>
 
-                      {/* Card Content */}
-                      <div className={`flex-1 flex items-center justify-between p-4 sm:p-5 rounded-2xl border transition-all duration-300 ${dark ? 'bg-[#0e0e12] border-white/5 hover:border-white/10 shadow-black/40 shadow-md' : 'bg-white border-gray-100 hover:border-gray-200 shadow-sm hover:shadow-md'}`}>
-                        <div className="flex items-center gap-3 sm:gap-4 text-left">
-                          {/* Colored Icon Container */}
-                          <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center shrink-0 ${s.iconBg}`}>
-                            <Icon className="w-5 h-5 sm:w-6 sm:h-6" strokeWidth={1.8} />
-                          </div>
-                          {/* Title & Body */}
-                          <div className="space-y-0.5 max-w-[170px] sm:max-w-none">
-                            <h4 className={`font-extrabold text-sm sm:text-base ${dark ? 'text-white' : 'text-gray-900'}`}>{s.title}</h4>
-                            <p className={`text-[11px] sm:text-xs leading-relaxed ${dark ? 'text-white/40' : 'text-gray-500'}`}>{s.body}</p>
-                          </div>
-                        </div>
-                        {/* Chevron Arrow */}
-                        <div className={`w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center border shrink-0 transition-colors group-hover:border-blue-500/30 group-hover:text-blue-500 ${dark ? 'border-white/10 text-white/40 bg-white/[0.02]' : 'border-gray-100 text-gray-400 bg-gray-50'}`}>
-                          <ChevronRight size={12} className="sm:w-3.5 sm:h-3.5" />
-                        </div>
+                      {/* Text Content */}
+                      <div className="flex-1 text-left pt-5 pl-1 space-y-1">
+                        <h4 className={`font-black text-[17px] sm:text-[19px] leading-tight ${dark ? 'text-white' : 'text-[#0f172a]'}`}>
+                          {s.title}
+                        </h4>
+                        <p className={`text-xs sm:text-sm leading-relaxed max-w-xl ${dark ? 'text-white/40' : 'text-gray-500'}`}>
+                          {s.body}
+                        </p>
                       </div>
                     </div>
                   </Reveal>
