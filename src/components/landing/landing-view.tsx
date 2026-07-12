@@ -521,7 +521,7 @@ export function LandingView() {
             </div>
 
             {/* Right Column: Dash connector line and Steps list */}
-            <div className="relative pl-0 space-y-0 pt-8 lg:pt-0">
+            <div className="relative pl-0 space-y-0 pt-40 lg:pt-0">
               
               {steps.map((s, i) => {
                 const Icon = s.icon
