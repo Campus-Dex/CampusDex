@@ -492,7 +492,7 @@ export function LandingView() {
           <div className="grid lg:grid-cols-2 gap-16 lg:gap-20 items-start">
             
             {/* Left Column: Heading, Paragraph, Illustration, and Buttons */}
-            <div className="space-y-8 text-left lg:sticky lg:top-28 self-start">
+            <div className="space-y-8 text-left lg:sticky lg:top-28 self-start relative">
               <div className="space-y-4">
                 {/* GETTING STARTED Badge */}
                 <Reveal>
@@ -521,8 +521,8 @@ export function LandingView() {
               </div>
 
               {/* 3D-effect floating Illustration layer */}
-              <Reveal delay={0.16}>
-                <div className="relative w-full max-w-xl aspect-[1.1] -mt-8 mb-8 overflow-visible">
+              <Reveal delay={0.16} className="absolute inset-0 z-0 pointer-events-none opacity-30 dark:opacity-15">
+                <div className="relative w-full h-full overflow-visible">
 
 
                   {/* Main Get Started Illustration */}
