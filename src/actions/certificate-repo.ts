@@ -1,6 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { isAdmin } from '@/lib/roles'
 
 // ─── Certificate CRUD ───────────────────────────────────────────────
 
@@ -18,7 +19,10 @@ export async function uploadCertificate(data: {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) throw new Error('Not authenticated')
 
-  let verification_status = 'verified'
+  // User-submitted certificates start unverified; only an admin can verify
+  // them (via verifyCertificate). Enforced again by the DB trigger
+  // protect_certificate_verification so the anon client can't self-verify.
+  const verification_status = 'pending'
   let certificate_file_url = data.certificate_file_url
 
   if (imageBase64) {
@@ -159,6 +163,17 @@ export async function verifyCertificate(certId: string, approve: boolean, reason
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) throw new Error('Not authenticated')
+
+  // Verification is an admin-only action: it flips a certificate to a
+  // platform-trusted state and (via the on_certificate_verified trigger)
+  // awards XP + coins. Without this guard any authenticated user could verify
+  // arbitrary certificates and mint economy rewards.
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('role')
+    .eq('id', user.id)
+    .single()
+  if (!isAdmin(profile?.role)) throw new Error('Unauthorized')
 
   const { error } = await supabase
     .from('certificates_external')

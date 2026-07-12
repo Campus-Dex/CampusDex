@@ -4,7 +4,13 @@ Audit performed 2026-07-10 (code review of all API routes, middleware,
 secret handling and input validation). This file records what was found,
 what was fixed, how keys are managed, and what remains.
 
-## Fixed in this audit
+## Fixed 2026-07-12 (RLS / economy review)
+
+| Severity | Issue | Fix |
+|---|---|---|
+| **High** | **Certificate self-verification.** `certificates_external` let a user update their own row (`user_id = auth.uid()`), and the `on_certificate_verified` trigger awards +30 XP / +15 coins on transition to `verified`. A student could flip their own certificate pending→verified via the anon client (or the un-guarded `verifyCertificate` action) to mint unlimited XP/coins and present unverified certificates as platform-verified. | DB trigger `protect_certificate_verification` (migration `132`) freezes the verification columns for non-admins (inserts forced to `pending`, updates immutable); `verifyCertificate()` now requires `isAdmin`; `uploadCertificate()` no longer defaults new certs to `verified`. Defence in depth at both layers. |
+
+## Fixed in the 2026-07-10 audit
 
 | Severity | Issue | Fix |
 |---|---|---|

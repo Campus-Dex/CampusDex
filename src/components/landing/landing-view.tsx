@@ -164,14 +164,14 @@ export function LandingView() {
         {/* Clean background to blend the illustration */}
         <div aria-hidden className={`pointer-events-none absolute inset-0 ${dark ? 'bg-[#07070a]' : 'bg-white'}`} />
 
-        <div className="relative z-10 w-full max-w-none mx-auto px-5 sm:px-8 lg:px-20">
-          <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <div className="relative z-10 w-full max-w-none mx-auto px-5 sm:px-8 lg:px-16 xl:px-20">
+          <div className="grid xl:grid-cols-12 gap-10 xl:gap-16 items-center">
             {/* Left: Text */}
-            <div className="space-y-4 lg:space-y-7 text-left max-w-xl lg:col-span-5 lg:translate-x-18 order-1 lg:order-1 relative z-10">
+            <div className="space-y-4 xl:space-y-7 text-left max-w-xl mx-auto md:mx-0 xl:col-span-5 -translate-x-4 sm:-translate-x-8 xl:translate-x-18 order-1 xl:order-1 relative z-10">
 
               {/* Headline */}
               <Reveal delay={0.08}>
-                <h1 className={`text-[44px] lg:text-[5.2rem] font-black leading-[1.1] lg:leading-[1.05] tracking-tight ${dark ? 'text-white' : 'text-[#0f172a]'}`}>
+                <h1 className={`text-[clamp(2.75rem,7vw,3.5rem)] xl:text-[5.2rem] font-black leading-[1.1] xl:leading-[1.05] tracking-tight ${dark ? 'text-white' : 'text-[#0f172a]'}`}>
                   Your Campus.<br/>
                   <span className="text-blue-600">Connected.</span><br/>
                   <span className="text-blue-600">Empowered.</span>
@@ -181,10 +181,10 @@ export function LandingView() {
               {/* Subtitle */}
               <Reveal delay={0.14}>
                 <div>
-                  <p className={`lg:hidden text-sm sm:text-base leading-[1.6] max-w-[290px] sm:max-w-md ${dark ? 'text-white/60' : 'text-gray-500'}`}>
+                  <p className={`xl:hidden text-sm sm:text-base leading-[1.6] max-w-[290px] sm:max-w-md ${dark ? 'text-white/60' : 'text-gray-500'}`}>
                     Join, collaborate, and create impact with thousands of students across campuses.
                   </p>
-                  <p className={`hidden lg:block text-base sm:text-[18px] leading-[1.6] max-w-[460px] ${dark ? 'text-white/60' : 'text-gray-500'}`}>
+                  <p className={`hidden xl:block text-base sm:text-[18px] leading-[1.6] max-w-[460px] ${dark ? 'text-white/60' : 'text-gray-500'}`}>
                     Campusdex is your all-in-one platform to connect, collaborate, and create impact on campus. Discover opportunities, join communities, and grow together.
                   </p>
                 </div>
@@ -193,8 +193,8 @@ export function LandingView() {
               {/* CTA Buttons */}
               <Reveal delay={0.2}>
                 <div>
-                  {/* Mobile views: stacked rounded-2xl buttons */}
-                  <div className="flex flex-col gap-3 w-full lg:hidden pt-2">
+                  {/* Mobile & tablet: stacked rounded-2xl buttons */}
+                  <div className="flex flex-col gap-3 w-full xl:hidden pt-2">
                     <motion.button
                       whileHover={{ scale: 1.02 }}
                       whileTap={{ scale: 0.98 }}
@@ -206,7 +206,7 @@ export function LandingView() {
                   </div>
 
                   {/* Desktop views: approved pill-shaped button */}
-                  <div className="hidden lg:flex flex-row items-center gap-6 pt-2">
+                  <div className="hidden xl:flex flex-row items-center gap-6 pt-2">
                     <motion.button
                       whileHover={{ scale: 1.03 }}
                       whileTap={{ scale: 0.97 }}
@@ -221,11 +221,12 @@ export function LandingView() {
             </div>
 
             {/* Right: Hero illustration */}
-            <Reveal delay={0.15} className="relative flex justify-center lg:justify-end w-full lg:col-span-7 order-2 lg:order-2 -mt-12 lg:mt-0 z-0">
-              {/* Mobile Hero illustration */}
+            <Reveal delay={0.15} className="relative flex justify-center xl:justify-end w-full xl:col-span-7 order-2 xl:order-2 -mt-12 xl:mt-0 z-0">
+              {/* Mobile & tablet hero illustration (up to xl) — capped so it
+                  scales smoothly from phones to tablets without ballooning. */}
               <motion.div
                 style={{ y: heroY }}
-                className="relative w-[calc(100%+40px)] -mx-5 sm:w-[calc(100%+64px)] sm:-mx-8 aspect-[1.05] scale-[1.75] lg:hidden origin-center"
+                className="relative w-[calc(100%+40px)] -mx-5 sm:w-[calc(100%+64px)] sm:-mx-8 md:w-full md:mx-auto md:max-w-lg aspect-[1.05] scale-[1.75] sm:scale-[1.6] md:scale-[1.4] xl:hidden origin-center"
               >
                 <Image
                   src="/hero-section-mobile-1.png"
@@ -236,16 +237,18 @@ export function LandingView() {
                 />
               </motion.div>
 
-              {/* Desktop Hero illustration */}
+              {/* Desktop hero illustration (xl and up) — scale ramps in tiers so
+                  the artwork never bleeds left into the headline at narrower
+                  desktops, reaching its full size on wide screens. */}
               <motion.div
                 style={{ y: heroY }}
-                className="relative hidden lg:block lg:w-[136%] aspect-[1.7] lg:-translate-x-20 lg:scale-[1.46] origin-center"
+                className="relative hidden xl:block xl:w-[120%] 2xl:w-[136%] aspect-[1.7] xl:-translate-x-10 2xl:-translate-x-20 xl:scale-[1.32] 2xl:scale-[1.46] origin-center"
               >
                 <Image
                   src="/hero-section-3.png"
                   alt="Campusdex hero illustration"
                   fill
-                  className="object-contain lg:object-right"
+                  className="object-contain xl:object-right"
                   priority
                 />
               </motion.div>
@@ -351,7 +354,7 @@ export function LandingView() {
       <section className="relative pt-4 pb-20 lg:py-28 px-6 lg:px-16 bg-white dark:bg-[#07070a] transition-colors duration-500 overflow-hidden">
         <div className="max-w-7xl mx-auto relative min-h-0 lg:min-h-[480px] flex items-start lg:items-center pt-0">
           {/* Left Column (Text & Bullets) */}
-          <div className="relative z-10 lg:w-[55%] space-y-3 lg:space-y-8 text-left -translate-x-4 sm:-translate-x-8 lg:-translate-x-16">
+          <div className="relative z-10 w-full lg:w-[55%] space-y-3 lg:space-y-8 text-left lg:-translate-x-16">
             <div className="space-y-2.5 lg:space-y-8 flex flex-col items-start">
               {/* Desktop Badge */}
               <Reveal className="hidden lg:block">
@@ -368,7 +371,7 @@ export function LandingView() {
               </Reveal>
               
               <Reveal delay={0.05}>
-                <h2 className="text-[26px] sm:text-[33px] lg:text-[72px] lg:leading-[1.05] font-black tracking-tight text-gray-900 dark:text-white">
+                <h2 className="text-[26px] sm:text-[33px] md:text-[44px] lg:text-[72px] leading-[1.1] lg:leading-[1.05] font-black tracking-tight text-gray-900 dark:text-white">
                   Connect. Engage.<br />
                   <span className="text-blue-600 dark:text-blue-500">Grow Together.</span>
                 </h2>
@@ -420,8 +423,10 @@ export function LandingView() {
             </Reveal>
           </div>
 
-          {/* Mobile Background Illustration */}
-          <div className="lg:hidden absolute right-0 bottom-0 w-full h-[320px] flex justify-end z-0 opacity-100 pointer-events-none scale-[1.1] origin-bottom-right translate-x-10 translate-y-16 sm:translate-x-20 sm:translate-y-24 transition-all duration-500">
+          {/* Mobile / tablet Background Illustration — sits lower-right so it
+              never overlaps the heading, and shifts further off-canvas on
+              wider (tablet) screens where the text column is taller. */}
+          <div className="lg:hidden absolute right-0 -bottom-4 w-[66%] sm:w-[58%] md:w-[54%] h-[290px] sm:h-[340px] md:h-[380px] flex justify-end z-0 opacity-90 pointer-events-none scale-[1.05] origin-bottom-right translate-x-8 translate-y-10 sm:translate-x-10 md:translate-x-14 transition-all duration-500">
             <Reveal delay={0.2} className="w-full h-full relative">
               <Image
                 src="/community-mobile-updated.png"
