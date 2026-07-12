@@ -506,9 +506,8 @@ export function LandingView() {
                   <h2 className={`text-4xl md:text-5xl font-black tracking-tight leading-[1.1] ${dark ? 'text-white' : 'text-gray-950'}`}>
                     From zero to<br />
                     campus hero<br />
-                    in <span className="text-blue-600 dark:text-blue-500 relative inline-block">
+                    in <span className="text-blue-600 dark:text-blue-500">
                       six steps.
-                      <span className="absolute left-0 -bottom-0.5 w-full h-[3px] bg-blue-500/30 rounded-full" />
                     </span>
                   </h2>
                 </Reveal>
@@ -591,35 +590,29 @@ export function LandingView() {
                       <div className="relative w-16 flex items-start justify-end shrink-0 pt-4">
                         {/* SVG Connection Lines */}
                         {isFirst && (
-                          <>
+                          <svg className="absolute inset-0 w-full h-full" fill="none">
                             {/* Vertical line going down from center (y=36) to bottom (y=100%) */}
-                            <div className="absolute left-[16px] top-[36px] bottom-0 w-[2px] border-l border-dashed border-blue-200 dark:border-blue-900/30" />
+                            <line x1="16" y1="36" x2="16" y2="100%" stroke={strokeColor} strokeWidth="2" strokeDasharray="4 4" />
                             {/* Curve from bubble center (44, 36) to vertical line (16, 52) */}
-                            <svg className="absolute inset-0 w-full h-full" fill="none">
-                              <path d="M 44,36 C 24,36 16,40 16,52" stroke={strokeColor} strokeWidth="2" strokeDasharray="4 4" />
-                            </svg>
-                          </>
+                            <path d="M 44,36 C 24,36 16,40 16,52" stroke={strokeColor} strokeWidth="2" strokeDasharray="4 4" />
+                          </svg>
                         )}
                         {!isFirst && !isLast && (
-                          <>
+                          <svg className="absolute inset-0 w-full h-full" fill="none">
                             {/* Full vertical line from top (y=0) to bottom (y=100%) */}
-                            <div className="absolute left-[16px] top-0 bottom-0 w-[2px] border-l border-dashed border-blue-200 dark:border-blue-900/30" />
+                            <line x1="16" y1="0" x2="16" y2="100%" stroke={strokeColor} strokeWidth="2" strokeDasharray="4 4" />
                             {/* Horizontal connection from dot (16, 36) to bubble (44, 36) */}
-                            <svg className="absolute inset-0 w-full h-full" fill="none">
-                              <line x1="16" y1="36" x2="44" y2="36" stroke={s.color} strokeWidth="2" strokeDasharray="4 4" opacity="0.6" />
-                              <circle cx="16" cy="36" r="4" fill={s.color} />
-                            </svg>
-                          </>
+                            <line x1="16" y1="36" x2="44" y2="36" stroke={s.color} strokeWidth="2" strokeDasharray="4 4" opacity="0.6" />
+                            <circle cx="16" cy="36" r="4" fill={s.color} />
+                          </svg>
                         )}
                         {isLast && (
-                          <>
+                          <svg className="absolute inset-0 w-full h-full" fill="none">
                             {/* Vertical line from top (y=0) to curve start (y=24) */}
-                            <div className="absolute left-[16px] top-0 h-[24px] w-[2px] border-l border-dashed border-blue-200 dark:border-blue-900/30" />
+                            <line x1="16" y1="0" x2="16" y2="24" stroke={strokeColor} strokeWidth="2" strokeDasharray="4 4" />
                             {/* Curve from vertical line (16, 24) to bubble center (44, 36) */}
-                            <svg className="absolute inset-0 w-full h-full" fill="none">
-                              <path d="M 16,0 L 16,24 Q 16,36 44,36" stroke={strokeColor} strokeWidth="2" strokeDasharray="4 4" />
-                            </svg>
-                          </>
+                            <path d="M 16,0 L 16,24 Q 16,36 44,36" stroke={strokeColor} strokeWidth="2" strokeDasharray="4 4" />
+                          </svg>
                         )}
 
                         {/* Number Indicator Bubble */}
