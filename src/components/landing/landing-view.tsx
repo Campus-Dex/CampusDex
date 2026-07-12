@@ -524,15 +524,7 @@ export function LandingView() {
               {/* 3D-effect floating Illustration layer */}
               <Reveal delay={0.16}>
                 <div className="relative w-full max-w-xl aspect-[1.1] my-8 overflow-visible">
-                  {/* Campus building background */}
-                  <div className="absolute inset-0 z-0 opacity-40 dark:opacity-20 pointer-events-none scale-100">
-                    <Image
-                      src="/hero-campus.png"
-                      alt="Campus background"
-                      fill
-                      className="object-contain"
-                    />
-                  </div>
+
 
                   {/* Main Get Started Illustration */}
                   <div className="absolute inset-0 z-10 scale-[1.05] pointer-events-none translate-y-2">
