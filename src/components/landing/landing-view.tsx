@@ -591,7 +591,7 @@ export function LandingView() {
 
                 return (
                   <Reveal key={i} delay={i * 0.08}>
-                    <div className={`relative flex items-stretch gap-4 sm:gap-6 group ${isLast ? '' : 'pb-4'}`}>
+                    <div className={`relative flex items-stretch gap-4 sm:gap-6 group ${isLast ? '' : 'pb-2'}`}>
                       
                       {/* Left: SVG connecting line and Bubble */}
                       <div className="relative w-20 flex items-start justify-end shrink-0 pt-4">
