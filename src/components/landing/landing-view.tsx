@@ -617,7 +617,7 @@ export function LandingView() {
 
           {/* Bottom Feature Verification Bar */}
           <Reveal delay={0.35}>
-            <div className={`mt-16 md:mt-24 p-6 sm:p-8 rounded-[2rem] border grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 ${dark ? 'bg-[#0c0c10] border-white/5 shadow-black/50 shadow-xl' : 'bg-white border-gray-100 shadow-sm'}`}>
+            <div className={`mt-6 md:mt-8 p-6 sm:p-8 rounded-[2rem] border grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 ${dark ? 'bg-[#0c0c10] border-white/5 shadow-black/50 shadow-xl' : 'bg-white border-gray-100 shadow-sm'}`}>
               {[
                 {
                   title: 'Secure & Private',
