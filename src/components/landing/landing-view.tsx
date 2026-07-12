@@ -514,7 +514,7 @@ export function LandingView() {
 
                 {/* Paragraph Description */}
                 <Reveal delay={0.12}>
-                  <p className={`text-base sm:text-lg lg:text-xl leading-relaxed max-w-xl ${dark ? 'text-white/40' : 'text-gray-500'}`}>
+                  <p className={`text-sm sm:text-base lg:text-lg leading-relaxed max-w-xl ${dark ? 'text-white/40' : 'text-gray-500'}`}>
                     CampusDex is designed to get out of your way. Sign up once, and your campus universe is instantly unlocked.
                   </p>
                 </Reveal>
