@@ -514,7 +514,7 @@ export function LandingView() {
 
                 {/* Paragraph Description */}
                 <Reveal delay={0.12}>
-                  <p className={`text-sm sm:text-base lg:text-lg leading-relaxed max-w-md ${dark ? 'text-white/40' : 'text-gray-500'}`}>
+                  <p className={`hidden sm:block text-sm sm:text-base lg:text-lg leading-relaxed max-w-md ${dark ? 'text-white/40' : 'text-gray-500'}`}>
                     CampusDex is designed to get out of your way. Sign up once, and your campus universe is instantly unlocked.
                   </p>
                 </Reveal>
@@ -526,7 +526,7 @@ export function LandingView() {
 
 
                   {/* Main Get Started Illustration */}
-                  <div className="absolute inset-0 z-10 scale-[1.5] sm:scale-[1.05] pointer-events-none translate-y-56 sm:translate-y-96 translate-x-6 sm:translate-x-0">
+                  <div className="absolute inset-0 z-10 scale-[1.5] sm:scale-[1.05] pointer-events-none translate-y-48 sm:translate-y-80 translate-x-6 sm:translate-x-0">
                     <Image
                       src="/get-started-illustration.png"
                       alt="Getting started illustration"
