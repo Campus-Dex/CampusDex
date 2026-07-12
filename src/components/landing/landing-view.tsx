@@ -5,7 +5,8 @@ import { motion, useScroll, useTransform, useMotionValue, useSpring } from 'fram
 import { useRouter } from 'next/navigation'
 import {
   Users, Calendar, Award, ArrowRight, Zap, Star, Shield, 
-  ChevronDown, Sun, Moon, CheckCircle2, Trophy, Sparkles, BookOpen, Wallet, Play
+  ChevronDown, Sun, Moon, CheckCircle2, Trophy, Sparkles, BookOpen, Wallet, Play,
+  GraduationCap, Heart, TrendingUp
 } from 'lucide-react'
 import Image from 'next/image'
 
@@ -51,42 +52,7 @@ function Reveal({ children, delay = 0, className = '' }: any) {
   )
 }
 
-/* FEATURE CARD */
-function FeatureCard({ icon: Icon, label, title, body, accentClass, index, dark }: any) {
-  const { rotX, rotY, onMove, onLeave } = useTilt()
-  const cardBg = dark ? 'bg-[#0e0e12] border-white/5 hover:border-white/10' : 'bg-white border-gray-100 hover:border-blue-200 shadow-sm'
-  const labelColor = dark ? 'text-white/30' : 'text-blue-500'
-  const titleColor = dark ? 'text-white' : 'text-gray-900'
-  const bodyColor = dark ? 'text-white/40' : 'text-gray-500'
-  const learnColor = dark ? 'text-white/20 group-hover:text-white/60' : 'text-gray-300 group-hover:text-blue-600'
 
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 64 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-60px' }}
-      transition={{ duration: 0.7, delay: index * 0.1, ease: [0.22, 1, 0.36, 1] }}
-      style={{ rotateX: rotX, rotateY: rotY, transformStyle: 'preserve-3d', perspective: 900 }}
-      onMouseMove={onMove}
-      onMouseLeave={onLeave}
-      className={`group relative border rounded-3xl p-8 flex flex-col gap-6 cursor-default select-none overflow-hidden transition-all duration-500 ${cardBg}`}
-    >
-      <div className={`pointer-events-none absolute -top-16 -right-16 w-48 h-48 rounded-full blur-3xl opacity-0 group-hover:opacity-15 transition-opacity duration-700 ${accentClass}`} />
-      <div className={`w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 ${accentClass} shadow-md shadow-blue-500/20`}>
-        <Icon size={24} className="text-white" strokeWidth={1.5} />
-      </div>
-      <div className="space-y-2">
-        <p className={`text-[10px] font-black uppercase tracking-[0.3em] ${labelColor}`}>{label}</p>
-        <h3 className={`text-xl font-bold leading-tight ${titleColor}`}>{title}</h3>
-        <p className={`text-sm leading-relaxed ${bodyColor}`}>{body}</p>
-      </div>
-      <div className={`mt-auto flex items-center gap-2 text-xs font-bold transition-colors duration-300 ${learnColor}`}>
-        Explore module <ArrowRight size={13} />
-      </div>
-      <div className={`pointer-events-none absolute inset-0 rounded-3xl ring-1 ring-inset ${dark ? 'ring-white/[0.04] group-hover:ring-white/10' : 'ring-gray-200/80 group-hover:ring-blue-300'} transition-all duration-500`} />
-    </motion.div>
-  )
-}
 
 /* MARQUEE */
 const TICKER_WORDS = ['Smart Academics', 'XP Leaderboard', 'QR Check-ins', 'Club Forums', 'Campus Feed', 'Achievement Badges', 'Department Rankings', 'Engagement Analytics', 'Participation Streaks', 'Digital Wallet']
@@ -155,15 +121,6 @@ export function LandingView() {
   const bg = dark ? 'bg-[#07070a] text-white' : 'bg-[#f8f8fc] text-gray-900'
   const navBg = dark ? 'bg-[#07070a]/85 border-white/[0.05]' : 'bg-white/90 border-gray-200/80'
 
-  const features = [
-    { icon: Sparkles, label: 'Campus Feed', title: 'Real-time Pulse', body: 'A unified, beautifully animated stream showcasing real-time campus buzz, XP gains, badge unlocks, and announcements.', accentClass: 'bg-blue-500' },
-    { icon: Calendar, label: 'Events Pipeline', title: 'Seamless Event Hub', body: 'Discover and RSVP to events. Scan secure QR codes to instantly verify attendance and build participation streaks.', accentClass: 'bg-blue-500' },
-    { icon: Users, label: 'Student Hub', title: 'Club Synergy', body: 'Join and manage student-led clubs. Features structured roles, team coordination, forums, and automatic member sync.', accentClass: 'bg-blue-500' },
-    { icon: Award, label: 'Gamification', title: 'Achievement Badges', body: 'Level up your engagement. Earn XP, claim unique badges, and showcase your digital involvement portfolio.', accentClass: 'bg-blue-500' },
-    { icon: Trophy, label: 'Rankings Tiers', title: 'XP Leaderboards', body: 'Rise through the ranks. Compete in campus-wide, weekly, or department-specific leaderboards powered by active participation.', accentClass: 'bg-blue-500' },
-    { icon: BookOpen, label: 'Academic Core', title: 'Smart Academics', body: 'Manage timetables, track subject-wise attendance automatically, and stay on top of your assignments within one integrated dashboard.', accentClass: 'bg-blue-500' },
-  ]
-
   const steps = [
     { number: '01', title: 'Join Campus Portal', body: 'Enter your college email domain to instantly connect with your private university ecosystem.' },
     { number: '02', title: 'Discover & Join Clubs', body: 'Explore active clubs on campus, coordinate with teams, and participate in discussions.' },
@@ -188,8 +145,8 @@ export function LandingView() {
 
           {/* Centre links */}
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }} className={`hidden md:flex items-center gap-8 text-sm font-semibold ${dark ? 'text-white/40' : 'text-gray-500'}`}>
-            {['Features', 'How it works', 'Community'].map(l => (
-              <a key={l} href={l === 'Features' ? '#features' : l === 'How it works' ? '#how' : '#'} className={`hover:${dark ? 'text-white' : 'text-gray-900'} transition-colors duration-200`}>{l}</a>
+            {['How it works', 'Community'].map(l => (
+              <a key={l} href={l === 'How it works' ? '#how' : '#'} className={`hover:${dark ? 'text-white' : 'text-gray-900'} transition-colors duration-200`}>{l}</a>
             ))}
           </motion.div>
 
@@ -300,30 +257,184 @@ export function LandingView() {
       {/* MARQUEE */}
       <Marquee dark={dark} />
 
-      {/* FEATURES */}
-      <section id="features" className="py-36 px-6 lg:px-16">
-        <div className="max-w-7xl mx-auto">
-          <div className="max-w-3xl mb-20 text-left">
-            <Reveal>
-              <p className="text-xs font-black uppercase tracking-[0.3em] text-blue-500 mb-5">Platform Architecture</p>
-            </Reveal>
-            <Reveal delay={0.08}>
-              <h2 className={`text-4xl md:text-6xl font-black tracking-tighter leading-[1.05] mb-6 ${dark ? 'text-white' : 'text-gray-950'}`}>
-                Six modules.<br />
-                <span className={dark ? 'text-white/25' : 'text-gray-300'}>One seamless experience.</span>
+      {/* CORE FEATURES STRIP */}
+      <section className="pt-10 pb-20 px-3 sm:px-6 lg:pt-16 lg:pb-24 lg:px-16 bg-white dark:bg-[#07070a] transition-colors duration-500">
+        <div className="max-w-[1400px] mx-auto">
+          <Reveal>
+            <div className={`border rounded-[32px] pt-8 pb-14 px-3 sm:px-6 lg:pt-12 lg:pb-20 lg:px-12 text-center transition-all duration-500 ${dark ? 'bg-[#0c0c10] border-white/5 shadow-black/30 shadow-xl' : 'bg-white border-gray-200/80 shadow-blue-500/5 shadow-xl'}`}>
+              <h2 className={`text-xl sm:text-2xl lg:text-[40px] font-black tracking-tight mb-6 lg:mb-10 ${dark ? 'text-white' : 'text-[#0f172a]'}`}>
+                Everything you need.<br />All in one place.
               </h2>
-            </Reveal>
-            <Reveal delay={0.14}>
-              <p className={`text-base leading-relaxed max-w-lg ${dark ? 'text-white/40' : 'text-gray-500'}`}>
-                Every feature is purpose-built and tightly integrated. No bloat. No compromises. Just the tools your campus community actually needs, working together perfectly.
+              
+              <div className="grid grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-4 lg:gap-0 lg:divide-x divide-gray-100 dark:divide-white/5">
+                {([
+                  {
+                    icon: '/connect-icon-3.png',
+                    title: 'Connect',
+                    body: 'Find and connect with students, clubs, and like-minded people.',
+                    mobileBody: 'Build real connections',
+                    lightAccent: 'bg-blue-50 text-blue-600',
+                    darkAccent: 'bg-blue-500/10 text-blue-400'
+                  },
+                  {
+                    icon: '/events-icon-1.png',
+                    title: 'Events',
+                    body: 'Discover exciting events and stay updated on campus.',
+                    mobileBody: 'Discover exciting events',
+                    lightAccent: 'bg-violet-50 text-violet-600',
+                    darkAccent: 'bg-violet-500/10 text-violet-400'
+                  },
+                  {
+                    icon: '/communities-icon-1.png',
+                    title: 'Communities',
+                    body: 'Join communities that match your interests and goals.',
+                    mobileBody: 'Join clubs & communities',
+                    lightAccent: 'bg-emerald-50 text-emerald-600',
+                    darkAccent: 'bg-emerald-500/10 text-emerald-400'
+                  },
+                  {
+                    icon: '/opportunities-icon-1.png',
+                    title: 'Opportunities',
+                    body: 'Explore internships, hackathons, and amazing opportunities.',
+                    mobileBody: 'Find internships & projects',
+                    lightAccent: 'bg-orange-50 text-orange-600',
+                    darkAccent: 'bg-orange-500/10 text-orange-400'
+                  },
+                  {
+                    icon: '/engage-icon-1.png',
+                    title: 'Engage',
+                    body: 'Share ideas, collaborate, and make your campus life better.',
+                    mobileBody: 'Share, interact & grow',
+                    lightAccent: 'bg-pink-50 text-pink-600',
+                    darkAccent: 'bg-pink-500/10 text-pink-400'
+                  },
+                  {
+                    icon: '/grow-icon-1.png',
+                    title: 'Grow',
+                    body: 'Track your journey, earn recognition, and level up your skills.',
+                    mobileBody: 'Track progress & earn rewards',
+                    lightAccent: 'bg-white border border-gray-200/80',
+                    darkAccent: 'bg-white/5 border border-white/5'
+                  }
+                ] as any[]).map((f, i) => {
+                  const Icon = f.icon
+                  const iconBg = dark ? f.darkAccent : f.lightAccent
+                  return (
+                    <div key={i} className="flex flex-col items-center p-3 sm:p-4 rounded-3xl border border-gray-100 dark:border-white/5 bg-gray-50/50 dark:bg-white/[0.01] lg:border-none lg:bg-transparent lg:rounded-none lg:p-0 text-center">
+                      <div className={`w-18 h-18 lg:w-20 lg:h-20 rounded-2xl sm:rounded-[22px] lg:rounded-[28px] flex items-center justify-center shrink-0 mb-4 lg:mb-6 shadow-sm transition-all duration-300 hover:scale-110 ${iconBg}`}>
+                        {typeof f.icon === 'string' ? (
+                          <div className="relative w-11 h-11 lg:w-14 lg:h-14">
+                            <Image
+                              src={f.icon}
+                              alt={f.title}
+                              fill
+                              className="object-contain"
+                            />
+                          </div>
+                        ) : (
+                          <Icon className="w-7 h-7 lg:w-8 lg:h-8" strokeWidth={1.8} />
+                        )}
+                      </div>
+                      <h3 className={`text-[13px] sm:text-base lg:text-lg font-extrabold mb-1.5 lg:mb-3 ${dark ? 'text-white' : 'text-[#0f172a]'}`}>{f.title}</h3>
+                      <p className={`lg:hidden text-[10px] sm:text-xs leading-normal max-w-[90px] sm:max-w-[140px] mx-auto ${dark ? 'text-white/40' : 'text-gray-500'}`}>{f.mobileBody}</p>
+                      <p className={`hidden lg:block text-[13px] sm:text-sm leading-relaxed max-w-[210px] mx-auto ${dark ? 'text-white/40' : 'text-gray-500'}`}>{f.body}</p>
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* COMMUNITY VALUE SECTION */}
+      <section className="relative pt-4 pb-20 lg:py-28 px-6 lg:px-16 bg-white dark:bg-[#07070a] transition-colors duration-500 overflow-hidden">
+        <div className="max-w-7xl mx-auto relative min-h-0 lg:min-h-[480px] flex items-start lg:items-center pt-0">
+          {/* Left Column (Text & Bullets) */}
+          <div className="relative z-10 lg:w-[55%] space-y-3 lg:space-y-8 text-left -translate-x-4 sm:-translate-x-8 lg:-translate-x-16">
+            <div className="space-y-2.5 lg:space-y-8 flex flex-col items-start">
+              {/* Desktop Badge */}
+              <Reveal className="hidden lg:block">
+                <div className="inline-flex items-center gap-2 px-4 py-2 sm:px-5 sm:py-2.5 rounded-full text-sm sm:text-base font-semibold bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border border-blue-100/50 dark:border-blue-900/30">
+                  <span>✦</span> Built for Students, By Students.
+                </div>
+              </Reveal>
+
+              {/* Mobile Badge */}
+              <Reveal className="lg:hidden">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] sm:text-xs font-semibold bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border border-blue-100/50 dark:border-blue-900/30">
+                  <GraduationCap className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" /> Built for Students. By Students.
+                </div>
+              </Reveal>
+              
+              <Reveal delay={0.05}>
+                <h2 className="text-[26px] sm:text-[33px] lg:text-[72px] lg:leading-[1.05] font-black tracking-tight text-gray-900 dark:text-white">
+                  Connect. Engage.<br />
+                  <span className="text-blue-600 dark:text-blue-500">Grow Together.</span>
+                </h2>
+              </Reveal>
+            </div>
+            
+            {/* Desktop Paragraph */}
+            <Reveal delay={0.1} className="hidden lg:block">
+              <p className="text-base sm:text-lg lg:text-xl leading-relaxed text-gray-500 dark:text-white/40 max-w-2xl">
+                Whether you're looking to collaborate on a project, join a club, or find your next big opportunity, CampusDex is here to make it happen.
               </p>
             </Reveal>
+
+            {/* Mobile Paragraph */}
+            <Reveal delay={0.1} className="lg:hidden">
+              <p className="text-[11px] sm:text-xs leading-relaxed text-gray-500 dark:text-white/40 max-w-2xl">
+                Be part of a vibrant community<br />that inspires and uplifts you.
+              </p>
+            </Reveal>
+            
+            {/* Bullets List */}
+            <Reveal delay={0.15}>
+              <ul className="space-y-3.5 sm:space-y-5 lg:space-y-6">
+                {[
+                  'Build meaningful connections',
+                  'Be part of a vibrant community',
+                  'Unlock your true potential'
+                ].map((item, idx) => (
+                  <li key={idx} className="flex items-center gap-2.5 sm:gap-4">
+                    <div className="w-5 h-5 sm:w-7 sm:h-7 lg:w-8 lg:h-8 rounded-full bg-blue-50 dark:bg-blue-950/50 flex items-center justify-center text-blue-600 dark:text-blue-500 shrink-0">
+                      <CheckCircle2 className="w-[11px] h-[11px] sm:w-[16px] sm:h-[16px] lg:w-[18px] lg:h-[18px]" strokeWidth={3.2} />
+                    </div>
+                    <span className="text-[11px] sm:text-base lg:text-xl font-semibold text-gray-700 dark:text-white/70">{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
           </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {features.map((f, i) => <FeatureCard key={i} {...f} index={i} dark={dark} />)}
+          
+          {/* Desktop Background Illustration */}
+          <div className="hidden lg:flex absolute right-0 bottom-0 lg:top-1/2 lg:-translate-y-1/2 w-full lg:w-[50%] h-[350px] lg:h-[420px] justify-end z-0 opacity-100 lg:opacity-100 pointer-events-none scale-[1.5] origin-bottom-right lg:origin-right translate-x-32 sm:translate-x-48 lg:translate-x-64 transition-all duration-500">
+            <Reveal delay={0.2} className="w-full h-full relative">
+              <Image
+                src="/community-students-2.png"
+                alt="Community illustration"
+                fill
+                className="object-contain object-right-bottom"
+              />
+            </Reveal>
+          </div>
+
+          {/* Mobile Background Illustration */}
+          <div className="lg:hidden absolute right-0 bottom-0 w-full h-[320px] flex justify-end z-0 opacity-100 pointer-events-none scale-[1.1] origin-bottom-right translate-x-10 translate-y-16 sm:translate-x-20 sm:translate-y-24 transition-all duration-500">
+            <Reveal delay={0.2} className="w-full h-full relative">
+              <Image
+                src="/community-mobile-updated.png"
+                alt="Community mobile illustration"
+                fill
+                className="object-contain object-right-bottom"
+              />
+            </Reveal>
           </div>
         </div>
       </section>
+
+
 
       {/* QUOTE BLOCK */}
       <section className={`py-28 px-6 ${dark ? 'bg-[#0c0c10]' : 'bg-indigo-50/60'}`}>
