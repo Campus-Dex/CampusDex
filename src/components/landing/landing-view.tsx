@@ -468,10 +468,10 @@ export function LandingView() {
       {/* HOW IT WORKS */}
       <section id="how" className="py-12 sm:py-20 px-6 lg:px-16 overflow-hidden bg-white dark:bg-[#07070a] transition-colors duration-500">
         <div className="max-w-7xl mx-auto">
-          <div className="grid lg:grid-cols-2 gap-16 lg:gap-20 items-center">
+          <div className="grid lg:grid-cols-2 gap-16 lg:gap-20 items-start">
             
             {/* Left Column: Heading, Paragraph, Illustration, and Buttons */}
-            <div className="space-y-8 text-left lg:sticky lg:top-28 self-start relative overflow-hidden">
+            <div className="space-y-8 text-left lg:sticky lg:top-28 self-start relative">
               <div className="space-y-4 relative z-20">
                 {/* GETTING STARTED Badge */}
                 <Reveal>
@@ -505,7 +505,7 @@ export function LandingView() {
 
 
                   {/* Main Get Started Illustration */}
-                  <div className="absolute inset-0 z-10 scale-[1.5] sm:scale-[1.05] pointer-events-none translate-y-16 sm:translate-y-80 translate-x-12 sm:translate-x-0">
+                  <div className="absolute inset-0 z-10 scale-[1.5] sm:scale-[1.05] pointer-events-none translate-y-24 sm:translate-y-88 translate-x-12 sm:translate-x-0">
                     <Image
                       src="/get-started-illustration.png"
                       alt="Getting started illustration"
@@ -521,7 +521,7 @@ export function LandingView() {
             </div>
 
             {/* Right Column: Dash connector line and Steps list */}
-            <div className="relative pl-0 space-y-0 pt-40 lg:pt-0">
+            <div className="relative pl-0 space-y-0 pt-48 lg:pt-36">
               
               {steps.map((s, i) => {
                 const Icon = s.icon
@@ -605,10 +605,10 @@ export function LandingView() {
 
                       {/* Text Content */}
                       <div className="flex-1 text-left pt-5 pl-1 space-y-1">
-                        <h4 className={`font-black text-[17px] sm:text-[19px] leading-tight ${dark ? 'text-white' : 'text-[#0f172a]'}`}>
+                        <h4 className={`font-black text-xl sm:text-2xl leading-tight ${dark ? 'text-white' : 'text-[#0f172a]'}`}>
                           {s.title}
                         </h4>
-                        <p className={`text-xs sm:text-sm leading-relaxed max-w-xl ${dark ? 'text-white/40' : 'text-gray-500'}`}>
+                        <p className={`text-sm sm:text-base leading-relaxed max-w-xl ${dark ? 'text-white/40' : 'text-gray-500'}`}>
                           {s.body}
                         </p>
                       </div>
@@ -622,7 +622,7 @@ export function LandingView() {
 
           {/* Bottom Feature Verification Bar */}
           <Reveal delay={0.35}>
-            <div className={`mt-24 md:mt-32 p-12 sm:p-16 rounded-[2rem] border grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-10 sm:gap-14 ${dark ? 'bg-[#0c0c10] border-white/5 shadow-black/50 shadow-xl' : 'bg-white border-gray-100 shadow-sm'}`}>
+            <div className={`mt-24 md:mt-32 p-8 sm:p-10 rounded-[2rem] border grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 sm:gap-10 ${dark ? 'bg-[#0c0c10] border-white/5 shadow-black/50 shadow-xl' : 'bg-white border-gray-100 shadow-sm'}`}>
               {[
                 {
                   title: 'Secure & Private',
@@ -669,19 +669,16 @@ export function LandingView() {
       </section>
 
       {/* QUOTE BLOCK */}
-      <section className={`py-28 px-6 ${dark ? 'bg-[#0c0c10]' : 'bg-indigo-50/60'}`}>
+      <section className="py-28 px-6 bg-white">
         <div className="max-w-4xl mx-auto text-center">
-          <Reveal>
-            <Sparkles size={32} className="text-blue-500 mx-auto mb-8" />
-          </Reveal>
           <Reveal delay={0.1}>
-            <blockquote className={`text-2xl md:text-4xl font-bold leading-snug tracking-tight ${dark ? 'text-white' : 'text-gray-900'}`}>
-              "Your campus legacy is more than just grades. It's about every <em className="not-italic text-blue-500">club you lead</em>, every event you attend, and every milestone you unlock."
+            <blockquote className="text-2xl md:text-4xl font-bold leading-snug tracking-tight text-gray-900">
+              &quot;Your campus legacy is more than just grades. It&apos;s about every <em className="not-italic text-blue-500">club you lead</em>, every event you attend, and every milestone you unlock.&quot;
             </blockquote>
           </Reveal>
           <Reveal delay={0.2}>
-            <p className={`mt-8 text-sm font-bold uppercase tracking-widest ${dark ? 'text-white/25' : 'text-gray-400'}`}>
-              — The CampusDex Team
+            <p className="mt-8 text-sm font-bold uppercase tracking-widest text-gray-400">
+              &mdash; The CampusDex Team
             </p>
           </Reveal>
         </div>
@@ -729,13 +726,46 @@ export function LandingView() {
             <span className={`font-black tracking-tight ${dark ? 'text-white/50' : 'text-gray-600'}`}>Campus<span className="text-blue-600">Dex</span></span>
           </div>
           <p className={`text-xs font-bold tracking-[0.2em] uppercase ${dark ? 'text-white/20' : 'text-gray-600'}`}>&copy; 2026 CampusDex</p>
-          <div className={`flex items-center gap-6 text-xs font-bold uppercase tracking-widest ${dark ? 'text-white/20 hover:[&>a]:text-white' : 'text-gray-600 hover:[&>a]:text-gray-900'}`}>
-            <a href="#">Privacy</a>
-            <a href="#">Terms</a>
-            <a href="#">Contact</a>
+          <div className="flex items-center gap-6">
+            <div className={`flex items-center gap-6 text-xs font-bold uppercase tracking-widest ${dark ? 'text-white/20 hover:[&>a]:text-white' : 'text-gray-600 hover:[&>a]:text-gray-900'}`}>
+              <a href="#">Privacy</a>
+              <a href="#">Terms</a>
+            </div>
+            <div className="h-4 w-px bg-gray-200 dark:bg-white/10" />
+            <div className={`flex items-center gap-4 ${dark ? 'text-white/40 hover:[&>a]:text-white' : 'text-gray-500 hover:[&>a]:text-gray-900'}`}>
+              <a href="mailto:campusdex1@gmail.com" title="Email" className="transition-colors duration-200">
+                <Mail size={18} />
+              </a>
+              <a href="https://www.linkedin.com/company/campusdex" target="_blank" rel="noopener noreferrer" title="LinkedIn" className="transition-colors duration-200">
+                <Linkedin size={18} />
+              </a>
+            </div>
           </div>
         </div>
       </footer>
     </div>
   )
 }
+
+function Linkedin(props: React.SVGProps<SVGSVGElement> & { size?: number }) {
+  const size = props.size || 24;
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      {...props}
+    >
+      <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+      <rect width="4" height="12" x="2" y="9" />
+      <circle cx="4" cy="4" r="2" />
+    </svg>
+  )
+}
+
