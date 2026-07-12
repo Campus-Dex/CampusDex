@@ -548,7 +548,16 @@ export function LandingView() {
                 const Icon = s.icon
                 const isFirst = i === 0
                 const isLast = i === steps.length - 1
-                const strokeColor = dark ? 'rgba(96, 165, 250, 0.25)' : '#bfdbfe'
+                const lineColors = [
+                  '#3b82f6', // Blue (01)
+                  '#6366f1', // Indigo (02)
+                  '#10b981', // Emerald (03)
+                  '#f59e0b', // Amber (04)
+                  '#f43f5e', // Rose (05)
+                  '#2563eb'  // Blue (06)
+                ]
+                const currentStroke = lineColors[i] + (dark ? '55' : '44')
+                const prevStroke = i > 0 ? (lineColors[i - 1] + (dark ? '55' : '44')) : ''
 
                 return (
                   <Reveal key={i} delay={i * 0.08}>
@@ -560,26 +569,28 @@ export function LandingView() {
                         {isFirst && (
                           <svg className="absolute inset-0 w-full h-full" fill="none">
                             {/* Vertical line going down from curve connection point (y=52) to bottom (y=100%) */}
-                            <line x1="16" y1="52" x2="16" y2="100%" stroke={strokeColor} strokeWidth="2" strokeDasharray="4 4" />
+                            <line x1="16" y1="52" x2="16" y2="100%" stroke={currentStroke} strokeWidth="2" strokeDasharray="4 4" />
                             {/* Curve from bubble center (44, 36) to vertical line (16, 52) */}
-                            <path d="M 44,36 C 24,36 16,40 16,52" stroke={strokeColor} strokeWidth="2" strokeDasharray="4 4" />
+                            <path d="M 44,36 C 24,36 16,40 16,52" stroke={currentStroke} strokeWidth="2" strokeDasharray="4 4" />
                           </svg>
                         )}
                         {!isFirst && !isLast && (
                           <svg className="absolute inset-0 w-full h-full" fill="none">
-                            {/* Full vertical line from top (y=0) to bottom (y=100%) */}
-                            <line x1="16" y1="0" x2="16" y2="100%" stroke={strokeColor} strokeWidth="2" strokeDasharray="4 4" />
+                            {/* Upper vertical line from top (y=0) to bubble center (y=36) */}
+                            <line x1="16" y1="0" x2="16" y2="36" stroke={prevStroke} strokeWidth="2" strokeDasharray="4 4" />
+                            {/* Lower vertical line from bubble center (y=36) to bottom (y=100%) */}
+                            <line x1="16" y1="36" x2="16" y2="100%" stroke={currentStroke} strokeWidth="2" strokeDasharray="4 4" />
                             {/* Horizontal connection from dot (16, 36) to bubble (44, 36) */}
-                            <line x1="16" y1="36" x2="44" y2="36" stroke={s.color} strokeWidth="2" strokeDasharray="4 4" opacity="0.6" />
-                            <circle cx="16" cy="36" r="4" fill={s.color} />
+                            <line x1="16" y1="36" x2="44" y2="36" stroke={currentStroke} strokeWidth="2" strokeDasharray="4 4" opacity="0.6" />
+                            <circle cx="16" cy="36" r="4" fill={lineColors[i]} />
                           </svg>
                         )}
                         {isLast && (
                           <svg className="absolute inset-0 w-full h-full" fill="none">
                             {/* Vertical line from top (y=0) to curve start (y=24) */}
-                            <line x1="16" y1="0" x2="16" y2="24" stroke={strokeColor} strokeWidth="2" strokeDasharray="4 4" />
+                            <line x1="16" y1="0" x2="16" y2="24" stroke={prevStroke} strokeWidth="2" strokeDasharray="4 4" />
                             {/* Curve from vertical line (16, 24) to bubble center (44, 36) */}
-                            <path d="M 16,0 L 16,24 Q 16,36 44,36" stroke={strokeColor} strokeWidth="2" strokeDasharray="4 4" />
+                            <path d="M 16,0 L 16,24 Q 16,36 44,36" stroke={prevStroke} strokeWidth="2" strokeDasharray="4 4" />
                           </svg>
                         )}
 
