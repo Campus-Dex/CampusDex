@@ -571,23 +571,7 @@ export function LandingView() {
                 </div>
               </Reveal>
 
-              {/* Side-by-side CTA Buttons */}
-              <Reveal delay={0.2}>
-                <div className="flex flex-wrap gap-4 pt-2">
-                  <button
-                    onClick={() => router.push('/portal')}
-                    className="flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm px-6 py-3.5 rounded-full transition-all duration-300 shadow-md shadow-blue-500/25 hover:shadow-blue-500/40 group"
-                  >
-                    Start for Free <ArrowRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
-                  </button>
-                  <button
-                    onClick={() => router.push('/portal')}
-                    className={`flex items-center gap-2 border text-sm font-bold px-6 py-3.5 rounded-full transition-all duration-300 ${dark ? 'border-white/10 hover:bg-white/5 text-white bg-white/[0.02]' : 'border-gray-200 hover:bg-gray-50 text-gray-700 bg-white'}`}
-                  >
-                    <Play size={13} className="fill-current text-blue-500" /> Watch how it works
-                  </button>
-                </div>
-              </Reveal>
+
             </div>
 
             {/* Right Column: Dash connector line and Steps list */}
