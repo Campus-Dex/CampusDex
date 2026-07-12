@@ -466,7 +466,7 @@ export function LandingView() {
       </section>
 
       {/* HOW IT WORKS */}
-      <section id="how" className="py-24 sm:py-36 px-6 lg:px-16 overflow-hidden bg-white dark:bg-[#07070a] transition-colors duration-500">
+      <section id="how" className="py-12 sm:py-20 px-6 lg:px-16 overflow-hidden bg-white dark:bg-[#07070a] transition-colors duration-500">
         <div className="max-w-7xl mx-auto">
           <div className="grid lg:grid-cols-2 gap-16 lg:gap-20 items-start">
             
@@ -505,7 +505,7 @@ export function LandingView() {
 
 
                   {/* Main Get Started Illustration */}
-                  <div className="absolute inset-0 z-10 scale-[1.5] sm:scale-[1.05] pointer-events-none translate-y-32 sm:translate-y-80 translate-x-12 sm:translate-x-0">
+                  <div className="absolute inset-0 z-10 scale-[1.5] sm:scale-[1.05] pointer-events-none translate-y-16 sm:translate-y-80 translate-x-12 sm:translate-x-0">
                     <Image
                       src="/get-started-illustration.png"
                       alt="Getting started illustration"
