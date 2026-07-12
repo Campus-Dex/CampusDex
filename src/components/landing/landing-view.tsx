@@ -503,7 +503,7 @@ export function LandingView() {
 
                 {/* Headline */}
                 <Reveal delay={0.08}>
-                  <h2 className={`text-4xl md:text-5xl font-black tracking-tight leading-[1.1] ${dark ? 'text-white' : 'text-gray-950'}`}>
+                  <h2 className={`text-6xl md:text-7xl lg:text-8xl font-black tracking-tight leading-[1.05] ${dark ? 'text-white' : 'text-gray-950'}`}>
                     From zero to<br />
                     campus hero<br />
                     in <span className="text-blue-600 dark:text-blue-500">
@@ -514,7 +514,7 @@ export function LandingView() {
 
                 {/* Paragraph Description */}
                 <Reveal delay={0.12}>
-                  <p className={`text-sm sm:text-base leading-relaxed max-w-md ${dark ? 'text-white/40' : 'text-gray-500'}`}>
+                  <p className={`text-lg sm:text-xl lg:text-2xl leading-relaxed max-w-xl ${dark ? 'text-white/40' : 'text-gray-500'}`}>
                     CampusDex is designed to get out of your way. Sign up once, and your campus universe is instantly unlocked.
                   </p>
                 </Reveal>
