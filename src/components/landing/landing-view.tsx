@@ -1,12 +1,11 @@
 'use client'
 
-import React, { useRef, useState, useCallback, useEffect } from 'react'
-import { motion, useScroll, useTransform, useMotionValue, useSpring } from 'framer-motion'
+import React, { useRef, useState, useEffect } from 'react'
+import { motion, useScroll, useTransform } from 'framer-motion'
 import { useRouter } from 'next/navigation'
 import {
-  Users, Calendar, Award, ArrowRight, Zap, Star, Shield, 
-  ChevronDown, Sun, Moon, CheckCircle2, Trophy, Sparkles, BookOpen, Wallet, Play,
-  GraduationCap, Heart, TrendingUp, Mail, Briefcase, Lock, ChevronRight, MessageSquare
+  Users, Calendar, Award, ArrowRight, Zap, Star, Shield,
+  CheckCircle2, GraduationCap, TrendingUp, Mail, Briefcase, Lock
 } from 'lucide-react'
 import Image from 'next/image'
 
@@ -16,36 +15,18 @@ function useTheme() {
   return { dark, toggle: () => setDark(d => !d) }
 }
 
-/* 3-D CARD TILT HOOK */
-function useTilt(factor = 12) {
-  const x = useMotionValue(0)
-  const y = useMotionValue(0)
-  const rotX = useSpring(useTransform(y, [-0.5, 0.5], [factor, -factor]), { stiffness: 160, damping: 26 })
-  const rotY = useSpring(useTransform(x, [-0.5, 0.5], [-factor, factor]), { stiffness: 160, damping: 26 })
-  
-  const onMove = useCallback((e: React.MouseEvent) => {
-    const r = e.currentTarget.getBoundingClientRect()
-    x.set((e.clientX - r.left) / r.width - 0.5)
-    y.set((e.clientY - r.top) / r.height - 0.5)
-  }, [x, y])
-  
-  const onLeave = useCallback(() => { 
-    x.set(0)
-    y.set(0) 
-  }, [x, y])
-  
-  return { rotX, rotY, onMove, onLeave }
-}
-
 /* REVEAL WRAPPER */
 function Reveal({ children, delay = 0, className = '' }: any) {
+  // Below md the !important utilities pin the element visible and untransformed,
+  // making the reveal animation inert on mobile without swapping the wrapper
+  // element (a swap remounts children and re-paints the LCP hero after hydration).
   return (
     <motion.div
-      initial={{ opacity: 0, y: 40 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-60px' }}
-      transition={{ duration: 0.75, delay, ease: [0.22, 1, 0.36, 1] }}
-      className={className}
+      initial={{ opacity: 0, y: 16, scale: 0.98 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, margin: '-40px' }}
+      transition={{ duration: 0.6, delay, ease: [0.16, 1, 0.3, 1] }}
+      className={`max-md:opacity-100! max-md:transform-none! ${className}`}
     >
       {children}
     </motion.div>
@@ -65,18 +46,14 @@ function Marquee({ dark }: { dark: boolean }) {
   
   return (
     <div className={`overflow-hidden border-y py-5 select-none ${border}`}>
-      <motion.div
-        animate={{ x: ['0%', '-50%'] }}
-        transition={{ duration: 36, repeat: Infinity, ease: 'linear' }}
-        className="flex gap-10 whitespace-nowrap"
-      >
+      <div className="flex gap-10 whitespace-nowrap animate-landing-marquee">
         {items.map((w, i) => (
           <span key={i} className={`flex items-center gap-4 text-[11px] font-black uppercase tracking-[0.25em] ${text}`}>
             <Star size={9} className={`${dot} shrink-0`} fill="currentColor" />
             {w}
           </span>
         ))}
-      </motion.div>
+      </div>
     </div>
   )
 }
@@ -88,19 +65,13 @@ export function LandingView() {
   const { dark, toggle } = useTheme()
   const heroRef = useRef(null)
   
+  const [isMobile, setIsMobile] = useState(false)
+  useEffect(() => {
+    setIsMobile(window.innerWidth < 768)
+  }, [])
+  
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] })
   const heroY = useTransform(scrollYProgress, [0, 1], ['0%', '22%'])
-  const heroO = useTransform(scrollYProgress, [0, 0.65], [1, 0])
-
-  const mx = useMotionValue(0.5)
-  const my = useMotionValue(0.5)
-  const blobX = useSpring(useTransform(mx, [0, 1], ['-8%', '8%']), { stiffness: 35, damping: 20 })
-  const blobY = useSpring(useTransform(my, [0, 1], ['-8%', '8%']), { stiffness: 35, damping: 20 })
-  
-  const handleMouse = (e: React.MouseEvent) => {
-    mx.set(e.clientX / window.innerWidth)
-    my.set(e.clientY / window.innerHeight)
-  }
 
   const bg = dark ? 'bg-[#07070a] text-white' : 'bg-[#f8f8fc] text-gray-900'
   const navBg = dark ? 'bg-[#07070a]/85 border-white/[0.05]' : 'bg-white/90 border-gray-200/80'
@@ -157,7 +128,7 @@ export function LandingView() {
   ]
 
   return (
-    <div className={`min-h-screen overflow-x-hidden font-sans antialiased transition-colors duration-500 ${bg}`} onMouseMove={handleMouse}>
+    <div className={`min-h-screen overflow-x-hidden font-sans antialiased transition-colors duration-500 ${bg}`}>
 
       {/* FLOATING NAVBAR */}
       <div className="fixed top-6 inset-x-0 z-[100] flex justify-center px-4 sm:px-6 pointer-events-none">
@@ -186,6 +157,7 @@ export function LandingView() {
         </nav>
       </div>
 
+      <main>
       <section ref={heroRef} className="relative pt-[12vh] pb-40 md:pt-[22vh] md:pb-48 lg:pb-36 overflow-hidden bg-white dark:bg-[#07070a]">
         {/* Clean background to blend the illustration */}
         <div aria-hidden className={`pointer-events-none absolute inset-0 ${dark ? 'bg-[#07070a]' : 'bg-white'}`} />
@@ -251,15 +223,18 @@ export function LandingView() {
               {/* Mobile & tablet hero illustration (up to xl) — capped so it
                   scales smoothly from phones to tablets without ballooning. */}
               <motion.div
-                style={{ y: heroY }}
+                style={isMobile ? {} : { y: heroY }}
                 className="relative w-[calc(100%+40px)] -mx-5 sm:w-[calc(100%+64px)] sm:-mx-8 md:w-full md:mx-auto md:max-w-lg aspect-[1.05] scale-[1.75] sm:scale-[1.6] md:scale-[1.4] xl:hidden origin-center"
               >
                 <Image
                   src="/hero-section-mobile-1.png"
                   alt="Campusdex hero illustration"
                   fill
+                  // Hidden at xl+, so request a near-zero variant there
+                  sizes="(min-width: 1280px) 1px, 100vw"
                   className="object-contain"
                   priority
+                  fetchPriority="high"
                 />
               </motion.div>
 
@@ -274,6 +249,8 @@ export function LandingView() {
                   src="/hero-section-3.png"
                   alt="Campusdex hero illustration"
                   fill
+                  // Hidden below xl, so its preload costs ~nothing on mobile
+                  sizes="(min-width: 1280px) 90vw, 1px"
                   className="object-contain xl:object-right"
                   priority
                 />
@@ -357,6 +334,7 @@ export function LandingView() {
                               src={f.icon}
                               alt={f.title}
                               fill
+                              sizes="56px"
                               className="object-contain"
                             />
                           </div>
@@ -444,6 +422,8 @@ export function LandingView() {
                 src="/community-students-2.png"
                 alt="Community illustration"
                 fill
+                // Desktop-only illustration; skip real bytes below lg
+                sizes="(min-width: 1024px) 75vw, 1px"
                 className="object-contain object-right-bottom"
               />
             </Reveal>
@@ -458,6 +438,8 @@ export function LandingView() {
                 src="/community-mobile-updated.png"
                 alt="Community mobile illustration"
                 fill
+                // Mobile-only illustration; skip real bytes at lg and up
+                sizes="(min-width: 1024px) 1px, 70vw"
                 className="object-contain object-right-bottom"
               />
             </Reveal>
@@ -500,7 +482,9 @@ export function LandingView() {
               </div>
 
               {/* 3D-effect floating Illustration layer */}
-              <Reveal delay={0.16} className="absolute inset-0 z-0 pointer-events-none opacity-30 dark:opacity-15">
+              {/* Opacity lives on the inner div — Reveal's mobile !important
+                  visibility override would defeat an opacity utility set on it. */}
+              <Reveal delay={0.16} className="absolute inset-0 z-0 pointer-events-none">
                 <div className="relative w-full h-full overflow-visible">
 
 
@@ -510,6 +494,7 @@ export function LandingView() {
                       src="/get-started-illustration.png"
                       alt="Getting started illustration"
                       fill
+                      sizes="(min-width: 1024px) 50vw, 100vw"
                       className="object-contain"
                     />
                   </div>
@@ -605,9 +590,9 @@ export function LandingView() {
 
                       {/* Text Content */}
                       <div className="flex-1 text-left pt-5 pl-1 space-y-1">
-                        <h4 className={`font-black text-xl sm:text-2xl leading-tight ${dark ? 'text-white' : 'text-[#0f172a]'}`}>
+                        <h3 className={`font-black text-xl sm:text-2xl leading-tight ${dark ? 'text-white' : 'text-[#0f172a]'}`}>
                           {s.title}
-                        </h4>
+                        </h3>
                         <p className={`text-sm sm:text-base leading-relaxed max-w-xl ${dark ? 'text-white/40' : 'text-gray-500'}`}>
                           {s.body}
                         </p>
@@ -656,7 +641,7 @@ export function LandingView() {
                       <Icon className="w-5 h-5" strokeWidth={2} />
                     </div>
                     <div className="space-y-0.5">
-                      <h5 className={`font-extrabold text-sm ${dark ? 'text-white' : 'text-gray-900'}`}>{item.title}</h5>
+                      <h4 className={`font-extrabold text-sm ${dark ? 'text-white' : 'text-gray-900'}`}>{item.title}</h4>
                       <p className={`text-xs ${dark ? 'text-white/40' : 'text-gray-500'}`}>{item.desc}</p>
                     </div>
                   </div>
@@ -677,7 +662,7 @@ export function LandingView() {
             </blockquote>
           </Reveal>
           <Reveal delay={0.2}>
-            <p className="mt-8 text-sm font-bold uppercase tracking-widest text-gray-400">
+            <p className="mt-8 text-sm font-bold uppercase tracking-widest text-gray-600">
               &mdash; The CampusDex Team
             </p>
           </Reveal>
@@ -691,7 +676,7 @@ export function LandingView() {
         </div>
         <div className="relative z-10 max-w-4xl mx-auto flex flex-col items-center gap-10">
           <Reveal>
-            <p className={`text-xs font-black uppercase tracking-[0.3em] ${dark ? 'text-white/20' : 'text-gray-400'}`}>Your next chapter starts here</p>
+            <p className={`text-xs font-black uppercase tracking-[0.3em] ${dark ? 'text-white/20' : 'text-gray-600'}`}>Your next chapter starts here</p>
           </Reveal>
           <Reveal delay={0.08}>
             <h2 className={`text-5xl md:text-8xl font-black leading-none tracking-tighter ${dark ? 'text-white' : 'text-gray-950'}`}>
@@ -702,7 +687,7 @@ export function LandingView() {
             </h2>
           </Reveal>
           <Reveal delay={0.16}>
-            <p className={`max-w-sm text-base leading-relaxed ${dark ? 'text-white/35' : 'text-gray-500'}`}>
+            <p className={`max-w-sm text-base leading-relaxed ${dark ? 'text-white/35' : 'text-gray-600'}`}>
               Enter your college domain and get started in under 30 seconds. No credit card. No downloads. Just your campus, connected.
             </p>
           </Reveal>
@@ -718,6 +703,7 @@ export function LandingView() {
           </Reveal>
         </div>
       </section>
+      </main>
 
       {/* FOOTER */}
       <footer className={`border-t py-14 px-6 lg:px-16 transition-colors duration-500 ${dark ? 'border-white/[0.05]' : 'border-gray-200'}`}>

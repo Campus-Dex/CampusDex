@@ -1,8 +1,17 @@
 import type { Metadata, Viewport } from "next"
+import { Inter } from "next/font/google"
 import { ThemeProvider } from "@/providers/theme-provider"
 import { QueryProvider } from "@/providers/query-provider"
 import { Toaster } from "sonner"
 import "./globals.css"
+
+// Self-hosted via next/font — replaces the render-blocking Google Fonts
+// @import that Lighthouse flagged (~850ms of blocked first paint on mobile).
+const inter = Inter({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-inter",
+})
 
 export const viewport: Viewport = {
   themeColor: [
@@ -11,7 +20,6 @@ export const viewport: Viewport = {
   ],
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
 }
 
 export const metadata: Metadata = {
@@ -32,7 +40,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning className={inter.variable}>
       <body className="min-h-screen antialiased">
         <ThemeProvider>
           <QueryProvider>
