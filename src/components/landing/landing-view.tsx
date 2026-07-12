@@ -535,37 +535,18 @@ export function LandingView() {
                     />
                   </div>
 
-                  {/* Floating Chat Bubble */}
-                  <motion.div
-                    animate={{ y: [0, -10, 0] }}
-                    transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-                    className={`absolute top-[18%] left-[2%] z-20 p-2.5 rounded-2xl border shadow-lg ${dark ? 'bg-[#0f0f15]/90 border-white/10 text-blue-400' : 'bg-white/95 border-gray-100 text-blue-500'}`}
-                  >
-                    <div className="flex items-center justify-center w-7 h-7 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-500 dark:text-blue-400">
-                      <MessageSquare size={14} className="fill-current" />
-                    </div>
-                  </motion.div>
-
-                  {/* Floating Community users icon */}
-                  <motion.div
-                    animate={{ y: [0, 8, 0] }}
-                    transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
-                    className={`absolute bottom-[22%] left-[-4%] z-20 p-2.5 rounded-2xl border shadow-lg ${dark ? 'bg-[#0f0f15]/90 border-white/10 text-indigo-400' : 'bg-white/95 border-gray-100 text-indigo-500'}`}
-                  >
-                    <div className="flex items-center justify-center w-7 h-7 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-500 dark:text-indigo-400">
-                      <Users size={14} />
-                    </div>
-                  </motion.div>
-
-                  {/* Floating Trophy icon */}
+                  {/* Floating Asset (float1.png) */}
                   <motion.div
                     animate={{ y: [0, -12, 0] }}
-                    transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
-                    className={`absolute top-[35%] right-[2%] z-20 p-2.5 rounded-2xl border shadow-lg ${dark ? 'bg-[#0f0f15]/90 border-white/10 text-amber-400' : 'bg-white/95 border-gray-100 text-amber-500'}`}
+                    transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+                    className="absolute top-[12%] left-[-6%] z-20 w-[32%] aspect-square pointer-events-none"
                   >
-                    <div className="flex items-center justify-center w-7 h-7 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-500 dark:text-amber-400">
-                      <Trophy size={14} className="fill-current" />
-                    </div>
+                    <Image
+                      src="/float1-updated.png"
+                      alt="Floating illustration asset"
+                      fill
+                      className="object-contain"
+                    />
                   </motion.div>
                 </div>
               </Reveal>
