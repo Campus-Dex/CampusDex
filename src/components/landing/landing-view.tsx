@@ -526,7 +526,7 @@ export function LandingView() {
 
 
                   {/* Main Get Started Illustration */}
-                  <div className="absolute inset-0 z-10 scale-[1.05] pointer-events-none -translate-y-8">
+                  <div className="absolute inset-0 z-10 scale-[1.5] sm:scale-[1.05] pointer-events-none -translate-y-8">
                     <Image
                       src="/get-started-illustration.png"
                       alt="Getting started illustration"
