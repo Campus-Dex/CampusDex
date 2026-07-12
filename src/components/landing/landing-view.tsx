@@ -493,7 +493,7 @@ export function LandingView() {
             
             {/* Left Column: Heading, Paragraph, Illustration, and Buttons */}
             <div className="space-y-8 text-left lg:sticky lg:top-28 self-start relative">
-              <div className="space-y-4">
+              <div className="space-y-4 relative z-20">
                 {/* GETTING STARTED Badge */}
                 <Reveal>
                   <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400 border border-blue-100/50 dark:border-blue-900/30">
@@ -526,7 +526,7 @@ export function LandingView() {
 
 
                   {/* Main Get Started Illustration */}
-                  <div className="absolute inset-0 z-10 scale-[1.5] sm:scale-[1.05] pointer-events-none -translate-y-8 translate-x-6 sm:translate-x-0">
+                  <div className="absolute inset-0 z-10 scale-[1.5] sm:scale-[1.05] pointer-events-none translate-y-12 sm:translate-y-20 translate-x-6 sm:translate-x-0">
                     <Image
                       src="/get-started-illustration.png"
                       alt="Getting started illustration"
