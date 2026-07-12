@@ -465,27 +465,6 @@ export function LandingView() {
         </div>
       </section>
 
-
-
-      {/* QUOTE BLOCK */}
-      <section className={`py-28 px-6 ${dark ? 'bg-[#0c0c10]' : 'bg-indigo-50/60'}`}>
-        <div className="max-w-4xl mx-auto text-center">
-          <Reveal>
-            <Sparkles size={32} className="text-blue-500 mx-auto mb-8" />
-          </Reveal>
-          <Reveal delay={0.1}>
-            <blockquote className={`text-2xl md:text-4xl font-bold leading-snug tracking-tight ${dark ? 'text-white' : 'text-gray-900'}`}>
-              "Your campus legacy is more than just grades. It's about every <em className="not-italic text-blue-500">club you lead</em>, every event you attend, and every milestone you unlock."
-            </blockquote>
-          </Reveal>
-          <Reveal delay={0.2}>
-            <p className={`mt-8 text-sm font-bold uppercase tracking-widest ${dark ? 'text-white/25' : 'text-gray-400'}`}>
-              — The CampusDex Team
-            </p>
-          </Reveal>
-        </div>
-      </section>
-
       {/* HOW IT WORKS */}
       <section id="how" className="py-24 sm:py-36 px-6 lg:px-16 overflow-hidden bg-white dark:bg-[#07070a] transition-colors duration-500">
         <div className="max-w-7xl mx-auto">
@@ -756,6 +735,25 @@ export function LandingView() {
               </Reveal>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* QUOTE BLOCK */}
+      <section className={`py-28 px-6 ${dark ? 'bg-[#0c0c10]' : 'bg-indigo-50/60'}`}>
+        <div className="max-w-4xl mx-auto text-center">
+          <Reveal>
+            <Sparkles size={32} className="text-blue-500 mx-auto mb-8" />
+          </Reveal>
+          <Reveal delay={0.1}>
+            <blockquote className={`text-2xl md:text-4xl font-bold leading-snug tracking-tight ${dark ? 'text-white' : 'text-gray-900'}`}>
+              "Your campus legacy is more than just grades. It's about every <em className="not-italic text-blue-500">club you lead</em>, every event you attend, and every milestone you unlock."
+            </blockquote>
+          </Reveal>
+          <Reveal delay={0.2}>
+            <p className={`mt-8 text-sm font-bold uppercase tracking-widest ${dark ? 'text-white/25' : 'text-gray-400'}`}>
+              — The CampusDex Team
+            </p>
+          </Reveal>
         </div>
       </section>
 
