@@ -523,7 +523,7 @@ export function LandingView() {
 
               {/* 3D-effect floating Illustration layer */}
               <Reveal delay={0.16}>
-                <div className="relative w-full max-w-sm aspect-[1.1] my-8 overflow-visible">
+                <div className="relative w-full max-w-xl aspect-[1.1] my-8 overflow-visible">
                   {/* Main Get Started Illustration */}
                   <div className="absolute inset-0 z-10 scale-[1.05] pointer-events-none translate-y-2">
                     <Image
