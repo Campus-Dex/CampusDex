@@ -468,7 +468,7 @@ export function LandingView() {
       {/* HOW IT WORKS */}
       <section id="how" className="py-12 sm:py-20 px-6 lg:px-16 overflow-hidden bg-white dark:bg-[#07070a] transition-colors duration-500">
         <div className="max-w-7xl mx-auto">
-          <div className="grid lg:grid-cols-2 gap-16 lg:gap-20 items-start">
+          <div className="grid lg:grid-cols-2 gap-16 lg:gap-20 items-center">
             
             {/* Left Column: Heading, Paragraph, Illustration, and Buttons */}
             <div className="space-y-8 text-left lg:sticky lg:top-28 self-start relative overflow-hidden">
