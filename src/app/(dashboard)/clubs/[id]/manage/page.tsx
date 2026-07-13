@@ -203,10 +203,21 @@ export default function ManageClubPage() {
           {/* Settings / Branding */}
           {activeTab === 'settings' && (
             <div className="glass rounded-2xl p-6">
-              <h2 className="text-xl font-bold mb-1">Club Branding</h2>
-              <p className="text-sm text-[hsl(var(--muted-foreground))] mb-6">Update your club's avatar and banner image.</p>
+              <h2 className="text-xl font-bold mb-1">Club Settings</h2>
+              <p className="text-sm text-[hsl(var(--muted-foreground))] mb-6">Update your club's profile details, description, avatar, and banner image.</p>
               
               <form onSubmit={handleUpdateBranding} className="space-y-6">
+                <div>
+                  <label className="block text-sm font-medium mb-1.5 text-[hsl(var(--muted-foreground))]">Club Description</label>
+                  <textarea 
+                    name="description" 
+                    rows={4}
+                    defaultValue={club.description || ''}
+                    placeholder="Tell students what your club is about..."
+                    className="w-full px-4 py-2.5 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm resize-none"
+                  />
+                </div>
+
                 <div>
                   <label className="block text-sm font-medium mb-1.5 text-[hsl(var(--muted-foreground))]">Club Avatar</label>
                   <div className="flex items-center gap-4">
@@ -232,7 +243,7 @@ export default function ManageClubPage() {
                 <div className="pt-4 border-t border-[hsl(var(--border)/0.5)]">
                   <button type="submit" disabled={actionLoading} className="px-5 py-2.5 bg-blue-500 hover:bg-blue-600 text-white rounded-xl text-sm font-medium transition-colors flex items-center gap-2">
                     {actionLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
-                    Save Branding Updates
+                    Save Settings
                   </button>
                 </div>
               </form>
