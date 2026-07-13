@@ -206,42 +206,49 @@ export default function ManageClubPage() {
               <h2 className="text-xl font-bold mb-1">Club Settings</h2>
               <p className="text-sm text-[hsl(var(--muted-foreground))] mb-6">Update your club's profile details, description, avatar, and banner image.</p>
               
-              <form onSubmit={handleUpdateBranding} className="space-y-6">
-                <div>
-                  <label className="block text-sm font-medium mb-1.5 text-[hsl(var(--muted-foreground))]">Club Description</label>
+              <form onSubmit={handleUpdateBranding} className="space-y-8">
+                <div className="space-y-2">
+                  <label className="block text-sm font-semibold text-[hsl(var(--foreground))]">Club Description</label>
+                  <p className="text-xs text-[hsl(var(--muted-foreground))]">Write a brief overview of your club's mission, goals, and activities.</p>
                   <textarea 
                     name="description" 
                     rows={4}
                     defaultValue={club.description || ''}
                     placeholder="Tell students what your club is about..."
-                    className="w-full px-4 py-2.5 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm resize-none"
+                    className="w-full px-4 py-3 rounded-xl bg-[hsl(var(--muted)/0.5)] border border-[hsl(var(--border)/0.5)] focus:border-[hsl(var(--ring))] focus:ring-2 focus:ring-[hsl(var(--ring)/0.2)] outline-none transition-all text-sm resize-none"
                   />
                 </div>
 
-                <div>
-                  <label className="block text-sm font-medium mb-1.5 text-[hsl(var(--muted-foreground))]">Club Avatar</label>
-                  <div className="flex items-center gap-4">
-                    <div className="w-16 h-16 rounded-full gradient-primary flex items-center justify-center overflow-hidden shrink-0">
+                <div className="pt-6 border-t border-[hsl(var(--border)/0.5)] space-y-3">
+                  <div>
+                    <label className="block text-sm font-semibold text-[hsl(var(--foreground))]">Club Avatar</label>
+                    <p className="text-xs text-[hsl(var(--muted-foreground))]">This logo will be displayed on the club list and header.</p>
+                  </div>
+                  <div className="flex items-center gap-6 bg-[hsl(var(--muted)/0.2)] p-4 rounded-xl border border-[hsl(var(--border)/0.3)]">
+                    <div className="w-16 h-16 rounded-xl gradient-primary flex items-center justify-center overflow-hidden shrink-0 shadow-sm border border-[hsl(var(--border)/0.5)]">
                       {club.logo_url ? <img src={club.logo_url} alt="" className="w-full h-full object-cover" /> : <Users className="w-8 h-8 text-white/50" />}
                     </div>
-                    <input type="file" name="avatar" accept="image/*" className="text-sm text-[hsl(var(--muted-foreground))] file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-500/10 file:text-blue-500 hover:file:bg-blue-500/20" />
+                    <input type="file" name="avatar" accept="image/*" className="text-sm text-[hsl(var(--muted-foreground))] file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-500/10 file:text-blue-500 hover:file:bg-blue-500/20 file:transition-colors file:cursor-pointer" />
                   </div>
                 </div>
 
-                <div>
-                  <label className="block text-sm font-medium mb-1.5 text-[hsl(var(--muted-foreground))]">Club Banner</label>
-                  <div className="space-y-3">
+                <div className="pt-6 border-t border-[hsl(var(--border)/0.5)] space-y-3">
+                  <div>
+                    <label className="block text-sm font-semibold text-[hsl(var(--foreground))]">Club Banner</label>
+                    <p className="text-xs text-[hsl(var(--muted-foreground))]">Upload a wide banner image to showcase on your club page header.</p>
+                  </div>
+                  <div className="space-y-4 bg-[hsl(var(--muted)/0.2)] p-4 rounded-xl border border-[hsl(var(--border)/0.3)]">
                     {club.banner_url && (
-                      <div className="w-full h-32 rounded-xl overflow-hidden bg-black/20">
+                      <div className="w-full h-32 rounded-xl overflow-hidden bg-black/10 border border-[hsl(var(--border)/0.5)]">
                         <img src={club.banner_url} alt="Current Banner" className="w-full h-full object-cover" />
                       </div>
                     )}
-                    <input type="file" name="banner" accept="image/*" className="text-sm text-[hsl(var(--muted-foreground))] file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-500/10 file:text-blue-500 hover:file:bg-blue-500/20" />
+                    <input type="file" name="banner" accept="image/*" className="text-sm text-[hsl(var(--muted-foreground))] file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-500/10 file:text-blue-500 hover:file:bg-blue-500/20 file:transition-colors file:cursor-pointer" />
                   </div>
                 </div>
 
-                <div className="pt-4 border-t border-[hsl(var(--border)/0.5)]">
-                  <button type="submit" disabled={actionLoading} className="px-5 py-2.5 bg-blue-500 hover:bg-blue-600 text-white rounded-xl text-sm font-medium transition-colors flex items-center gap-2">
+                <div className="pt-6 border-t border-[hsl(var(--border)/0.5)] flex justify-end">
+                  <button type="submit" disabled={actionLoading} className="px-6 py-2.5 bg-blue-500 hover:bg-blue-600 text-white rounded-xl text-sm font-medium transition-colors flex items-center gap-2 shadow-sm">
                     {actionLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
                     Save Settings
                   </button>
