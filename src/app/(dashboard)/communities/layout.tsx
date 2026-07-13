@@ -41,9 +41,20 @@ export default async function CommunitiesLayout({ children }: { children: React.
 
   const availableCommunities = publicCommunities?.filter(c => !myCommunityIds.has(c.id)) || []
 
+  // Fetch user role
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('role')
+    .eq('id', user.id)
+    .single()
+
   return (
     <div className="flex h-[calc(100vh-8rem)] bg-[hsl(var(--background)/0.3)] border border-[hsl(var(--border)/0.5)] rounded-[2rem] overflow-hidden shadow-sm relative">
-      <CommunitiesPane myCommunities={myCommunities} availableCommunities={availableCommunities} />
+      <CommunitiesPane 
+        myCommunities={myCommunities} 
+        availableCommunities={availableCommunities} 
+        userRole={profile?.role || 'student'}
+      />
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
         {children}
       </div>

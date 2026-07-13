@@ -8,10 +8,12 @@ import { useState } from 'react'
 
 export function CommunitiesPane({ 
   myCommunities, 
-  availableCommunities 
+  availableCommunities,
+  userRole
 }: { 
   myCommunities: any[], 
-  availableCommunities: any[] 
+  availableCommunities: any[],
+  userRole?: string
 }) {
   const pathname = usePathname()
   const isRoot = pathname === '/communities'
@@ -45,9 +47,11 @@ export function CommunitiesPane({
         <div>
           <div className="flex items-center justify-between mb-3 px-2">
             <h2 className="text-[hsl(var(--foreground))] font-bold text-[15px]">My Communities</h2>
-            <Link href="/communities/create" className="p-1.5 rounded-lg hover:bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] transition-colors">
-              <Plus className="w-4 h-4" />
-            </Link>
+            {userRole !== 'student' && (
+              <Link href="/communities/create" className="p-1.5 rounded-lg hover:bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] transition-colors">
+                <Plus className="w-4 h-4" />
+              </Link>
+            )}
           </div>
 
           <div className="flex flex-col gap-1">

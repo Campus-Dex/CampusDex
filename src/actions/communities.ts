@@ -12,6 +12,16 @@ export async function createCommunity(formData: FormData) {
       return { error: 'Not authenticated' }
     }
 
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', user.id)
+      .single()
+
+    if (!profile || profile.role === 'student') {
+      return { error: 'Only admins, faculty, or club leaders can create communities' }
+    }
+
     const name = formData.get('name') as string
     const description = formData.get('description') as string
     const isPrivate = formData.get('is_private') === 'true'

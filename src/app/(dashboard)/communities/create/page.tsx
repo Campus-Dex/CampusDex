@@ -1,15 +1,29 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { createCommunity } from '@/actions/communities'
 import { Users, Shield, ArrowRight, Loader2, ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
+import { toast } from 'sonner'
 
 export default function CreateCommunityPage() {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [loadingRole, setLoadingRole] = useState(true)
+  const [userRole, setUserRole] = useState<string | null>(null)
+
+  useEffect(() => {
+    import('@/actions/auth').then(m => m.getUserRole()).then(role => {
+      setUserRole(role)
+      setLoadingRole(false)
+      if (role === 'student') {
+        toast.error('Only admins, faculty, or club leaders can create communities.')
+        router.push('/communities')
+      }
+    })
+  }, [router])
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -26,6 +40,16 @@ export default function CreateCommunityPage() {
       setLoading(false)
     }
   }
+
+  if (loadingRole) {
+    return (
+      <div className="flex-1 flex items-center justify-center p-8">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    )
+  }
+
+  if (userRole === 'student') return null
 
   return (
     <div className="flex-1 flex flex-col items-center justify-center p-4 md:p-8 overflow-y-auto animate-in fade-in zoom-in-95 duration-300">
