@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import { fetchClubs } from '@/actions/clubs'
 import { ClubCard } from '@/components/clubs/club-card'
 import { CreateClubModal } from '@/components/clubs/create-club-modal'
-import { Search, Users, Compass } from 'lucide-react'
+import { Search, Users, Compass, ArrowLeft } from 'lucide-react'
 import type { ClubWithLeader } from '@/types/database'
 import { DashboardContainer } from '@/components/ui/dashboard-container'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -17,6 +17,7 @@ export default function ClubsPage() {
   const [search, setSearch] = useState('')
   const [loading, setLoading] = useState(true)
   const [userRole, setUserRole] = useState<string | null>(null)
+  const [showMobileSearch, setShowMobileSearch] = useState(false)
 
   useEffect(() => {
     async function load() {
@@ -37,27 +38,71 @@ export default function ClubsPage() {
   const joinedClubs = clubs.filter(club => joinedClubIds.includes(club.id))
   const discoverClubs = clubs.filter(club => !joinedClubIds.includes(club.id))
 
-  const headerAction = (
-    <div className="flex w-full md:w-auto gap-3 items-center">
-      <div className="relative w-full md:w-72">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[hsl(var(--muted-foreground))]" />
-        <input
-          value={search}
-          onChange={e => setSearch(e.target.value)}
-          placeholder="Search clubs..."
-          className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[hsl(var(--muted))] border border-transparent text-sm focus:outline-none focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] transition-all"
-        />
-      </div>
-      {isAdmin(userRole) && <CreateClubModal />}
-    </div>
-  )
-
   return (
-    <DashboardContainer 
-      title="Clubs" 
-      subtitle="Discover and join student-led organizations on campus"
-      action={headerAction}
-    >
+    <DashboardContainer>
+      {/* Header Section */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        {/* Mobile View Search Header Toggle */}
+        <div className="md:hidden w-full">
+          {showMobileSearch ? (
+            <div className="flex items-center gap-3 w-full animate-fade-in">
+              <button 
+                onClick={() => { setShowMobileSearch(false); setSearch(''); }} 
+                className="p-2.5 rounded-xl bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted)/0.8)] transition-all border border-[hsl(var(--border)/0.5)] shadow-sm"
+              >
+                <ArrowLeft className="w-5 h-5" />
+              </button>
+              <div className="relative flex-1">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[hsl(var(--muted-foreground))]" />
+                <input
+                  autoFocus
+                  value={search}
+                  onChange={e => setSearch(e.target.value)}
+                  placeholder="Search clubs..."
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[hsl(var(--muted))] border border-[hsl(var(--border)/0.5)] text-sm focus:outline-none focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] transition-all"
+                />
+              </div>
+            </div>
+          ) : (
+            <div className="flex items-center justify-between w-full">
+              <div>
+                <h1 className="text-2xl font-black tracking-tight text-[hsl(var(--foreground))]">Clubs</h1>
+                <p className="text-[hsl(var(--muted-foreground))] text-xs mt-0.5">Discover & join campus clubs</p>
+              </div>
+              <div className="flex items-center gap-2">
+                <button 
+                  onClick={() => setShowMobileSearch(true)} 
+                  className="p-2.5 rounded-xl bg-[hsl(var(--muted))] hover:bg-[hsl(var(--muted)/0.8)] text-[hsl(var(--foreground))] transition-all border border-[hsl(var(--border)/0.3)] shadow-sm"
+                  aria-label="Search clubs"
+                >
+                  <Search className="w-5 h-5" />
+                </button>
+                {isAdmin(userRole) && <CreateClubModal />}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Desktop View Header */}
+        <div className="hidden md:flex md:items-end justify-between w-full">
+          <div>
+            <h1 className="text-3xl font-black tracking-tight text-[hsl(var(--foreground))]">Clubs</h1>
+            <p className="text-[hsl(var(--muted-foreground))] text-sm mt-1">Discover and join student-led organizations on campus</p>
+          </div>
+          <div className="flex items-center gap-3 shrink-0">
+            <div className="relative w-72">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[hsl(var(--muted-foreground))]" />
+              <input
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+                placeholder="Search clubs..."
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[hsl(var(--muted))] border border-[hsl(var(--border)/0.5)] text-sm focus:outline-none focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] transition-all"
+              />
+            </div>
+            {isAdmin(userRole) && <CreateClubModal />}
+          </div>
+        </div>
+      </div>
 
       {loading ? (
         <CardGridSkeleton />
