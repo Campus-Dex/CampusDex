@@ -101,7 +101,7 @@ export default function MockInterviewPage() {
   }
 
   return (
-    <DashboardContainer title="Mock Interview" description="Practice and improve your interview skills with CampusAI">
+    <DashboardContainer title="Mock Interview" description="Practice and improve your interview skills with AI">
       
       <AnimatePresence mode="wait">
         
