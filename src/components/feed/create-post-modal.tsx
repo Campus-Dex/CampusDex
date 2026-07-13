@@ -18,6 +18,7 @@ interface CreatePostModalProps {
 
 export function CreatePostModal({ isOpen, onClose, onPostCreated }: CreatePostModalProps) {
   const [content, setContent] = useState('')
+  const wordCount = content.trim() ? content.trim().split(/\s+/).filter(Boolean).length : 0
   const category = 'general'
   const [loading, setLoading] = useState(false)
   
@@ -476,14 +477,23 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated }: CreatePostMo
               </button>
             </div>
 
-            <button
-              type="submit"
-              disabled={(!content.trim() && !file && !isPollActive) || loading}
-              className="px-6 py-2.5 rounded-full gradient-primary text-white text-sm font-bold hover:shadow-lg hover:shadow-[hsl(var(--primary)/0.3)] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
-            >
-              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-              Post
-            </button>
+            <div className="flex items-center gap-4">
+              <span className={cn(
+                "text-xs font-semibold transition-all",
+                wordCount > 1000 ? "text-red-500 font-bold animate-pulse" : "text-[hsl(var(--muted-foreground)/0.7)]"
+              )}>
+                {wordCount} / 1000 words
+              </span>
+
+              <button
+                type="submit"
+                disabled={(!content.trim() && !file && !isPollActive) || loading || wordCount > 1000}
+                className="px-6 py-2.5 rounded-full gradient-primary text-white text-sm font-bold hover:shadow-lg hover:shadow-[hsl(var(--primary)/0.3)] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+              >
+                {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+                Post
+              </button>
+            </div>
           </div>
         </form>
       </div>
