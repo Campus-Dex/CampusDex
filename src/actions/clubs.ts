@@ -110,44 +110,57 @@ export async function fetchClub(clubId: string) {
 }
 
 export async function joinClub(clubId: string) {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return { error: 'Not authenticated' }
+  try {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return { error: 'Not authenticated' }
 
-  const { error } = await supabase
-    .from('club_members')
-    .insert({ club_id: clubId, user_id: user.id } as any)
+    const { error } = await supabase
+      .from('club_members')
+      .insert({ club_id: clubId, user_id: user.id } as any)
 
-  if (error) {
-    if (error.code === '23505') return { error: 'Already a member' }
-    return { error: error.message }
+    if (error) {
+      if (error.code === '23505') return { error: 'Already a member' }
+      return { error: error.message }
+    }
+
+    // Award XP
+    const { error: xpError } = await supabase.rpc('increment_xp', {
+      target_user_id: user.id,
+      xp_amount: XP_REWARDS.JOIN_CLUB,
+      xp_reason: 'Joined a club',
+      xp_source_type: 'club',
+      xp_source_id: clubId,
+    } as any)
+    if (xpError) {
+      console.error('joinClub XP RPC Error:', xpError)
+    }
+
+    return { success: true }
+  } catch (err: any) {
+    console.error('Error in joinClub server action:', err)
+    return { error: err.message || 'An unexpected error occurred' }
   }
-
-  // Award XP
-  await supabase.rpc('increment_xp', {
-    target_user_id: user.id,
-    xp_amount: XP_REWARDS.JOIN_CLUB,
-    xp_reason: 'Joined a club',
-    xp_source_type: 'club',
-    xp_source_id: clubId,
-  } as any)
-
-  return { success: true }
 }
 
 export async function leaveClub(clubId: string) {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return { error: 'Not authenticated' }
+  try {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return { error: 'Not authenticated' }
 
-  const { error } = await supabase
-    .from('club_members')
-    .delete()
-    .eq('club_id', clubId)
-    .eq('user_id', user.id)
+    const { error } = await supabase
+      .from('club_members')
+      .delete()
+      .eq('club_id', clubId)
+      .eq('user_id', user.id)
 
-  if (error) return { error: error.message }
-  return { success: true }
+    if (error) return { error: error.message }
+    return { success: true }
+  } catch (err: any) {
+    console.error('Error in leaveClub server action:', err)
+    return { error: err.message || 'An unexpected error occurred' }
+  }
 }
 
 export async function createClub(formData: FormData) {
@@ -246,36 +259,44 @@ export async function updateClubBranding(clubId: string, formData: FormData) {
 }
 
 export async function applyToClub(clubId: string, message: string, positionId?: string) {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return { error: 'Not authenticated' }
+  try {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return { error: 'Not authenticated' }
 
-  const { error } = await (supabase.from('club_applications') as any).upsert({
-    club_id: clubId,
-    user_id: user.id,
-    message,
-    status: 'pending',
-    position_id: positionId || null
-  }, { onConflict: 'club_id,user_id' })
+    const { error } = await (supabase.from('club_applications') as any).upsert({
+      club_id: clubId,
+      user_id: user.id,
+      message,
+      status: 'pending',
+      position_id: positionId || null
+    }, { onConflict: 'club_id,user_id' })
 
-  if (error) {
-    if (error.code === '23505') return { error: 'You have already applied.' }
-    return { error: error.message }
+    if (error) {
+      if (error.code === '23505') return { error: 'You have already applied.' }
+      return { error: error.message }
+    }
+
+    // Notify leader
+    const { data: club } = await supabase.from('clubs').select('leader_id, name').eq('id', clubId).single()
+    if (club && club.leader_id) {
+      const { error: rpcError } = await supabase.rpc('create_notification', {
+        p_user_id: club.leader_id,
+        p_type: 'club_application',
+        p_title: 'New Club Application',
+        p_message: `Someone applied to join ${club.name}.`,
+        p_link: `/clubs/${clubId}`
+      })
+      if (rpcError) {
+        console.error('applyToClub notification RPC Error:', rpcError)
+      }
+    }
+
+    return { success: true }
+  } catch (err: any) {
+    console.error('Error in applyToClub server action:', err)
+    return { error: err.message || 'An unexpected error occurred' }
   }
-
-  // Notify leader
-  const { data: club } = await supabase.from('clubs').select('leader_id, name').eq('id', clubId).single()
-  if (club && club.leader_id) {
-    await supabase.rpc('create_notification', {
-      p_user_id: club.leader_id,
-      p_type: 'club_application',
-      p_title: 'New Club Application',
-      p_message: `Someone applied to join ${club.name}.`,
-      p_link: `/clubs/${clubId}`
-    })
-  }
-
-  return { success: true }
 }
 
 export async function fetchClubApplications(clubId: string) {
