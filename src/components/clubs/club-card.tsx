@@ -31,7 +31,7 @@ export function ClubCard({ club, index }: ClubCardProps) {
             {club.name}
           </h3>
           <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1 line-clamp-2 leading-relaxed">
-            {club.description}
+            {club.tagline || club.description}
           </p>
         </div>
       </div>

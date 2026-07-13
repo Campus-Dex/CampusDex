@@ -115,6 +115,7 @@ export interface Club {
   name: string
   slug: string
   description: string | null
+  tagline: string | null
   logo_url: string | null
   banner_url: string | null
   category: string | null

@@ -236,6 +236,7 @@ export async function updateClubBranding(clubId: string, formData: FormData) {
   const avatar = formData.get('avatar') as File | null
   const banner = formData.get('banner') as File | null
   const description = formData.get('description') as string | null
+  const tagline = formData.get('tagline') as string | null
 
   let logo_url = undefined
   let banner_url = undefined
@@ -264,6 +265,7 @@ export async function updateClubBranding(clubId: string, formData: FormData) {
   if (logo_url) { updates.logo_url = logo_url; updates.logo_file_id = logo_file_id }
   if (banner_url) { updates.banner_url = banner_url; updates.banner_file_id = banner_file_id }
   if (description !== null) { updates.description = description }
+  if (tagline !== null) { updates.tagline = tagline }
 
   if (Object.keys(updates).length > 0) {
     const { error } = await supabase.from('clubs').update(updates).eq('id', clubId)

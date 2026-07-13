@@ -68,6 +68,7 @@ export interface Club {
   category?: string
   leader_id?: string
   is_active?: boolean
+  tagline?: string
   created_at: string
 }
 

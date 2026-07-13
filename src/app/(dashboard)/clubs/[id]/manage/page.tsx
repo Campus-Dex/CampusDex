@@ -208,6 +208,18 @@ export default function ManageClubPage() {
               
               <form onSubmit={handleUpdateBranding} className="space-y-8">
                 <div className="space-y-2">
+                  <label className="block text-sm font-semibold text-[hsl(var(--foreground))]">Club Tagline</label>
+                  <p className="text-xs text-[hsl(var(--muted-foreground))]">A short, catchy one-line description shown on your club's preview card.</p>
+                  <input 
+                    type="text"
+                    name="tagline" 
+                    defaultValue={club.tagline || ''}
+                    placeholder="e.g. Coding enthusiasts building the future"
+                    className="w-full px-4 py-2.5 rounded-xl bg-[hsl(var(--muted)/0.5)] border border-[hsl(var(--border)/0.5)] focus:border-[hsl(var(--ring))] focus:ring-2 focus:ring-[hsl(var(--ring)/0.2)] outline-none transition-all text-sm"
+                  />
+                </div>
+
+                <div className="space-y-2">
                   <label className="block text-sm font-semibold text-[hsl(var(--foreground))]">Club Description</label>
                   <p className="text-xs text-[hsl(var(--muted-foreground))]">Write a brief overview of your club's mission, goals, and activities.</p>
                   <textarea 
