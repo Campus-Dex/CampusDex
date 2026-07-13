@@ -17,16 +17,13 @@ function useTheme() {
 
 /* REVEAL WRAPPER */
 function Reveal({ children, delay = 0, className = '' }: any) {
-  // Below md the !important utilities pin the element visible and untransformed,
-  // making the reveal animation inert on mobile without swapping the wrapper
-  // element (a swap remounts children and re-paints the LCP hero after hydration).
   return (
     <motion.div
       initial={{ opacity: 0, y: 16, scale: 0.98 }}
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
       viewport={{ once: true, margin: '-40px' }}
       transition={{ duration: 0.6, delay, ease: [0.16, 1, 0.3, 1] }}
-      className={`max-md:opacity-100! max-md:transform-none! ${className}`}
+      className={className}
     >
       {children}
     </motion.div>
