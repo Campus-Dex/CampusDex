@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { fetchClub, fetchClubApplications, processApplication, fetchClubAnnouncements, postClubAnnouncement, fetchClubPositions, createClubPosition, deleteClubPosition, promoteClubMember, fetchClubAnalytics, removeClubMember, deleteClubAnnouncement, updateClubBranding, fetchClubEvents } from '@/actions/clubs'
-import { getInitials, formatRelativeTime } from '@/lib/utils'
+import { getInitials, formatRelativeTime, cn } from '@/lib/utils'
 import { ArrowLeft, Loader2, Users, ClipboardList, MessageSquare, Shield, Check, X, Briefcase, BarChart3, Trash2, Settings, Image as ImageIcon, Calendar } from 'lucide-react'
 import { toast } from 'sonner'
 import Link from 'next/link'
@@ -24,6 +24,7 @@ export default function ManageClubPage() {
   const [userId, setUserId] = useState<string | null>(null)
 
   const [activeTab, setActiveTab] = useState<'members' | 'applications' | 'positions' | 'events' | 'analytics' | 'settings'>('applications')
+  const [mobileShowContent, setMobileShowContent] = useState(false)
 
   // Form states
   const [title, setTitle] = useState('')
@@ -167,29 +168,37 @@ export default function ManageClubPage() {
 
       <div className="flex flex-col md:flex-row gap-6">
         {/* Sidebar Navigation */}
-        <div className="w-full md:w-64 space-y-2">
-          <button onClick={() => setActiveTab('applications')} className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${activeTab === 'applications' ? 'gradient-primary text-white shadow-md' : 'glass hover:bg-[hsl(var(--muted)/0.5)] text-[hsl(var(--muted-foreground))]'}`}>
+        <div className={cn("w-full md:w-64 space-y-2", mobileShowContent ? "hidden md:block" : "block")}>
+          <button onClick={() => { setActiveTab('applications'); setMobileShowContent(true); }} className={cn("w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all", activeTab === 'applications' ? 'gradient-primary text-white shadow-md' : 'glass hover:bg-[hsl(var(--muted)/0.5)] text-[hsl(var(--muted-foreground))]')}>
             <ClipboardList className="w-4 h-4" /> Applications {applications.length > 0 && <span className="ml-auto bg-white/20 px-2 py-0.5 rounded-full text-xs">{applications.length}</span>}
           </button>
-          <button onClick={() => setActiveTab('positions')} className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${activeTab === 'positions' ? 'gradient-primary text-white shadow-md' : 'glass hover:bg-[hsl(var(--muted)/0.5)] text-[hsl(var(--muted-foreground))]'}`}>
+          <button onClick={() => { setActiveTab('positions'); setMobileShowContent(true); }} className={cn("w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all", activeTab === 'positions' ? 'gradient-primary text-white shadow-md' : 'glass hover:bg-[hsl(var(--muted)/0.5)] text-[hsl(var(--muted-foreground))]')}>
             <Briefcase className="w-4 h-4" /> Open Positions
           </button>
-          <button onClick={() => setActiveTab('events')} className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${activeTab === 'events' ? 'gradient-primary text-white shadow-md' : 'glass hover:bg-[hsl(var(--muted)/0.5)] text-[hsl(var(--muted-foreground))]'}`}>
+          <button onClick={() => { setActiveTab('events'); setMobileShowContent(true); }} className={cn("w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all", activeTab === 'events' ? 'gradient-primary text-white shadow-md' : 'glass hover:bg-[hsl(var(--muted)/0.5)] text-[hsl(var(--muted-foreground))]')}>
             <Calendar className="w-4 h-4" /> Organized Events
           </button>
-          <button onClick={() => setActiveTab('members')} className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${activeTab === 'members' ? 'gradient-primary text-white shadow-md' : 'glass hover:bg-[hsl(var(--muted)/0.5)] text-[hsl(var(--muted-foreground))]'}`}>
+          <button onClick={() => { setActiveTab('members'); setMobileShowContent(true); }} className={cn("w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all", activeTab === 'members' ? 'gradient-primary text-white shadow-md' : 'glass hover:bg-[hsl(var(--muted)/0.5)] text-[hsl(var(--muted-foreground))]')}>
             <Shield className="w-4 h-4" /> Leadership & Roles
           </button>
-          <button onClick={() => setActiveTab('analytics')} className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${activeTab === 'analytics' ? 'gradient-primary text-white shadow-md' : 'glass hover:bg-[hsl(var(--muted)/0.5)] text-[hsl(var(--muted-foreground))]'}`}>
+          <button onClick={() => { setActiveTab('analytics'); setMobileShowContent(true); }} className={cn("w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all", activeTab === 'analytics' ? 'gradient-primary text-white shadow-md' : 'glass hover:bg-[hsl(var(--muted)/0.5)] text-[hsl(var(--muted-foreground))]')}>
             <BarChart3 className="w-4 h-4" /> Analytics
           </button>
-          <button onClick={() => setActiveTab('settings')} className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${activeTab === 'settings' ? 'gradient-primary text-white shadow-md' : 'glass hover:bg-[hsl(var(--muted)/0.5)] text-[hsl(var(--muted-foreground))]'}`}>
+          <button onClick={() => { setActiveTab('settings'); setMobileShowContent(true); }} className={cn("w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all", activeTab === 'settings' ? 'gradient-primary text-white shadow-md' : 'glass hover:bg-[hsl(var(--muted)/0.5)] text-[hsl(var(--muted-foreground))]')}>
             <Settings className="w-4 h-4" /> Settings
           </button>
         </div>
 
         {/* Content Area */}
-        <div className="flex-1 space-y-6 animate-fade-in">
+        <div className={cn("flex-1 space-y-6 animate-fade-in", mobileShowContent ? "block" : "hidden md:block")}>
+          {mobileShowContent && (
+            <button 
+              onClick={() => setMobileShowContent(false)} 
+              className="md:hidden flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[hsl(var(--muted))] text-sm font-semibold text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted)/0.8)] transition-all mb-4"
+            >
+              <ArrowLeft className="w-4 h-4" /> Back to Menu
+            </button>
+          )}
           
           {/* Settings / Branding */}
           {activeTab === 'settings' && (
