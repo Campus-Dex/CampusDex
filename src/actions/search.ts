@@ -95,3 +95,23 @@ export async function extractAndSaveHashtags(postId: string, content: string) {
     }
   }
 }
+
+export async function searchUsersForMentions(query: string) {
+  const supabase = await createClient()
+  
+  let queryBuilder = supabase
+    .from('profiles')
+    .select('id, full_name, username, avatar_url, roll_no')
+    .neq('role', 'superadmin')
+    .limit(8)
+
+  if (query.trim()) {
+    const q = sanitizeFilterValue(query)
+    queryBuilder = queryBuilder.or(`full_name.ilike.%${q}%,username.ilike.%${q}%`)
+  }
+
+  const { data: users, error } = await queryBuilder
+
+  if (error) return { error: error.message, users: [] }
+  return { users: users || [] }
+}

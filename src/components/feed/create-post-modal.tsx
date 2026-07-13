@@ -1,13 +1,14 @@
 'use client'
 
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { X, Image as ImageIcon, FileText, Loader2, Send, BarChart3 } from 'lucide-react'
 import { toast } from 'sonner'
 import { createPost } from '@/actions/posts'
+import { searchUsersForMentions } from '@/actions/search'
 import { useUpload } from '@/hooks/useUpload'
 import type { PostWithAuthor } from '@/types/database'
-import { cn } from '@/lib/utils'
+import { cn, getInitials } from '@/lib/utils'
 
 interface CreatePostModalProps {
   isOpen: boolean
@@ -27,6 +28,31 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated }: CreatePostMo
   // Poll creation states
   const [isPollActive, setIsPollActive] = useState(false)
   const [pollOptions, setPollOptions] = useState(['', ''])
+
+  // Mentions states
+  const [mentionsList, setMentionsList] = useState<Array<{ fullName: string, rollNo: string }>>([])
+  const [showMentions, setShowMentions] = useState(false)
+  const [mentionSearchQuery, setMentionSearchQuery] = useState('')
+  const [mentionTriggerIndex, setMentionTriggerIndex] = useState<number | null>(null)
+  const [mentionsUsers, setMentionsUsers] = useState<any[]>([])
+  const [activeSuggestionIdx, setActiveSuggestionIdx] = useState(0)
+
+  const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const overlayRef = useRef<HTMLDivElement>(null)
+
+  // Fetch mentions suggestions
+  useEffect(() => {
+    if (showMentions) {
+      searchUsersForMentions(mentionSearchQuery).then(res => {
+        if (res.users) {
+          setMentionsUsers(res.users)
+          setActiveSuggestionIdx(0)
+        }
+      })
+    } else {
+      setMentionsUsers([])
+    }
+  }, [mentionSearchQuery, showMentions])
 
   if (!isOpen) return null
 
@@ -60,6 +86,98 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated }: CreatePostMo
     setFile(null)
     setPreviewUrl(null)
     if (fileInputRef.current) fileInputRef.current.value = ''
+  }
+
+  const handleTextChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const val = e.target.value
+    setContent(val)
+    
+    const cursor = e.target.selectionStart
+    const lastAt = val.lastIndexOf('@', cursor - 1)
+    
+    if (lastAt !== -1) {
+      const textBetween = val.substring(lastAt + 1, cursor)
+      const hasSpace = textBetween.includes(' ') || textBetween.includes('\n')
+      const isPrecededByWhitespace = lastAt === 0 || /\s/.test(val[lastAt - 1])
+      
+      if (!hasSpace && isPrecededByWhitespace) {
+        setMentionSearchQuery(textBetween)
+        setMentionTriggerIndex(lastAt)
+        setShowMentions(true)
+        return
+      }
+    }
+    setShowMentions(false)
+    setMentionTriggerIndex(null)
+  }
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (showMentions && mentionsUsers.length > 0) {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault()
+        setActiveSuggestionIdx(prev => (prev + 1) % mentionsUsers.length)
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault()
+        setActiveSuggestionIdx(prev => (prev - 1 + mentionsUsers.length) % mentionsUsers.length)
+      } else if (e.key === 'Enter') {
+        e.preventDefault()
+        selectUser(mentionsUsers[activeSuggestionIdx])
+      } else if (e.key === 'Escape') {
+        e.preventDefault()
+        setShowMentions(false)
+        setMentionTriggerIndex(null)
+      }
+    }
+  }
+
+  const handleScroll = (e: React.UIEvent<HTMLTextAreaElement>) => {
+    if (overlayRef.current) {
+      overlayRef.current.scrollTop = e.currentTarget.scrollTop
+    }
+  }
+
+  const selectUser = (user: any) => {
+    if (mentionTriggerIndex === null) return
+    
+    const beforeTrigger = content.substring(0, mentionTriggerIndex)
+    const afterCursor = content.substring(textareaRef.current?.selectionStart || content.length)
+    
+    const newContent = `${beforeTrigger}@${user.full_name} ${afterCursor}`
+    setContent(newContent)
+    
+    setMentionsList(prev => {
+      if (prev.some(m => m.rollNo === user.roll_no)) return prev
+      return [...prev, { fullName: user.full_name, rollNo: user.roll_no }]
+    })
+    
+    setShowMentions(false)
+    setMentionTriggerIndex(null)
+    
+    setTimeout(() => {
+      if (textareaRef.current) {
+        textareaRef.current.focus()
+        const cursorPosition = mentionTriggerIndex + user.full_name.length + 2
+        textareaRef.current.setSelectionRange(cursorPosition, cursorPosition)
+      }
+    }, 0)
+  }
+
+  const renderOverlayContent = (txt: string) => {
+    if (!txt) return null
+    let escaped = txt
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+
+    const sortedMentions = [...mentionsList].sort((a, b) => b.fullName.length - a.fullName.length)
+    for (const mention of sortedMentions) {
+      const tag = `@${mention.fullName}`
+      const escapedTag = tag.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&')
+      const regex = new RegExp(escapedTag, 'g')
+      escaped = escaped.replace(regex, `<strong class="font-bold text-blue-500 dark:text-blue-400">@${mention.fullName}</strong>`)
+    }
+
+    return <div dangerouslySetInnerHTML={{ __html: escaped }} />
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -119,9 +237,16 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated }: CreatePostMo
         mediaUrls.push(uploadData.url)
       }
 
-      // 2. Submit Post
+      // 2. Compile content and replace @names with internal mentions markdown
+      let submittedContent = content
+      const sortedMentions = [...mentionsList].sort((a, b) => b.fullName.length - a.fullName.length)
+      for (const mention of sortedMentions) {
+        const tag = `@${mention.fullName}`
+        submittedContent = submittedContent.replaceAll(tag, `@[${mention.fullName}](mention:${mention.rollNo})`)
+      }
+
       const formData = new FormData()
-      formData.set('content', content)
+      formData.set('content', submittedContent)
       formData.set('category', category)
       formData.set('mediaUrls', JSON.stringify(mediaUrls))
 
@@ -145,6 +270,7 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated }: CreatePostMo
         onClose()
         // Reset state
         setContent('')
+        setMentionsList([])
         setIsPollActive(false)
         setPollOptions(['', ''])
         handleRemoveFile()
@@ -175,13 +301,59 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated }: CreatePostMo
         <form onSubmit={handleSubmit} className="flex flex-col flex-1 max-h-[80vh]">
           <div className="p-4 overflow-y-auto space-y-4">
 
-            <textarea
-              value={content}
-              onChange={e => setContent(e.target.value)}
-              placeholder="What's happening on campus?"
-              rows={4}
-              className="w-full p-4 rounded-xl bg-[hsl(var(--muted))] border border-transparent text-[hsl(var(--foreground))] placeholder:text-[hsl(var(--muted-foreground)/0.5)] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] resize-none transition-all"
-            />
+            <div className="relative">
+              <div className="relative w-full rounded-xl bg-[hsl(var(--muted))] border border-transparent focus-within:ring-2 focus-within:ring-[hsl(var(--ring)/0.5)] transition-all overflow-hidden h-36">
+                <div
+                  ref={overlayRef}
+                  className="absolute inset-0 p-4 w-full h-full pointer-events-none whitespace-pre-wrap break-words text-[hsl(var(--foreground))] overflow-y-auto select-none text-left font-sans text-base leading-relaxed tracking-normal"
+                >
+                  {renderOverlayContent(content)}
+                </div>
+
+                <textarea
+                  ref={textareaRef}
+                  value={content}
+                  onChange={handleTextChange}
+                  onKeyDown={handleKeyDown}
+                  onScroll={handleScroll}
+                  placeholder="What's happening on campus?"
+                  className="absolute inset-0 p-4 w-full h-full bg-transparent text-transparent placeholder:text-[hsl(var(--muted-foreground)/0.5)] focus:outline-none resize-none caret-[hsl(var(--foreground))] font-sans text-base leading-relaxed tracking-normal"
+                />
+              </div>
+
+              {showMentions && mentionsUsers.length > 0 && (
+                <div className="mt-2 bg-[hsl(var(--card))] border border-[hsl(var(--border)/0.5)] rounded-xl p-1.5 shadow-sm animate-fade-in">
+                  <div className="text-[10px] font-extrabold uppercase tracking-wider text-[hsl(var(--muted-foreground))] px-2.5 py-1">
+                    Suggestions
+                  </div>
+                  <div className="max-h-36 overflow-y-auto space-y-0.5">
+                    {mentionsUsers.map((u, idx) => (
+                      <button
+                        key={u.id}
+                        type="button"
+                        onClick={() => selectUser(u)}
+                        className={cn(
+                          "w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-left transition-colors text-xs",
+                          idx === activeSuggestionIdx ? "bg-[hsl(var(--primary)/0.1)] text-[hsl(var(--primary))]" : "hover:bg-[hsl(var(--muted))] text-[hsl(var(--foreground))]"
+                        )}
+                      >
+                        <div className="w-6 h-6 rounded-full gradient-primary flex items-center justify-center text-white text-[10px] font-bold shrink-0">
+                          {u.avatar_url ? (
+                            <img src={u.avatar_url} alt="" className="w-full h-full rounded-full object-cover" />
+                          ) : (
+                            getInitials(u.full_name)
+                          )}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="font-bold truncate leading-none">{u.full_name}</p>
+                          <p className="text-[10px] text-[hsl(var(--muted-foreground))] truncate mt-0.5">@{u.username || u.roll_no}</p>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
 
             {/* Poll Creation Section */}
             {isPollActive && (

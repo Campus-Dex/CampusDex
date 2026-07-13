@@ -201,23 +201,41 @@ export function PostCard({ post, onLikeToggle, onDelete, style, userRole }: Post
   }
 
   const renderContent = (content: string) => {
-    // Split by **bold** syntax
-    const parts = content.split(/(\*\*.*?\*\*)/g);
-    
-    return parts.map((part, i) => {
-      // Check if it's a bold part
-      if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
-        return <strong key={i} className="font-bold">{part.slice(2, -2)}</strong>;
+    // Split by mentions syntax e.g. @[John Doe](mention:21CS03)
+    const mentionRegex = /(@\[[^\]]+\]\(mention:[^\)]+\))/g;
+    const parts = content.split(mentionRegex);
+
+    return parts.flatMap((part, i) => {
+      const match = part.match(/^@\[([^\]]+)\]\(mention:([^\)]+)\)$/);
+      if (match) {
+        const fullName = match[1];
+        const rollNo = match[2];
+        return (
+          <Link
+            key={i}
+            href={`/profile/${rollNo}`}
+            className="text-blue-500 font-bold hover:underline"
+          >
+            @{fullName}
+          </Link>
+        );
       }
-      
-      // Otherwise, process hashtags
-      return part.split(/(#[a-z0-9_]+)/gi).map((subPart, j) => {
-        if (subPart.match(/^#[a-z0-9_]+$/i)) {
-          return <span key={`${i}-${j}`} className="text-blue-500 font-medium hover:underline cursor-pointer">{subPart}</span>
+
+      // Process standard markdown bold and hashtags on non-mention parts
+      const subParts = part.split(/(\*\*.*?\*\*)/g);
+      return subParts.map((subPart, j) => {
+        if (subPart.startsWith('**') && subPart.endsWith('**') && subPart.length > 4) {
+          return <strong key={`${i}-${j}`} className="font-bold">{subPart.slice(2, -2)}</strong>;
         }
-        return subPart
-      })
-    })
+
+        return subPart.split(/(#[a-z0-9_]+)/gi).map((tagPart, k) => {
+          if (tagPart.match(/^#[a-z0-9_]+$/i)) {
+            return <span key={`${i}-${j}-${k}`} className="text-blue-500 font-medium hover:underline cursor-pointer">{tagPart}</span>
+          }
+          return tagPart;
+        });
+      });
+    });
   }
 
   return (
