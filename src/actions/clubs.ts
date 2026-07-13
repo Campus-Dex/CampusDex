@@ -6,6 +6,7 @@ import { awardXP, awardCC } from './gamification'
 
 export async function fetchClubs(search?: string) {
   const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
 
   let query = supabase
     .from('clubs')
@@ -18,8 +19,20 @@ export async function fetchClubs(search?: string) {
 
   const { data, error } = await query
 
-  if (error) return { error: error.message, clubs: [] }
-  return { clubs: data || [] }
+  if (error) return { error: error.message, clubs: [], joinedClubIds: [] }
+
+  let joinedClubIds: string[] = []
+  if (user) {
+    const { data: memberships } = await supabase
+      .from('club_members')
+      .select('club_id')
+      .eq('user_id', user.id)
+    if (memberships) {
+      joinedClubIds = memberships.map(m => m.club_id)
+    }
+  }
+
+  return { clubs: data || [], joinedClubIds }
 }
 
 export async function fetchClub(clubId: string) {
