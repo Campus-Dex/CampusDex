@@ -77,6 +77,8 @@ export function CreateClubModal() {
                 <option value="Arts">Arts</option>
                 <option value="Sports">Sports</option>
                 <option value="Cultural">Cultural</option>
+                <option value="Literacy">Literacy</option>
+                <option value="Social">Social</option>
                 <option value="Other">Other</option>
               </select>
               <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[hsl(var(--muted-foreground))] pointer-events-none" />
