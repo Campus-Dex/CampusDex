@@ -3,6 +3,7 @@ import { Inter } from "next/font/google"
 import { ThemeProvider } from "@/providers/theme-provider"
 import { QueryProvider } from "@/providers/query-provider"
 import { Toaster } from "sonner"
+import { Analytics } from "@vercel/analytics/next"
 import "./globals.css"
 
 // Self-hosted via next/font — replaces the render-blocking Google Fonts
@@ -45,6 +46,7 @@ export default function RootLayout({
         <ThemeProvider>
           <QueryProvider>
             {children}
+            <Analytics />
             <Toaster
               position="bottom-right"
               toastOptions={{
