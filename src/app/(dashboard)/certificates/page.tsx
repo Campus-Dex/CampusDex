@@ -4,13 +4,14 @@ import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Award, Upload, ExternalLink, CheckCircle2, Clock, XCircle,
-  Search, Filter, Sparkles, Loader2, X, FileText
+  Search, Filter, Sparkles, Loader2, X, FileText, Plus
 } from 'lucide-react'
 import { getMyCertificates, uploadCertificate, deleteCertificate } from '@/actions/certificate-repo'
 import { extractAndSaveSkills } from '@/actions/ai'
 import { CERTIFICATE_PLATFORMS } from '@/lib/constants'
 import { DashboardContainer } from '@/components/ui/dashboard-container'
 import { Modal } from '@/components/ui/modal'
+import { cn } from '@/lib/utils'
 
 export default function CertificatesPage() {
   const [certificates, setCertificates] = useState<any[]>([])
@@ -71,10 +72,9 @@ export default function CertificatesPage() {
 
   return (
     <DashboardContainer title="Certificate Repository">
-      {/* Actions Bar */}
-      <div className="flex flex-col sm:flex-row gap-3 mb-6">
+      <div className="flex items-center gap-3 mb-6 w-full">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[hsl(var(--muted-foreground))]" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[hsl(var(--muted-foreground))]" />
           <input
             type="text"
             value={searchQuery}
@@ -83,12 +83,13 @@ export default function CertificatesPage() {
             className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
           />
         </div>
+        
         <button
           onClick={() => setShowUploadModal(true)}
-          className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 text-white text-sm font-medium hover:opacity-90 transition-opacity shrink-0 shadow-md hover:shadow-lg active:scale-95"
+          className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 text-white text-sm font-bold hover:opacity-90 transition-opacity shrink-0 shadow-md hover:shadow-lg active:scale-95"
         >
-          <Upload className="w-4 h-4" />
-          Upload Certificate
+          <Plus className="w-4 h-4" />
+          Upload
         </button>
       </div>
 
