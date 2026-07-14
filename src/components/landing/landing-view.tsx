@@ -665,9 +665,7 @@ export function LandingView() {
           </Reveal>
         </div>
       </section>
-
-      {/* FINAL CTA */}
-      <section className="py-44 px-6 text-center overflow-hidden relative">
+      <section className="py-44 px-6 text-center overflow-hidden relative bg-white dark:bg-[#07070a]">
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
           <div className={`w-[700px] h-[700px] rounded-full blur-3xl ${dark ? 'bg-blue-600/10' : 'bg-blue-300/20'}`} />
         </div>
@@ -701,9 +699,9 @@ export function LandingView() {
         </div>
       </section>
       </main>
-
+ 
       {/* FOOTER */}
-      <footer className={`border-t py-14 px-6 lg:px-16 transition-colors duration-500 ${dark ? 'border-white/[0.05]' : 'border-gray-200'}`}>
+      <footer className={`border-t py-14 px-6 lg:px-16 transition-colors duration-500 bg-white dark:bg-[#07070a] ${dark ? 'border-white/[0.05]' : 'border-gray-200'}`}>
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-3">
             <span className={`font-black tracking-tight ${dark ? 'text-white/50' : 'text-gray-600'}`}>Campus<span className="text-blue-600">Dex</span></span>
