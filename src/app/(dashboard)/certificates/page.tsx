@@ -70,7 +70,7 @@ export default function CertificatesPage() {
   }
 
   return (
-    <DashboardContainer title="Certificate Repository" description="Upload and showcase your certifications">
+    <DashboardContainer title="Certificate Repository">
       {/* Actions Bar */}
       <div className="flex flex-col sm:flex-row gap-3 mb-6">
         <div className="relative flex-1">
@@ -83,16 +83,6 @@ export default function CertificatesPage() {
             className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
           />
         </div>
-        <select
-          value={filterPlatform}
-          onChange={(e) => setFilterPlatform(e.target.value)}
-          className="px-4 py-2.5 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
-        >
-          <option value="all">All Platforms</option>
-          {CERTIFICATE_PLATFORMS.map(p => (
-            <option key={p.value} value={p.value}>{p.icon} {p.label}</option>
-          ))}
-        </select>
         <button
           onClick={() => setShowUploadModal(true)}
           className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 text-white text-sm font-medium hover:opacity-90 transition-opacity shrink-0 shadow-md hover:shadow-lg active:scale-95"
