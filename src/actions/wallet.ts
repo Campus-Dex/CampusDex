@@ -1,6 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { createClient as createServiceClient } from '@supabase/supabase-js'
 import { revalidatePath } from 'next/cache'
 
 // --- Admin Store Management ---
@@ -19,7 +20,7 @@ export async function createReward(formData: FormData) {
   const image = formData.get('image') as File | null
   const stock = formData.get('stock') ? parseInt(formData.get('stock') as string) : -1
 
-  if (!title || !description || isNaN(cost) || cost <= 0) {
+  if (!title || !description || isNaN(cost) || cost < 0) {
     return { error: 'Invalid fields' }
   }
 
@@ -52,7 +53,46 @@ export async function deleteReward(rewardId: string) {
 
   // Set is_active to false instead of hard deleting so redemptions still have a reference
   const { error } = await supabase.from('rewards').update({ is_active: false }).eq('id', rewardId)
-  
+
+  if (error) return { error: error.message }
+  return { success: true }
+}
+
+export async function updateReward(rewardId: string, formData: FormData) {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { error: 'Not authenticated' }
+
+  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
+  if (profile?.role !== 'admin') return { error: 'Unauthorized' }
+
+  const title = formData.get('title') as string
+  const description = formData.get('description') as string
+  const cost = parseInt(formData.get('cost') as string)
+  const image = formData.get('image') as File | null
+  const stock = formData.get('stock') ? parseInt(formData.get('stock') as string) : -1
+
+  if (!title || !description || isNaN(cost) || cost < 0) {
+    return { error: 'Invalid fields' }
+  }
+
+  const updateData: any = {
+    title,
+    description,
+    cost,
+    stock
+  }
+
+  if (image && image.size > 0) {
+    const { uploadToImageKit } = await import('./imagekit-actions')
+    const uploadResult = await uploadToImageKit(image, 'gallery', `reward-${Date.now()}`)
+    if (uploadResult.error) return { error: 'Image upload failed' }
+    updateData.image_url = uploadResult.data!.url
+    updateData.image_file_id = uploadResult.data!.fileId
+  }
+
+  const { error } = await supabase.from('rewards').update(updateData).eq('id', rewardId)
+
   if (error) return { error: error.message }
   return { success: true }
 }
@@ -120,7 +160,7 @@ export async function updateRedemptionStatus(redemptionId: string, status: 'fulf
 
 export async function fetchActiveRewards() {
   const supabase = await createClient()
-  
+
   const { data, error } = await supabase
     .from('rewards')
     .select('*')
@@ -182,12 +222,88 @@ export async function redeemReward(rewardId: string) {
     return { error: 'Failed to complete redemption. CC has been refunded.' }
   }
 
-  // 5. Decrement Stock if finite
-  if (reward.stock > 0) {
-    await supabase.from('rewards')
-      .update({ stock: reward.stock - 1 })
-      .eq('id', reward.id)
+  // Note: Stock updates are handled automatically via PostgreSQL database triggers on reward_redemptions.
+  return { success: true }
+}
+
+export async function fetchStudentRedemptions() {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { error: 'Not authenticated', redemptions: [] }
+
+  const { data, error } = await supabase
+    .from('reward_redemptions')
+    .select('*, rewards(*)')
+    .eq('user_id', user.id)
+    .order('created_at', { ascending: false })
+
+  if (error) return { error: error.message, redemptions: [] }
+  return { redemptions: data || [] }
+}
+
+// --- Admin: Grant Coins ---
+
+export async function searchStudents(query: string) {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { error: 'Not authenticated', students: [] }
+
+  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
+  if (profile?.role !== 'admin') return { error: 'Unauthorized', students: [] }
+
+  if (!query || query.trim().length < 2) return { students: [] }
+
+  // Use service role client to bypass RLS when searching all student profiles
+  const adminClient = process.env.SUPABASE_SERVICE_ROLE_KEY
+    ? createServiceClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY)
+    : supabase
+
+  const { data, error } = await adminClient
+    .from('profiles')
+    .select('id, full_name, roll_no, avatar_url, wallets(balance)')
+    .or(`full_name.ilike.%${query}%,roll_no.ilike.%${query}%`)
+    .neq('id', user.id)
+    .limit(10)
+
+  if (error) {
+    console.error('Error searching students:', error)
+    return { error: error.message, students: [] }
   }
 
+  const students = (data || []).map((s: any) => ({
+    id: s.id,
+    full_name: s.full_name,
+    roll_no: s.roll_no,
+    avatar_url: s.avatar_url,
+    campus_coins: s.wallets?.[0]?.balance ?? s.wallets?.balance ?? 0
+  }))
+
+  return { students }
+}
+
+export async function grantCoins(targetUserId: string, amount: number, reason: string) {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { error: 'Not authenticated' }
+
+  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
+  if (profile?.role !== 'admin') return { error: 'Unauthorized' }
+
+  if (!targetUserId || !amount || amount <= 0 || !reason?.trim()) {
+    return { error: 'Please provide a valid student, amount, and reason.' }
+  }
+
+  // Use service role client to bypass RLS for granting coins to another user
+  const adminClient = process.env.SUPABASE_SERVICE_ROLE_KEY
+    ? createServiceClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY)
+    : supabase
+
+  const { error: rpcErr } = await adminClient.rpc('increment_cc', {
+    target_user_id: targetUserId,
+    cc_amount: amount,
+    cc_reason: reason.trim()
+  } as any)
+
+  if (rpcErr) return { error: 'Failed to grant coins: ' + rpcErr.message }
   return { success: true }
 }

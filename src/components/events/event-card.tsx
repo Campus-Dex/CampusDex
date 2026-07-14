@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { format } from 'date-fns'
-import { MapPin, Calendar, Users, ArrowRight } from 'lucide-react'
+import { MapPin, Calendar, Users, ArrowRight, Trophy, Check } from 'lucide-react'
 import type { EventWithOrganizer } from '@/types/database'
 
 interface EventCardProps {
@@ -17,7 +17,7 @@ export function EventCard({ event, index }: EventCardProps) {
   return (
     <Link
       href={`/events/${event.id}`}
-      className="glass rounded-2xl overflow-hidden card-hover animate-fade-in block group"
+      className="glass rounded-2xl overflow-hidden card-hover animate-fade-in block group border border-[hsl(var(--border)/0.5)] shadow-md"
       style={{ opacity: 0, animationDelay: `${index * 0.05}s` }}
     >
       {/* Banner */}
@@ -27,61 +27,61 @@ export function EventCard({ event, index }: EventCardProps) {
           alt="" 
           className="w-full h-full object-cover" 
         />
-        <div className="absolute top-3 right-3 flex gap-2">
+        
+        {/* Banner Badges */}
+        <div className="absolute top-3 right-3 flex gap-1.5 z-10">
           {isPast && (
-            <span className="px-2 py-0.5 rounded-full bg-black/50 text-white text-[10px] font-medium backdrop-blur-sm">
-              Completed
+            <span className="px-2 py-0.5 rounded-full bg-black/60 text-white text-[9.5px] font-bold backdrop-blur-md border border-white/10 flex items-center gap-1 shadow-sm">
+              <Check className="w-3 h-3 text-emerald-400" /> Completed
             </span>
           )}
           {isFull && !isPast && (
-            <span className="px-2 py-0.5 rounded-full bg-rose-500/80 text-white text-[10px] font-medium backdrop-blur-sm">
+            <span className="px-2 py-0.5 rounded-full bg-rose-500/80 text-white text-[9.5px] font-bold backdrop-blur-md border border-white/10 flex items-center gap-1 shadow-sm">
               Full
             </span>
           )}
         </div>
-        <div className="absolute bottom-3 left-3">
-          <div className="bg-black/60 dark:bg-black/70 backdrop-blur-md rounded-xl px-3 py-1.5 text-center border border-white/10 shadow-lg">
-            <p className="text-lg font-black text-white leading-none">{format(new Date(event.start_date), 'dd')}</p>
-            <p className="text-[10px] text-white/90 uppercase font-bold tracking-wider">{format(new Date(event.start_date), 'MMM')}</p>
+
+        {/* Date Badge Pill */}
+        <div className="absolute bottom-3 left-3 z-10">
+          <div className="bg-[#0b2545]/90 backdrop-blur-md rounded-xl w-[46px] h-[52px] flex flex-col justify-center items-center border border-blue-500/20 shadow-xl">
+            <p className="text-xl font-black text-white leading-none tracking-tighter">{format(new Date(event.start_date), 'dd')}</p>
+            <p className="text-[9px] text-blue-300 uppercase font-extrabold tracking-wider mt-0.5 leading-none">{format(new Date(event.start_date), 'MMM')}</p>
           </div>
         </div>
       </div>
 
-      <div className="p-4">
-        <h3 className="font-semibold text-sm group-hover:text-blue-400 transition-colors line-clamp-1">
-          {event.title}
-        </h3>
-        <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1 line-clamp-2">{event.description}</p>
-
-        <div className="flex items-center gap-3 mt-3 text-xs text-[hsl(var(--muted-foreground))]">
-          <span className="flex items-center gap-1">
-            <MapPin className="w-3.5 h-3.5" />
-            {event.location}
-          </span>
-          <span className="flex items-center gap-1">
-            <Users className="w-3.5 h-3.5" />
-            {event.registered_count}{event.max_attendees ? `/${event.max_attendees}` : ''}
-          </span>
+      <div className="p-4 space-y-1.5">
+        <div>
+          <h3 className="font-extrabold text-base group-hover:text-blue-500 transition-colors leading-tight text-[hsl(var(--foreground))] line-clamp-1">
+            {event.title}
+          </h3>
+          <p className="text-xs text-[hsl(var(--muted-foreground))] font-normal mt-1 line-clamp-1">
+            {event.description}
+          </p>
         </div>
 
-        {event.clubs && (
-          <span className="inline-block mt-2 px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-400 text-[10px] font-medium mr-2">
-            {(event.clubs as any).name}
-          </span>
-        )}
-        <span className="inline-block mt-2 px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-500 text-[10px] font-medium mr-2 capitalize">
-          {event.category || 'Competitive'}
-        </span>
-        {(event as any).is_club_only && (
-          <span className="inline-block mt-2 px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-500 text-[10px] font-medium mr-2">
-            Club Members Only
-          </span>
-        )}
-        {event.is_team_event && (
-          <span className="inline-block mt-2 px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 text-[10px] font-medium mr-2">
-            Team Event
-          </span>
-        )}
+        {/* Bottom metadata row */}
+        <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-[hsl(var(--border)/0.3)] mt-3">
+          <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[hsl(var(--muted-foreground))]">
+            <span className="flex items-center gap-0.5">
+              <MapPin className="w-3.5 h-3.5 text-[hsl(var(--muted-foreground))]" />
+              {event.location}
+            </span>
+            <div className="h-3 w-[1px] bg-[hsl(var(--border))] mx-0.5"></div>
+            <span className="flex items-center gap-0.5">
+              <Users className="w-3.5 h-3.5 text-[hsl(var(--muted-foreground))]" />
+              {event.registered_count || 0} Attending
+            </span>
+          </div>
+
+          <div className="flex gap-1 flex-wrap justify-end">
+            <span className="px-2 py-1 rounded-full bg-purple-500/10 dark:bg-purple-500/20 text-purple-600 dark:text-purple-400 text-[10px] font-bold flex items-center gap-0.5 border border-purple-500/10">
+              <Trophy className="w-3 h-3" />
+              {event.category || 'Competitive'}
+            </span>
+          </div>
+        </div>
       </div>
     </Link>
   )

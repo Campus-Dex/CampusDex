@@ -4,10 +4,10 @@ import { useState, useEffect } from 'react'
 import { fetchEvents } from '@/actions/events'
 import { EventCard } from '@/components/events/event-card'
 import { EventFeed } from '@/components/events/event-feed'
-import { CreateEventModal } from '@/components/events/create-event-modal'
 import { fetchClubs } from '@/actions/clubs'
-import { CalendarDays } from 'lucide-react'
+import { CalendarDays, Plus } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import Link from 'next/link'
 import type { EventWithOrganizer } from '@/types/database'
 import { DashboardContainer } from '@/components/ui/dashboard-container'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -15,18 +15,16 @@ import { CardGridSkeleton } from '@/components/ui/skeleton'
 import { isAdmin, isClubLeader } from '@/lib/roles'
 
 const filters = [
-  { value: 'upcoming', label: 'Upcoming' },
+  { value: 'all', label: 'All' },
   { value: 'club-organized', label: 'Club Organized' },
   { value: 'past', label: 'Past' },
   { value: 'my-events', label: 'My Events' },
-  { value: 'bookmarks', label: 'Bookmarks' },
-  { value: 'highlights', label: 'Highlights' },
 ]
 
 export default function EventsPage() {
   const [events, setEvents] = useState<EventWithOrganizer[]>([])
   const [clubs, setClubs] = useState<any[]>([])
-  const [filter, setFilter] = useState('upcoming')
+  const [filter, setFilter] = useState('all')
   const [loading, setLoading] = useState(true)
   const [userRole, setUserRole] = useState<string | null>(null)
 
@@ -46,38 +44,43 @@ export default function EventsPage() {
     load()
   }, [filter])
 
-  const headerAction = (
-    <div className="flex flex-col sm:flex-row w-full sm:w-auto gap-3 items-center">
-      <div className="flex gap-2 overflow-x-auto w-full sm:w-auto pb-2 sm:pb-0 scrollbar-none">
+  const headerAction = (isAdmin(userRole) || isClubLeader(userRole)) && (
+    <Link
+      href="/events/create"
+      className="flex items-center gap-1.5 px-3 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-xl text-xs sm:text-sm font-bold transition-colors shadow-lg shadow-blue-500/20 whitespace-nowrap"
+    >
+      <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+      <span>Create</span>
+    </Link>
+  )
+
+  return (
+    <DashboardContainer 
+      title={
+        <div className="flex items-center gap-2">
+          <CalendarDays className="w-6 h-6 text-blue-500" />
+          <span>Events</span>
+        </div>
+      }
+      action={headerAction}
+    >
+      {/* Filters Row */}
+      <div className="flex bg-[hsl(var(--muted)/0.5)] rounded-2xl p-1 border border-[hsl(var(--border)/0.3)] shadow-sm shrink-0 w-full sm:w-auto gap-1 mb-2 animate-fade-in overflow-hidden">
         {filters.map(f => (
           <button
             key={f.value}
             onClick={() => setFilter(f.value)}
             className={cn(
-              'px-4 py-2 rounded-xl text-xs font-medium transition-all whitespace-nowrap',
+              "flex-1 sm:flex-initial text-center px-4 py-2 rounded-xl text-xs font-bold transition-all duration-200 whitespace-nowrap",
               filter === f.value
-                ? 'gradient-primary text-white shadow-md shadow-[hsl(221_83%_53%/0.2)]'
-                : 'bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]'
+                ? "bg-[hsl(var(--background))] text-blue-600 shadow-sm dark:text-blue-400"
+                : "text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
             )}
           >
             {f.label}
           </button>
         ))}
       </div>
-      {(isAdmin(userRole) || isClubLeader(userRole)) && (
-        <CreateEventModal clubs={clubs} />
-      )}
-    </div>
-  )
-
-  return (
-    <DashboardContainer 
-      title="Events" 
-      subtitle="Discover and join exciting campus events"
-      action={headerAction}
-    >
-
-
 
       {filter === 'highlights' ? (
         <div className="max-w-3xl mx-auto">
