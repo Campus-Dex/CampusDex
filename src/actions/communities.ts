@@ -2,6 +2,38 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
+import { uploadToImageKit } from './imagekit-actions'
+
+export async function fetchClubsForCommunityCreation() {
+  try {
+    const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+
+    if (!user) return { clubs: [] }
+
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', user.id)
+      .single()
+
+    if (!profile) return { clubs: [] }
+
+    let query = supabase.from('clubs').select('id, name, logo_url, description')
+
+    if (profile.role !== 'admin' && profile.role !== 'superadmin') {
+      query = query.eq('leader_id', user.id)
+    }
+
+    const { data: clubs, error } = await query
+    if (error) throw error
+
+    return { clubs: clubs || [] }
+  } catch (error) {
+    console.error('Error fetching clubs for community creation:', error)
+    return { clubs: [] }
+  }
+}
 
 export async function createCommunity(formData: FormData) {
   try {
@@ -25,9 +57,42 @@ export async function createCommunity(formData: FormData) {
     const name = formData.get('name') as string
     const description = formData.get('description') as string
     const isPrivate = formData.get('is_private') === 'true'
+    const clubId = formData.get('club_id') as string | null
+    const avatarFile = formData.get('avatar') as File | null
 
     if (!name) {
       return { error: 'Community name is required' }
+    }
+
+    let avatar_url = null
+
+    // 1. Upload custom avatar if provided
+    if (avatarFile && avatarFile.size > 0) {
+      const uploadRes = await uploadToImageKit(avatarFile, 'communities', `avatar-${Date.now()}`)
+      if (uploadRes.error) {
+        return { error: `Avatar upload failed: ${uploadRes.error}` }
+      }
+      avatar_url = uploadRes.data?.url || null
+    }
+
+    // 2. Fetch club details if linked to retrieve avatar, type, and ID
+    let communityType = 'custom'
+    let linkedEntityId = null
+
+    if (clubId && clubId !== 'none') {
+      const { data: club } = await supabase
+        .from('clubs')
+        .select('logo_url')
+        .eq('id', clubId)
+        .single()
+      
+      communityType = 'club'
+      linkedEntityId = clubId
+      
+      // Fallback to club avatar if no custom avatar was uploaded
+      if (!avatar_url && club?.logo_url) {
+        avatar_url = club.logo_url
+      }
     }
 
     const { data, error } = await supabase
@@ -36,7 +101,10 @@ export async function createCommunity(formData: FormData) {
         name,
         description,
         is_private: isPrivate,
-        owner_id: user.id
+        owner_id: user.id,
+        avatar_url,
+        community_type: communityType,
+        linked_entity_id: linkedEntityId
       })
       .select()
       .single()

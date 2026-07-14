@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { motion, useInView } from 'framer-motion'
 import { Trophy, ArrowUpRight } from 'lucide-react'
-import { getStageTitle } from '@/lib/constants'
+import { getStageTitle, LEVEL_THRESHOLDS } from '@/lib/constants'
 import { RankBadge } from '@/components/ranks/rank-badge'
 import { stageForLevel } from '@/components/ranks/data'
 import type { RankTier } from '@/components/ranks/types'
@@ -59,7 +59,14 @@ export function RankCard({
   const tier = (((level - 1) % 5) + 1) as RankTier
 
   const rankCount = useCountUp(actualRank ?? 0, inView)
-  const xpCount = useCountUp(xpPoints, inView)
+  
+  // Calculate relative XP for the current level to display consistent progress text
+  const currentThreshold = LEVEL_THRESHOLDS[level - 1] || 0
+  const nextThreshold = LEVEL_THRESHOLDS[level] || LEVEL_THRESHOLDS[LEVEL_THRESHOLDS.length - 1]
+  const relativeXP = Math.max(0, xpPoints - currentThreshold)
+  const relativeNextLevelXP = Math.max(1, nextThreshold - currentThreshold)
+  const relativeXPCount = useCountUp(relativeXP, inView)
+
   const progress = Math.min(100, Math.max(0, xpProgress))
   const topPercent =
     isOwnProfile && actualRank && totalUsers ? Math.max(1, Math.round((actualRank / totalUsers) * 100)) : null
@@ -69,12 +76,12 @@ export function RankCard({
       initial={{ opacity: 0, y: 16 }}
       animate={inView ? { opacity: 1, y: 0 } : {}}
       transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-      className="w-full lg:w-[260px] shrink-0 h-fit"
+      className="w-full lg:w-[280px] shrink-0 h-fit"
     >
       <Link
         ref={ref}
         href="/ranks"
-        className="group relative block overflow-hidden rounded-[22px] border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-2.5 sm:p-3 transition-colors hover:border-[hsl(var(--ring)/0.5)]"
+        className="group relative flex flex-col overflow-hidden rounded-[22px] border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-4 sm:p-5 transition-colors hover:border-[hsl(var(--ring)/0.5)]"
       >
         {/* Tier-tinted ambient glow */}
         <div
@@ -90,7 +97,7 @@ export function RankCard({
         />
 
         {/* Header */}
-        <div className="relative z-10 flex items-center justify-between gap-2 mb-1.5">
+        <div className="relative z-10 flex items-center justify-between gap-2 mb-2">
           <p className="text-xs font-bold text-[hsl(var(--muted-foreground))] transition-colors group-hover:text-[hsl(var(--foreground))]">
             {isOwnProfile ? 'Your Rank' : 'Global Rank'}
           </p>
@@ -100,20 +107,20 @@ export function RankCard({
         </div>
 
         {/* Body — horizontal side-by-side on all viewports */}
-        <div className="relative z-10 flex flex-row items-center gap-2 py-0.5">
+        <div className="relative z-10 flex flex-row items-center gap-3.5 py-1">
           {/* Rank Badge Container */}
-          <div className="relative shrink-0 h-[110px] w-[110px] flex items-center justify-center">
+          <div className="relative shrink-0 h-[90px] w-[90px] flex items-center justify-center">
             <motion.div
               animate={{ y: [0, -3, 0] }}
               transition={{ duration: 3, ease: 'easeInOut', repeat: Infinity }}
               className="relative flex items-center justify-center"
             >
-              <RankBadge stage={currentStage.key} tier={tier} size={110} />
+              <RankBadge stage={currentStage.key} tier={tier} size={90} />
             </motion.div>
           </div>
 
           {/* Rank + stage */}
-          <div className="min-w-0 text-left">
+          <div className="min-w-0 flex-1 text-left">
             <div className="flex items-baseline gap-0.5">
               <span className="text-2xl font-black text-[hsl(var(--muted-foreground))] leading-none">#</span>
               <span className="text-4xl font-black leading-none tracking-tight text-[hsl(var(--foreground))] tabular-nums">
@@ -121,7 +128,7 @@ export function RankCard({
               </span>
             </div>
             {isOwnProfile && (
-              <p className="mt-1.5 truncate text-sm font-bold text-blue-500">
+              <p className="mt-1 truncate text-sm font-bold text-blue-500">
                 {getStageTitle(level)}
               </p>
             )}
@@ -135,16 +142,16 @@ export function RankCard({
 
         {/* Footer: XP toward next stage */}
         {isOwnProfile && (
-          <div className="relative z-10 mt-auto border-t border-[hsl(var(--border)/0.5)] pt-1.5">
-            <div className="mb-1 flex items-end justify-between gap-2">
-              <p className="truncate text-[11px] sm:text-xs font-semibold text-[hsl(var(--muted-foreground))]">
-                Next: <span className="text-[hsl(var(--foreground))]">{getStageTitle(level + 1)}</span>
+          <div className="relative z-10 mt-3 border-t border-[hsl(var(--border)/0.5)] pt-3">
+            <div className="mb-2 flex items-end justify-between gap-2">
+              <p className="truncate text-xs font-semibold text-[hsl(var(--muted-foreground))]">
+                Next: <span className="text-[hsl(var(--foreground))] font-bold">{getStageTitle(level + 1)}</span>
               </p>
-              <p className="shrink-0 whitespace-nowrap text-[10px] font-bold tabular-nums text-blue-500">
-                {xpCount.toLocaleString()} / {nextLevelXP.toLocaleString()} XP
+              <p className="shrink-0 whitespace-nowrap text-[11px] font-bold tabular-nums text-blue-500">
+                {relativeXPCount.toLocaleString()} / {relativeNextLevelXP.toLocaleString()} XP
               </p>
             </div>
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[hsl(var(--muted))]">
+            <div className="h-2 w-full overflow-hidden rounded-full bg-[hsl(var(--muted))]">
               <motion.div
                 className="h-full rounded-full"
                 style={{ background: `linear-gradient(90deg, #3b82f6, #8b5cf6)` }}

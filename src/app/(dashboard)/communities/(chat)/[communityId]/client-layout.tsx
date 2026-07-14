@@ -65,7 +65,13 @@ export function ClientLayout({
             
             {isAdmin && (
               <div className="pt-0.5 shrink-0">
-                <CommunitySettingsModal community={community} />
+                <Link 
+                  href={`/communities/${community.id}/settings`}
+                  className="p-1.5 rounded-lg text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted))] hover:text-[hsl(var(--foreground))] transition-colors shrink-0 flex items-center justify-center"
+                  title="Community Settings"
+                >
+                  <Settings className="w-4 h-4" />
+                </Link>
               </div>
             )}
           </div>
