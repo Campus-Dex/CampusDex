@@ -74,7 +74,7 @@ export function CertificatesTab({ userId, isOwnProfile }: { userId: string; isOw
       <div className="flex items-center justify-between mb-2">
         <div>
           <h3 className="font-black text-[hsl(var(--foreground))] text-xl flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-purple-500/10 flex items-center justify-center text-purple-500">
+            <div className="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-500">
               <Award className="w-5 h-5" />
             </div>
             Certificate Repository
@@ -110,7 +110,7 @@ export function CertificatesTab({ userId, isOwnProfile }: { userId: string; isOw
           </select>
           <button
             onClick={() => setShowUploadModal(true)}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-500 to-purple-600 text-white text-sm font-medium hover:opacity-90 transition-opacity shrink-0 shadow-md hover:shadow-lg active:scale-95"
+            className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 text-white text-sm font-medium hover:opacity-90 transition-opacity shrink-0 shadow-md hover:shadow-lg active:scale-95"
           >
             <Upload className="w-4 h-4" />
             Upload Certificate
@@ -135,7 +135,7 @@ export function CertificatesTab({ userId, isOwnProfile }: { userId: string; isOw
           {isOwnProfile && (
             <button
               onClick={() => setShowUploadModal(true)}
-              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-500 to-purple-600 text-white text-sm font-medium shadow-md hover:shadow-lg active:scale-95 transition-all"
+              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 text-white text-sm font-medium shadow-md hover:shadow-lg active:scale-95 transition-all"
             >
               Upload Your First Certificate
             </button>
@@ -155,7 +155,7 @@ export function CertificatesTab({ userId, isOwnProfile }: { userId: string; isOw
                 className="group p-5 rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] hover:shadow-md transition-shadow relative overflow-hidden"
               >
                 {/* Decorative background element */}
-                <div className="absolute top-0 right-0 p-10 bg-gradient-to-bl from-purple-500/5 to-transparent rounded-bl-full pointer-events-none" />
+                <div className="absolute top-0 right-0 p-10 bg-gradient-to-bl from-blue-500/5 to-transparent rounded-bl-full pointer-events-none" />
                 
                 <div className="flex items-start justify-between mb-3 relative z-10">
                   <span className="text-2xl">{platform?.icon || '📄'}</span>
@@ -208,7 +208,7 @@ export function CertificatesTab({ userId, isOwnProfile }: { userId: string; isOw
                     <button
                       onClick={() => handleExtractSkills(cert.id)}
                       disabled={extractingSkills === cert.id}
-                      className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400 text-xs font-medium hover:bg-purple-500/20 transition-colors disabled:opacity-50"
+                      className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 text-xs font-medium hover:bg-blue-500/20 transition-colors disabled:opacity-50"
                     >
                       {extractingSkills === cert.id ? (
                         <Loader2 className="w-3 h-3 animate-spin" />
@@ -380,7 +380,7 @@ function UploadCertificateModal({ isOpen, onClose, onUploaded }: {
           </button>
           <button
             type="submit" disabled={submitting}
-            className="px-5 py-2 rounded-xl bg-gradient-to-r from-blue-500 to-purple-600 text-white text-sm font-medium shadow-md hover:shadow-lg transition-all active:scale-95 disabled:opacity-50"
+            className="px-5 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 text-white text-sm font-medium shadow-md hover:shadow-lg transition-all active:scale-95 disabled:opacity-50"
           >
             {submitting ? <Loader2 className="w-4 h-4 animate-spin inline-block mr-2" /> : null}
             {submitting ? 'Uploading...' : 'Upload Certificate'}
