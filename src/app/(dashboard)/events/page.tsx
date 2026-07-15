@@ -65,13 +65,13 @@ export default function EventsPage() {
       action={headerAction}
     >
       {/* Filters Row */}
-      <div className="flex bg-[hsl(var(--muted)/0.5)] rounded-2xl p-1 border border-[hsl(var(--border)/0.3)] shadow-sm shrink-0 w-full sm:w-auto gap-1 mb-2 animate-fade-in overflow-hidden">
+      <div className="inline-flex bg-[hsl(var(--muted)/0.5)] rounded-2xl p-1 border border-[hsl(var(--border)/0.3)] shadow-sm shrink-0 w-full sm:w-auto gap-1 mb-2 animate-fade-in overflow-hidden">
         {filters.map(f => (
           <button
             key={f.value}
             onClick={() => setFilter(f.value)}
             className={cn(
-              "flex-1 sm:flex-initial text-center px-4 py-2 rounded-xl text-xs font-bold transition-all duration-200 whitespace-nowrap",
+              "flex-1 sm:flex-initial text-center px-4 py-2 rounded-xl text-xs font-bold transition-all duration-200 whitespace-nowrap cursor-pointer",
               filter === f.value
                 ? "bg-[hsl(var(--background))] text-blue-600 shadow-sm dark:text-blue-400"
                 : "text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
