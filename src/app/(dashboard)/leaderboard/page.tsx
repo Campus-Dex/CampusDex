@@ -74,50 +74,71 @@ export default function LeaderboardPage() {
           </div>
         </div>
 
-        {/* 3D Podium Illustration (Right side) */}
-        <div className="hidden md:block w-48 h-28 relative flex-shrink-0 select-none pointer-events-none">
-          <svg className="w-full h-full" viewBox="0 0 200 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-            {/* Podium Base */}
-            {/* Rank 2 Cylinder */}
-            <path d="M40 75 C40 68, 75 68, 75 75 L75 110 C75 117, 40 117, 40 110 Z" fill="#2563eb" opacity="0.8" />
-            <ellipse cx="57.5" cy="75" rx="17.5" ry="6" fill="#3b82f6" />
-            
-            {/* Rank 3 Cylinder */}
-            <path d="M125 82 C125 76, 160 76, 160 82 L160 110 C160 116, 125 116, 125 110 Z" fill="#2563eb" opacity="0.7" />
-            <ellipse cx="142.5" cy="82" rx="17.5" ry="5" fill="#3b82f6" opacity="0.9" />
+        <div className="flex items-center gap-4">
+          {/* Filter Button Icon */}
+          <button
+            onClick={() => {
+              setTempFilters(selectedFilters)
+              setShowFilterPanel(true)
+            }}
+            className={cn(
+              "flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl border text-xs font-bold shadow-sm transition-all hover:bg-[hsl(var(--muted)/0.2)]",
+              Object.keys(selectedFilters).length > 0
+                ? "bg-blue-500/10 border-blue-500/30 text-blue-500 hover:bg-blue-500/20"
+                : "bg-[hsl(var(--card))] border-[hsl(var(--border)/0.5)] text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
+            )}
+          >
+            <Filter className="w-4 h-4" />
+            Filter
+            {Object.keys(selectedFilters).length > 0 && (
+              <span className="ml-1 bg-blue-500 text-white text-[9px] w-4.5 h-4.5 rounded-full flex items-center justify-center font-black">
+                {Object.keys(selectedFilters).length}
+              </span>
+            )}
+          </button>
 
-            {/* Rank 1 Center Cylinder (Tallest) */}
-            <path d="M75 60 C75 52, 125 52, 125 60 L125 110 C125 118, 75 118, 75 110 Z" fill="#1d4ed8" />
-            <ellipse cx="100" cy="60" rx="25" ry="8" fill="#3b82f6" />
-            
-            {/* Golden Trophy on top of Rank 1 */}
-            <path d="M92 25 L108 25 L108 30 C108 38, 92 38, 92 30 Z" fill="#f59e0b" />
-            <path d="M88 18 H112 V24 H88 Z" fill="#fbbf24" />
-            <path d="M96 38 H104 V48 H96 Z" fill="#d97706" />
-            <path d="M90 48 H110 V52 H90 Z" fill="#f59e0b" />
-            {/* Handles */}
-            <path d="M88 20 C82 20, 82 30, 92 30" stroke="#fbbf24" strokeWidth="2" fill="none" />
-            <path d="M112 20 C118 20, 118 30, 108 30" stroke="#fbbf24" strokeWidth="2" fill="none" />
-            
-            {/* Sparkles */}
-            <circle cx="65" cy="40" r="1.5" fill="#fbbf24" className="animate-pulse" />
-            <path d="M135 30 L137 32 L135 34 L133 32 Z" fill="#fbbf24" />
-            <path d="M50 55 L52 57 L50 59 L48 57 Z" fill="#fbbf24" />
-            
-            {/* Confetti */}
-            <circle cx="35" cy="90" r="2" fill="#60a5fa" />
-            <circle cx="165" cy="70" r="1.5" fill="#34d399" />
-            <circle cx="150" cy="45" r="2" fill="#f472b6" />
-          </svg>
+          {/* 3D Podium Illustration (Right side) */}
+          <div className="hidden md:block w-48 h-28 relative flex-shrink-0 select-none pointer-events-none">
+            <svg className="w-full h-full" viewBox="0 0 200 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+              {/* Podium Base */}
+              {/* Rank 2 Cylinder */}
+              <path d="M40 75 C40 68, 75 68, 75 75 L75 110 C75 117, 40 117, 40 110 Z" fill="#2563eb" opacity="0.8" />
+              <ellipse cx="57.5" cy="75" rx="17.5" ry="6" fill="#3b82f6" />
+              
+              {/* Rank 3 Cylinder */}
+              <path d="M125 82 C125 76, 160 76, 160 82 L160 110 C160 116, 125 116, 125 110 Z" fill="#2563eb" opacity="0.7" />
+              <ellipse cx="142.5" cy="82" rx="17.5" ry="5" fill="#3b82f6" opacity="0.9" />
+
+              {/* Rank 1 Center Cylinder (Tallest) */}
+              <path d="M75 60 C75 52, 125 52, 125 60 L125 110 C125 118, 75 118, 75 110 Z" fill="#1d4ed8" />
+              <ellipse cx="100" cy="60" rx="25" ry="8" fill="#3b82f6" />
+              
+              {/* Golden Trophy on top of Rank 1 */}
+              <path d="M92 25 L108 25 L108 30 C108 38, 92 38, 92 30 Z" fill="#f59e0b" />
+              <path d="M88 18 H112 V24 H88 Z" fill="#fbbf24" />
+              <path d="M96 38 H104 V48 H96 Z" fill="#d97706" />
+              <path d="M90 48 H110 V52 H90 Z" fill="#f59e0b" />
+              {/* Handles */}
+              <path d="M88 20 C82 20, 82 30, 92 30" stroke="#fbbf24" strokeWidth="2" fill="none" />
+              <path d="M112 20 C118 20, 118 30, 108 30" stroke="#fbbf24" strokeWidth="2" fill="none" />
+              
+              {/* Sparkles */}
+              <circle cx="65" cy="40" r="1.5" fill="#fbbf24" className="animate-pulse" />
+              <path d="M135 30 L137 32 L135 34 L133 32 Z" fill="#fbbf24" />
+              <path d="M50 55 L52 57 L50 59 L48 57 Z" fill="#fbbf24" />
+              
+              {/* Confetti */}
+              <circle cx="35" cy="90" r="2" fill="#60a5fa" />
+              <circle cx="165" cy="70" r="1.5" fill="#34d399" />
+              <circle cx="150" cy="45" r="2" fill="#f472b6" />
+            </svg>
+          </div>
         </div>
       </div>
 
-
-
-      {/* Timeframes & Filter Row */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 animate-fade-in w-full">
-        {/* Timeframes Switcher Container */}
-        <div className="flex bg-[hsl(var(--muted)/0.5)] rounded-2xl p-1 border border-[hsl(var(--border)/0.3)] shadow-sm shrink-0 w-full sm:w-auto gap-1 overflow-hidden">
+      {/* Timeframes Switcher Container */}
+      <div className="flex justify-start animate-fade-in">
+        <div className="flex bg-[hsl(var(--muted)/0.5)] rounded-2xl p-1 border border-[hsl(var(--border)/0.3)] shadow-sm shrink-0 w-full sm:w-auto gap-1 mb-2 overflow-hidden">
           {timeframes.map(tab => (
             <button
               key={tab.value}
@@ -133,28 +154,6 @@ export default function LeaderboardPage() {
             </button>
           ))}
         </div>
-
-        {/* Filter Button Icon */}
-        <button
-          onClick={() => {
-            setTempFilters(selectedFilters)
-            setShowFilterPanel(true)
-          }}
-          className={cn(
-            "flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl border text-xs font-bold shadow-sm transition-all hover:bg-[hsl(var(--muted)/0.2)]",
-            Object.keys(selectedFilters).length > 0
-              ? "bg-blue-500/10 border-blue-500/30 text-blue-500 hover:bg-blue-500/20"
-              : "bg-[hsl(var(--card))] border-[hsl(var(--border)/0.5)] text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
-          )}
-        >
-          <Filter className="w-4 h-4" />
-          Filter
-          {Object.keys(selectedFilters).length > 0 && (
-            <span className="ml-1 bg-blue-500 text-white text-[9px] w-4.5 h-4.5 rounded-full flex items-center justify-center font-black">
-              {Object.keys(selectedFilters).length}
-            </span>
-          )}
-        </button>
       </div>
 
       {/* Active Filter Tags */}
