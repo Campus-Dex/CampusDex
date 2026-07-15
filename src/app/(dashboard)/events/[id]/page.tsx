@@ -48,11 +48,13 @@ export default function EventDetailPage() {
   const [showFeedbackModal, setShowFeedbackModal] = useState(false)
 
   useEffect(() => {
+    let active = true
     let channel: any
     let supabaseClient: any
 
     async function load() {
       const result = await fetchEvent(eventId)
+      if (!active) return
       if (result.error || !result.event) { router.push('/events'); return }
       setEvent(result.event)
       setIsRegistered(result.isRegistered || false)
@@ -61,17 +63,36 @@ export default function EventDetailPage() {
       setAttendees(result.attendees || [])
       
       const winnersRes = await fetchEventWinners(eventId)
+      if (!active) return
       setWinners(winnersRes.winners || [])
 
-      getEventAnnouncements(eventId).then(data => setAnnouncements(data)).catch(() => {})
-      fetchEventSchedule(eventId).then(r => setSchedule(r.schedule || [])).catch(() => {})
+      getEventAnnouncements(eventId).then(data => {
+        if (active) setAnnouncements(data)
+      }).catch(() => {})
+      
+      fetchEventSchedule(eventId).then(r => {
+        if (active) setSchedule(r.schedule || [])
+      }).catch(() => {})
       
       const { createClient } = await import('@/lib/supabase/client')
+      if (!active) return
       const supabase = createClient()
       supabaseClient = supabase
 
+      const channelName = `event-announcements-${eventId}`
+      
+      // Clean up any existing channel with this name from cache to prevent the "after subscribe" error
+      const existingChannel = supabase.getChannels().find((c: any) => c.name === channelName || c.topic === `realtime:${channelName}`)
+      if (existingChannel) {
+        try {
+          supabase.removeChannel(existingChannel)
+        } catch (err) {
+          console.error('Failed to remove cached channel:', err)
+        }
+      }
+
       channel = supabase
-        .channel(`event-announcements-${eventId}`)
+        .channel(channelName)
         .on(
           'postgres_changes',
           {
@@ -104,9 +125,11 @@ export default function EventDetailPage() {
         .subscribe()
 
       const { data: { user } } = await supabase.auth.getUser()
+      if (!active) return
       if (user) {
         setUserId(user.id)
         const { data: vol } = await supabase.from('event_volunteers').select('*').eq('event_id', eventId).eq('user_id', user.id).maybeSingle()
+        if (!active) return
         if (vol) {
           setIsVolunteering(true)
           setVolunteerStatus(vol.status)
@@ -120,6 +143,7 @@ export default function EventDetailPage() {
           .eq('event_id', eventId)
           .eq('user_id', user.id)
           .order('date', { ascending: false })
+        if (!active) return
         setUserAttendanceLogs(attLogs || [])
       }
       
@@ -128,8 +152,19 @@ export default function EventDetailPage() {
     load()
 
     return () => {
+      active = false
       if (channel && supabaseClient) {
         supabaseClient.removeChannel(channel)
+      } else if (supabaseClient) {
+        const channelName = `event-announcements-${eventId}`
+        const existingChannel = supabaseClient.getChannels().find((c: any) => c.name === channelName)
+        if (existingChannel) {
+          try {
+            supabaseClient.removeChannel(existingChannel)
+          } catch (err) {
+            console.error('Failed to cleanup channel by name:', err)
+          }
+        }
       }
     }
   }, [eventId, router])
