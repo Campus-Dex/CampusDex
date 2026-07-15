@@ -12,7 +12,7 @@ import {
 } from 'lucide-react'
 import { cn, getInitials } from '@/lib/utils'
 import { toast } from 'sonner'
-import { DEPARTMENTS } from '@/lib/constants'
+import { DEPARTMENTS, COLLEGE_DEPARTMENTS_COURSES, resolveCollegeKey } from '@/lib/constants'
 
 type TabId = 'account' | 'appearance' | 'notifications' | 'privacy'
 
@@ -33,6 +33,14 @@ export function SettingsView({ userRole }: { userRole: string | null }) {
   const [uploadingAvatar, setUploadingAvatar] = useState(false)
   const [savingProfile, setSavingProfile] = useState(false)
 
+  const [selectedCollege, setSelectedCollege] = useState<string>('')
+  const [selectedDepartment, setSelectedDepartment] = useState<string>('')
+  const [selectedCourse, setSelectedCourse] = useState<string>('')
+
+  const collegeKey = resolveCollegeKey(selectedCollege)
+  const availableDepts = collegeKey ? Object.keys(COLLEGE_DEPARTMENTS_COURSES[collegeKey] || {}) : []
+  const availableCourses = collegeKey && selectedDepartment ? (COLLEGE_DEPARTMENTS_COURSES[collegeKey] as any)[selectedDepartment] || [] : []
+
   useEffect(() => {
     setMounted(true)
     async function loadProfile() {
@@ -42,6 +50,11 @@ export function SettingsView({ userRole }: { userRole: string | null }) {
         if (user) {
           const { data } = await supabase.from('profiles').select('*').eq('id', user.id).single()
           setProfile(data)
+          if (data) {
+            setSelectedCollege(data.college || '')
+            setSelectedDepartment(data.department || '')
+            setSelectedCourse(data.course || '')
+          }
         }
       } catch (err) {
         console.error('Failed to load profile:', err)
@@ -258,14 +271,19 @@ export function SettingsView({ userRole }: { userRole: string | null }) {
                     <div className="relative">
                       <select 
                         name="college" 
-                        defaultValue={profile.college || ''} 
+                        value={selectedCollege} 
+                        onChange={(e) => {
+                          setSelectedCollege(e.target.value)
+                          setSelectedDepartment('')
+                          setSelectedCourse('')
+                        }}
                         required 
-                        className="w-full px-3 py-2 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm appearance-none font-medium"
+                        className="w-full px-3 py-2 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm appearance-none font-medium text-[hsl(var(--foreground))]"
                       >
-                        <option value="">Select College...</option>
-                        <option value="Gateway Institute of Engineering & Technology (GIET)">Gateway Institute of Engineering & Technology (GIET)</option>
-                        <option value="Gateway College of Architecture (GCAD)">Gateway College of Architecture (GCAD)</option>
-                        <option value="Gateway College of Pharmacy (GCP)">Gateway College of Pharmacy (GCP)</option>
+                        <option value="" className="bg-[hsl(var(--card))]">Select College...</option>
+                        <option value="Gateway Institute of Engineering & Technology (GIET)" className="bg-[hsl(var(--card))]">Gateway Institute of Engineering & Technology (GIET)</option>
+                        <option value="Gateway College of Architecture (GCAD)" className="bg-[hsl(var(--card))]">Gateway College of Architecture (GCAD)</option>
+                        <option value="Gateway College of Pharmacy (GCP)" className="bg-[hsl(var(--card))]">Gateway College of Pharmacy (GCP)</option>
                       </select>
                       <span className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-[hsl(var(--muted-foreground))] text-[10px]">▼</span>
                     </div>
@@ -279,49 +297,52 @@ export function SettingsView({ userRole }: { userRole: string | null }) {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {profile.role !== 'admin' && profile.role !== 'superadmin' && profile.role !== 'faculty' && (
-                    <>
-                      <div>
-                        <label className="block text-xs font-semibold mb-1.5 text-[hsl(var(--muted-foreground))]">Course</label>
-                        <input name="course" placeholder="e.g. B.Tech, M.Tech" defaultValue={profile.course || ''} className="w-full px-3 py-2 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm font-medium" />
+                    <div className="col-span-2 sm:col-span-1">
+                      <label className="block text-xs font-semibold mb-1.5 text-[hsl(var(--muted-foreground))]">Course</label>
+                      <div className="relative">
+                        <select 
+                          name="course" 
+                          value={selectedCourse}
+                          onChange={(e) => setSelectedCourse(e.target.value)}
+                          required
+                          className="w-full px-3 py-2 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm appearance-none font-medium text-[hsl(var(--foreground))]"
+                        >
+                          <option value="" className="bg-[hsl(var(--card))]">Select Course...</option>
+                          {availableCourses.map((c: string) => (
+                            <option key={c} value={c} className="bg-[hsl(var(--card))]">{c}</option>
+                          ))}
+                        </select>
+                        <span className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-[hsl(var(--muted-foreground))] text-[10px]">▼</span>
                       </div>
-                      <div>
-                        <label className="block text-xs font-semibold mb-1.5 text-[hsl(var(--muted-foreground))] flex items-center justify-between">
-                          Domain
-                          {profile.domain_updated && <span className="text-[10px] text-amber-500 font-bold bg-amber-500/10 px-2 py-0.5 rounded-full">Locked</span>}
-                        </label>
-                        <input 
-                          name="domain" 
-                          placeholder="e.g. CSE, CST" 
-                          defaultValue={profile.domain || ''} 
-                          disabled={profile.domain_updated || false}
-                          title={profile.domain_updated ? "You have already set your Domain once." : "You can only change this once!"}
-                          className={cn(
-                            "w-full px-3 py-2 rounded-xl border border-transparent outline-none transition-all text-sm font-medium",
-                            profile.domain_updated 
-                              ? "bg-[hsl(var(--muted)/0.5)] text-[hsl(var(--muted-foreground))] cursor-not-allowed" 
-                              : "bg-[hsl(var(--muted))] focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)]"
-                          )} 
-                        />
-                        {!profile.domain_updated && (
-                          <p className="text-[10px] text-[hsl(var(--muted-foreground))] mt-1 flex items-center gap-1">
-                            <Shield className="w-3 h-3 text-amber-500" /> You can only set your Domain once.
-                          </p>
-                        )}
-                      </div>
-                    </>
+                    </div>
                   )}
-                  {(profile.role === 'admin' || profile.role === 'superadmin' || profile.role === 'faculty') && (
-                    <input type="hidden" name="domain" value={profile.domain || ''} />
-                  )}
-                  <div className={(profile.role === 'admin' || profile.role === 'superadmin' || profile.role === 'faculty') ? "col-span-2" : ""}>
+
+                  {/* Hidden Domain Input (legacy compatibility) */}
+                  <input type="hidden" name="domain" value={profile.domain || ''} />
+
+                  <div className={(profile.role === 'admin' || profile.role === 'superadmin') ? "col-span-2" : "col-span-2 sm:col-span-1"}>
                     <label className="block text-xs font-semibold mb-1.5 text-[hsl(var(--muted-foreground))]">{(profile.role === 'admin' || profile.role === 'superadmin') ? 'Organization' : 'Department'}</label>
                     {(profile.role === 'admin' || profile.role === 'superadmin') ? (
                       <input name="department" placeholder="e.g. Gateway Education" defaultValue={profile.department || ''} className="w-full px-3 py-2 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm" />
                     ) : (
-                      <select name="department" defaultValue={profile.department || ''} className="w-full px-3 py-2 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm appearance-none">
-                        <option value="">Select...</option>
-                        {DEPARTMENTS.map(d => <option key={d} value={d}>{d}</option>)}
-                      </select>
+                      <div className="relative">
+                        <select 
+                          name="department" 
+                          value={selectedDepartment}
+                          onChange={(e) => {
+                            setSelectedDepartment(e.target.value)
+                            setSelectedCourse('')
+                          }}
+                          required
+                          className="w-full px-3 py-2 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm appearance-none font-medium text-[hsl(var(--foreground))]"
+                        >
+                          <option value="" className="bg-[hsl(var(--card))]">Select Department...</option>
+                          {availableDepts.map(d => (
+                            <option key={d} value={d} className="bg-[hsl(var(--card))]">{d}</option>
+                          ))}
+                        </select>
+                        <span className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-[hsl(var(--muted-foreground))] text-[10px]">▼</span>
+                      </div>
                     )}
                   </div>
                 </div>

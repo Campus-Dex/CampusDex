@@ -169,3 +169,26 @@ export const BADGE_DEFINITIONS = [
 
 export const POSTS_PER_PAGE = 10
 export const LEADERBOARD_PER_PAGE = 25
+
+export const COLLEGE_DEPARTMENTS_COURSES = {
+  GIET: {
+    'Dept of Computer Science': ['B.Tech CSE', 'B.Tech CST', 'B.Tech CSE (AI/ML)'],
+    'Dept of Computer Applications': ['BCA', 'MCA'],
+    'Dept of Management Studies': ['BBA', 'MBA'],
+  },
+  GCAD: {
+    'Dept of Architecture': ['B.Arch'],
+  },
+  GCP: {
+    'Dept of Pharmacy': ['B.Pharma', 'D.Pharma'],
+  },
+} as const
+
+export function resolveCollegeKey(collegeName?: string): 'GIET' | 'GCAD' | 'GCP' | null {
+  if (!collegeName) return null
+  const upper = collegeName.toUpperCase()
+  if (upper.includes('GIET') || upper.includes('ENGINEERING')) return 'GIET'
+  if (upper.includes('GCAD') || upper.includes('ARCHITECTURE')) return 'GCAD'
+  if (upper.includes('GCP') || upper.includes('PHARMACY')) return 'GCP'
+  return null
+}

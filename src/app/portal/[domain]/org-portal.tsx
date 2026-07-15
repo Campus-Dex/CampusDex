@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import {
   Mail, Lock, User, Eye, EyeOff, ArrowRight, ArrowLeft, Building2,
@@ -8,6 +8,7 @@ import {
   ShieldCheck, ChevronRight,
 } from 'lucide-react'
 import { portalSignIn, portalSignUp, type OrgInstitution } from '@/actions/portal'
+import { COLLEGE_DEPARTMENTS_COURSES, resolveCollegeKey } from '@/lib/constants'
 
 export type PortalRole = 'student' | 'faculty' | 'org'
 
@@ -79,10 +80,22 @@ export function OrgPortal({
   const isOrgAdmin = role === 'org'
   const isFaculty = role === 'faculty'
   const [college, setCollege] = useState<OrgInstitution | null>(null)
+  const [selDept, setSelDept] = useState<string>('')
+  const [selCourse, setSelCourse] = useState<string>('')
+  
+  const collegeKey = college ? resolveCollegeKey(college.code || college.name) : null
+  const availableDepts = collegeKey ? Object.keys(COLLEGE_DEPARTMENTS_COURSES[collegeKey] || {}) : []
+  const availableCourses = collegeKey && selDept ? (COLLEGE_DEPARTMENTS_COURSES[collegeKey] as any)[selDept] || [] : []
+
   const [tab, setTab] = useState<'signin' | 'signup'>('signin')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
+
+  useEffect(() => {
+    setSelDept('')
+    setSelCourse('')
+  }, [college])
 
   async function onSignIn(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -220,10 +233,57 @@ export function OrgPortal({
                   <>
                     <Field label="Roll / Student ID" icon={BookOpen} name="rollNo" placeholder="Your student ID" required />
                     <Field label="Batch" icon={BookOpen} name="batch" placeholder="e.g. 2023-2027" required />
-                    <Field label="Course Domain" icon={Building2} name="domain" placeholder="e.g. CSE, CST, ME (Optional)" />
                   </>
                 )}
-                <Field label={isFaculty ? 'Department' : 'Branch / Department'} icon={Building2} name="department" placeholder="e.g. Computer Science" />
+
+                {/* Dynamic Department Dropdown */}
+                <div className="space-y-1.5 text-left">
+                  <label className="block text-[10px] font-black uppercase tracking-[0.25em] text-gray-400">
+                    {isFaculty ? 'Department' : 'Branch / Department'}
+                  </label>
+                  <div className="relative rounded-xl border border-gray-200 focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500 transition-all bg-white">
+                    <Building2 size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+                    <select
+                      name="department"
+                      value={selDept}
+                      onChange={(e) => {
+                        setSelDept(e.target.value)
+                        setSelCourse('')
+                      }}
+                      required
+                      className="w-full pl-10 pr-10 py-3 bg-transparent text-gray-900 text-sm rounded-xl placeholder-gray-400 focus:outline-none font-medium appearance-none"
+                    >
+                      <option value="" className="text-gray-400">Select Department...</option>
+                      {availableDepts.map(d => (
+                        <option key={d} value={d}>{d}</option>
+                      ))}
+                    </select>
+                    <span className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400 text-[10px]">▼</span>
+                  </div>
+                </div>
+
+                {/* Dynamic Course Dropdown (Only for Students) */}
+                {!isFaculty && (
+                  <div className="space-y-1.5 text-left">
+                    <label className="block text-[10px] font-black uppercase tracking-[0.25em] text-gray-400">Course</label>
+                    <div className="relative rounded-xl border border-gray-200 focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500 transition-all bg-white">
+                      <BookOpen size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+                      <select
+                        name="course"
+                        value={selCourse}
+                        onChange={(e) => setSelCourse(e.target.value)}
+                        required
+                        className="w-full pl-10 pr-10 py-3 bg-transparent text-gray-900 text-sm rounded-xl placeholder-gray-400 focus:outline-none font-medium appearance-none"
+                      >
+                        <option value="" className="text-gray-400">Select Course...</option>
+                        {availableCourses.map((c: string) => (
+                          <option key={c} value={c}>{c}</option>
+                        ))}
+                      </select>
+                      <span className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400 text-[10px]">▼</span>
+                    </div>
+                  </div>
+                )}
                 <Field label="Mobile Number" icon={Phone} type="tel" name="mobileNumber" placeholder="10-digit number" pattern="\d{10}" maxLength={10} />
                 <Field label="Password" icon={Lock} type="password" name="password" placeholder="Create a password" required />
                 <Field label="Confirm Password" icon={Lock} type="password" name="confirmPassword" placeholder="Repeat password" required />
