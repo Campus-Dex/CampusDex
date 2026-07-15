@@ -35,7 +35,6 @@ interface PollWidgetProps {
 
 function PollWidget({ postId, options, votes, currentUser }: PollWidgetProps) {
   const [localVotes, setLocalVotes] = useState(votes)
-  const [voteLoading, setVoteLoading] = useState(false)
 
   const totalVotes = localVotes.length
   
@@ -79,24 +78,30 @@ function PollWidget({ postId, options, votes, currentUser }: PollWidgetProps) {
       toast.error('Please log in to vote')
       return
     }
-    if (voteLoading) return
-    setVoteLoading(true)
 
-    const { voteInPoll } = await import('@/actions/posts')
-    const result = await voteInPoll(postId, idx)
-    
-    if (result.error) {
-      toast.error(result.error)
+    const previousVotes = [...localVotes]
+
+    // Optimistically update UI
+    if (userVotedIndex === idx) {
+      setLocalVotes(prev => prev.filter(v => v.user_id !== currentUser.id))
+    } else if (userVotedIndex !== null) {
+      setLocalVotes(prev => prev.map(v => v.user_id === currentUser.id ? { ...v, option_index: idx } : v))
     } else {
-      if (result.action === 'retracted') {
-        setLocalVotes(prev => prev.filter(v => v.user_id !== currentUser.id))
-      } else if (result.action === 'updated') {
-        setLocalVotes(prev => prev.map(v => v.user_id === currentUser.id ? { ...v, option_index: idx } : v))
-      } else if (result.action === 'voted') {
-        setLocalVotes(prev => [...prev, { user_id: currentUser.id, option_index: idx }])
-      }
+      setLocalVotes(prev => [...prev, { user_id: currentUser.id, option_index: idx }])
     }
-    setVoteLoading(false)
+
+    try {
+      const { voteInPoll } = await import('@/actions/posts')
+      const result = await voteInPoll(postId, idx)
+      
+      if (result.error) {
+        setLocalVotes(previousVotes)
+        toast.error(result.error)
+      }
+    } catch (err) {
+      setLocalVotes(previousVotes)
+      toast.error('Failed to register vote')
+    }
   }
 
   return (
@@ -111,7 +116,6 @@ function PollWidget({ postId, options, votes, currentUser }: PollWidgetProps) {
             <button
               key={idx}
               onClick={() => handleVote(idx)}
-              disabled={voteLoading}
               className="relative w-full flex items-center justify-between p-3 rounded-lg border border-[hsl(var(--border)/0.5)] bg-[hsl(var(--card))] overflow-hidden transition-all hover:bg-[hsl(var(--muted)/0.5)] text-left"
             >
               <div 
@@ -156,7 +160,6 @@ function PollWidget({ postId, options, votes, currentUser }: PollWidgetProps) {
 
 export function PostCard({ post, onLikeToggle, onDelete, style, userRole }: PostCardProps) {
   const [showComments, setShowComments] = useState(false)
-  const [likeLoading, setLikeLoading] = useState(false)
   const [animateLike, setAnimateLike] = useState(false)
   const [deleteLoading, setDeleteLoading] = useState(false)
   const [currentUser, setCurrentUser] = useState<any>(null)
@@ -169,21 +172,27 @@ export function PostCard({ post, onLikeToggle, onDelete, style, userRole }: Post
   }, [])
 
   async function handleLike() {
-    if (likeLoading) return
-    setLikeLoading(true)
+    const originallyLiked = !!post.user_has_liked
 
-    if (post.user_has_liked) {
-      const result = await unlikePost(post.id)
-      if (!result.error) onLikeToggle(post.id, false)
-    } else {
-      const result = await likePost(post.id)
-      if (!result.error) {
-        onLikeToggle(post.id, true)
-        setAnimateLike(true)
-        setTimeout(() => setAnimateLike(false), 600)
-      }
+    // Optimistically toggle UI state
+    onLikeToggle(post.id, !originallyLiked)
+    if (!originallyLiked) {
+      setAnimateLike(true)
+      setTimeout(() => setAnimateLike(false), 600)
     }
-    setLikeLoading(false)
+
+    try {
+      const result = originallyLiked ? await unlikePost(post.id) : await likePost(post.id)
+      if (result.error) {
+        // Rollback state if the database request fails
+        onLikeToggle(post.id, originallyLiked)
+        toast.error(result.error)
+      }
+    } catch (err) {
+      // Rollback state on network/uncaught error
+      onLikeToggle(post.id, originallyLiked)
+      toast.error('Failed to update like status')
+    }
   }
 
   async function handleDelete() {
@@ -344,7 +353,6 @@ export function PostCard({ post, onLikeToggle, onDelete, style, userRole }: Post
       <div className="flex items-center gap-4 pt-2 border-t border-[hsl(var(--border)/0.5)]">
         <button
           onClick={handleLike}
-          disabled={likeLoading}
           className={cn(
             'flex items-center gap-1.5 text-sm transition-all duration-200 py-1.5 px-2 rounded-lg hover:bg-[hsl(var(--muted))]',
             post.user_has_liked ? 'text-rose-500' : 'text-[hsl(var(--muted-foreground))]'
