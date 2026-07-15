@@ -40,8 +40,8 @@ export default function LeaderboardPage() {
     <div className="max-w-4xl mx-auto space-y-6 animate-fade-in">
       {/* Header Row */}
       <div className="flex items-center justify-between gap-4 w-full">
-        <div className="flex items-center gap-3">
-          <Trophy className="w-8 h-8 text-blue-500 flex-shrink-0" />
+        <div className="flex items-start gap-3">
+          <Trophy className="w-8 h-8 text-blue-500 flex-shrink-0 mt-1" />
           <div>
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight">Leaderboard</h1>
             <p className="text-[hsl(var(--muted-foreground))] text-sm mt-0.5">Top campus contributors</p>
