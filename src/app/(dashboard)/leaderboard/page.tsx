@@ -348,7 +348,7 @@ export default function LeaderboardPage() {
             )}
 
             {/* Sticky Current User Rank Card */}
-            {currentUserProfile && currentUserRank && (
+            {currentUserProfile && currentUserRank && currentUserRank > 10 && (
               <div className="mt-6 pt-6 border-t border-[hsl(var(--border)/0.5)]">
                 <p className="text-xs text-[hsl(var(--muted-foreground))] mb-2 font-bold uppercase tracking-wider">Your Rank</p>
                 <div

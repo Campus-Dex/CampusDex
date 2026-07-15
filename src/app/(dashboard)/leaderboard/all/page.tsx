@@ -129,41 +129,7 @@ function AllLeaderboardPageContent() {
             </div>
           )}
 
-          {/* Sticky Current User Rank Card */}
-          {currentUserProfile && currentUserRank && (
-            <div className="mt-6 pt-6 border-t border-[hsl(var(--border)/0.5)]">
-              <p className="text-xs text-[hsl(var(--muted-foreground))] mb-2 font-bold uppercase tracking-wider">Your Rank</p>
-              <div
-                className="flex items-center justify-between p-3.5 rounded-2xl border transition-all duration-150 shadow-md bg-blue-500/10 border-blue-500/30"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-8 h-8 rounded-full bg-blue-500/20 flex items-center justify-center text-xs font-bold text-blue-500 flex-shrink-0">
-                    #{currentUserRank}
-                  </div>
-                  
-                  <div className="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center text-sm font-black overflow-hidden flex-shrink-0 shadow-sm">
-                    {currentUserProfile.avatar_url || currentUserProfile.logo_url ? <img src={currentUserProfile.avatar_url || currentUserProfile.logo_url} alt="" className="w-full h-full rounded-full object-cover" /> : getInitials(currentUserProfile.full_name || currentUserProfile.name)}
-                  </div>
-                  
-                  <div className="min-w-0">
-                    <p className="text-sm font-bold text-[hsl(var(--foreground))] truncate flex items-center gap-1.5">
-                      {currentUserProfile.full_name} <span className="text-xs text-blue-500 font-bold">(You)</span>
-                      {currentUserProfile.is_verified && <VerifiedBadge type={currentUserProfile.verification_type} />}
-                    </p>
-                    <p className="text-[10px] text-blue-500 font-bold uppercase tracking-wider mt-0.5 leading-none">
-                      {getStageTitle(currentUserProfile.level || 1)}
-                    </p>
-                  </div>
-                </div>
-                
-                <div className="flex items-center gap-1 font-extrabold text-sm text-[hsl(var(--muted-foreground))] flex-shrink-0">
-                  <span>{(currentUserProfile.xp_points || 0).toLocaleString()}</span>
-                  <span className="text-[10px] font-bold text-[hsl(var(--muted-foreground))]">XP</span>
-                  <span className="text-blue-500 text-xs ml-0.5">✦</span>
-                </div>
-              </div>
-            </div>
-          )}
+
         </div>
       )}
     </div>
