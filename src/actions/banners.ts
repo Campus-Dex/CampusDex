@@ -1,8 +1,10 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
-import { revalidatePath } from 'next/cache'
+import { revalidatePath, updateTag, unstable_cache } from 'next/cache'
 import { isAdmin } from '@/lib/roles'
+import { createBrowserClient } from '@supabase/ssr'
+import { Database } from '@/types/database'
 
 export interface EventBanner {
   id: string
@@ -28,20 +30,36 @@ async function verifyAdmin() {
   return isAdmin(profile?.role)
 }
 
-export async function fetchActiveBanners() {
-  const supabase = await createClient()
-  const { data, error } = await supabase
-    .from('event_banners')
-    .select('*')
-    .eq('is_active', true)
-    .order('sort_order', { ascending: true })
-    .order('created_at', { ascending: false })
+function getStaticClient() {
+  return createBrowserClient<Database>(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+  )
+}
 
-  if (error) {
-    console.error('Error fetching active banners:', error)
-    return { banners: [] as EventBanner[] }
-  }
-  return { banners: data as EventBanner[] }
+const fetchActiveBannersCached = unstable_cache(
+  async () => {
+    const supabase = getStaticClient()
+    const { data, error } = await supabase
+      .from('event_banners')
+      .select('*')
+      .eq('is_active', true)
+      .order('sort_order', { ascending: true })
+      .order('created_at', { ascending: false })
+
+    if (error) {
+      console.error('Error fetching active banners:', error)
+      return []
+    }
+    return data as EventBanner[]
+  },
+  ['active-banners-data'],
+  { revalidate: 300, tags: ['active-banners'] }
+)
+
+export async function fetchActiveBanners() {
+  const banners = await fetchActiveBannersCached()
+  return { banners }
 }
 
 export async function fetchAdminBanners() {
@@ -106,6 +124,7 @@ export async function createBanner(payload: BannerPayload) {
     
     revalidatePath('/admin')
     revalidatePath('/feed')
+    updateTag('active-banners')
     return { success: true }
   } catch (err: any) {
     console.error("Unhandled error in createBanner:", err)
@@ -152,6 +171,7 @@ export async function updateBanner(id: string, payload: BannerPayload) {
     
     revalidatePath('/admin')
     revalidatePath('/feed')
+    updateTag('active-banners')
     return { success: true }
   } catch (err: any) {
     console.error("Unhandled error in updateBanner:", err)
@@ -170,5 +190,6 @@ export async function deleteBanner(id: string) {
   
   revalidatePath('/admin')
   revalidatePath('/feed')
+  updateTag('active-banners')
   return { success: true }
 }

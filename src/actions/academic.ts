@@ -1,40 +1,75 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { createBrowserClient } from '@supabase/ssr'
+import { Database } from '@/types/database'
+import { unstable_cache, updateTag } from 'next/cache'
 
-// --- ADMIN: Departments & Subjects ---
+// --- standalone client for static caching ---
+function getStaticClient() {
+  return createBrowserClient<Database>(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+  )
+}
+
+const fetchDepartmentsCached = unstable_cache(
+  async () => {
+    const supabase = getStaticClient()
+    const { data, error } = await supabase
+      .from('departments')
+      .select('*')
+      .order('name')
+    if (error) {
+      console.error('Error fetching departments:', error)
+      return []
+    }
+    return data || []
+  },
+  ['departments-list-data'],
+  { revalidate: 3600, tags: ['departments'] }
+)
 
 export async function fetchDepartments() {
-  const supabase = await createClient() as any
-  const { data, error } = await supabase
-    .from('departments')
-    .select('*')
-    .order('name')
-  if (error) return { error: error.message, departments: [] }
-  return { departments: data || [] }
+  const departments = await fetchDepartmentsCached()
+  return { departments }
 }
 
 export async function createDepartment(name: string, code: string) {
   const supabase = await createClient() as any
   const { error } = await supabase.from('departments').insert({ name, code })
   if (error) return { error: error.message }
+  updateTag('departments')
   return { success: true }
 }
 
+const fetchSubjectsCached = unstable_cache(
+  async () => {
+    const supabase = getStaticClient()
+    const { data, error } = await supabase
+      .from('subjects')
+      .select('*, departments(*)')
+      .order('semester', { ascending: true })
+    if (error) {
+      console.error('Error fetching subjects:', error)
+      return []
+    }
+    return data || []
+  },
+  ['subjects-list-data'],
+  { revalidate: 3600, tags: ['subjects'] }
+)
+
 export async function fetchSubjects() {
-  const supabase = await createClient() as any
-  const { data, error } = await supabase
-    .from('subjects')
-    .select('*, departments(*)')
-    .order('semester', { ascending: true })
-  if (error) return { error: error.message, subjects: [] }
-  return { subjects: data || [] }
+  const subjects = await fetchSubjectsCached()
+  return { subjects }
 }
 
 export async function createSubject(data: any) {
   const supabase = await createClient() as any
   const { error } = await supabase.from('subjects').insert(data)
   if (error) return { error: error.message }
+  updateTag('subjects')
   return { success: true }
 }
 
