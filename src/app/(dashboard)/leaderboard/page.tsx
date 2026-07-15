@@ -23,6 +23,7 @@ export default function LeaderboardPage() {
   const [profiles, setProfiles] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const [currentUserId, setCurrentUserId] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     async function getSession() {
@@ -39,8 +40,14 @@ export default function LeaderboardPage() {
   useEffect(() => {
     async function load() {
       setLoading(true)
-      const { leaderboard } = await getLeaderboard(timeframe, 'global')
-      setProfiles((leaderboard as Profile[]) || [])
+      setError(null)
+      const res = await getLeaderboard(timeframe, 'global')
+      if (res.error) {
+        setError(res.error)
+        setProfiles([])
+      } else {
+        setProfiles((res.leaderboard as Profile[]) || [])
+      }
       setLoading(false)
     }
     load()
@@ -322,7 +329,9 @@ export default function LeaderboardPage() {
             {profiles.length === 0 && (
               <div className="p-12 text-center glass rounded-3xl border border-[hsl(var(--border)/0.5)]">
                 <Flame className="w-10 h-10 text-amber-400 mx-auto mb-3 animate-pulse" />
-                <p className="text-sm text-[hsl(var(--muted-foreground))]">No rankings found.</p>
+                <p className="text-sm text-[hsl(var(--muted-foreground))]">
+                  {error ? `Error: ${error}` : 'No rankings found.'}
+                </p>
               </div>
             )}
 

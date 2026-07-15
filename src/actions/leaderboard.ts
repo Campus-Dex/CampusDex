@@ -1,6 +1,6 @@
 'use server'
 
-import { createBrowserClient } from '@supabase/ssr'
+import { createClient } from '@supabase/supabase-js'
 import { Database } from '@/types/database'
 import { unstable_cache } from 'next/cache'
 
@@ -9,15 +9,18 @@ export type Scope = 'global' | 'department' | 'club'
 
 // Cookie-less standalone Supabase client for static/cached queries
 function getStaticClient() {
-  return createBrowserClient<Database>(
+  return createClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
   )
 }
 
 export async function getLeaderboard(timeframe: Timeframe, scope: Scope, scopeId?: string) {
-  return unstable_cache(
+  console.log(`[getLeaderboard] Action called with timeframe=${timeframe}, scope=${scope}, scopeId=${scopeId}`)
+  
+  const result = await unstable_cache(
     async () => {
+      console.log(`[getLeaderboard] CACHE MISS: Fetching from DB for timeframe=${timeframe}`)
       const supabase = getStaticClient()
 
       // Base query for profiles: Exclude admin and faculty
@@ -32,12 +35,16 @@ export async function getLeaderboard(timeframe: Timeframe, scope: Scope, scopeId
 
       const { data: profiles, error } = await query
 
+      console.log(`[getLeaderboard] DB returned ${profiles?.length || 0} profiles. Error:`, error)
+
       if (error || !profiles) {
         return { error: error?.message || 'Failed to fetch leaderboard', leaderboard: [] }
       }
 
       if (timeframe === 'all-time') {
-        return { leaderboard: profiles.sort((a, b) => (b.xp_points || 0) - (a.xp_points || 0)).slice(0, 100) }
+        const sorted = profiles.sort((a, b) => (b.xp_points || 0) - (a.xp_points || 0)).slice(0, 100)
+        console.log(`[getLeaderboard] returning all-time sorted profiles, count=${sorted.length}`)
+        return { leaderboard: sorted }
       }
 
       // Calculate dates
@@ -52,10 +59,12 @@ export async function getLeaderboard(timeframe: Timeframe, scope: Scope, scopeId
       }
 
       // Fetch all transactions since start date
-      const { data: txs } = await supabase
+      const { data: txs, error: txError } = await supabase
         .from('xp_transactions')
         .select('user_id, amount')
         .gte('created_at', startDate.toISOString())
+
+      console.log(`[getLeaderboard] fetched transactions since ${startDate.toISOString()}, count=${txs?.length || 0}. Error:`, txError)
 
       if (!txs) return { leaderboard: [] }
 
@@ -74,12 +83,19 @@ export async function getLeaderboard(timeframe: Timeframe, scope: Scope, scopeId
       .sort((a, b) => b.xp_points - a.xp_points)
       .slice(0, 100)
 
+      console.log(`[getLeaderboard] returning timeframe leaderboard profiles, count=${leaderboard.length}`)
       return { leaderboard }
     },
-    ['leaderboard-v4', timeframe, scope, scopeId || 'global'],
+    ['leaderboard-v5', timeframe, scope, scopeId || 'global'],
     { revalidate: 60, tags: ['leaderboard'] }
   )()
+
+  console.log(`[getLeaderboard] Action returning count=${result.leaderboard?.length || 0}, error=${result.error || 'none'}`)
+  return result
 }
+
+
+
 
 const fetchClubLeaderboardCached = unstable_cache(
   async () => {
