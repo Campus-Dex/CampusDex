@@ -445,7 +445,7 @@ export default function LeaderboardPage() {
 
       {/* Filter Modal Panel */}
       {showFilterPanel && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+        <div className="fixed inset-0 z-50 flex items-start justify-center p-4 pt-20 bg-black/40 animate-fade-in">
           <div className="w-full max-w-md bg-[hsl(var(--card))] border border-[hsl(var(--border)/0.5)] rounded-3xl p-6 shadow-2xl space-y-5 animate-scale-in">
             <div className="flex items-center justify-between pb-3 border-b border-[hsl(var(--border)/0.3)]">
               <div className="flex items-center gap-2">
