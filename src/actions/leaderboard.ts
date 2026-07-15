@@ -4,6 +4,13 @@ import { createClient } from '@supabase/supabase-js'
 import { Database } from '@/types/database'
 import { unstable_cache } from 'next/cache'
 
+export interface LeaderboardFilters {
+  department?: string
+  college?: string
+  year?: number
+  course?: string
+}
+
 export type Timeframe = 'weekly' | 'monthly' | 'semester' | 'all-time'
 export type Scope = 'global' | 'department' | 'club'
 
@@ -15,22 +22,41 @@ function getStaticClient() {
   )
 }
 
-export async function getLeaderboard(timeframe: Timeframe, scope: Scope, scopeId?: string) {
-  console.log(`[getLeaderboard] Action called with timeframe=${timeframe}, scope=${scope}, scopeId=${scopeId}`)
+export async function getLeaderboard(
+  timeframe: Timeframe, 
+  scope: Scope, 
+  scopeId?: string,
+  filters?: LeaderboardFilters
+) {
+  console.log(`[getLeaderboard] Action called with timeframe=${timeframe}, scope=${scope}, scopeId=${scopeId}, filters=`, filters)
   
   const result = await unstable_cache(
     async () => {
-      console.log(`[getLeaderboard] CACHE MISS: Fetching from DB for timeframe=${timeframe}`)
+      console.log(`[getLeaderboard] CACHE MISS: Fetching from DB for timeframe=${timeframe}, filters=`, filters)
       const supabase = getStaticClient()
 
       // Base query for profiles: Exclude admin and faculty
       let query = supabase
         .from('profiles')
-        .select('id, roll_no, full_name, avatar_url, department, xp_points, level, reputation, role')
+        .select('id, roll_no, full_name, avatar_url, department, xp_points, level, reputation, role, college, year, course, is_verified, verification_type')
         .not('role', 'in', '(admin,superadmin,faculty)')
 
       if (scope === 'department' && scopeId) {
         query = query.eq('department', scopeId)
+      }
+
+      // Apply filters if present
+      if (filters?.department) {
+        query = query.eq('department', filters.department)
+      }
+      if (filters?.college) {
+        query = query.eq('college', filters.college)
+      }
+      if (filters?.year) {
+        query = query.eq('year', filters.year)
+      }
+      if (filters?.course) {
+        query = query.eq('course', filters.course)
       }
 
       const { data: profiles, error } = await query
@@ -86,7 +112,7 @@ export async function getLeaderboard(timeframe: Timeframe, scope: Scope, scopeId
       console.log(`[getLeaderboard] returning timeframe leaderboard profiles, count=${leaderboard.length}`)
       return { leaderboard }
     },
-    ['leaderboard-v5', timeframe, scope, scopeId || 'global'],
+    ['leaderboard-v6', timeframe, scope, scopeId || 'global', JSON.stringify(filters || {})],
     { revalidate: 60, tags: ['leaderboard'] }
   )()
 

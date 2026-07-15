@@ -1,9 +1,9 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { getLeaderboard, Timeframe, Scope } from '@/actions/leaderboard'
+import { getLeaderboard, Timeframe, Scope, LeaderboardFilters } from '@/actions/leaderboard'
 import { getInitials, cn } from '@/lib/utils'
-import { Trophy, Crown, Flame, Filter, Users, Shield } from 'lucide-react'
+import { Trophy, Crown, Flame, Filter, Users, Shield, X, Check } from 'lucide-react'
 import { VerifiedBadge } from '@/components/ui/verified-badge'
 import { LevelIndicator } from '@/components/gamification/level-indicator'
 import { getStageTitle, getXPProgress, getXPForNextLevel } from '@/lib/constants'
@@ -24,6 +24,9 @@ export default function LeaderboardPage() {
   const [loading, setLoading] = useState(true)
   const [currentUserId, setCurrentUserId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [selectedFilters, setSelectedFilters] = useState<LeaderboardFilters>({})
+  const [tempFilters, setTempFilters] = useState<LeaderboardFilters>({})
+  const [showFilterPanel, setShowFilterPanel] = useState(false)
 
   useEffect(() => {
     async function getSession() {
@@ -41,7 +44,7 @@ export default function LeaderboardPage() {
     async function load() {
       setLoading(true)
       setError(null)
-      const res = await getLeaderboard(timeframe, 'global')
+      const res = await getLeaderboard(timeframe, 'global', undefined, selectedFilters)
       if (res.error) {
         setError(res.error)
         setProfiles([])
@@ -51,7 +54,7 @@ export default function LeaderboardPage() {
       setLoading(false)
     }
     load()
-  }, [timeframe])
+  }, [timeframe, selectedFilters])
 
   const top3 = profiles.slice(0, 3)
   const rest = profiles.slice(3, 10)
@@ -111,9 +114,10 @@ export default function LeaderboardPage() {
 
 
 
-      {/* Timeframes Switcher Container */}
-      <div className="flex justify-start animate-fade-in">
-        <div className="flex bg-[hsl(var(--muted)/0.5)] rounded-2xl p-1 border border-[hsl(var(--border)/0.3)] shadow-sm shrink-0 w-full sm:w-auto gap-1 mb-2 overflow-hidden">
+      {/* Timeframes & Filter Row */}
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 animate-fade-in w-full">
+        {/* Timeframes Switcher Container */}
+        <div className="flex bg-[hsl(var(--muted)/0.5)] rounded-2xl p-1 border border-[hsl(var(--border)/0.3)] shadow-sm shrink-0 w-full sm:w-auto gap-1 overflow-hidden">
           {timeframes.map(tab => (
             <button
               key={tab.value}
@@ -129,7 +133,61 @@ export default function LeaderboardPage() {
             </button>
           ))}
         </div>
+
+        {/* Filter Button Icon */}
+        <button
+          onClick={() => {
+            setTempFilters(selectedFilters)
+            setShowFilterPanel(true)
+          }}
+          className={cn(
+            "flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl border text-xs font-bold shadow-sm transition-all hover:bg-[hsl(var(--muted)/0.2)]",
+            Object.keys(selectedFilters).length > 0
+              ? "bg-blue-500/10 border-blue-500/30 text-blue-500 hover:bg-blue-500/20"
+              : "bg-[hsl(var(--card))] border-[hsl(var(--border)/0.5)] text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
+          )}
+        >
+          <Filter className="w-4 h-4" />
+          Filter
+          {Object.keys(selectedFilters).length > 0 && (
+            <span className="ml-1 bg-blue-500 text-white text-[9px] w-4.5 h-4.5 rounded-full flex items-center justify-center font-black">
+              {Object.keys(selectedFilters).length}
+            </span>
+          )}
+        </button>
       </div>
+
+      {/* Active Filter Tags */}
+      {Object.keys(selectedFilters).length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 animate-fade-in mt-1">
+          <span className="text-[10px] text-[hsl(var(--muted-foreground))] font-bold uppercase tracking-wider">Active Filters:</span>
+          {Object.entries(selectedFilters).map(([key, val]) => {
+            if (!val) return null
+            return (
+              <div key={key} className="flex items-center gap-1.5 px-3 py-1 bg-blue-500/10 text-blue-500 rounded-full text-xs font-semibold border border-blue-500/20 shadow-sm">
+                <span className="capitalize text-[10px] opacity-75 font-bold">{key}:</span>
+                <span>{key === 'year' ? `${val}nd Year` : String(val)}</span>
+                <button
+                  onClick={() => {
+                    const next = { ...selectedFilters }
+                    delete next[key as keyof LeaderboardFilters]
+                    setSelectedFilters(next)
+                  }}
+                  className="hover:bg-blue-500/20 rounded-full p-0.5"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </div>
+            )
+          })}
+          <button
+            onClick={() => setSelectedFilters({})}
+            className="text-xs text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] font-bold transition-all underline decoration-dotted ml-2"
+          >
+            Clear All
+          </button>
+        </div>
+      )}
 
       {loading ? (
         <div className="space-y-4">
@@ -384,6 +442,111 @@ export default function LeaderboardPage() {
             )}
           </div>
         </>
+      )}
+
+      {/* Filter Modal Panel */}
+      {showFilterPanel && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+          <div className="w-full max-w-md bg-[hsl(var(--card))] border border-[hsl(var(--border)/0.5)] rounded-3xl p-6 shadow-2xl space-y-5 animate-scale-in">
+            <div className="flex items-center justify-between pb-3 border-b border-[hsl(var(--border)/0.3)]">
+              <div className="flex items-center gap-2">
+                <Filter className="w-5 h-5 text-blue-500" />
+                <h3 className="text-lg font-bold">Filter Rankings</h3>
+              </div>
+              <button
+                onClick={() => setShowFilterPanel(false)}
+                className="p-1.5 hover:bg-[hsl(var(--muted)/0.5)] rounded-xl transition-all"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              {/* College Filter */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">College</label>
+                <select
+                  value={tempFilters.college || ''}
+                  onChange={(e) => setTempFilters({ ...tempFilters, college: e.target.value || undefined })}
+                  className="w-full bg-[hsl(var(--muted)/0.3)] border border-[hsl(var(--border)/0.5)] rounded-2xl p-3 text-sm font-semibold outline-none focus:border-blue-500 transition-all text-[hsl(var(--foreground))]"
+                >
+                  <option value="" className="bg-[hsl(var(--card))]">All Colleges</option>
+                  <option value="Gateway Institute of Engineering & Technology" className="bg-[hsl(var(--card))]">GIET (Engineering & Tech)</option>
+                  <option value="Gateway College of Pharmacy (GCP)" className="bg-[hsl(var(--card))]">GCP (Pharmacy)</option>
+                </select>
+              </div>
+
+              {/* Course Filter */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">Course</label>
+                <select
+                  value={tempFilters.course || ''}
+                  onChange={(e) => setTempFilters({ ...tempFilters, course: e.target.value || undefined })}
+                  className="w-full bg-[hsl(var(--muted)/0.3)] border border-[hsl(var(--border)/0.5)] rounded-2xl p-3 text-sm font-semibold outline-none focus:border-blue-500 transition-all text-[hsl(var(--foreground))]"
+                >
+                  <option value="" className="bg-[hsl(var(--card))]">All Courses</option>
+                  <option value="B.Tech" className="bg-[hsl(var(--card))]">B.Tech</option>
+                  <option value="B.Pharma" className="bg-[hsl(var(--card))]">B.Pharma</option>
+                </select>
+              </div>
+
+              {/* Department Filter */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">Department</label>
+                <select
+                  value={tempFilters.department || ''}
+                  onChange={(e) => setTempFilters({ ...tempFilters, department: e.target.value || undefined })}
+                  className="w-full bg-[hsl(var(--muted)/0.3)] border border-[hsl(var(--border)/0.5)] rounded-2xl p-3 text-sm font-semibold outline-none focus:border-blue-500 transition-all text-[hsl(var(--foreground))]"
+                >
+                  <option value="" className="bg-[hsl(var(--card))]">All Departments</option>
+                  <option value="Computer Science" className="bg-[hsl(var(--card))]">Computer Science</option>
+                  <option value="Computer Applications" className="bg-[hsl(var(--card))]">Computer Applications</option>
+                  <option value="BCA" className="bg-[hsl(var(--card))]">BCA</option>
+                  <option value="BBA" className="bg-[hsl(var(--card))]">BBA</option>
+                  <option value="Management" className="bg-[hsl(var(--card))]">Management</option>
+                  <option value="Finance" className="bg-[hsl(var(--card))]">Finance</option>
+                </select>
+              </div>
+
+              {/* Year Filter */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">Year</label>
+                <select
+                  value={tempFilters.year || ''}
+                  onChange={(e) => setTempFilters({ ...tempFilters, year: e.target.value ? Number(e.target.value) : undefined })}
+                  className="w-full bg-[hsl(var(--muted)/0.3)] border border-[hsl(var(--border)/0.5)] rounded-2xl p-3 text-sm font-semibold outline-none focus:border-blue-500 transition-all text-[hsl(var(--foreground))]"
+                >
+                  <option value="" className="bg-[hsl(var(--card))]">All Years</option>
+                  <option value="1" className="bg-[hsl(var(--card))]">1st Year</option>
+                  <option value="2" className="bg-[hsl(var(--card))]">2nd Year</option>
+                  <option value="3" className="bg-[hsl(var(--card))]">3rd Year</option>
+                  <option value="4" className="bg-[hsl(var(--card))]">4th Year</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3 pt-3 border-t border-[hsl(var(--border)/0.3)]">
+              <button
+                onClick={() => {
+                  setTempFilters({})
+                }}
+                className="flex-1 py-3 text-xs font-bold text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] bg-[hsl(var(--muted)/0.3)] hover:bg-[hsl(var(--muted)/0.5)] rounded-2xl transition-all text-center"
+              >
+                Clear All
+              </button>
+              <button
+                onClick={() => {
+                  setSelectedFilters(tempFilters)
+                  setShowFilterPanel(false)
+                }}
+                className="flex-1 py-3 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-2xl transition-all shadow-md text-center flex items-center justify-center gap-1.5"
+              >
+                <Check className="w-3.5 h-3.5" />
+                Apply Filters
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   )
