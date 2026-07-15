@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { fetchPosts } from '@/actions/posts'
+import { createClient } from '@/lib/supabase/client'
 import { PostCard } from '@/components/feed/post-card'
 import { Loader2 } from 'lucide-react'
 import type { PostWithStatus } from '@/types/database'
@@ -9,15 +10,20 @@ import type { PostWithStatus } from '@/types/database'
 export function EventFeed() {
   const [posts, setPosts] = useState<PostWithStatus[]>([])
   const [loading, setLoading] = useState(true)
+  const [currentUserId, setCurrentUserId] = useState<string | undefined>(undefined)
 
   useEffect(() => {
     async function load() {
-      // Fetch posts with category 'events'
       const { posts } = await fetchPosts('events')
       setPosts((posts as PostWithStatus[]) || [])
       setLoading(false)
     }
     load()
+
+    const supabase = createClient()
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      if (user) setCurrentUserId(user.id)
+    })
   }, [])
 
   if (loading) {
@@ -42,6 +48,7 @@ export function EventFeed() {
         <PostCard 
           key={post.id} 
           post={post} 
+          currentUserId={currentUserId}
           onLikeToggle={() => {}} 
           onDelete={() => {}} 
         />

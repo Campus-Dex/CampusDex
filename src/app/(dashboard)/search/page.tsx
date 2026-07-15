@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { globalSearch } from '@/actions/search'
+import { createClient } from '@/lib/supabase/client'
 import { PostCard } from '@/components/feed/post-card'
 import Link from 'next/link'
 import { getInitials } from '@/lib/utils'
@@ -15,6 +16,14 @@ export default function SearchPage() {
 
   const [loading, setLoading] = useState(true)
   const [results, setResults] = useState({ posts: [], users: [], clubs: [] })
+  const [currentUserId, setCurrentUserId] = useState<string | undefined>(undefined)
+
+  useEffect(() => {
+    const supabase = createClient()
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      if (user) setCurrentUserId(user.id)
+    })
+  }, [])
 
   useEffect(() => {
     if (!query) {
@@ -105,6 +114,7 @@ export default function SearchPage() {
               <PostCard 
                 key={post.id} 
                 post={post} 
+                currentUserId={currentUserId}
                 onLikeToggle={() => {}} 
                 onDelete={() => {}} 
               />

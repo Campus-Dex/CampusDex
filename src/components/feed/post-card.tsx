@@ -24,22 +24,23 @@ interface PostCardProps {
   onDelete: (postId: string) => void
   style?: CSSProperties
   userRole?: string
+  currentUserId?: string
 }
 
 interface PollWidgetProps {
   postId: string
   options: string[]
   votes: Array<{ id?: string; user_id: string; option_index: number }>
-  currentUser: any
+  currentUserId?: string
 }
 
-function PollWidget({ postId, options, votes, currentUser }: PollWidgetProps) {
+function PollWidget({ postId, options, votes, currentUserId }: PollWidgetProps) {
   const [localVotes, setLocalVotes] = useState(votes)
 
   const totalVotes = localVotes.length
   
   // Find current user's vote
-  const userVote = currentUser ? localVotes.find((v: any) => v.user_id === currentUser.id) : null
+  const userVote = currentUserId ? localVotes.find((v: any) => v.user_id === currentUserId) : null
   const userVotedIndex = userVote ? userVote.option_index : null
 
   // Realtime subscription for votes
@@ -74,7 +75,7 @@ function PollWidget({ postId, options, votes, currentUser }: PollWidgetProps) {
   }, [postId])
 
   async function handleVote(idx: number) {
-    if (!currentUser) {
+    if (!currentUserId) {
       toast.error('Please log in to vote')
       return
     }
@@ -83,11 +84,11 @@ function PollWidget({ postId, options, votes, currentUser }: PollWidgetProps) {
 
     // Optimistically update UI
     if (userVotedIndex === idx) {
-      setLocalVotes(prev => prev.filter(v => v.user_id !== currentUser.id))
+      setLocalVotes(prev => prev.filter(v => v.user_id !== currentUserId))
     } else if (userVotedIndex !== null) {
-      setLocalVotes(prev => prev.map(v => v.user_id === currentUser.id ? { ...v, option_index: idx } : v))
+      setLocalVotes(prev => prev.map(v => v.user_id === currentUserId ? { ...v, option_index: idx } : v))
     } else {
-      setLocalVotes(prev => [...prev, { user_id: currentUser.id, option_index: idx }])
+      setLocalVotes(prev => [...prev, { user_id: currentUserId, option_index: idx }])
     }
 
     try {
@@ -158,18 +159,10 @@ function PollWidget({ postId, options, votes, currentUser }: PollWidgetProps) {
   )
 }
 
-export function PostCard({ post, onLikeToggle, onDelete, style, userRole }: PostCardProps) {
+export function PostCard({ post, onLikeToggle, onDelete, style, userRole, currentUserId }: PostCardProps) {
   const [showComments, setShowComments] = useState(false)
   const [animateLike, setAnimateLike] = useState(false)
   const [deleteLoading, setDeleteLoading] = useState(false)
-  const [currentUser, setCurrentUser] = useState<any>(null)
-
-  useEffect(() => {
-    const supabase = createClient()
-    supabase.auth.getUser().then(({ data: { user } }) => {
-      if (user) setCurrentUser(user)
-    })
-  }, [])
 
   async function handleLike() {
     const originallyLiked = !!post.user_has_liked
@@ -321,7 +314,7 @@ export function PostCard({ post, onLikeToggle, onDelete, style, userRole }: Post
           postId={post.id} 
           options={post.poll_options} 
           votes={(post as any).poll_votes || []} 
-          currentUser={currentUser}
+          currentUserId={currentUserId}
         />
       )}
 

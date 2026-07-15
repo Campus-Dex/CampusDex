@@ -28,6 +28,7 @@ export default function FeedPage() {
   const [activeCategory, setActiveCategory] = useState('all')
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
   const [isFilterOpen, setIsFilterOpen] = useState(false)
+  const [currentUserId, setCurrentUserId] = useState<string | undefined>(undefined)
   const { ref: loadMoreRef, inView } = useInView()
 
   const loadPosts = useCallback(async (cursor?: string) => {
@@ -57,6 +58,14 @@ export default function FeedPage() {
   useEffect(() => {
     loadPosts()
   }, [loadPosts, activeCategory])
+
+  // Fetch current user once at page level
+  useEffect(() => {
+    const supabase = createClient()
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      if (user) setCurrentUserId(user.id)
+    })
+  }, [])
 
   useEffect(() => {
     if (inView && hasMore && !loading && !loadingMore) {
@@ -214,6 +223,7 @@ export default function FeedPage() {
                 key={post.id}
                 post={post}
                 userRole={userRole}
+                currentUserId={currentUserId}
                 onLikeToggle={handlePostLiked}
                 onDelete={handlePostDeleted}
                 style={{ animationDelay: `${i * 0.05}s` }}
