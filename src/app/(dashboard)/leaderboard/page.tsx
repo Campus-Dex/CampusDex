@@ -22,6 +22,19 @@ export default function LeaderboardPage() {
   const [timeframe, setTimeframe] = useState<Timeframe>('all-time')
   const [profiles, setProfiles] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null)
+
+  useEffect(() => {
+    async function getSession() {
+      const { createClient } = await import('@/lib/supabase/client')
+      const supabase = createClient()
+      const { data: { user } } = await supabase.auth.getUser()
+      if (user) {
+        setCurrentUserId(user.id)
+      }
+    }
+    getSession()
+  }, [])
 
   useEffect(() => {
     async function load() {
@@ -35,6 +48,9 @@ export default function LeaderboardPage() {
 
   const top3 = profiles.slice(0, 3)
   const rest = profiles.slice(3, 10)
+  const currentUserProfile = currentUserId ? profiles.find(p => p.id === currentUserId) : null
+  const currentUserRank = currentUserProfile ? profiles.findIndex(p => p.id === currentUserId) + 1 : null
+
 
   return (
     <div className="max-w-4xl mx-auto space-y-6 animate-fade-in">
@@ -266,9 +282,11 @@ export default function LeaderboardPage() {
                   href={`/profile/${profile.roll_no}`}
                   className={cn(
                     "flex items-center justify-between p-3.5 rounded-2xl transition-all duration-150 shadow-sm border card-hover hover:-translate-y-0.5",
-                    isBlue 
-                      ? "bg-blue-500/[0.04] dark:bg-blue-500/[0.08] border-blue-500/10 dark:border-blue-500/20" 
-                      : "bg-[hsl(var(--card))] border-[hsl(var(--border)/0.5)]"
+                    profile.id === currentUserId
+                      ? "bg-blue-500/10 border-blue-500/30"
+                      : isBlue 
+                        ? "bg-blue-500/[0.04] dark:bg-blue-500/[0.08] border-blue-500/10 dark:border-blue-500/20" 
+                        : "bg-[hsl(var(--card))] border-[hsl(var(--border)/0.5)]"
                   )}
                 >
                   <div className="flex items-center gap-3 min-w-0">
@@ -283,6 +301,7 @@ export default function LeaderboardPage() {
                     <div className="min-w-0">
                       <p className="text-sm font-bold text-[hsl(var(--foreground))] truncate flex items-center gap-1.5">
                         {profile.full_name}
+                        {profile.id === currentUserId && <span className="text-xs text-blue-500 font-bold ml-1">(You)</span>}
                         {profile.is_verified && <VerifiedBadge type={profile.verification_type} />}
                       </p>
                       <p className="text-[10px] text-blue-500 font-bold uppercase tracking-wider mt-0.5 leading-none">
@@ -316,6 +335,42 @@ export default function LeaderboardPage() {
                   All Ranking
                   <span className="text-xs">➔</span>
                 </Link>
+              </div>
+            )}
+
+            {/* Sticky Current User Rank Card */}
+            {currentUserProfile && currentUserRank && (
+              <div className="mt-6 pt-6 border-t border-[hsl(var(--border)/0.5)]">
+                <p className="text-xs text-[hsl(var(--muted-foreground))] mb-2 font-bold uppercase tracking-wider">Your Rank</p>
+                <div
+                  className="flex items-center justify-between p-3.5 rounded-2xl border transition-all duration-150 shadow-md bg-blue-500/10 border-blue-500/30"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-8 h-8 rounded-full bg-blue-500/20 flex items-center justify-center text-xs font-bold text-blue-500 flex-shrink-0">
+                      #{currentUserRank}
+                    </div>
+                    
+                    <div className="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center text-sm font-black overflow-hidden flex-shrink-0 shadow-sm">
+                      {currentUserProfile.avatar_url || currentUserProfile.logo_url ? <img src={currentUserProfile.avatar_url || currentUserProfile.logo_url} alt="" className="w-full h-full rounded-full object-cover" /> : getInitials(currentUserProfile.full_name || currentUserProfile.name)}
+                    </div>
+                    
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold text-[hsl(var(--foreground))] truncate flex items-center gap-1.5">
+                        {currentUserProfile.full_name} <span className="text-xs text-blue-500 font-bold">(You)</span>
+                        {currentUserProfile.is_verified && <VerifiedBadge type={currentUserProfile.verification_type} />}
+                      </p>
+                      <p className="text-[10px] text-blue-500 font-bold uppercase tracking-wider mt-0.5 leading-none">
+                        {getStageTitle(currentUserProfile.level || 1)}
+                      </p>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center gap-1 font-extrabold text-sm text-[hsl(var(--muted-foreground))] flex-shrink-0">
+                    <span>{(currentUserProfile.xp_points || 0).toLocaleString()}</span>
+                    <span className="text-[10px] font-bold text-[hsl(var(--muted-foreground))]">XP</span>
+                    <span className="text-blue-500 text-xs ml-0.5">✦</span>
+                  </div>
+                </div>
               </div>
             )}
           </div>
