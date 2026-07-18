@@ -385,7 +385,7 @@ export default function EventDetailPage() {
                 {event.organizer_name ? (
                   <span className="text-xs font-bold text-[hsl(var(--foreground))] truncate block">{event.organizer_name}</span>
                 ) : (
-                  <Link href={`/profile/${event.profiles?.roll_no}`} className="text-xs font-bold text-[hsl(var(--foreground))] hover:underline flex items-center gap-1 truncate">
+                  <Link href={`/profile/${event.profiles?.username || event.profiles?.roll_no}`} className="text-xs font-bold text-[hsl(var(--foreground))] hover:underline flex items-center gap-1 truncate">
                     {event.profiles?.full_name}
                     {event.profiles?.is_verified && <VerifiedBadge type={event.profiles?.verification_type} iconClassName="w-3 h-3" />}
                   </Link>
@@ -467,7 +467,7 @@ export default function EventDetailPage() {
                 <p className="text-xs text-[hsl(var(--muted-foreground))] mb-2.5">Team Members</p>
                 <div className="flex flex-wrap gap-2.5">
                   {attendees.filter(a => a.team_id === userTeam.id).map((member) => (
-                    <Link key={member.id} href={`/profile/${member.profiles?.roll_no}`} className="flex items-center gap-2 bg-[hsl(var(--background))] hover:bg-[hsl(var(--muted)/0.5)] transition-colors px-2.5 py-1.5 rounded-lg border border-[hsl(var(--border)/0.5)]">
+                    <Link key={member.id} href={`/profile/${member.profiles?.username || member.profiles?.roll_no}`} className="flex items-center gap-2 bg-[hsl(var(--background))] hover:bg-[hsl(var(--muted)/0.5)] transition-colors px-2.5 py-1.5 rounded-lg border border-[hsl(var(--border)/0.5)]">
                       <div className="w-6 h-6 rounded-full bg-[hsl(var(--muted))] flex items-center justify-center overflow-hidden shrink-0">
                         {member.profiles?.avatar_url ? (
                           <img src={member.profiles.avatar_url} alt="" className="w-full h-full object-cover" />

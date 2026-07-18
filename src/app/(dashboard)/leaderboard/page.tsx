@@ -315,7 +315,10 @@ export default function LeaderboardPage() {
             <div className="grid grid-cols-3 gap-2 sm:gap-4 items-end max-w-2xl mx-auto py-8 animate-fade-in">
               {/* 2nd Place */}
               {profiles[1] && (
-                <div className="flex flex-col items-center text-center justify-end relative py-2 card-hover hover:-translate-y-1 transition-all">
+                <Link
+                  href={`/profile/${profiles[1].username || profiles[1].roll_no}`}
+                  className="flex flex-col items-center text-center justify-end relative py-2 card-hover hover:-translate-y-1 transition-all"
+                >
                   {/* Blue Ribbon Medal Icon */}
                   <svg className="w-10 h-10 drop-shadow-sm mb-2" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path d="M12 20 L8 28 L13 26 L16 20 Z" fill="#2563eb" />
@@ -350,12 +353,15 @@ export default function LeaderboardPage() {
                     <span>{(profiles[1].xp_points || 0).toLocaleString()} XP</span>
                     <span className="text-blue-500 text-xs">✦</span>
                   </div>
-                </div>
+                </Link>
               )}
 
               {/* 1st Place */}
               {profiles[0] && (
-                <div className="flex flex-col items-center text-center justify-end relative py-2 z-10 card-hover hover:-translate-y-1 transition-all">
+                <Link
+                  href={`/profile/${profiles[0].username || profiles[0].roll_no}`}
+                  className="flex flex-col items-center text-center justify-end relative py-2 z-10 card-hover hover:-translate-y-1 transition-all"
+                >
                   <div className="relative mb-2">
                     <div className="absolute -top-24 left-1/2 -translate-x-1/2 z-20 w-36 h-36">
                       <img src="/crown.png" alt="Crown" className="w-full h-full object-contain drop-shadow-md" />
@@ -396,12 +402,15 @@ export default function LeaderboardPage() {
                     <span>{(profiles[0].xp_points || 0).toLocaleString()} XP</span>
                     <span className="text-amber-500 text-xs">✦</span>
                   </div>
-                </div>
+                </Link>
               )}
 
               {/* 3rd Place */}
               {profiles[2] && (
-                <div className="flex flex-col items-center text-center justify-end relative py-2 card-hover hover:-translate-y-1 transition-all">
+                <Link
+                  href={`/profile/${profiles[2].username || profiles[2].roll_no}`}
+                  className="flex flex-col items-center text-center justify-end relative py-2 card-hover hover:-translate-y-1 transition-all"
+                >
                   {/* Orange/Bronze Ribbon Medal Icon */}
                   <svg className="w-10 h-10 drop-shadow-sm mb-2" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path d="M12 20 L8 28 L13 26 L16 20 Z" fill="#ea580c" />
@@ -436,7 +445,7 @@ export default function LeaderboardPage() {
                     <span>{(profiles[2].xp_points || 0).toLocaleString()} XP</span>
                     <span className="text-orange-500 text-xs">✦</span>
                   </div>
-                </div>
+                </Link>
               )}
             </div>
           )}
@@ -451,7 +460,7 @@ export default function LeaderboardPage() {
               return (
                 <Link
                   key={profile.id}
-                  href={`/profile/${profile.roll_no}`}
+                  href={`/profile/${profile.username || profile.roll_no}`}
                   className={cn(
                     "flex items-center justify-between p-3.5 rounded-2xl transition-all duration-150 shadow-sm border card-hover hover:-translate-y-0.5",
                     profile.id === currentUserId

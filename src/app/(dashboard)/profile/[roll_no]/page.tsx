@@ -13,7 +13,7 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
   const { data: profile } = await supabase
     .from('profiles')
     .select('*')
-    .or(`roll_no.eq.${ident},username.eq.${ident}`)
+    .or(`roll_no.eq."${ident}",username.eq."${ident}"`)
     .single()
 
   if (!profile) notFound()

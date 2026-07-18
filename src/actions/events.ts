@@ -1173,7 +1173,7 @@ export async function grantFacultyAccess(eventId: string, identifier: string) {
   const { data: faculty } = await supabase
     .from('profiles')
     .select('id, role')
-    .or(`email.eq.${sanitizeFilterValue(searchIdentifier)},roll_no.eq.${sanitizeFilterValue(identifier)}`)
+    .or(`email.eq."${sanitizeFilterValue(searchIdentifier)}",roll_no.eq."${sanitizeFilterValue(identifier)}"`)
     .maybeSingle()
 
   if (!faculty) return { error: 'User not found with that Email or Roll No' }
@@ -1236,7 +1236,7 @@ export async function grantCoordinatorAccess(eventId: string, identifier: string
   const { data: targetUser } = await supabase
     .from('profiles')
     .select('id, full_name, email')
-    .or(`email.eq.${sanitizeFilterValue(searchIdentifier)},roll_no.eq.${sanitizeFilterValue(identifier)}`)
+    .or(`email.eq."${sanitizeFilterValue(searchIdentifier)}",roll_no.eq."${sanitizeFilterValue(identifier)}"`)
     .maybeSingle()
 
   if (!targetUser) return { error: 'User not found with that Email or Roll No' }

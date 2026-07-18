@@ -423,7 +423,7 @@ export default function ClubDetailPage() {
             <div className="glass rounded-2xl p-5 border border-[hsl(var(--border)/0.5)]">
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
                 {members.map((m: any) => (
-                  <Link key={m.id} href={`/profile/${m.profiles?.roll_no}`} className="flex items-center gap-3 p-3 rounded-xl bg-[hsl(var(--muted)/0.3)] hover:bg-[hsl(var(--muted)/0.6)] transition-colors border border-[hsl(var(--border)/0.3)] hover:scale-[1.02] transform duration-200">
+                  <Link key={m.id} href={`/profile/${m.profiles?.username || m.profiles?.roll_no}`} className="flex items-center gap-3 p-3 rounded-xl bg-[hsl(var(--muted)/0.3)] hover:bg-[hsl(var(--muted)/0.6)] transition-colors border border-[hsl(var(--border)/0.3)] hover:scale-[1.02] transform duration-200">
                     <div className="w-10 h-10 rounded-full gradient-primary flex items-center justify-center text-white text-sm font-semibold flex-shrink-0 border border-[hsl(var(--border)/0.5)] overflow-hidden">
                       {m.profiles?.avatar_url ? <img src={m.profiles.avatar_url} alt="" className="w-full h-full rounded-full object-cover" /> : getInitials(m.profiles?.full_name || 'U')}
                     </div>
