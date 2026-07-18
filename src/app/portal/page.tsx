@@ -56,6 +56,7 @@ export default function PortalDomainPage() {
               <ShieldCheck size={16} className="text-amber-400" /> Platform sign-in
             </div>
             <input type="hidden" name="email" value={superEmail} />
+            <input type="hidden" name="role" value="super_admin" />
             <div className="space-y-1.5 text-left">
               <label className="block text-[10px] font-black uppercase tracking-[0.25em] text-gray-400">Email</label>
               <div className="w-full px-4 py-3 rounded-xl bg-gray-100 border border-gray-200 text-sm font-medium text-gray-600">

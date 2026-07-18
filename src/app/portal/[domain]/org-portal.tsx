@@ -161,6 +161,8 @@ export function OrgPortal({
         {isOrgAdmin ? (
           /* ---- Organization admin: sign-in only (accounts are provisioned) ---- */
           <form onSubmit={onSignIn} className="space-y-4">
+            <input type="hidden" name="organizationId" value={org.id} />
+            <input type="hidden" name="role" value={role} />
             <Field label="Email Address" icon={Mail} type="email" name="email" placeholder="admin@org.edu" required />
             <Field label="Password" icon={Lock} type="password" name="password" placeholder="Your password" required />
             <SubmitButton loading={loading} label="Sign In" dark />
@@ -215,6 +217,8 @@ export function OrgPortal({
 
             {tab === 'signin' ? (
               <form onSubmit={onSignIn} className="space-y-4">
+                <input type="hidden" name="institutionId" value={college.id} />
+                <input type="hidden" name="role" value={role} />
                 <Field label="Email Address" icon={Mail} type="email" name="email" placeholder="you@college.edu" required />
                 <Field label="Password" icon={Lock} type="password" name="password" placeholder="Your password" required />
                 <SubmitButton loading={loading} label="Sign In" />

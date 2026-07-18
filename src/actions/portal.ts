@@ -169,6 +169,72 @@ export async function portalSignIn(formData: FormData) {
   const { error } = await supabase.auth.signInWithPassword({ email, password })
   if (error) return { error: error.message }
 
+  // Now, check the user's role and tenant mapping
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) {
+    await supabase.auth.signOut()
+    return { error: 'Authentication failed. Please try again.' }
+  }
+
+  const db = supabase.schema('app')
+  const { data: userRow, error: dbError } = await db
+    .from('users')
+    .select('id, role, organization_id, institution_id, status')
+    .eq('id', user.id)
+    .maybeSingle()
+
+  if (dbError || !userRow) {
+    await supabase.auth.signOut()
+    return { error: 'Your account was not found in the campus registry.' }
+  }
+
+  // Check user status first
+  if (userRow.status === 'pending') {
+    await supabase.auth.signOut()
+    return { error: 'Your account is pending approval by the institution administrator.' }
+  }
+  if (userRow.status === 'suspended') {
+    await supabase.auth.signOut()
+    return { error: 'Your account has been suspended. Contact support.' }
+  }
+  if (userRow.status === 'archived') {
+    await supabase.auth.signOut()
+    return { error: 'Your account has been archived.' }
+  }
+
+  const targetInstitutionId = formData.get('institutionId') ? String(formData.get('institutionId')) : null
+  const targetOrganizationId = formData.get('organizationId') ? String(formData.get('organizationId')) : null
+  const targetRole = formData.get('role') ? String(formData.get('role')) : null
+
+  // 1. If targetInstitutionId is provided, the user must belong to that institution.
+  if (targetInstitutionId && userRow.institution_id !== targetInstitutionId) {
+    await supabase.auth.signOut()
+    return { error: 'This account is not registered under this college.' }
+  }
+
+  // 2. If targetOrganizationId is provided, the user must belong to that organization.
+  if (targetOrganizationId && userRow.organization_id !== targetOrganizationId) {
+    await supabase.auth.signOut()
+    return { error: 'This account is not registered under this campus organization.' }
+  }
+
+  // 3. If targetRole is provided:
+  //    - If targetRole is 'super_admin', the user must be a super_admin.
+  //    - If targetRole is 'student' or 'faculty', the user's role must match targetRole.
+  //    - If targetRole is 'org', the user's role must be 'organization_admin'.
+  if (targetRole) {
+    const isRoleMatch = 
+      (targetRole === 'super_admin' && userRow.role === 'super_admin') ||
+      (targetRole === 'student' && userRow.role === 'student') ||
+      (targetRole === 'faculty' && userRow.role === 'faculty') ||
+      (targetRole === 'org' && userRow.role === 'organization_admin')
+
+    if (!isRoleMatch) {
+      await supabase.auth.signOut()
+      return { error: `This account does not have permissions to access the ${targetRole} portal.` }
+    }
+  }
+
   redirect('/feed')
 }
 
