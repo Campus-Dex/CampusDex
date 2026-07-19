@@ -24,7 +24,19 @@ export function StreakWidget({ streaks }: { streaks: Streak[] }) {
     }
   }
 
-  if (!streaks || streaks.length === 0) return null
+  const defaultStreakTypes = ['daily_login', 'event_participation', 'club_activity']
+  
+  const displayStreaks = defaultStreakTypes.map(type => {
+    const existing = streaks?.find(s => s.streak_type === type)
+    if (existing) return existing
+    return {
+      streak_type: type,
+      current_count: 0,
+      max_count: 0,
+      user_id: '',
+      updated_at: ''
+    } as any
+  })
 
   return (
     <div className="glass rounded-2xl p-4">
@@ -33,7 +45,7 @@ export function StreakWidget({ streaks }: { streaks: Streak[] }) {
         Active Streaks
       </h3>
       <div className="space-y-3">
-        {streaks.map(streak => {
+        {displayStreaks.map(streak => {
           const Icon = getStreakIcon(streak.streak_type)
           const isActive = (streak.current_count || 0) > 0
           
