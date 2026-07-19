@@ -122,66 +122,90 @@ export function CertificatesTab({ userId, isOwnProfile }: { userId: string; isOw
                 initial={{ y: 20, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 transition={{ delay: i * 0.03 }}
-                className="group p-5 rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] hover:shadow-md transition-shadow relative overflow-hidden"
+                className="group p-5 rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] hover:shadow-md transition-shadow relative overflow-hidden flex flex-col justify-between"
               >
                 {/* Decorative background element */}
                 <div className="absolute top-0 right-0 p-10 bg-gradient-to-bl from-blue-500/5 to-transparent rounded-bl-full pointer-events-none" />
                 
-                <div className="flex items-start justify-between mb-3 relative z-10">
-                  <span className="text-2xl">{platform?.icon || '📄'}</span>
-                </div>
-                <h3 className="font-semibold text-sm text-[hsl(var(--foreground))] mb-1 line-clamp-2 relative z-10">
-                  {cert.title}
-                </h3>
-                <p className="text-xs text-[hsl(var(--muted-foreground))] mb-3 relative z-10">
-                  {cert.issuer} • {platform?.label}
-                </p>
-                {cert.issue_date && (
-                  <p className="text-xs text-[hsl(var(--muted-foreground))] mb-3 relative z-10">
-                    Issued: {new Date(cert.issue_date).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
-                  </p>
-                )}
+                <div>
+                  <div className="flex items-start justify-between gap-4 mb-3 relative z-10">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2 mb-2">
+                        <span className="text-xl">{platform?.icon || '📄'}</span>
+                      </div>
+                      <h3 className="font-semibold text-sm text-[hsl(var(--foreground))] mb-1 line-clamp-2 leading-snug">
+                        {cert.title}
+                      </h3>
+                      <p className="text-xs text-[hsl(var(--muted-foreground))] mb-3">
+                        {cert.issuer} • {platform?.label || 'Other'}
+                      </p>
+                    </div>
 
-                {/* Extracted Skills */}
-                {cert.certificate_skills?.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5 mb-3 relative z-10">
-                    {cert.certificate_skills.slice(0, 4).map((skill: any, j: number) => (
-                      <span key={j} className="px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-600 dark:text-blue-400 text-[10px] font-medium">
-                        {skill.skill_name}
-                      </span>
-                    ))}
-                    {cert.certificate_skills.length > 4 && (
-                      <span className="px-2 py-0.5 rounded-md bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] text-[10px]">
-                        +{cert.certificate_skills.length - 4} more
-                      </span>
+                    {cert.certificate_file_url && (
+                      <a
+                        href={cert.certificate_file_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-16 h-16 rounded-xl overflow-hidden border border-[hsl(var(--border))] hover:border-blue-500/50 hover:shadow-sm transition-all shrink-0 bg-[hsl(var(--muted))] flex items-center justify-center group/preview"
+                      >
+                        {cert.certificate_file_url.toLowerCase().endsWith('.pdf') ? (
+                          <div className="flex flex-col items-center justify-center text-blue-500">
+                            <FileText className="w-6 h-6 group-hover/preview:scale-110 transition-transform" />
+                            <span className="text-[8px] font-black uppercase mt-0.5">PDF</span>
+                          </div>
+                        ) : (
+                          <img
+                            src={cert.certificate_file_url}
+                            alt="Certificate Preview"
+                            className="w-full h-full object-cover group-hover/preview:scale-105 transition-transform"
+                          />
+                        )}
+                      </a>
                     )}
                   </div>
-                )}
 
-                {/* Actions */}
-                <div className="flex items-center gap-2 pt-3 mt-auto border-t border-[hsl(var(--border)/0.5)] relative z-10">
+                  {cert.certificate_skills && cert.certificate_skills.length > 0 && (
+                    <div className="flex flex-wrap gap-1 mb-4 relative z-10">
+                      {cert.certificate_skills.map((s: any) => (
+                        <span key={s.skill_name} className="px-2 py-0.5 rounded-md bg-[hsl(var(--muted))] text-[10px] font-medium text-[hsl(var(--muted-foreground))]">
+                          {s.skill_name} {s.proficiency_level ? `(${s.proficiency_level})` : ''}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-2 pt-3 border-t border-[hsl(var(--border)/0.5)] relative z-10 mt-auto">
                   {cert.credential_url && (
                     <a
                       href={cert.credential_url}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="p-1.5 rounded-lg hover:bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] transition-colors"
+                      title="Credential URL"
                     >
                       <ExternalLink className="w-4 h-4" />
                     </a>
                   )}
-                  {isOwnProfile && (!cert.certificate_skills || cert.certificate_skills.length === 0) && (
+                  {cert.certificate_file_url && (
+                    <a
+                      href={cert.certificate_file_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="p-1.5 rounded-lg hover:bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] transition-colors"
+                      title="View Certificate File"
+                    >
+                      <FileText className="w-4 h-4" />
+                    </a>
+                  )}
+                  {isOwnProfile && cert.verification_status === 'verified' && (!cert.certificate_skills || cert.certificate_skills.length === 0) && (
                     <button
                       onClick={() => handleExtractSkills(cert.id)}
                       disabled={extractingSkills === cert.id}
-                      className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 text-xs font-medium hover:bg-blue-500/20 transition-colors disabled:opacity-50"
+                      className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 text-xs font-semibold transition-all disabled:opacity-50"
                     >
-                      {extractingSkills === cert.id ? (
-                        <Loader2 className="w-3 h-3 animate-spin" />
-                      ) : (
-                        <Sparkles className="w-3 h-3" />
-                      )}
-                      Extract Skills
+                      <Sparkles className="w-3 h-3" />
+                      {extractingSkills === cert.id ? 'Extracting...' : 'Extract Skills'}
                     </button>
                   )}
                   {isOwnProfile && (
