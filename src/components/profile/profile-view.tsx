@@ -6,7 +6,7 @@ import { fetchUserStats, fetchUserBadges, updateProfile, uploadAvatar } from '@/
 import { getGamificationProfile } from '@/actions/gamification'
 import { getPortfolio, updatePortfolio, getPortfolioSlug } from '@/actions/portfolio'
 import { getInitials } from '@/lib/utils'
-import { getXPProgress, getXPForNextLevel, getStageTitle, DEPARTMENTS, COLLEGE_DEPARTMENTS_COURSES, resolveCollegeKey } from '@/lib/constants'
+import { getXPProgress, getXPForNextLevel, getStageTitle, DEPARTMENTS, COLLEGE_DEPARTMENTS_COURSES, resolveCollegeKey, getShortDepartment } from '@/lib/constants'
 import { XPBar } from '@/components/gamification/xp-bar'
 import { LevelIndicator } from '@/components/gamification/level-indicator'
 import { StreakWidget } from '@/components/gamification/streak-widget'
@@ -357,8 +357,8 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
                       : profile.role === 'admin'
                       ? 'System Administrator'
                       : profile.role === 'faculty'
-                      ? [profile.designation, profile.department, profile.college].filter(Boolean).join(' · ')
-                      : `${profile.course || 'Course'} · ${profile.department || 'Department'}`
+                      ? [profile.designation, getShortDepartment(profile.department), profile.college].filter(Boolean).join(' · ')
+                      : `${profile.course || 'Course'} · ${getShortDepartment(profile.department) || 'Department'}`
                     }
                   </p>
                   {profile.role !== 'admin' && profile.role !== 'superadmin' && profile.role !== 'faculty' && (
@@ -422,7 +422,7 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
           <AdminStatBox 
             icon={(profile.role === 'admin' || profile.role === 'superadmin') ? Building : BookOpen} 
             title={(profile.role === 'admin' || profile.role === 'superadmin') ? 'Organization' : 'Department'} 
-            value={(profile.role === 'admin' || profile.role === 'superadmin') ? 'Gateway Education' : (profile.department || 'Administration')} 
+            value={(profile.role === 'admin' || profile.role === 'superadmin') ? 'Gateway Education' : (getShortDepartment(profile.department) || 'Administration')} 
           />
           <AdminStatBox icon={Newspaper} title="Announcements" value={stats.postsCount} />
           <AdminStatBox icon={Activity} title="Status" value={<span className="text-emerald-500">Active</span>} />
@@ -431,7 +431,7 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
 
       {/* Tabs */}
       {!isAdminOrFaculty && (
-        <div className="flex overflow-x-auto gap-8 border-b border-[hsl(var(--border))] pb-0 scrollbar-none animate-fade-in stagger-2" style={{ opacity: 0 }}>
+        <div className="flex justify-center overflow-x-auto gap-8 border-b border-[hsl(var(--border))] pb-0 scrollbar-none animate-fade-in stagger-2" style={{ opacity: 0 }}>
           {tabs.map(tab => {
             const tabId = tab.id as any
             return (

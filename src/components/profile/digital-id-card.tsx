@@ -3,6 +3,7 @@ import { QRCodeSVG } from 'qrcode.react'
 import type { Profile } from '@/types/database'
 import { getInitials } from '@/lib/utils'
 import { RefreshCw } from 'lucide-react'
+import { getShortDepartment } from '@/lib/constants'
 
 interface DigitalIDCardProps {
   profile: Profile
@@ -148,7 +149,7 @@ export function DigitalIDCard({ profile }: DigitalIDCardProps) {
                     <div className="flex justify-between items-center border-b border-neutral-200/60 pb-1">
                       <span className="text-neutral-400 font-medium">Department</span>
                       <span className="font-bold text-neutral-900 truncate max-w-[140px]" title={profile.department}>
-                        {profile.department || 'N/A'}
+                        {getShortDepartment(profile.department)}
                       </span>
                     </div>
                     {profile.designation && (

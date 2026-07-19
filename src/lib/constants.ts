@@ -94,18 +94,18 @@ export const CLUB_CATEGORIES = [
 
 // Departments
 export const DEPARTMENTS = [
-  'Computer Science',
-  'Electrical Engineering',
-  'Mechanical Engineering',
-  'Civil Engineering',
-  'Electronics',
-  'Information Technology',
-  'Biotechnology',
-  'Chemical Engineering',
+  'Computer Science (DCS)',
+  'Electrical Engineering (EE)',
+  'Mechanical Engineering (ME)',
+  'Civil Engineering (CE)',
+  'Electronics (ECE)',
+  'Information Technology (IT)',
+  'Biotechnology (BT)',
+  'Chemical Engineering (CHE)',
   'Mathematics',
   'Physics',
   'Chemistry',
-  'Business Administration',
+  'Business Administration (MBA)',
   'Other',
 ] as const
 
@@ -172,15 +172,15 @@ export const LEADERBOARD_PER_PAGE = 25
 
 export const COLLEGE_DEPARTMENTS_COURSES = {
   GIET: {
-    'Dept of Computer Science': ['B.Tech CSE', 'B.Tech CST', 'B.Tech CSE (AI/ML)'],
-    'Dept of Computer Applications': ['BCA', 'MCA'],
-    'Dept of Management Studies': ['BBA', 'MBA'],
+    'Dept of Computer Science (DCS)': ['B.Tech CSE', 'B.Tech CST', 'B.Tech CSE (AI/ML)'],
+    'Dept of Computer Applications (DCA)': ['BCA', 'MCA'],
+    'Dept of Management Studies (DMS)': ['BBA', 'MBA'],
   },
   GCAD: {
-    'Dept of Architecture': ['B.Arch'],
+    'Dept of Architecture (DA)': ['B.Arch'],
   },
   GCP: {
-    'Dept of Pharmacy': ['B.Pharma', 'D.Pharma'],
+    'Dept of Pharmacy (DP)': ['B.Pharma', 'D.Pharma'],
   },
 } as const
 
@@ -191,4 +191,26 @@ export function resolveCollegeKey(collegeName?: string): 'GIET' | 'GCAD' | 'GCP'
   if (upper.includes('GCAD') || upper.includes('ARCHITECTURE')) return 'GCAD'
   if (upper.includes('GCP') || upper.includes('PHARMACY')) return 'GCP'
   return null
+}
+
+export function getShortDepartment(department?: string): string {
+  if (!department) return 'N/A'
+  const upper = department.toUpperCase().trim()
+
+  if (upper.includes('COMPUTER SCIENCE') || upper.includes('DCS')) return 'DCS'
+  if (upper.includes('COMPUTER APPLICATIONS') || upper.includes('DCA')) return 'DCA'
+  if (upper.includes('MANAGEMENT') || upper.includes('DMS')) return 'DMS'
+  if (upper.includes('ARCHITECTURE') || upper.includes('DA')) return 'DA'
+  if (upper.includes('PHARMACY') || upper.includes('DP')) return 'DP'
+
+  if (upper.includes('ELECTRICAL') || upper === 'EE') return 'EE'
+  if (upper.includes('MECHANICAL') || upper === 'ME') return 'ME'
+  if (upper.includes('CIVIL') || upper === 'CE') return 'CE'
+  if (upper.includes('INFORMATION TECHNOLOGY') || upper === 'IT') return 'IT'
+  if (upper.includes('ELECTRONICS') || upper === 'ECE') return 'ECE'
+  if (upper.includes('BIOTECHNOLOGY') || upper === 'BT') return 'BT'
+  if (upper.includes('CHEMICAL') || upper === 'CHE') return 'CHE'
+  if (upper.includes('BUSINESS ADMINISTRATION') || upper === 'MBA') return 'BA'
+
+  return department
 }
