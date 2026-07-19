@@ -63,12 +63,6 @@ export function CertificatesTab({ userId, isOwnProfile }: { userId: string; isOw
     return matchesSearch && matchesPlatform
   })
 
-  const statusIcons: Record<string, any> = {
-    pending: { icon: Clock, color: 'text-amber-500', bg: 'bg-amber-500/10', label: 'Pending' },
-    verified: { icon: CheckCircle2, color: 'text-emerald-500', bg: 'bg-emerald-500/10', label: 'Verified' },
-    rejected: { icon: XCircle, color: 'text-red-500', bg: 'bg-red-500/10', label: 'Rejected' },
-  }
-
   return (
     <div className="space-y-6 animate-fade-in">
 
@@ -121,7 +115,6 @@ export function CertificatesTab({ userId, isOwnProfile }: { userId: string; isOw
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {filteredCerts.map((cert, i) => {
-            const status = statusIcons[cert.verification_status]
             const platform = CERTIFICATE_PLATFORMS.find(p => p.value === cert.platform)
             return (
               <motion.div
@@ -136,10 +129,6 @@ export function CertificatesTab({ userId, isOwnProfile }: { userId: string; isOw
                 
                 <div className="flex items-start justify-between mb-3 relative z-10">
                   <span className="text-2xl">{platform?.icon || '📄'}</span>
-                  <div className={`flex items-center gap-1.5 px-2 py-1 rounded-lg text-xs font-medium ${status.bg} ${status.color}`}>
-                    <status.icon className="w-3 h-3" />
-                    {status.label}
-                  </div>
                 </div>
                 <h3 className="font-semibold text-sm text-[hsl(var(--foreground))] mb-1 line-clamp-2 relative z-10">
                   {cert.title}

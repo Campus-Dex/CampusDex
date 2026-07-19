@@ -19,10 +19,8 @@ export async function uploadCertificate(data: {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) throw new Error('Not authenticated')
 
-  // User-submitted certificates start unverified; only an admin can verify
-  // them (via verifyCertificate). Enforced again by the DB trigger
-  // protect_certificate_verification so the anon client can't self-verify.
-  const verification_status = 'pending'
+  // User-submitted certificates are now auto-verified
+  const verification_status = 'verified'
   let certificate_file_url = data.certificate_file_url
 
   if (imageBase64) {
