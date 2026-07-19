@@ -4,10 +4,9 @@ import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Award, Upload, ExternalLink, CheckCircle2, Clock, XCircle,
-  Search, Filter, Sparkles, Loader2, X, FileText, Plus
+  Search, Filter, Loader2, X, FileText, Plus
 } from 'lucide-react'
 import { getMyCertificates, getUserCertificates, uploadCertificate, deleteCertificate } from '@/actions/certificate-repo'
-import { extractAndSaveSkills } from '@/actions/ai'
 import { CERTIFICATE_PLATFORMS } from '@/lib/constants'
 import { Modal } from '@/components/ui/modal'
 import { cn } from '@/lib/utils'
@@ -18,7 +17,6 @@ export function CertificatesTab({ userId, isOwnProfile }: { userId: string; isOw
   const [showUploadModal, setShowUploadModal] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [filterPlatform, setFilterPlatform] = useState<string>('all')
-  const [extractingSkills, setExtractingSkills] = useState<string | null>(null)
 
   useEffect(() => { loadCerts() }, [])
 
@@ -30,19 +28,6 @@ export function CertificatesTab({ userId, isOwnProfile }: { userId: string; isOw
       console.error('Failed to load certificates:', e)
     } finally {
       setLoading(false)
-    }
-  }
-
-  async function handleExtractSkills(certId: string) {
-    setExtractingSkills(certId)
-    try {
-      const skills = await extractAndSaveSkills(certId)
-      // Refresh certificates
-      await loadCerts()
-    } catch (e) {
-      console.error('Failed to extract skills:', e)
-    } finally {
-      setExtractingSkills(null)
     }
   }
 
@@ -140,28 +125,6 @@ export function CertificatesTab({ userId, isOwnProfile }: { userId: string; isOw
                         {cert.issuer} • {platform?.label || 'Other'}
                       </p>
                     </div>
-
-                    {cert.certificate_file_url && (
-                      <a
-                        href={cert.certificate_file_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="w-16 h-16 rounded-xl overflow-hidden border border-[hsl(var(--border))] hover:border-blue-500/50 hover:shadow-sm transition-all shrink-0 bg-[hsl(var(--muted))] flex items-center justify-center group/preview"
-                      >
-                        {cert.certificate_file_url.toLowerCase().endsWith('.pdf') ? (
-                          <div className="flex flex-col items-center justify-center text-blue-500">
-                            <FileText className="w-6 h-6 group-hover/preview:scale-110 transition-transform" />
-                            <span className="text-[8px] font-black uppercase mt-0.5">PDF</span>
-                          </div>
-                        ) : (
-                          <img
-                            src={cert.certificate_file_url}
-                            alt="Certificate Preview"
-                            className="w-full h-full object-cover group-hover/preview:scale-105 transition-transform"
-                          />
-                        )}
-                      </a>
-                    )}
                   </div>
 
                   {cert.certificate_skills && cert.certificate_skills.length > 0 && (
@@ -197,16 +160,6 @@ export function CertificatesTab({ userId, isOwnProfile }: { userId: string; isOw
                     >
                       <FileText className="w-4 h-4" />
                     </a>
-                  )}
-                  {isOwnProfile && cert.verification_status === 'verified' && (!cert.certificate_skills || cert.certificate_skills.length === 0) && (
-                    <button
-                      onClick={() => handleExtractSkills(cert.id)}
-                      disabled={extractingSkills === cert.id}
-                      className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 text-xs font-semibold transition-all disabled:opacity-50"
-                    >
-                      <Sparkles className="w-3 h-3" />
-                      {extractingSkills === cert.id ? 'Extracting...' : 'Extract Skills'}
-                    </button>
                   )}
                   {isOwnProfile && (
                     <button
