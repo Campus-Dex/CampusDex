@@ -763,35 +763,35 @@ function PortfolioTab({
   }
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="space-y-4 animate-fade-in">
       {/* Portfolio Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <StatBox icon={Award} title="XP Points" value={profile?.xp_points || 0} iconColor="text-amber-500" bg="bg-amber-500/10" />
         <StatBox icon={Users} title="Clubs Joined" value={portfolio?.clubs?.length || 0} iconColor="text-purple-500" bg="bg-purple-500/10" />
         <StatBox icon={Calendar} title="Events Attended" value={portfolio?.events?.length || 0} iconColor="text-blue-500" bg="bg-blue-500/10" />
       </div>
 
-      <div className="grid grid-cols-1 gap-6">
+      <div className="grid grid-cols-1 gap-4">
         {/* Badges */}
-        <div className="glass rounded-3xl p-6 relative overflow-hidden group flex flex-col">
-          <div className="absolute -right-10 -top-10 w-40 h-40 bg-amber-500/10 rounded-full blur-3xl group-hover:bg-amber-500/20 transition-colors pointer-events-none"></div>
-          <h3 className="font-black text-[hsl(var(--foreground))] mb-6 flex items-center gap-3 relative z-10">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/10 flex items-center justify-center text-amber-500">
-              <Trophy className="w-5 h-5" />
+        <div className="glass rounded-2xl p-4.5 relative overflow-hidden group flex flex-col">
+          <div className="absolute -right-10 -top-10 w-36 h-36 bg-amber-500/10 rounded-full blur-3xl group-hover:bg-amber-500/20 transition-colors pointer-events-none"></div>
+          <h3 className="font-extrabold text-[hsl(var(--foreground))] text-sm sm:text-base mb-4 flex items-center gap-2.5 relative z-10">
+            <div className="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center text-amber-500">
+              <Trophy className="w-4.5 h-4.5" />
             </div>
             Achievements
           </h3>
-          <div className="flex flex-wrap gap-3 relative z-10">
+          <div className="flex flex-wrap gap-2.5 relative z-10">
             {badges?.length > 0 ? badges.map((badge: any, i: number) => (
-              <div key={i} className="flex items-center gap-3 pr-4 pl-2 py-2 rounded-2xl bg-[hsl(var(--card))] border border-[hsl(var(--border))] shadow-sm hover:-translate-y-1 hover:shadow-md transition-all cursor-default">
-                <div className="w-10 h-10 rounded-xl bg-[hsl(var(--muted))] flex items-center justify-center text-xl">
+              <div key={i} className="flex items-center gap-2.5 pr-3 pl-1.5 py-1.5 rounded-xl bg-[hsl(var(--card))] border border-[hsl(var(--border))] shadow-sm hover:-translate-y-0.5 hover:shadow transition-all cursor-default">
+                <div className="w-8 h-8 rounded-lg bg-[hsl(var(--muted))] flex items-center justify-center text-lg">
                   {badge.badges?.icon_url || '🏅'}
                 </div>
-                <span className="text-sm font-bold text-[hsl(var(--foreground))]">{badge.badges?.name}</span>
+                <span className="text-xs font-bold text-[hsl(var(--foreground))]">{badge.badges?.name}</span>
               </div>
             )) : (
-              <div className="w-full p-8 rounded-2xl border border-dashed border-[hsl(var(--border))] text-center">
-                <p className="text-sm font-medium text-[hsl(var(--muted-foreground))]">Earn badges through campus engagement</p>
+              <div className="w-full p-6 rounded-xl border border-dashed border-[hsl(var(--border))] text-center">
+                <p className="text-xs font-medium text-[hsl(var(--muted-foreground))]">Earn badges through campus engagement</p>
               </div>
             )}
           </div>
@@ -805,14 +805,14 @@ function PortfolioTab({
 
 function StatBox({ icon: Icon, title, value, iconColor, bg }: { icon: any, title: string, value: string | number, iconColor: string, bg: string }) {
   return (
-    <div className="glass rounded-2xl p-3.5 flex flex-col justify-between gap-2 hover:-translate-y-1 transition-transform border border-[hsl(var(--border)/0.5)] h-full">
-      <div className="flex items-start justify-between w-full gap-2">
-        <div className={cn("w-9 h-9 rounded-xl flex items-center justify-center shrink-0 shadow-sm", bg, iconColor)}>
-          <Icon className="w-5 h-5" />
+    <div className="glass rounded-xl p-3 flex flex-col justify-between gap-1.5 hover:-translate-y-0.5 transition-transform border border-[hsl(var(--border)/0.5)] h-full">
+      <div className="flex items-center justify-between w-full gap-2">
+        <div className={cn("w-7.5 h-7.5 rounded-lg flex items-center justify-center shrink-0 shadow-sm", bg, iconColor)}>
+          <Icon className="w-4 h-4" />
         </div>
-        <p className="text-xl sm:text-2xl font-black mt-0.5">{value}</p>
+        <p className="text-lg sm:text-xl font-extrabold">{value}</p>
       </div>
-      <p className="text-[10px] text-[hsl(var(--muted-foreground))] uppercase tracking-wider font-bold leading-tight mt-1">
+      <p className="text-[9px] text-[hsl(var(--muted-foreground))] uppercase tracking-wider font-bold leading-tight mt-0.5">
         {title}
       </p>
     </div>

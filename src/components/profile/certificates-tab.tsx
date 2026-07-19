@@ -71,17 +71,6 @@ export function CertificatesTab({ userId, isOwnProfile }: { userId: string; isOw
 
   return (
     <div className="space-y-6 animate-fade-in">
-      {/* Header section inside the tab */}
-      <div className="flex items-center justify-between mb-2">
-        <div>
-          <h3 className="font-black text-[hsl(var(--foreground))] text-xl flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-500">
-              <Award className="w-5 h-5" />
-            </div>
-            Certificate Repository
-          </h3>
-        </div>
-      </div>
 
       {isOwnProfile && (
         <div className="flex items-center gap-3 mb-6 w-full">
