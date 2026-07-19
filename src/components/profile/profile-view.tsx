@@ -7,6 +7,7 @@ import { getGamificationProfile } from '@/actions/gamification'
 import { getPortfolio, updatePortfolio, getPortfolioSlug } from '@/actions/portfolio'
 import { getInitials } from '@/lib/utils'
 import { getXPProgress, getXPForNextLevel, getStageTitle, DEPARTMENTS, COLLEGE_DEPARTMENTS_COURSES, resolveCollegeKey, getShortDepartment } from '@/lib/constants'
+import { fetchUserActivity } from '@/actions/profile'
 import { XPBar } from '@/components/gamification/xp-bar'
 import { LevelIndicator } from '@/components/gamification/level-indicator'
 import { StreakWidget } from '@/components/gamification/streak-widget'
@@ -14,7 +15,7 @@ import {
   Users, Calendar, Medal, Newspaper, Shield, BookOpen, Activity, User, Trophy,
   Edit3, Save, Copy, Loader2, UploadCloud, Star, Mail, Phone, Building, ArrowRight,
   Code, Award, Heart, GraduationCap, Link2, CheckCircle2, Briefcase, Share2,
-  ScanLine, Settings, BadgeCheck
+  ScanLine, Settings, BadgeCheck, Coins
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
@@ -57,6 +58,8 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
   const [stats, setStats] = useState({ postsCount: 0, clubsCount: 0, eventsCount: 0 })
   const [badges, setBadges] = useState<any[]>([])
   const [streaks, setStreaks] = useState<any[]>([])
+  const [activities, setActivities] = useState<any[]>([])
+  const [activitiesLoading, setActivitiesLoading] = useState(false)
 
   // Portfolio state
   const [portfolio, setPortfolio] = useState<any>(null)
@@ -122,6 +125,25 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
       loadPortfolio()
     }
   }, [activeTab])
+
+  // Load activities when tab is selected
+  useEffect(() => {
+    if (activeTab === 'activity') {
+      loadActivities()
+    }
+  }, [activeTab, profile.id])
+
+  async function loadActivities() {
+    setActivitiesLoading(true)
+    try {
+      const res = await fetchUserActivity(profile.id)
+      setActivities(res.activities || [])
+    } catch (e) {
+      console.error('Failed to load activity log:', e)
+    } finally {
+      setActivitiesLoading(false)
+    }
+  }
 
   async function loadPortfolio() {
     setPortfolioLoading(true)
@@ -486,9 +508,93 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
         ) : (
           <>
             {activeTab === 'activity' && (
-              <div className="max-w-md">
-                <h3 className="text-sm font-bold mb-4 ml-2">Recent Activity & Streaks</h3>
-                <StreakWidget streaks={streaks} />
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {/* Streaks Widget on Left */}
+                <div className="md:col-span-1 space-y-4">
+                  <h3 className="text-sm font-bold ml-2 text-[hsl(var(--muted-foreground))] uppercase tracking-wider">Streaks & Status</h3>
+                  <StreakWidget streaks={streaks} />
+                </div>
+
+                {/* Activity List on Right */}
+                <div className="md:col-span-2 space-y-4">
+                  <h3 className="text-sm font-bold ml-2 text-[hsl(var(--muted-foreground))] uppercase tracking-wider">Activity Log</h3>
+                  
+                  {activitiesLoading ? (
+                    <div className="space-y-3">
+                      {Array.from({ length: 4 }).map((_, i) => (
+                        <div key={i} className="h-16 rounded-2xl bg-[hsl(var(--muted))] animate-pulse" />
+                      ))}
+                    </div>
+                  ) : activities.length === 0 ? (
+                    <div className="p-8 rounded-2xl border border-dashed border-[hsl(var(--border))] text-center bg-card">
+                      <Activity className="w-8 h-8 text-[hsl(var(--muted-foreground))] mx-auto mb-3" />
+                      <p className="text-sm font-semibold text-[hsl(var(--foreground))]">No recent activity</p>
+                      <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1">Activities will appear here as you participate in events, earn XP, and gain Campus Coins.</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      {activities.map((item: any) => {
+                        const isXP = item.type === 'xp'
+                        const isCC = item.type === 'cc'
+                        const isEvent = item.type === 'event'
+                        
+                        let icon = Calendar
+                        let iconClass = 'bg-blue-500/10 text-blue-500'
+                        let badgeText = ''
+                        let badgeClass = ''
+
+                        if (isXP) {
+                          icon = Trophy
+                          iconClass = 'bg-amber-500/10 text-amber-500'
+                          const isPositive = item.amount >= 0
+                          badgeText = `${isPositive ? '+' : ''}${item.amount} XP`
+                          badgeClass = isPositive ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' : 'bg-red-500/10 text-red-600 dark:text-red-400'
+                        } else if (isCC) {
+                          icon = Coins
+                          iconClass = 'bg-purple-500/10 text-purple-500'
+                          const isPositive = item.amount >= 0
+                          badgeText = `${isPositive ? '+' : ''}${item.amount} CC`
+                          badgeClass = isPositive ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' : 'bg-red-500/10 text-red-600 dark:text-red-400'
+                        } else {
+                          icon = Calendar
+                          iconClass = 'bg-blue-500/10 text-blue-500'
+                          badgeText = 'Event'
+                          badgeClass = 'bg-blue-500/10 text-blue-600 dark:text-blue-400'
+                        }
+
+                        const IconComponent = icon
+
+                        return (
+                          <div key={item.id} className="flex items-center justify-between p-3.5 rounded-2xl bg-card border border-[hsl(var(--border)/0.5)] shadow-sm hover:translate-x-0.5 transition-transform">
+                            <div className="flex items-center gap-3 min-w-0">
+                              <div className={cn("w-9 h-9 rounded-xl flex items-center justify-center shrink-0", iconClass)}>
+                                <IconComponent className="w-4.5 h-4.5" />
+                              </div>
+                              <div className="min-w-0">
+                                <p className="text-sm font-semibold text-[hsl(var(--foreground))] truncate leading-snug">
+                                  {item.title}
+                                </p>
+                                <p className="text-[10px] text-[hsl(var(--muted-foreground))] mt-0.5 font-medium">
+                                  {new Date(item.date).toLocaleDateString('en-US', {
+                                    month: 'short',
+                                    day: 'numeric',
+                                    hour: '2-digit',
+                                    minute: '2-digit'
+                                  })}
+                                </p>
+                              </div>
+                            </div>
+                            {badgeText && (
+                              <span className={cn("text-xs font-black px-2.5 py-1 rounded-full shrink-0", badgeClass)}>
+                                {badgeText}
+                              </span>
+                            )}
+                          </div>
+                        )
+                      })}
+                    </div>
+                  )}
+                </div>
               </div>
             )}
 

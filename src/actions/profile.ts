@@ -161,3 +161,79 @@ export async function fetchUserStats(userId: string) {
     eventsCount: events.count || 0,
   }
 }
+
+export async function fetchUserActivity(userId: string) {
+  const supabase = await createClient()
+
+  const [xpTx, coinTx, eventRegs] = await Promise.all([
+    supabase
+      .from('xp_transactions')
+      .select('id, amount, reason, source_type, created_at')
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false })
+      .limit(20),
+    supabase
+      .from('coin_transactions')
+      .select('id, amount, reason, created_at')
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false })
+      .limit(20),
+    supabase
+      .from('event_registrations')
+      .select('created_at, events(id, title, start_date, location)')
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false })
+      .limit(20),
+  ])
+
+  const activities: any[] = []
+
+  if (xpTx.data) {
+    xpTx.data.forEach((tx: any) => {
+      activities.push({
+        id: tx.id,
+        type: 'xp',
+        amount: tx.amount,
+        title: tx.reason,
+        sourceType: tx.source_type,
+        date: tx.created_at,
+      })
+    })
+  }
+
+  if (coinTx.data) {
+    coinTx.data.forEach((tx: any) => {
+      activities.push({
+        id: tx.id,
+        type: 'cc',
+        amount: tx.amount,
+        title: tx.reason,
+        date: tx.created_at,
+      })
+    })
+  }
+
+  if (eventRegs.data) {
+    eventRegs.data.forEach((reg: any) => {
+      if (reg.events) {
+        const event = Array.isArray(reg.events) ? reg.events[0] : reg.events
+        if (event) {
+          activities.push({
+            id: event.id + '-reg',
+            type: 'event',
+            title: `Registered for event: ${event.title}`,
+            eventTitle: event.title,
+            eventId: event.id,
+            startDate: event.start_date,
+            location: event.location,
+            date: reg.created_at,
+          })
+        }
+      }
+    })
+  }
+
+  activities.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+
+  return { activities: activities.slice(0, 30) }
+}
