@@ -14,7 +14,7 @@ export async function uploadCertificate(data: {
   certificate_file_url?: string
   issue_date?: string
   expiry_date?: string
-}, imageBase64?: string) {
+}, imageBase64?: string, fileName?: string) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) throw new Error('Not authenticated')
@@ -29,14 +29,15 @@ export async function uploadCertificate(data: {
     try {
       // Upload to ImageKit
       const { uploadBase64ToImageKit } = await import('./imagekit-actions')
+      const finalFileName = fileName || `${user.id}-${Date.now()}.jpg`
       const uploadResult = await uploadBase64ToImageKit(
-        imageBase64, 'certificates', `${user.id}-${Date.now()}.jpg`
+        imageBase64, 'certificates', finalFileName
       )
       if (uploadResult.data) {
         certificate_file_url = uploadResult.data.url
       }
     } catch (err) {
-      console.error("Image upload failed:", err)
+      console.error("File upload failed:", err)
     }
   }
 

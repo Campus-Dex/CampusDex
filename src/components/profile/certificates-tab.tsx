@@ -224,46 +224,61 @@ function UploadCertificateModal({ isOpen, onClose, onUploaded }: {
   isOpen: boolean; onClose: () => void; onUploaded: () => void
 }) {
   const [formData, setFormData] = useState({
-    title: '', issuer: '', platform: 'other' as string,
-    credential_url: '', credential_id: '', issue_date: '',
+    title: '',
+    credential_url: '',
   })
   const [submitting, setSubmitting] = useState(false)
-  const [imageBase64, setImageBase64] = useState<string | null>(null)
+  const [fileBase64, setFileBase64] = useState<string | null>(null)
+  const [fileName, setFileName] = useState<string>('')
+  const [fileType, setFileType] = useState<string>('')
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
 
-  function handleImageChange(e: React.ChangeEvent<HTMLInputElement>) {
+  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
     if (!file) return
 
-    // Create preview
-    const url = URL.createObjectURL(file)
-    setPreviewUrl(url)
+    setFileName(file.name)
+    setFileType(file.type)
+
+    // Create preview only for images
+    if (file.type.startsWith('image/')) {
+      const url = URL.createObjectURL(file)
+      setPreviewUrl(url)
+    } else {
+      setPreviewUrl(null)
+    }
 
     // Convert to base64
     const reader = new FileReader()
     reader.onloadend = () => {
       const base64String = reader.result as string
-      // Remove data:image/jpeg;base64, part
+      // Remove data:image/jpeg;base64, or data:application/pdf;base64, part
       const base64Data = base64String.split(',')[1]
-      setImageBase64(base64Data)
+      setFileBase64(base64Data)
     }
     reader.readAsDataURL(file)
   }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    if (!formData.title || !formData.issuer) return
+    if (!formData.title) return
 
     setSubmitting(true)
     try {
+      const extension = fileType === 'application/pdf' ? 'pdf' : 'jpg'
+      const customFileName = `${Date.now()}.${extension}`
       await uploadCertificate({
-        ...formData,
-        issue_date: formData.issue_date || undefined,
-      }, imageBase64 || undefined)
+        title: formData.title,
+        issuer: 'External',
+        platform: 'other',
+        credential_url: formData.credential_url || undefined,
+      }, fileBase64 || undefined, customFileName)
       onUploaded()
       onClose()
-      setFormData({ title: '', issuer: '', platform: 'other', credential_url: '', credential_id: '', issue_date: '' })
-      setImageBase64(null)
+      setFormData({ title: '', credential_url: '' })
+      setFileBase64(null)
+      setFileName('')
+      setFileType('')
       setPreviewUrl(null)
     } catch (e) {
       console.error('Failed to upload:', e)
@@ -276,19 +291,26 @@ function UploadCertificateModal({ isOpen, onClose, onUploaded }: {
     <Modal isOpen={isOpen} onClose={onClose} title="Upload Certificate">
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-1.5">Certificate Image (Optional)</label>
+          <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-1.5">Certificate PDF or Image</label>
           <div className="flex items-center gap-4">
             <label className="flex-1 border-2 border-dashed border-[hsl(var(--border))] rounded-xl p-4 flex flex-col items-center justify-center cursor-pointer hover:bg-[hsl(var(--muted)/0.5)] transition-colors">
               <Upload className="w-6 h-6 text-[hsl(var(--muted-foreground))] mb-2" />
-              <span className="text-xs text-[hsl(var(--muted-foreground))] font-medium">Click to upload image</span>
-              <span className="text-[10px] text-[hsl(var(--muted-foreground))] mt-1">PNG, JPG, or WEBP up to 5MB</span>
-              <input type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={handleImageChange} />
+              <span className="text-xs text-[hsl(var(--muted-foreground))] font-medium">
+                {fileName ? fileName : 'Click to upload file'}
+              </span>
+              <span className="text-[10px] text-[hsl(var(--muted-foreground))] mt-1">PDF, PNG, JPG, or WEBP up to 5MB</span>
+              <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className="hidden" onChange={handleFileChange} />
             </label>
-            {previewUrl && (
+            {previewUrl ? (
               <div className="w-24 h-24 rounded-xl overflow-hidden border border-[hsl(var(--border))] shrink-0">
                 <img src={previewUrl} alt="Preview" className="w-full h-full object-cover" />
               </div>
-            )}
+            ) : fileType === 'application/pdf' ? (
+              <div className="w-24 h-24 rounded-xl bg-blue-500/10 text-blue-500 flex flex-col items-center justify-center shrink-0 border border-blue-500/20">
+                <FileText className="w-8 h-8" />
+                <span className="text-[9px] font-black uppercase mt-1">PDF</span>
+              </div>
+            ) : null}
           </div>
         </div>
         <div>
@@ -300,29 +322,6 @@ function UploadCertificateModal({ isOpen, onClose, onUploaded }: {
             className="w-full px-4 py-2.5 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
           />
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-1.5">Issuer *</label>
-            <input
-              type="text" required value={formData.issuer}
-              onChange={(e) => setFormData({ ...formData, issuer: e.target.value })}
-              placeholder="e.g., Google"
-              className="w-full px-4 py-2.5 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-1.5">Platform *</label>
-            <select
-              value={formData.platform}
-              onChange={(e) => setFormData({ ...formData, platform: e.target.value })}
-              className="w-full px-4 py-2.5 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
-            >
-              {CERTIFICATE_PLATFORMS.map(p => (
-                <option key={p.value} value={p.value}>{p.icon} {p.label}</option>
-              ))}
-            </select>
-          </div>
-        </div>
         <div>
           <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-1.5">Credential URL</label>
           <input
@@ -331,25 +330,6 @@ function UploadCertificateModal({ isOpen, onClose, onUploaded }: {
             placeholder="https://www.coursera.org/verify/..."
             className="w-full px-4 py-2.5 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
           />
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-1.5">Credential ID</label>
-            <input
-              type="text" value={formData.credential_id}
-              onChange={(e) => setFormData({ ...formData, credential_id: e.target.value })}
-              placeholder="ABC123XYZ"
-              className="w-full px-4 py-2.5 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-1.5">Issue Date</label>
-            <input
-              type="date" value={formData.issue_date}
-              onChange={(e) => setFormData({ ...formData, issue_date: e.target.value })}
-              className="w-full px-4 py-2.5 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
-            />
-          </div>
         </div>
         <div className="flex justify-end gap-3 pt-2 border-t border-[hsl(var(--border))] mt-4">
           <button type="button" onClick={onClose} className="px-4 py-2 rounded-xl text-sm font-medium text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted))] transition-colors">
