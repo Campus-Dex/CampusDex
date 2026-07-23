@@ -73,6 +73,7 @@ export default function ClubsPage() {
               <CustomClubIcon className="w-7.5 h-7.5 text-blue-500 shrink-0" />
               <span>Clubs</span>
             </h1>
+            <p className="text-xs font-bold text-[hsl(var(--muted-foreground))] mt-1 tracking-wide uppercase">Discover & Join</p>
           </div>
           <div className="flex items-center gap-3 shrink-0">
             <div className="relative w-72">
