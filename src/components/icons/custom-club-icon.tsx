@@ -3,14 +3,14 @@ import { cn } from '@/lib/utils'
 export function CustomClubIcon({ className, style, alt = 'Club Icon', ...props }: any) {
   return (
     <div 
-      className={cn("w-7 h-7 inline-block shrink-0 select-none", className)}
-      style={{ 
+      className={cn("inline-block shrink-0 select-none", className)}
+      style={{
         backgroundColor: 'currentColor',
-        WebkitMaskImage: 'url("/club_icon.png")',
+        WebkitMaskImage: 'url("/club-icon.ico")',
         WebkitMaskSize: 'contain',
         WebkitMaskRepeat: 'no-repeat',
         WebkitMaskPosition: 'center',
-        maskImage: 'url("/club_icon.png")',
+        maskImage: 'url("/club-icon.ico")',
         maskSize: 'contain',
         maskRepeat: 'no-repeat',
         maskPosition: 'center',
@@ -18,7 +18,7 @@ export function CustomClubIcon({ className, style, alt = 'Club Icon', ...props }
       }}
       role="img"
       aria-label={alt}
-      {...props} 
+      {...props}
     />
   )
 }
