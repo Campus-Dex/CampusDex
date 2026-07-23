@@ -5,7 +5,7 @@ import { fetchEvents } from '@/actions/events'
 import { EventCard } from '@/components/events/event-card'
 import { EventFeed } from '@/components/events/event-feed'
 import { fetchClubs } from '@/actions/clubs'
-import { CalendarDays, Plus } from 'lucide-react'
+import { CalendarDays, CalendarX2, Plus } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import Link from 'next/link'
 import type { EventWithOrganizer } from '@/types/database'
@@ -91,7 +91,7 @@ export default function EventsPage() {
         <CardGridSkeleton />
       ) : events.length === 0 ? (
         <EmptyState 
-          icon={CalendarDays} 
+          icon={CalendarX2} 
           title="No events found" 
           description={filter === 'my-events' ? "You haven't registered for any events yet." : 'Check back later for new events.'} 
         />
