@@ -8,7 +8,8 @@ import { PostCard } from '@/components/feed/post-card'
 import { CreatePostModal } from '@/components/feed/create-post-modal'
 import { EventBanner } from '@/components/feed/event-banner'
 import type { PostWithAuthor } from '@/types/database'
-import { Loader2, Plus, SlidersHorizontal } from 'lucide-react'
+import { Loader2, Plus, SlidersHorizontal, PenSquare } from 'lucide-react'
+import { EmptyState } from '@/components/ui/empty-state'
 import { cn } from '@/lib/utils'
 import { canCreateContent } from '@/lib/roles'
 
@@ -211,11 +212,11 @@ export default function FeedPage() {
             ))}
           </div>
         ) : posts.length === 0 ? (
-          <div className="glass rounded-2xl p-12 text-center animate-fade-in">
-            <p className="text-4xl mb-4">📝</p>
-            <p className="text-lg font-medium">No posts yet</p>
-            <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1">Be the first to share something!</p>
-          </div>
+          <EmptyState 
+            icon={PenSquare}
+            title="No posts yet"
+            description="Be the first to share something with your campus community!"
+          />
         ) : (
           <div className="space-y-4 relative z-10">
             {posts.map((post, i) => (
