@@ -3,7 +3,7 @@
 import { POST_CATEGORIES } from '@/lib/constants'
 import { cn } from '@/lib/utils'
 import { useState, useRef, useEffect } from 'react'
-import { Filter, ChevronDown, Check } from 'lucide-react'
+import { SlidersHorizontal, ChevronDown, Check } from 'lucide-react'
 
 interface FeedFiltersProps {
   activeCategory: string
@@ -35,7 +35,7 @@ export function FeedFilters({ activeCategory, onCategoryChange }: FeedFiltersPro
           onClick={() => setIsOpen(!isOpen)}
           className="flex items-center gap-2 px-4 py-2 bg-[hsl(var(--muted))] hover:bg-[hsl(var(--muted))/80] rounded-xl text-sm font-medium transition-colors"
         >
-          <Filter className="w-4 h-4 text-[hsl(var(--muted-foreground))]" />
+          <SlidersHorizontal className="w-4 h-4 text-[hsl(var(--muted-foreground))]" />
           <span>{activeLabel}</span>
           <ChevronDown className={cn("w-4 h-4 text-[hsl(var(--muted-foreground))] transition-transform duration-200", isOpen && "rotate-180")} />
         </button>

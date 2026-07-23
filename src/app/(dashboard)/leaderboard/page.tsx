@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react'
 import { getLeaderboard, Timeframe, Scope, LeaderboardFilters } from '@/actions/leaderboard'
 import { getInitials, cn } from '@/lib/utils'
-import { Trophy, Crown, Flame, Filter, Users, Shield, X, Check } from 'lucide-react'
+import { Trophy, Crown, Flame, SlidersHorizontal, Users, Shield, X, Check } from 'lucide-react'
 import { VerifiedBadge } from '@/components/ui/verified-badge'
 import { LevelIndicator } from '@/components/gamification/level-indicator'
 import { getStageTitle, getXPProgress, getXPForNextLevel } from '@/lib/constants'
@@ -89,7 +89,7 @@ export default function LeaderboardPage() {
             )}
             title="Filter Rankings"
           >
-            <Filter className="w-4 h-4" />
+            <SlidersHorizontal className="w-4 h-4" />
             {Object.keys(selectedFilters).length > 0 && (
               <span className="absolute -top-1.5 -right-1.5 bg-blue-500 text-white text-[9px] w-4.5 h-4.5 rounded-full flex items-center justify-center font-black border border-[hsl(var(--card))] shadow-sm">
                 {Object.keys(selectedFilters).length}
@@ -108,7 +108,7 @@ export default function LeaderboardPage() {
               <div className="absolute right-0 top-12 z-30 w-72 sm:w-80 bg-[hsl(var(--card))] border border-[hsl(var(--border)/0.5)] rounded-2xl p-4 shadow-xl space-y-4 animate-scale-in">
                 <div className="flex items-center justify-between pb-2 border-b border-[hsl(var(--border)/0.3)]">
                   <div className="flex items-center gap-2">
-                    <Filter className="w-4 h-4 text-blue-500" />
+                    <SlidersHorizontal className="w-4 h-4 text-blue-500" />
                     <h3 className="text-sm font-bold">Filter Rankings</h3>
                   </div>
                   <button
