@@ -66,7 +66,10 @@ export default function ClubsPage() {
           ) : (
             <div className="flex items-center justify-between w-full">
               <div>
-                <h1 className="text-2xl font-black tracking-tight text-[hsl(var(--foreground))]">Clubs</h1>
+                <h1 className="text-2xl font-black tracking-tight text-[hsl(var(--foreground))] flex items-center gap-2">
+                  <Users className="w-6 h-6 text-purple-500 stroke-[2.5]" />
+                  <span>Clubs</span>
+                </h1>
                 <p className="text-[hsl(var(--muted-foreground))] text-xs mt-0.5">Discover & join campus clubs</p>
               </div>
               <div className="flex items-center gap-2">
@@ -86,7 +89,10 @@ export default function ClubsPage() {
         {/* Desktop View Header */}
         <div className="hidden md:flex md:items-end justify-between w-full">
           <div>
-            <h1 className="text-3xl font-black tracking-tight text-[hsl(var(--foreground))]">Clubs</h1>
+            <h1 className="text-3xl font-black tracking-tight text-[hsl(var(--foreground))] flex items-center gap-2.5">
+              <Users className="w-7.5 h-7.5 text-purple-500 stroke-[2.5]" />
+              <span>Clubs</span>
+            </h1>
             <p className="text-[hsl(var(--muted-foreground))] text-sm mt-1">Discover and join student-led organizations on campus</p>
           </div>
           <div className="flex items-center gap-3 shrink-0">
