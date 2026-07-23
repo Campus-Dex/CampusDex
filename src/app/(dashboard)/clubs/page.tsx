@@ -5,6 +5,7 @@ import { fetchClubs } from '@/actions/clubs'
 import { ClubCard } from '@/components/clubs/club-card'
 import { CreateClubModal } from '@/components/clubs/create-club-modal'
 import { Search, Users, Compass, ArrowLeft } from 'lucide-react'
+import { CustomClubIcon } from '@/components/icons/custom-club-icon'
 import type { ClubWithLeader } from '@/types/database'
 import { DashboardContainer } from '@/components/ui/dashboard-container'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -67,7 +68,7 @@ export default function ClubsPage() {
             <div className="flex items-center justify-between w-full">
               <div>
                 <h1 className="text-2xl font-black tracking-tight text-[hsl(var(--foreground))] flex items-center gap-2">
-                  <Users className="w-6 h-6 text-purple-500 stroke-[2.5]" />
+                  <CustomClubIcon className="w-6 h-6 text-blue-500 shrink-0" />
                   <span>Clubs</span>
                 </h1>
                 <p className="text-[hsl(var(--muted-foreground))] text-xs mt-0.5">Discover & join campus clubs</p>
@@ -90,7 +91,7 @@ export default function ClubsPage() {
         <div className="hidden md:flex md:items-end justify-between w-full">
           <div>
             <h1 className="text-3xl font-black tracking-tight text-[hsl(var(--foreground))] flex items-center gap-2.5">
-              <Users className="w-7.5 h-7.5 text-purple-500 stroke-[2.5]" />
+              <CustomClubIcon className="w-7.5 h-7.5 text-blue-500 shrink-0" />
               <span>Clubs</span>
             </h1>
             <p className="text-[hsl(var(--muted-foreground))] text-sm mt-1">Discover and join student-led organizations on campus</p>
