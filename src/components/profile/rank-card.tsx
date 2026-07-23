@@ -156,7 +156,7 @@ export function RankCard({
               <div className="h-1.5 sm:h-2.5 w-full overflow-hidden rounded-full bg-[hsl(var(--muted))]">
                 <motion.div
                   className="h-full rounded-full"
-                  style={{ background: `linear-gradient(90deg, #3b82f6, #8b5cf6)` }}
+                  style={{ background: `linear-gradient(90deg, #2563eb, #3b82f6, #60a5fa)` }}
                   initial={{ width: 0 }}
                   animate={inView ? { width: `${progress}%` } : {}}
                   transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
