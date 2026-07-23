@@ -49,26 +49,26 @@ export function CertificatesTab({ userId, isOwnProfile }: { userId: string; isOw
   })
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="space-y-3.5 animate-fade-in max-w-xl sm:max-w-2xl mx-auto w-full">
 
       {isOwnProfile && (
-        <div className="flex items-center gap-3 mb-6 w-full">
+        <div className="flex items-center gap-3 mb-3.5 w-full">
           <div className="relative flex-1">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[hsl(var(--muted-foreground))]" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[hsl(var(--muted-foreground))]" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search certificates..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+              className="w-full pl-9 pr-3.5 py-1.5 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/50"
             />
           </div>
           
           <button
             onClick={() => setShowUploadModal(true)}
-            className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 text-white text-sm font-bold hover:opacity-90 transition-opacity shrink-0 shadow-md hover:shadow-lg active:scale-95"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 text-white text-xs font-bold hover:opacity-90 transition-opacity shrink-0 shadow-sm hover:shadow active:scale-95"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-3.5 h-3.5" />
             Upload
           </button>
         </div>
@@ -76,61 +76,58 @@ export function CertificatesTab({ userId, isOwnProfile }: { userId: string; isOw
 
       {/* Certificates Grid */}
       {loading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="h-48 rounded-2xl bg-[hsl(var(--muted))] animate-pulse" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="h-32 rounded-xl bg-[hsl(var(--muted))] animate-pulse" />
           ))}
         </div>
       ) : filteredCerts.length === 0 ? (
-        <div className="text-center py-16 bg-[hsl(var(--card))] rounded-3xl border border-[hsl(var(--border))] border-dashed">
-          <Award className="w-12 h-12 text-[hsl(var(--muted-foreground))] mx-auto mb-4" />
-          <h3 className="font-semibold text-[hsl(var(--foreground))] mb-2">No certificates yet</h3>
-          <p className="text-sm text-[hsl(var(--muted-foreground))] mb-4 max-w-md mx-auto">
+        <div className="text-center py-10 bg-[hsl(var(--card))] rounded-2xl border border-[hsl(var(--border))] border-dashed">
+          <Award className="w-9 h-9 text-[hsl(var(--muted-foreground))] mx-auto mb-2.5" />
+          <h3 className="font-semibold text-xs text-[hsl(var(--foreground))] mb-1">No certificates yet</h3>
+          <p className="text-[11px] text-[hsl(var(--muted-foreground))] mb-3 max-w-md mx-auto">
             {isOwnProfile ? "Upload your certifications from platforms like Google, AWS, Coursera, and more to boost your profile visibility." : "This user hasn't added any certificates yet."}
           </p>
           {isOwnProfile && (
             <button
               onClick={() => setShowUploadModal(true)}
-              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 text-white text-sm font-medium shadow-md hover:shadow-lg active:scale-95 transition-all"
+              className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 text-white text-xs font-medium shadow-sm hover:shadow active:scale-95 transition-all"
             >
               Upload Your First Certificate
             </button>
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           {filteredCerts.map((cert, i) => {
             const platform = CERTIFICATE_PLATFORMS.find(p => p.value === cert.platform)
             return (
               <motion.div
                 key={cert.id}
-                initial={{ y: 20, opacity: 0 }}
+                initial={{ y: 16, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 transition={{ delay: i * 0.03 }}
-                className="group p-5 rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] hover:shadow-md transition-shadow relative overflow-hidden flex flex-col justify-between"
+                className="group p-3.5 rounded-xl border border-[hsl(var(--border)/0.7)] bg-[hsl(var(--card))] hover:shadow-sm transition-all relative overflow-hidden flex flex-col justify-between"
               >
-                {/* Decorative background element */}
-                <div className="absolute top-0 right-0 p-10 bg-gradient-to-bl from-blue-500/5 to-transparent rounded-bl-full pointer-events-none" />
-                
                 <div>
-                  <div className="flex items-start justify-between gap-4 mb-3 relative z-10">
+                  <div className="flex items-start justify-between gap-3 mb-2 relative z-10">
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2 mb-2">
-                        <span className="text-xl">{platform?.icon || '📄'}</span>
+                      <div className="flex items-center gap-1.5 mb-1.5">
+                        <span className="text-base">{platform?.icon || '📄'}</span>
                       </div>
-                      <h3 className="font-semibold text-sm text-[hsl(var(--foreground))] mb-1 line-clamp-2 leading-snug">
+                      <h3 className="font-extrabold text-xs text-[hsl(var(--foreground))] mb-1 line-clamp-2 leading-snug">
                         {cert.title}
                       </h3>
-                      <p className="text-xs text-[hsl(var(--muted-foreground))] mb-3">
+                      <p className="text-[11px] font-medium text-[hsl(var(--muted-foreground))] mb-2">
                         {cert.issuer} • {platform?.label || 'Other'}
                       </p>
                     </div>
                   </div>
 
                   {cert.certificate_skills && cert.certificate_skills.length > 0 && (
-                    <div className="flex flex-wrap gap-1 mb-4 relative z-10">
+                    <div className="flex flex-wrap gap-1 mb-2.5 relative z-10">
                       {cert.certificate_skills.map((s: any) => (
-                        <span key={s.skill_name} className="px-2 py-0.5 rounded-md bg-[hsl(var(--muted))] text-[10px] font-medium text-[hsl(var(--muted-foreground))]">
+                        <span key={s.skill_name} className="px-1.5 py-0.5 rounded bg-[hsl(var(--muted))] text-[9.5px] font-semibold text-[hsl(var(--muted-foreground))]">
                           {s.skill_name} {s.proficiency_level ? `(${s.proficiency_level})` : ''}
                         </span>
                       ))}
@@ -138,16 +135,16 @@ export function CertificatesTab({ userId, isOwnProfile }: { userId: string; isOw
                   )}
                 </div>
 
-                <div className="flex items-center gap-2 pt-3 border-t border-[hsl(var(--border)/0.5)] relative z-10 mt-auto">
+                <div className="flex items-center gap-1.5 pt-2 border-t border-[hsl(var(--border)/0.4)] relative z-10 mt-auto">
                   {cert.credential_url && (
                     <a
                       href={cert.credential_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="p-1.5 rounded-lg hover:bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] transition-colors"
+                      className="p-1 rounded-md hover:bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] transition-colors"
                       title="Credential URL"
                     >
-                      <ExternalLink className="w-4 h-4" />
+                      <ExternalLink className="w-3.5 h-3.5" />
                     </a>
                   )}
                   {cert.certificate_file_url && (
@@ -155,18 +152,18 @@ export function CertificatesTab({ userId, isOwnProfile }: { userId: string; isOw
                       href={cert.certificate_file_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="p-1.5 rounded-lg hover:bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] transition-colors"
+                      className="p-1 rounded-md hover:bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] transition-colors"
                       title="View Certificate File"
                     >
-                      <FileText className="w-4 h-4" />
+                      <FileText className="w-3.5 h-3.5" />
                     </a>
                   )}
                   {isOwnProfile && (
                     <button
                       onClick={() => handleDelete(cert.id)}
-                      className="ml-auto p-1.5 rounded-lg opacity-0 group-hover:opacity-100 hover:bg-red-500/10 text-[hsl(var(--muted-foreground))] hover:text-red-500 transition-all"
+                      className="ml-auto p-1 rounded-md opacity-0 group-hover:opacity-100 hover:bg-red-500/10 text-[hsl(var(--muted-foreground))] hover:text-red-500 transition-all"
                     >
-                      <X className="w-4 h-4" />
+                      <X className="w-3.5 h-3.5" />
                     </button>
                   )}
                 </div>

@@ -76,12 +76,12 @@ export function RankCard({
       initial={{ opacity: 0, y: 16 }}
       animate={inView ? { opacity: 1, y: 0 } : {}}
       transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-      className="w-full lg:w-[280px] shrink-0 h-fit"
+      className="w-full h-fit"
     >
       <Link
         ref={ref}
         href="/ranks"
-        className="group relative flex flex-col overflow-hidden rounded-[22px] border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-4 sm:p-5 transition-colors hover:border-[hsl(var(--ring)/0.5)]"
+        className="group relative flex flex-col overflow-hidden rounded-[18px] sm:rounded-[22px] border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-3 sm:p-5.5 transition-colors hover:border-[hsl(var(--ring)/0.5)] shadow-sm"
       >
         {/* Tier-tinted ambient glow */}
         <div
@@ -97,71 +97,74 @@ export function RankCard({
         />
 
         {/* Header */}
-        <div className="relative z-10 flex items-center justify-between gap-2 mb-2">
-          <p className="text-xs font-bold text-[hsl(var(--muted-foreground))] transition-colors group-hover:text-[hsl(var(--foreground))]">
+        <div className="relative z-10 flex items-center justify-between gap-2 mb-1 sm:mb-2">
+          <p className="text-[11px] sm:text-xs font-bold text-[hsl(var(--muted-foreground))] transition-colors group-hover:text-[hsl(var(--foreground))]">
             {isOwnProfile ? 'Your Rank' : 'Global Rank'}
           </p>
           <div className="flex items-center gap-2 shrink-0">
-            <ArrowUpRight className="h-4 w-4 text-[hsl(var(--muted-foreground))] opacity-0 -translate-x-1 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100" />
+            <ArrowUpRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[hsl(var(--muted-foreground))] opacity-0 -translate-x-1 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100" />
           </div>
         </div>
 
         {/* Body — horizontal side-by-side on all viewports */}
-        <div className="relative z-10 flex flex-row items-center gap-3.5 py-1">
-          {/* Rank Badge Container */}
-          <div className="relative shrink-0 h-[90px] w-[90px] flex items-center justify-center">
-            <motion.div
-              animate={{ y: [0, -3, 0] }}
-              transition={{ duration: 3, ease: 'easeInOut', repeat: Infinity }}
-              className="relative flex items-center justify-center"
-            >
-              <RankBadge stage={currentStage.key} tier={tier} size={90} />
-            </motion.div>
-          </div>
-
-          {/* Rank + stage */}
-          <div className="min-w-0 flex-1 text-left">
-            <div className="flex items-baseline gap-0.5">
-              <span className="text-2xl font-black text-[hsl(var(--muted-foreground))] leading-none">#</span>
-              <span className="text-4xl font-black leading-none tracking-tight text-[hsl(var(--foreground))] tabular-nums">
-                {actualRank ? rankCount : '—'}
-              </span>
-            </div>
-            {isOwnProfile && (
-              <p className="mt-1 truncate text-sm font-bold text-blue-500">
-                {getStageTitle(level)}
-              </p>
-            )}
-            {topPercent !== null && (
-              <p className="mt-0.5 text-[11px] font-semibold text-[hsl(var(--muted-foreground))]">
-                Top {topPercent}% of {totalUsers?.toLocaleString()}
-              </p>
-            )}
-          </div>
-        </div>
-
-        {/* Footer: XP toward next stage */}
-        {isOwnProfile && (
-          <div className="relative z-10 mt-3 border-t border-[hsl(var(--border)/0.5)] pt-3">
-            <div className="mb-2 flex items-end justify-between gap-2">
-              <p className="truncate text-xs font-semibold text-[hsl(var(--muted-foreground))]">
-                Next: <span className="text-[hsl(var(--foreground))] font-bold">{getStageTitle(level + 1)}</span>
-              </p>
-              <p className="shrink-0 whitespace-nowrap text-[11px] font-bold tabular-nums text-blue-500">
-                {relativeXPCount.toLocaleString()} / {relativeNextLevelXP.toLocaleString()} XP
-              </p>
-            </div>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-[hsl(var(--muted))]">
+        <div className="relative z-10 flex flex-row items-center justify-between gap-3 sm:gap-6 py-1">
+          {/* Left: Badge + Rank + Stage */}
+          <div className="flex items-center gap-2.5 sm:gap-4 shrink-0">
+            {/* Rank Badge Container */}
+            <div className="relative shrink-0 h-[80px] w-[80px] sm:h-[100px] sm:w-[100px] flex items-center justify-center overflow-visible">
               <motion.div
-                className="h-full rounded-full"
-                style={{ background: `linear-gradient(90deg, #3b82f6, #8b5cf6)` }}
-                initial={{ width: 0 }}
-                animate={inView ? { width: `${progress}%` } : {}}
-                transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
-              />
+                animate={{ y: [0, -3, 0] }}
+                transition={{ duration: 3, ease: 'easeInOut', repeat: Infinity }}
+                className="relative flex items-center justify-center scale-125 sm:scale-135 origin-center"
+              >
+                <RankBadge stage={currentStage.key} tier={tier} size={95} />
+              </motion.div>
+            </div>
+
+            {/* Rank + stage */}
+            <div className="min-w-0 text-left">
+              <div className="flex items-baseline gap-0.5">
+                <span className="text-lg sm:text-2xl font-black text-[hsl(var(--muted-foreground))] leading-none">#</span>
+                <span className="text-2xl sm:text-4xl font-black leading-none tracking-tight text-[hsl(var(--foreground))] tabular-nums">
+                  {actualRank ? rankCount : '—'}
+                </span>
+              </div>
+              {isOwnProfile && (
+                <p className="mt-0.5 truncate text-xs sm:text-sm font-bold text-blue-500">
+                  {getStageTitle(level)}
+                </p>
+              )}
+              {topPercent !== null && (
+                <p className="mt-0.5 text-[10px] sm:text-[11px] font-semibold text-[hsl(var(--muted-foreground))]">
+                  Top {topPercent}% of {totalUsers?.toLocaleString()}
+                </p>
+              )}
             </div>
           </div>
-        )}
+
+          {/* Right: XP Progress toward next stage */}
+          {isOwnProfile && (
+            <div className="min-w-0 flex-1 max-w-[165px] sm:max-w-none pl-3.5 sm:pl-6 sm:pr-1 border-l border-[hsl(var(--border)/0.5)]">
+              <div className="mb-2 flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-3">
+                <p className="truncate text-[10px] sm:text-xs font-bold text-[hsl(var(--muted-foreground))]">
+                  Next Stage: <span className="text-[hsl(var(--foreground))] font-extrabold sm:text-sm">{getStageTitle(level + 1)}</span>
+                </p>
+                <p className="shrink-0 whitespace-nowrap text-[10px] sm:text-xs font-black tabular-nums text-blue-500">
+                  {relativeXPCount.toLocaleString()} / {relativeNextLevelXP.toLocaleString()} XP
+                </p>
+              </div>
+              <div className="h-1.5 sm:h-2.5 w-full overflow-hidden rounded-full bg-[hsl(var(--muted))]">
+                <motion.div
+                  className="h-full rounded-full"
+                  style={{ background: `linear-gradient(90deg, #3b82f6, #8b5cf6)` }}
+                  initial={{ width: 0 }}
+                  animate={inView ? { width: `${progress}%` } : {}}
+                  transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
+                />
+              </div>
+            </div>
+          )}
+        </div>
       </Link>
     </motion.div>
   )

@@ -313,20 +313,13 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
             </div>
           </div>
         ) : (
-          <div className="glass rounded-3xl p-5 sm:p-6 relative flex-1 lg:max-w-[430px] h-fit">
-            {isOwnProfile && (
-              <div className="absolute top-6 right-6 sm:top-8 sm:right-8 flex items-center gap-1.5 z-20">
-                <button onClick={() => setIsIdModalOpen(true)} className="p-1 hover:bg-[hsl(var(--muted))] rounded-full transition-colors text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]" title="Digital ID Card">
-                  <ScanLine className="w-5 h-5 stroke-[2.5]" />
-                </button>
-              </div>
-            )}
-            <div className="flex flex-row gap-4 sm:gap-6 items-start">
+          <div className="relative w-full max-w-xl sm:max-w-2xl mx-auto h-fit py-2 px-2 sm:px-4 bg-transparent border-none shadow-none flex justify-center">
+            <div className="flex flex-row gap-4.5 sm:gap-7 items-start justify-center">
               
               {/* Avatar Column */}
               <div className="flex flex-col items-center gap-2.5 shrink-0">
                 <div className="relative shrink-0 group">
-                  <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full gradient-primary flex items-center justify-center text-white text-3xl font-bold border-4 border-[hsl(var(--background))] shadow-md overflow-hidden">
+                  <div className="w-25 h-25 sm:w-30 sm:h-30 rounded-full gradient-primary flex items-center justify-center text-white text-2xl sm:text-3xl font-bold border-4 border-[hsl(var(--background))] shadow-md overflow-hidden">
                     {profile.avatar_url ? (
                       <img src={profile.avatar_url} alt="" className="w-full h-full object-cover" />
                     ) : (
@@ -337,11 +330,11 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
                   {isOwnProfile && (
                     <label className="absolute inset-0 rounded-full bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center cursor-pointer">
                       {uploadingAvatar ? (
-                        <Loader2 className="w-6 h-6 text-white animate-spin" />
+                        <Loader2 className="w-5.5 h-5.5 text-white animate-spin" />
                       ) : (
                         <>
-                          <UploadCloud className="w-5 h-5 text-white mb-1" />
-                          <span className="text-white text-[10px] font-bold">Change</span>
+                          <UploadCloud className="w-5.5 h-5.5 text-white mb-0.5" />
+                          <span className="text-white text-[11px] font-bold">Change</span>
                         </>
                       )}
                       <input type="file" accept="image/*" className="hidden" onChange={handleAvatarUpload} disabled={uploadingAvatar} />
@@ -349,31 +342,40 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
                   )}
                 </div>
                 {profile.role !== 'admin' && profile.role !== 'superadmin' && profile.role !== 'faculty' && (
-                  <span className="px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-500 text-[10px] font-bold flex items-center gap-1 uppercase tracking-wider shadow-sm">
+                  <span className="px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-500 text-xs font-extrabold flex items-center gap-1 uppercase tracking-wider shadow-sm mt-2.5 sm:mt-1">
                     <Star className="w-3 h-3 fill-current" /> {getStageTitle(level)}
                   </span>
                 )}
               </div>
 
               {/* Bio & Details Row */}
-              <div className="flex flex-col text-xs sm:text-sm text-[hsl(var(--foreground))] flex-1 min-w-0">
+              <div className="flex flex-col text-xs sm:text-sm text-[hsl(var(--foreground))] flex-1 min-w-0 pt-0.5">
                 
                 {/* Full Name Row (Top Level) */}
-                <div className="flex items-center flex-wrap gap-2 mb-2 pr-8 sm:pr-0">
-                  <span className="font-bold text-lg sm:text-xl tracking-tight truncate flex items-center gap-1.5">
+                <div className="flex items-center flex-wrap gap-2 mb-1">
+                  <span className="font-extrabold text-lg sm:text-xl lg:text-2xl tracking-tight truncate flex items-center gap-1.5">
                     {profile.full_name}
-                    {profile.is_verified && <VerifiedBadge type={profile.verification_type} size="lg" />}
+                    {profile.is_verified && <VerifiedBadge type={profile.verification_type} size="md" />}
                   </span>
+                  {isOwnProfile && (
+                    <button
+                      onClick={() => setIsIdModalOpen(true)}
+                      className="p-1 hover:bg-[hsl(var(--muted))] rounded-full transition-colors text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
+                      title="Digital ID Card"
+                    >
+                      <ScanLine className="w-4.5 h-4.5 sm:w-5 sm:h-5 stroke-[2.5]" />
+                    </button>
+                  )}
                 </div>
                 
                 {/* Username Row */}
-                <div className="text-[hsl(var(--foreground))] font-semibold text-sm sm:text-[15px] mb-2 flex items-center gap-1.5 flex-wrap">
+                <div className="text-[hsl(var(--foreground))] font-semibold text-xs sm:text-sm lg:text-base mb-2 flex items-center gap-1.5 flex-wrap">
                   {profile.username ? `@${profile.username}` : profile.roll_no}
                 </div>
 
                 {/* Bio Details */}
-                <div className="space-y-0.5 font-medium mb-3 last:mb-0">
-                  <p>
+                <div className="space-y-1 font-medium mb-2.5 last:mb-0 text-xs sm:text-sm">
+                  <p className="text-[hsl(var(--foreground))] font-semibold">
                     {profile.role === 'superadmin'
                       ? 'System Super Administrator'
                       : profile.role === 'admin'
@@ -384,7 +386,7 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
                     }
                   </p>
                   {profile.role !== 'admin' && profile.role !== 'superadmin' && profile.role !== 'faculty' && (
-                    <p className="text-[hsl(var(--foreground))]">
+                    <p className="text-[hsl(var(--muted-foreground))]">
                       {profile.semester ? `Semester ${profile.semester}` : `Year ${profile.year || '1'}`}
                     </p>
                   )}
@@ -392,27 +394,27 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
 
                 {/* Bio Text */}
                 {profile.bio && (
-                  <div className="whitespace-pre-wrap text-[15px] text-[hsl(var(--foreground))] mb-3 leading-snug last:mb-0">
+                  <div className="whitespace-pre-wrap text-xs sm:text-sm text-[hsl(var(--foreground))] mb-3 leading-relaxed last:mb-0">
                     {profile.bio}
                   </div>
                 )}
 
                 {/* Social Links inside Bio */}
                 {(profile.instagram_url || profile.linkedin_url || profile.github_url) && (
-                  <div className="flex items-center gap-2 sm:gap-3 mb-4 last:mb-0">
+                  <div className="flex items-center gap-2 sm:gap-2.5 mb-1 last:mb-0">
                     {profile.instagram_url && (
-                      <a href={profile.instagram_url} target="_blank" rel="noreferrer" className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-pink-500/10 flex items-center justify-center text-pink-500 hover:bg-pink-500/20 hover:scale-110 transition-all shadow-sm">
-                        <Instagram className="w-3.5 h-3.5 sm:w-4 h-4" />
+                      <a href={profile.instagram_url} target="_blank" rel="noreferrer" className="w-7.5 h-7.5 sm:w-8 sm:h-8 rounded-full bg-pink-500/10 flex items-center justify-center text-pink-500 hover:bg-pink-500/20 hover:scale-110 transition-all shadow-sm">
+                        <Instagram className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                       </a>
                     )}
                     {profile.linkedin_url && (
-                      <a href={profile.linkedin_url} target="_blank" rel="noreferrer" className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-blue-500/10 flex items-center justify-center text-blue-500 hover:bg-blue-500/20 hover:scale-110 transition-all shadow-sm">
-                        <Linkedin className="w-3.5 h-3.5 sm:w-4 h-4" />
+                      <a href={profile.linkedin_url} target="_blank" rel="noreferrer" className="w-7.5 h-7.5 sm:w-8 sm:h-8 rounded-full bg-blue-500/10 flex items-center justify-center text-blue-500 hover:bg-blue-500/20 hover:scale-110 transition-all shadow-sm">
+                        <Linkedin className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                       </a>
                     )}
                     {profile.github_url && (
-                      <a href={profile.github_url} target="_blank" rel="noreferrer" className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[hsl(var(--foreground))]/10 flex items-center justify-center text-[hsl(var(--foreground))] hover:bg-[hsl(var(--foreground))]/20 hover:scale-110 transition-all shadow-sm">
-                        <Github className="w-3.5 h-3.5 sm:w-4 h-4" />
+                      <a href={profile.github_url} target="_blank" rel="noreferrer" className="w-7.5 h-7.5 sm:w-8 sm:h-8 rounded-full bg-[hsl(var(--foreground))]/10 flex items-center justify-center text-[hsl(var(--foreground))] hover:bg-[hsl(var(--foreground))]/20 hover:scale-110 transition-all shadow-sm">
+                        <Github className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                       </a>
                     )}
                   </div>
@@ -420,20 +422,6 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
               </div>
             </div>
           </div>
-
-        )}
-
-        {/* Right Card: Rank */}
-        {profile.role !== 'admin' && profile.role !== 'superadmin' && profile.role !== 'faculty' && (
-          <RankCard
-            isOwnProfile={isOwnProfile}
-            actualRank={actualRank}
-            totalUsers={totalUsers}
-            level={level}
-            xpPoints={xpPoints}
-            nextLevelXP={nextLevelXP}
-            xpProgress={xpProgress}
-          />
         )}
       </div>
 
@@ -453,7 +441,7 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
 
       {/* Tabs */}
       {!isAdminOrFaculty && (
-        <div className="flex justify-center overflow-x-auto gap-8 border-b border-[hsl(var(--border))] pb-0 scrollbar-none animate-fade-in stagger-2" style={{ opacity: 0 }}>
+        <div className="flex justify-center overflow-x-auto gap-8 pb-0 scrollbar-none animate-fade-in stagger-2" style={{ opacity: 0 }}>
           {tabs.map(tab => {
             const tabId = tab.id as any
             return (
@@ -461,8 +449,10 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
                 key={tab.id}
                 onClick={() => setActiveTab(tabId)}
                 className={cn(
-                  "pb-4 text-sm font-bold transition-colors relative whitespace-nowrap",
-                  activeTab === tabId ? "text-blue-500" : "text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
+                  "pb-3 text-sm font-semibold transition-all relative whitespace-nowrap",
+                  activeTab === tabId
+                    ? "text-blue-500"
+                    : "text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
                 )}
               >
                 {tab.label}
@@ -590,14 +580,20 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
             )}
 
             {activeTab === 'overview' && (
-          <PortfolioTab
-            portfolio={portfolio}
-            loading={portfolioLoading}
-            isOwnProfile={isOwnProfile}
-            profile={profile}
-            badges={badges}
-          />
-        )}
+              <PortfolioTab
+                portfolio={portfolio}
+                loading={portfolioLoading}
+                isOwnProfile={isOwnProfile}
+                profile={profile}
+                badges={badges}
+                actualRank={actualRank}
+                totalUsers={totalUsers}
+                level={level}
+                xpPoints={xpPoints}
+                nextLevelXP={nextLevelXP}
+                xpProgress={xpProgress}
+              />
+            )}
 
             {activeTab === 'certificates' && (
               <CertificatesTab userId={profile.id} isOwnProfile={isOwnProfile} />
@@ -847,51 +843,64 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
 // ─── Portfolio Tab Component ────────────────────────────────────────
 
 function PortfolioTab({
-  portfolio, loading, isOwnProfile, profile, badges, onAddCertificate
+  portfolio, loading, isOwnProfile, profile, badges, onAddCertificate, actualRank, totalUsers, level, xpPoints, nextLevelXP, xpProgress
 }: any) {
   if (loading) {
     return (
-      <div className="space-y-4">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <div key={i} className="h-32 rounded-3xl bg-[hsl(var(--muted))] animate-pulse" />
+      <div className="space-y-3.5 max-w-xl sm:max-w-2xl mx-auto">
+        {Array.from({ length: 3 }).map((_, i) => (
+          <div key={i} className="h-28 rounded-2xl bg-[hsl(var(--muted))] animate-pulse" />
         ))}
       </div>
     )
   }
 
   return (
-    <div className="space-y-4 animate-fade-in">
-      {/* Portfolio Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+    <div className="space-y-3.5 animate-fade-in flex flex-col items-center w-full max-w-xl sm:max-w-2xl mx-auto">
+      {/* Rank Card in Overview Section */}
+      {profile.role !== 'admin' && profile.role !== 'superadmin' && profile.role !== 'faculty' && (
+        <div className="w-full flex justify-center">
+          <RankCard
+            isOwnProfile={isOwnProfile}
+            actualRank={actualRank}
+            totalUsers={totalUsers}
+            level={level}
+            xpPoints={xpPoints}
+            nextLevelXP={nextLevelXP}
+            xpProgress={xpProgress}
+          />
+        </div>
+      )}
+
+      {/* Portfolio Stats - Reduced by 1.5x */}
+      <div className="grid grid-cols-3 gap-3 sm:gap-4 w-full mx-auto">
         <StatBox icon={Award} title="XP Points" value={profile?.xp_points || 0} iconColor="text-amber-500" bg="bg-amber-500/10" />
         <StatBox icon={Users} title="Clubs Joined" value={portfolio?.clubs?.length || 0} iconColor="text-purple-500" bg="bg-purple-500/10" />
         <StatBox icon={Calendar} title="Events Attended" value={portfolio?.events?.length || 0} iconColor="text-blue-500" bg="bg-blue-500/10" />
       </div>
 
-      <div className="grid grid-cols-1 gap-4">
-        {/* Badges */}
-        <div className="glass rounded-2xl p-4.5 relative overflow-hidden group flex flex-col">
-          <div className="absolute -right-10 -top-10 w-36 h-36 bg-amber-500/10 rounded-full blur-3xl group-hover:bg-amber-500/20 transition-colors pointer-events-none"></div>
-          <h3 className="font-extrabold text-[hsl(var(--foreground))] text-sm sm:text-base mb-4 flex items-center gap-2.5 relative z-10">
-            <div className="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center text-amber-500">
-              <Trophy className="w-4.5 h-4.5" />
-            </div>
-            Achievements
-          </h3>
-          <div className="flex flex-wrap gap-2.5 relative z-10">
-            {badges?.length > 0 ? badges.map((badge: any, i: number) => (
-              <div key={i} className="flex items-center gap-2.5 pr-3 pl-1.5 py-1.5 rounded-xl bg-[hsl(var(--card))] border border-[hsl(var(--border))] shadow-sm hover:-translate-y-0.5 hover:shadow transition-all cursor-default">
-                <div className="w-8 h-8 rounded-lg bg-[hsl(var(--muted))] flex items-center justify-center text-lg">
-                  {badge.badges?.icon_url || '🏅'}
-                </div>
-                <span className="text-xs font-bold text-[hsl(var(--foreground))]">{badge.badges?.name}</span>
-              </div>
-            )) : (
-              <div className="w-full p-6 rounded-xl border border-dashed border-[hsl(var(--border))] text-center">
-                <p className="text-xs font-medium text-[hsl(var(--muted-foreground))]">Earn badges through campus engagement</p>
-              </div>
-            )}
+      {/* Badges - Reduced Card */}
+      <div className="glass rounded-2xl p-3.5 sm:p-5 relative overflow-hidden group flex flex-col w-full mx-auto shadow-sm border border-[hsl(var(--border)/0.5)]">
+        <div className="absolute -right-10 -top-10 w-36 h-36 bg-amber-500/10 rounded-full blur-2xl group-hover:bg-amber-500/20 transition-colors pointer-events-none"></div>
+        <h3 className="font-extrabold text-[hsl(var(--foreground))] text-xs sm:text-sm mb-3 flex items-center gap-2 relative z-10">
+          <div className="w-7 h-7 rounded-lg bg-amber-500/10 flex items-center justify-center text-amber-500 shrink-0 shadow-sm">
+            <Trophy className="w-3.5 h-3.5" />
           </div>
+          Achievements
+        </h3>
+        <div className="flex flex-wrap gap-2 relative z-10">
+          {badges?.length > 0 ? badges.map((badge: any, i: number) => (
+            <div key={i} className="flex items-center gap-2 pr-2.5 pl-1.5 py-1 rounded-lg bg-[hsl(var(--card))] border border-[hsl(var(--border))] shadow-sm hover:-translate-y-0.5 transition-all cursor-default">
+              <div className="w-6 h-6 rounded-md bg-[hsl(var(--muted))] flex items-center justify-center text-xs">
+                {badge.badges?.icon_url || '🏅'}
+              </div>
+              <span className="text-[11px] font-bold text-[hsl(var(--foreground))]">{badge.badges?.name}</span>
+            </div>
+          )) : (
+            <div className="w-full p-4 sm:p-5 rounded-xl border border-dashed border-[hsl(var(--border)/0.7)] text-center">
+              <p className="text-xs font-medium text-[hsl(var(--muted-foreground))]">Earn badges through campus engagement</p>
+            </div>
+          )}
         </div>
       </div>
     </div>
@@ -902,16 +911,16 @@ function PortfolioTab({
 
 function StatBox({ icon: Icon, title, value, iconColor, bg }: { icon: any, title: string, value: string | number, iconColor: string, bg: string }) {
   return (
-    <div className="glass rounded-xl p-3 flex flex-col justify-between gap-1.5 hover:-translate-y-0.5 transition-transform border border-[hsl(var(--border)/0.5)] h-full">
-      <div className="flex items-center justify-between w-full gap-2">
-        <div className={cn("w-7.5 h-7.5 rounded-lg flex items-center justify-center shrink-0 shadow-sm", bg, iconColor)}>
-          <Icon className="w-4 h-4" />
-        </div>
-        <p className="text-lg sm:text-xl font-extrabold">{value}</p>
+    <div className="glass rounded-2xl p-2.5 sm:p-3.5 flex flex-row items-center gap-2.5 sm:gap-3.5 hover:-translate-y-0.5 transition-all duration-300 border border-[hsl(var(--border)/0.5)] w-full shadow-sm">
+      <div className={cn("w-8 h-8 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl flex items-center justify-center shrink-0 shadow-sm", bg, iconColor)}>
+        <Icon className="w-4 h-4 sm:w-5.5 sm:h-5.5" />
       </div>
-      <p className="text-[9px] text-[hsl(var(--muted-foreground))] uppercase tracking-wider font-bold leading-tight mt-0.5">
-        {title}
-      </p>
+      <div className="flex flex-col text-left min-w-0">
+        <p className="text-base sm:text-xl font-black leading-none text-[hsl(var(--foreground))] tabular-nums mb-1">{value}</p>
+        <p className="text-[8.5px] sm:text-[10.5px] text-[hsl(var(--muted-foreground))] uppercase tracking-wider font-extrabold leading-tight truncate">
+          {title}
+        </p>
+      </div>
     </div>
   )
 }

@@ -317,7 +317,7 @@ export default function LeaderboardPage() {
               {profiles[1] && (
                 <Link
                   href={`/profile/${profiles[1].username || profiles[1].roll_no}`}
-                  className="flex flex-col items-center text-center justify-end relative py-2 card-hover hover:-translate-y-1 transition-all"
+                  className="flex flex-col items-center text-center justify-end relative py-2 transition-all duration-300 hover:-translate-y-2 hover:scale-105 cursor-pointer"
                 >
                   {/* Blue Ribbon Medal Icon */}
                   <svg className="w-10 h-10 drop-shadow-sm mb-2" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -360,7 +360,7 @@ export default function LeaderboardPage() {
               {profiles[0] && (
                 <Link
                   href={`/profile/${profiles[0].username || profiles[0].roll_no}`}
-                  className="flex flex-col items-center text-center justify-end relative py-2 z-10 card-hover hover:-translate-y-1 transition-all"
+                  className="flex flex-col items-center text-center justify-end relative py-2 z-10 transition-all duration-300 hover:-translate-y-2 hover:scale-105 cursor-pointer"
                 >
                   <div className="relative mb-2">
                     <div className="absolute -top-24 left-1/2 -translate-x-1/2 z-20 w-36 h-36">
@@ -409,7 +409,7 @@ export default function LeaderboardPage() {
               {profiles[2] && (
                 <Link
                   href={`/profile/${profiles[2].username || profiles[2].roll_no}`}
-                  className="flex flex-col items-center text-center justify-end relative py-2 card-hover hover:-translate-y-1 transition-all"
+                  className="flex flex-col items-center text-center justify-end relative py-2 transition-all duration-300 hover:-translate-y-2 hover:scale-105 cursor-pointer"
                 >
                   {/* Orange/Bronze Ribbon Medal Icon */}
                   <svg className="w-10 h-10 drop-shadow-sm mb-2" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
