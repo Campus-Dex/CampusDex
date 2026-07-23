@@ -118,19 +118,13 @@ export default function ClubsPage() {
           description={search ? 'Try a different search term.' : 'Clubs will appear here once created.'} 
         />
       ) : (
-        <div className="space-y-8 animate-fade-in">
+        <div className="space-y-6 animate-fade-in">
           {/* Joined Clubs Section */}
           {joinedClubs.length > 0 && (
             <div className="space-y-4">
-              <div className="flex items-center justify-between border-b border-[hsl(var(--border)/0.5)] pb-3">
-                <h2 className="text-lg font-bold flex items-center gap-2 text-[hsl(var(--foreground))]">
-                  <Users className="w-5 h-5 text-blue-500" />
-                  Joined Clubs
-                  <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-500">
-                    {joinedClubs.length}
-                  </span>
-                </h2>
-              </div>
+              <h2 className="text-base font-extrabold text-[hsl(var(--foreground))]">
+                Joined Clubs
+              </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {joinedClubs.map((club, i) => (
                   <ClubCard key={club.id} club={club} index={i} />
@@ -142,15 +136,11 @@ export default function ClubsPage() {
           {/* Discover Clubs Section */}
           {discoverClubs.length > 0 && (
             <div className="space-y-4">
-              <div className="flex items-center justify-between border-b border-[hsl(var(--border)/0.5)] pb-3">
-                <h2 className="text-lg font-bold flex items-center gap-2 text-[hsl(var(--foreground))]">
-                  <Compass className="w-5 h-5 text-emerald-500" />
+              {joinedClubs.length > 0 && (
+                <h2 className="text-base font-extrabold text-[hsl(var(--foreground))]">
                   Discover Clubs
-                  <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500">
-                    {discoverClubs.length}
-                  </span>
                 </h2>
-              </div>
+              )}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {discoverClubs.map((club, i) => (
                   <ClubCard key={club.id} club={club} index={i} />
