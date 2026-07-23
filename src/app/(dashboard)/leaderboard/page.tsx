@@ -73,9 +73,12 @@ export default function LeaderboardPage() {
             <p className="text-[hsl(var(--muted-foreground))] text-sm mt-0.5">Top campus contributors</p>
           </div>
         </div>
+      </div>
 
-        <div className="flex items-center gap-4 relative">
-          {/* Filter Button Icon */}
+      {/* Timeframes Switcher Container & Filter Button */}
+      <div className="flex items-center gap-2 animate-fade-in relative">
+        {/* Filter Button Icon */}
+        <div className="relative">
           <button
             onClick={() => {
               setTempFilters(selectedFilters)
@@ -105,7 +108,7 @@ export default function LeaderboardPage() {
                 className="fixed inset-0 z-20 bg-transparent cursor-default" 
                 onClick={() => setShowFilterPanel(false)}
               />
-              <div className="absolute right-0 top-12 z-30 w-72 sm:w-80 bg-[hsl(var(--card))] border border-[hsl(var(--border)/0.5)] rounded-2xl p-4 shadow-xl space-y-4 animate-scale-in">
+              <div className="absolute left-0 top-11 z-30 w-72 sm:w-80 bg-[hsl(var(--card))] border border-[hsl(var(--border)/0.5)] rounded-2xl p-4 shadow-xl space-y-4 animate-scale-in">
                 <div className="flex items-center justify-between pb-2 border-b border-[hsl(var(--border)/0.3)]">
                   <div className="flex items-center gap-2">
                     <SlidersHorizontal className="w-4 h-4 text-blue-500" />
@@ -205,11 +208,9 @@ export default function LeaderboardPage() {
             </>
           )}
         </div>
-      </div>
 
-      {/* Timeframes Switcher Container */}
-      <div className="flex justify-start animate-fade-in">
-        <div className="flex bg-[hsl(var(--muted)/0.5)] rounded-2xl p-1 border border-[hsl(var(--border)/0.3)] shadow-sm shrink-0 w-full sm:w-auto gap-1 mb-2 overflow-hidden">
+        {/* Timeframes Switcher */}
+        <div className="flex bg-[hsl(var(--muted)/0.5)] rounded-2xl p-1 border border-[hsl(var(--border)/0.3)] shadow-sm shrink-0 flex-1 sm:flex-initial gap-1 overflow-hidden">
           {timeframes.map(tab => (
             <button
               key={tab.value}
