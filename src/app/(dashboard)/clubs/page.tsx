@@ -43,47 +43,24 @@ export default function ClubsPage() {
     <DashboardContainer>
       {/* Header Section */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5 sm:mb-6 border-b border-[hsl(var(--border)/0.4)] pb-4 sm:pb-5">
-        {/* Mobile View Search Header Toggle */}
-        <div className="md:hidden w-full">
-          {showMobileSearch ? (
-            <div className="flex items-center gap-3 w-full animate-fade-in">
-              <button 
-                onClick={() => { setShowMobileSearch(false); setSearch(''); }} 
-                className="p-2.5 rounded-xl bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted)/0.8)] transition-all border border-[hsl(var(--border)/0.5)] shadow-sm"
-              >
-                <ArrowLeft className="w-5 h-5" />
-              </button>
-              <div className="relative flex-1">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[hsl(var(--muted-foreground))]" />
-                <input
-                  autoFocus
-                  value={search}
-                  onChange={e => setSearch(e.target.value)}
-                  placeholder="Search clubs..."
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[hsl(var(--muted))] border border-[hsl(var(--border)/0.5)] text-sm focus:outline-none focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] transition-all"
-                />
-              </div>
+        {/* Mobile View Header */}
+        <div className="md:hidden flex items-center justify-between gap-3 w-full">
+          <h1 className="text-2xl font-black tracking-tight text-[hsl(var(--foreground))] flex items-center gap-2 shrink-0">
+            <CustomClubIcon className="w-6 h-6 text-blue-500 shrink-0" />
+            <span>Clubs</span>
+          </h1>
+          <div className="flex items-center gap-2 min-w-0 flex-1 justify-end">
+            <div className="relative w-full max-w-[150px]">
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[hsl(var(--muted-foreground))]" />
+              <input
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+                placeholder="Search..."
+                className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-[hsl(var(--background))] border border-[hsl(var(--border))] text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/50 shadow-sm"
+              />
             </div>
-          ) : (
-            <div className="flex items-center justify-between w-full">
-              <div>
-                <h1 className="text-2xl font-black tracking-tight text-[hsl(var(--foreground))] flex items-center gap-2">
-                  <CustomClubIcon className="w-6 h-6 text-blue-500 shrink-0" />
-                  <span>Clubs</span>
-                </h1>
-              </div>
-              <div className="flex items-center gap-2">
-                <button 
-                  onClick={() => setShowMobileSearch(true)} 
-                  className="p-2.5 rounded-xl bg-[hsl(var(--muted))] hover:bg-[hsl(var(--muted)/0.8)] text-[hsl(var(--foreground))] transition-all border border-[hsl(var(--border)/0.3)] shadow-sm"
-                  aria-label="Search clubs"
-                >
-                  <Search className="w-5 h-5" />
-                </button>
-                {isAdmin(userRole) && <CreateClubModal />}
-              </div>
-            </div>
-          )}
+            {isAdmin(userRole) && <CreateClubModal />}
+          </div>
         </div>
 
         {/* Desktop View Header */}
