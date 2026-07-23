@@ -312,7 +312,7 @@ export default function LeaderboardPage() {
       ) : (
         <>
           {profiles.length > 0 && (
-            <div className="grid grid-cols-3 gap-2 sm:gap-4 items-end max-w-2xl mx-auto py-8 animate-fade-in">
+            <div className="grid grid-cols-3 gap-2 sm:gap-4 items-end max-w-2xl mx-auto pt-4 pb-2 sm:pt-6 sm:pb-3 animate-fade-in">
               {/* 2nd Place */}
               {profiles[1] && (
                 <Link
@@ -451,7 +451,7 @@ export default function LeaderboardPage() {
           )}
 
           {/* Rankings as alternating blue/white pills */}
-          <div className="space-y-2.5 animate-fade-in mt-6 max-w-2xl mx-auto">
+          <div className="space-y-2.5 animate-fade-in mt-1.5 max-w-2xl mx-auto">
             {rest.map((profile, i) => {
               const currentLevel = profile.level || 1
               const xpPoints = profile.xp_points || 0
