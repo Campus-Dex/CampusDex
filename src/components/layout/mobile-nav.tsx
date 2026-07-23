@@ -47,7 +47,7 @@ export function MobileNav() {
                 <span
                   className={cn(
                     "relative z-10 flex items-center justify-center transition-colors duration-300 pointer-events-none select-none",
-                    isActive ? "text-white" : "text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
+                    isActive ? "text-white brightness-0 invert" : "text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
                   )}
                 >
                   <item.icon className="w-6 h-6 stroke-[1.8] transition-all duration-300" />
