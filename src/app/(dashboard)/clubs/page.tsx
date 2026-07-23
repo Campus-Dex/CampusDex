@@ -71,7 +71,6 @@ export default function ClubsPage() {
                   <CustomClubIcon className="w-6 h-6 text-blue-500 shrink-0" />
                   <span>Clubs</span>
                 </h1>
-                <p className="text-[hsl(var(--muted-foreground))] text-xs mt-0.5">Discover & join campus clubs</p>
               </div>
               <div className="flex items-center gap-2">
                 <button 
@@ -94,7 +93,6 @@ export default function ClubsPage() {
               <CustomClubIcon className="w-7.5 h-7.5 text-blue-500 shrink-0" />
               <span>Clubs</span>
             </h1>
-            <p className="text-[hsl(var(--muted-foreground))] text-sm mt-1">Discover and join student-led organizations on campus</p>
           </div>
           <div className="flex items-center gap-3 shrink-0">
             <div className="relative w-72">
