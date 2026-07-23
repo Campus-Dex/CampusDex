@@ -67,8 +67,8 @@ export default function ClubsPage() {
           ) : (
             <div className="flex items-center justify-between w-full">
               <div>
-                <h1 className="text-2xl font-black tracking-tight text-[hsl(var(--foreground))] flex items-center gap-2">
-                  <CustomClubIcon className="w-6 h-6 text-blue-500 shrink-0" />
+                <h1 className="text-2xl font-black tracking-tight text-[hsl(var(--foreground))] flex items-center gap-2.5">
+                  <CustomClubIcon className="w-9 h-9 text-blue-500 shrink-0" />
                   <span>Clubs</span>
                 </h1>
               </div>
@@ -89,8 +89,8 @@ export default function ClubsPage() {
         {/* Desktop View Header */}
         <div className="hidden md:flex md:items-end justify-between w-full">
           <div>
-            <h1 className="text-3xl font-black tracking-tight text-[hsl(var(--foreground))] flex items-center gap-2.5">
-              <CustomClubIcon className="w-7.5 h-7.5 text-blue-500 shrink-0" />
+            <h1 className="text-3xl font-black tracking-tight text-[hsl(var(--foreground))] flex items-center gap-3">
+              <CustomClubIcon className="w-12 h-12 text-blue-500 shrink-0" />
               <span>Clubs</span>
             </h1>
           </div>
