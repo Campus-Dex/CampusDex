@@ -530,13 +530,13 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
                         iconClass = 'bg-amber-500/10 text-amber-500'
                         const isPositive = item.amount >= 0
                         badgeText = `${isPositive ? '+' : ''}${item.amount} XP`
-                        badgeClass = isPositive ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' : 'bg-red-500/10 text-red-600 dark:text-red-400'
+                        badgeClass = isPositive ? 'text-emerald-600 dark:text-emerald-400 font-extrabold' : 'text-red-600 dark:text-red-400 font-extrabold'
                       } else if (isCC) {
                         icon = Coins
                         iconClass = 'bg-purple-500/10 text-purple-500'
                         const isPositive = item.amount >= 0
                         badgeText = `${isPositive ? '+' : ''}${item.amount} CC`
-                        badgeClass = isPositive ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' : 'bg-red-500/10 text-red-600 dark:text-red-400'
+                        badgeClass = isPositive ? 'text-emerald-600 dark:text-emerald-400 font-extrabold' : 'text-red-600 dark:text-red-400 font-extrabold'
                       } else {
                         icon = Calendar
                         iconClass = 'bg-blue-500/10 text-blue-500'
