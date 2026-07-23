@@ -12,6 +12,8 @@ export function CustomClubIcon({ className, alt, src, style, ...props }: any) {
         maskSize: 'contain',
         maskRepeat: 'no-repeat',
         maskPosition: 'center',
+        display: 'inline-block',
+        transform: 'scale(1.7)',
         ...style
       }}
       role="img"
