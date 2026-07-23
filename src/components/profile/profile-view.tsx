@@ -353,7 +353,7 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
                 
                 {/* Full Name Row (Top Level) */}
                 <div className="flex items-center flex-wrap gap-2 mb-1">
-                  <span className="font-extrabold text-lg sm:text-xl lg:text-2xl tracking-tight truncate flex items-center gap-1.5">
+                  <span className="font-extrabold text-xl sm:text-xl lg:text-2xl tracking-tight truncate flex items-center gap-1.5">
                     {profile.full_name}
                     {profile.is_verified && <VerifiedBadge type={profile.verification_type} size="md" />}
                   </span>
@@ -363,18 +363,18 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
                       className="p-1 hover:bg-[hsl(var(--muted))] rounded-full transition-colors text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
                       title="Digital ID Card"
                     >
-                      <ScanLine className="w-4.5 h-4.5 sm:w-5 sm:h-5 stroke-[2.5]" />
+                      <ScanLine className="w-5 h-5 sm:w-5 sm:h-5 stroke-[2.5]" />
                     </button>
                   )}
                 </div>
                 
                 {/* Username Row */}
-                <div className="text-[hsl(var(--foreground))] font-semibold text-xs sm:text-sm lg:text-base mb-2 flex items-center gap-1.5 flex-wrap">
+                <div className="text-[hsl(var(--foreground))] font-semibold text-sm sm:text-sm lg:text-base mb-2 flex items-center gap-1.5 flex-wrap">
                   {profile.username ? `@${profile.username}` : profile.roll_no}
                 </div>
 
                 {/* Bio Details */}
-                <div className="space-y-1 font-medium mb-2.5 last:mb-0 text-xs sm:text-sm">
+                <div className="space-y-1 font-medium mb-2.5 last:mb-0 text-[13px] sm:text-sm">
                   <p className="text-[hsl(var(--foreground))] font-semibold">
                     {profile.role === 'superadmin'
                       ? 'System Super Administrator'
