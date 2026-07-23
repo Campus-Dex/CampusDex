@@ -1,24 +1,13 @@
-export function CustomClubIcon({ className, alt, src, style, ...props }: any) {
+import { cn } from '@/lib/utils'
+
+export function CustomClubIcon({ className, alt, style, ...props }: any) {
   return (
-    <div 
-      className={className} 
-      style={{ 
-        backgroundColor: 'currentColor',
-        WebkitMaskImage: 'url("/club_icon.png")',
-        WebkitMaskSize: 'contain',
-        WebkitMaskRepeat: 'no-repeat',
-        WebkitMaskPosition: 'center',
-        maskImage: 'url("/club_icon.png")',
-        maskSize: 'contain',
-        maskRepeat: 'no-repeat',
-        maskPosition: 'center',
-        display: 'inline-block',
-        transform: 'scale(1.7)',
-        ...style
-      }}
-      role="img"
-      aria-label="Club Icon"
-      {...props} 
+    <img 
+      src="/club_icon.png" 
+      alt={alt || "Club Icon"}
+      className={cn("object-contain shrink-0 select-none pointer-events-none", className)}
+      style={style}
+      {...props}
     />
   )
 }
