@@ -42,7 +42,7 @@ export default function ClubsPage() {
   return (
     <DashboardContainer>
       {/* Header Section */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5 sm:mb-6 border-b border-[hsl(var(--border)/0.4)] pb-4 sm:pb-5">
         {/* Mobile View Search Header Toggle */}
         <div className="md:hidden w-full">
           {showMobileSearch ? (
@@ -68,7 +68,7 @@ export default function ClubsPage() {
             <div className="flex items-center justify-between w-full">
               <div>
                 <h1 className="text-2xl font-black tracking-tight text-[hsl(var(--foreground))] flex items-center gap-2">
-                  <CustomClubIcon className="w-7 h-7 text-blue-500 shrink-0" />
+                  <CustomClubIcon className="w-6 h-6 text-blue-500 shrink-0" />
                   <span>Clubs</span>
                 </h1>
               </div>
@@ -90,7 +90,7 @@ export default function ClubsPage() {
         <div className="hidden md:flex md:items-end justify-between w-full">
           <div>
             <h1 className="text-3xl font-black tracking-tight text-[hsl(var(--foreground))] flex items-center gap-2.5">
-              <CustomClubIcon className="w-9.5 h-9.5 text-blue-500 shrink-0" />
+              <CustomClubIcon className="w-7.5 h-7.5 text-blue-500 shrink-0" />
               <span>Clubs</span>
             </h1>
           </div>
