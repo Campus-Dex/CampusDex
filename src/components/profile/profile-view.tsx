@@ -349,7 +349,7 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
               </div>
 
               {/* Bio & Details Row */}
-              <div className="flex flex-col text-xs sm:text-sm text-[hsl(var(--foreground))] flex-1 min-w-0 pt-2 sm:pt-0.5">
+              <div className="flex flex-col text-xs sm:text-sm text-[hsl(var(--foreground))] flex-1 min-w-0 pt-1 sm:pt-0.5">
                 
                 {/* Full Name Row (Top Level) */}
                 <div className="flex items-center flex-wrap gap-2 mb-1">
