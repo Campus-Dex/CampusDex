@@ -47,7 +47,7 @@ export default function ClubsPage() {
         <div className="md:hidden flex items-center justify-between gap-3 w-full">
           <div className="flex flex-col min-w-0">
             <h1 className="text-xl sm:text-2xl font-black tracking-tight text-[hsl(var(--foreground))] flex items-center gap-2 shrink-0">
-              <CustomClubIcon className="w-5.5 h-5.5 text-blue-500 shrink-0" />
+              <Users className="w-6 h-6 text-purple-500 stroke-[2.5]" />
               <span>Clubs</span>
             </h1>
             <p className="text-[10.5px] font-bold text-[hsl(var(--muted-foreground))] mt-0.5 tracking-wide uppercase">Discover & Join</p>
@@ -70,7 +70,7 @@ export default function ClubsPage() {
         <div className="hidden md:flex md:items-end justify-between w-full">
           <div>
             <h1 className="text-3xl font-black tracking-tight text-[hsl(var(--foreground))] flex items-center gap-2.5">
-              <CustomClubIcon className="w-7.5 h-7.5 text-blue-500 shrink-0" />
+              <Users className="w-7.5 h-7.5 text-purple-500 stroke-[2.5]" />
               <span>Clubs</span>
             </h1>
             <p className="text-xs font-bold text-[hsl(var(--muted-foreground))] mt-1 tracking-wide uppercase">Discover & Join</p>
