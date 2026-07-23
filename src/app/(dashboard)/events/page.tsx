@@ -58,9 +58,9 @@ export default function EventsPage() {
     <DashboardContainer 
       compactHeader
       title={
-        <div className="flex items-center gap-2">
-          <CalendarDays className="w-6 h-6 text-blue-500" />
-          <span>Events</span>
+        <div className="flex items-center gap-2.5">
+          <CalendarDays className="w-7 h-7 sm:w-8.5 sm:h-8.5 text-blue-500 stroke-[2.5]" />
+          <span className="text-3xl sm:text-4xl font-black">Events</span>
         </div>
       }
       action={headerAction}
