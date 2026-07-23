@@ -5,7 +5,7 @@ export function CustomClubIcon({ className, style, alt = 'Club Icon', ...props }
     <img 
       src="/club-icon.ico" 
       alt={alt}
-      className={cn("w-7 h-7 object-contain inline-block shrink-0 select-none pointer-events-none transition-all scale-125 dark:brightness-200 dark:contrast-125", className)}
+      className={cn("w-8.5 h-8.5 object-contain inline-block shrink-0 select-none pointer-events-none transition-all scale-150 dark:brightness-200 dark:contrast-125", className)}
       style={style}
       {...props}
     />
