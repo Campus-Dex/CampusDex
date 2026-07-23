@@ -911,13 +911,13 @@ function PortfolioTab({
 
 function StatBox({ icon: Icon, title, value, iconColor, bg }: { icon: any, title: string, value: string | number, iconColor: string, bg: string }) {
   return (
-    <div className="glass rounded-2xl p-2.5 sm:p-3.5 flex flex-row items-center gap-2.5 sm:gap-3.5 hover:-translate-y-0.5 transition-all duration-300 border border-[hsl(var(--border)/0.5)] w-full shadow-sm">
-      <div className={cn("w-8 h-8 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl flex items-center justify-center shrink-0 shadow-sm", bg, iconColor)}>
-        <Icon className="w-4 h-4 sm:w-5.5 sm:h-5.5" />
+    <div className="glass rounded-2xl p-2 sm:p-3.5 flex flex-col sm:flex-row items-center justify-center sm:justify-start text-center sm:text-left gap-1 sm:gap-3.5 aspect-square sm:aspect-auto hover:-translate-y-0.5 transition-all duration-300 border border-[hsl(var(--border)/0.5)] w-full shadow-sm">
+      <div className={cn("w-7 h-7 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl flex items-center justify-center shrink-0 shadow-sm mb-0.5 sm:mb-0", bg, iconColor)}>
+        <Icon className="w-3.5 h-3.5 sm:w-5.5 sm:h-5.5" />
       </div>
-      <div className="flex flex-col text-left min-w-0">
-        <p className="text-base sm:text-xl font-black leading-none text-[hsl(var(--foreground))] tabular-nums mb-1">{value}</p>
-        <p className="text-[8.5px] sm:text-[10.5px] text-[hsl(var(--muted-foreground))] uppercase tracking-wider font-extrabold leading-tight truncate">
+      <div className="flex flex-col items-center sm:items-start min-w-0">
+        <p className="text-base sm:text-xl font-black leading-none text-[hsl(var(--foreground))] tabular-nums mb-0.5 sm:mb-1">{value}</p>
+        <p className="text-[8px] sm:text-[10.5px] text-[hsl(var(--muted-foreground))] uppercase tracking-wider font-extrabold leading-[1.15] sm:leading-tight line-clamp-2 sm:truncate">
           {title}
         </p>
       </div>
