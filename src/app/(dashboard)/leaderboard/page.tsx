@@ -82,16 +82,16 @@ export default function LeaderboardPage() {
               setShowFilterPanel(true)
             }}
             className={cn(
-              "flex items-center justify-center w-10 h-10 rounded-2xl border shadow-sm transition-all hover:bg-[hsl(var(--muted)/0.2)] relative z-30",
+              "p-2 rounded-xl transition-all cursor-pointer flex items-center justify-center relative z-30 hover:bg-[hsl(var(--muted))]",
               Object.keys(selectedFilters).length > 0
-                ? "bg-blue-500/10 border-blue-500/30 text-blue-500 hover:bg-blue-500/20"
-                : "bg-[hsl(var(--card))] border-[hsl(var(--border)/0.5)] text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
+                ? "text-blue-500"
+                : "text-[hsl(var(--foreground))]"
             )}
             title="Filter Rankings"
           >
-            <SlidersHorizontal className="w-4 h-4" />
+            <SlidersHorizontal className="w-5 h-5" />
             {Object.keys(selectedFilters).length > 0 && (
-              <span className="absolute -top-1.5 -right-1.5 bg-blue-500 text-white text-[9px] w-4.5 h-4.5 rounded-full flex items-center justify-center font-black border border-[hsl(var(--card))] shadow-sm">
+              <span className="absolute -top-1 -right-1 bg-blue-500 text-white text-[9px] w-4 h-4 rounded-full flex items-center justify-center font-black shadow-sm">
                 {Object.keys(selectedFilters).length}
               </span>
             )}
