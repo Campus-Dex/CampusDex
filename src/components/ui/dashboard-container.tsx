@@ -8,13 +8,14 @@ interface DashboardContainerProps {
   description?: string
   action?: React.ReactNode
   actions?: React.ReactNode
+  compactHeader?: boolean
 }
 
-export function DashboardContainer({ children, className, title, subtitle, description, action, actions }: DashboardContainerProps) {
+export function DashboardContainer({ children, className, title, subtitle, description, action, actions, compactHeader }: DashboardContainerProps) {
   const displaySubtitle = subtitle || description
   const displayAction = action || actions
   return (
-    <div className={cn("max-w-7xl mx-auto space-y-6 w-full animate-fade-in", className)}>
+    <div className={cn("max-w-7xl mx-auto w-full animate-fade-in", compactHeader ? "space-y-2.5 sm:space-y-3.5" : "space-y-6", className)}>
       {(title || displayAction) && (
         <div className="flex items-start justify-between gap-4 w-full">
           <div className="min-w-0">
@@ -24,7 +25,7 @@ export function DashboardContainer({ children, className, title, subtitle, descr
           {displayAction && <div className="shrink-0">{displayAction}</div>}
         </div>
       )}
-      <div className="space-y-6 w-full">
+      <div className={cn("w-full", compactHeader ? "space-y-3 sm:space-y-4" : "space-y-6")}>
         {children}
       </div>
     </div>

@@ -56,6 +56,7 @@ export default function EventsPage() {
 
   return (
     <DashboardContainer 
+      compactHeader
       title={
         <div className="flex items-center gap-2">
           <CalendarDays className="w-6 h-6 text-blue-500" />
