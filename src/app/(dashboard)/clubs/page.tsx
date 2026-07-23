@@ -44,25 +44,25 @@ export default function ClubsPage() {
       {/* Header Section */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5 sm:mb-6 border-b border-[hsl(var(--border)/0.4)] pb-4 sm:pb-5">
         {/* Mobile View Header */}
-        <div className="md:hidden flex flex-col gap-3 w-full">
-          <div className="flex items-center justify-between gap-3 w-full">
-            <div className="flex flex-col min-w-0">
-              <h1 className="text-xl sm:text-2xl font-black tracking-tight text-[hsl(var(--foreground))] flex items-center gap-2 shrink-0">
-                <CustomClubIcon className="w-5.5 h-5.5 text-blue-500 shrink-0" />
-                <span>Clubs</span>
-              </h1>
-              <p className="text-[10.5px] font-bold text-[hsl(var(--muted-foreground))] mt-0.5 tracking-wide uppercase">Discover & Join</p>
+        <div className="md:hidden flex items-center justify-between gap-3 w-full">
+          <div className="flex flex-col min-w-0">
+            <h1 className="text-xl sm:text-2xl font-black tracking-tight text-[hsl(var(--foreground))] flex items-center gap-2 shrink-0">
+              <CustomClubIcon className="w-5.5 h-5.5 text-blue-500 shrink-0" />
+              <span>Clubs</span>
+            </h1>
+            <p className="text-[10.5px] font-bold text-[hsl(var(--muted-foreground))] mt-0.5 tracking-wide uppercase">Discover & Join</p>
+          </div>
+          <div className="flex items-center gap-2 min-w-0 flex-1 justify-end">
+            <div className="relative w-full max-w-[160px]">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[hsl(var(--muted-foreground))]" />
+              <input
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+                placeholder="Search clubs..."
+                className="w-full pl-8.5 pr-3 py-1.5 rounded-xl bg-[hsl(var(--muted)/0.6)] border border-[hsl(var(--border)/0.5)] text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/50 shadow-xs"
+              />
             </div>
             {isAdmin(userRole) && <CreateClubModal />}
-          </div>
-          <div className="relative w-full">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[hsl(var(--muted-foreground))]" />
-            <input
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              placeholder="Search clubs..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[hsl(var(--muted)/0.6)] border border-[hsl(var(--border)/0.5)] text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/50 shadow-xs"
-            />
           </div>
         </div>
 
