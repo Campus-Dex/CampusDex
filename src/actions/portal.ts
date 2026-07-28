@@ -188,10 +188,16 @@ export async function portalSignIn(formData: FormData) {
     return { error: 'Your account was not found in the campus registry.' }
   }
 
-  // Check user status first
+  // Auto-activate pending users once they successfully authenticate
   if (userRow.status === 'pending') {
-    await supabase.auth.signOut()
-    return { error: 'Your account is pending approval by the institution administrator.' }
+    const { error: activateError } = await db
+      .from('users')
+      .update({ status: 'active' })
+      .eq('id', user.id)
+    if (activateError) {
+      await supabase.auth.signOut()
+      return { error: 'Could not activate your account. Please contact support.' }
+    }
   }
   if (userRow.status === 'suspended') {
     await supabase.auth.signOut()

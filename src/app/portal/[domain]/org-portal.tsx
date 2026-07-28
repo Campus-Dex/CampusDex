@@ -82,6 +82,7 @@ export function OrgPortal({
   const [college, setCollege] = useState<OrgInstitution | null>(null)
   const [selDept, setSelDept] = useState<string>('')
   const [selCourse, setSelCourse] = useState<string>('')
+  const [customDept, setCustomDept] = useState<string>('')
   
   const collegeKey = college ? resolveCollegeKey(college.code || college.name) : null
   const availableDepts = collegeKey ? Object.keys(COLLEGE_DEPARTMENTS_COURSES[collegeKey] || {}) : []
@@ -228,8 +229,8 @@ export function OrgPortal({
                 <input type="hidden" name="institutionId" value={college.id} />
                 <input type="hidden" name="collegeName" value={college.name} />
                 <input type="hidden" name="role" value={role} />
-                <Field label="Full Name" icon={User} name="fullName" placeholder="Jane Doe" required />
-                <Field label="Username" icon={User} name="username" placeholder="johndoe123" required />
+                <Field label="Full Name" icon={User} name="fullName" placeholder="Enter your full name" required />
+                <Field label="Username" icon={User} name="username" placeholder="Enter a username" required />
                 <Field label="Email Address" icon={Mail} type="email" name="email" placeholder="you@college.edu" required />
                 {isFaculty ? (
                   <Field label="Employee ID" icon={IdCard} name="employeeId" placeholder="Faculty / employee ID" />
@@ -248,11 +249,12 @@ export function OrgPortal({
                   <div className="relative rounded-xl border border-gray-200 focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500 transition-all bg-white">
                     <Building2 size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
                     <select
-                      name="department"
+                      name={selDept !== '__other__' ? 'department' : undefined}
                       value={selDept}
                       onChange={(e) => {
                         setSelDept(e.target.value)
                         setSelCourse('')
+                        if (e.target.value !== '__other__') setCustomDept('')
                       }}
                       required
                       className="w-full pl-10 pr-10 py-3 bg-transparent text-gray-900 text-sm rounded-xl placeholder-gray-400 focus:outline-none font-medium appearance-none"
@@ -261,9 +263,28 @@ export function OrgPortal({
                       {availableDepts.map(d => (
                         <option key={d} value={d}>{d}</option>
                       ))}
+                      {isFaculty && <option value="__other__">Other (Enter manually)</option>}
                     </select>
                     <span className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400 text-[10px]">▼</span>
                   </div>
+                  {selDept === '__other__' && isFaculty && (
+                    <div className="relative rounded-xl border border-gray-200 focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500 transition-all mt-2">
+                      <Building2 size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
+                      <input
+                        type="text"
+                        name="department"
+                        list="dept-suggestions"
+                        value={customDept}
+                        onChange={(e) => setCustomDept(e.target.value)}
+                        placeholder="Enter your department name"
+                        required
+                        className="w-full pl-10 pr-4 py-3 bg-white text-gray-900 text-sm rounded-xl placeholder-gray-400 focus:outline-none font-medium"
+                      />
+                      <datalist id="dept-suggestions">
+                        <option value="Applied Science and Humanities Cell (ASHC)" />
+                      </datalist>
+                    </div>
+                  )}
                 </div>
 
                 {/* Dynamic Course Dropdown (Only for Students) */}
