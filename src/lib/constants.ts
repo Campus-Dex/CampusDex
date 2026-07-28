@@ -182,14 +182,18 @@ export const COLLEGE_DEPARTMENTS_COURSES = {
   GCP: {
     'Dept of Pharmacy (DP)': ['B.Pharma', 'D.Pharma'],
   },
+  GE: {
+    'General / Administration': ['General'],
+  },
 } as const
 
-export function resolveCollegeKey(collegeName?: string): 'GIET' | 'GCAD' | 'GCP' | null {
+export function resolveCollegeKey(collegeName?: string): 'GIET' | 'GCAD' | 'GCP' | 'GE' | null {
   if (!collegeName) return null
   const upper = collegeName.toUpperCase()
   if (upper.includes('GIET') || upper.includes('ENGINEERING')) return 'GIET'
   if (upper.includes('GCAD') || upper.includes('ARCHITECTURE')) return 'GCAD'
   if (upper.includes('GCP') || upper.includes('PHARMACY')) return 'GCP'
+  if (upper.includes('GATEWAY EDUCATION') || upper.includes('GE')) return 'GE'
   return null
 }
 
