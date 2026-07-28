@@ -12,6 +12,7 @@ import {
 import { toast } from 'sonner'
 import { cn, getInitials } from '@/lib/utils'
 import { formatDistanceToNow, format } from 'date-fns'
+import { Modal } from '@/components/ui/modal'
 
 // Action → icon + color mapping
 const ACTION_CONFIG: Record<string, { icon: any; color: string; bg: string }> = {
@@ -124,16 +125,48 @@ export function ActivityLogsTab() {
   }, [])
 
   const [exporting, setExporting] = useState(false)
+  const [isDownloadModalOpen, setIsDownloadModalOpen] = useState(false)
+  const [exportFromDate, setExportFromDate] = useState('')
+  const [exportToDate, setExportToDate] = useState('')
   const hasMore = logs.length < total
 
-  async function handleDownloadJson() {
+  function openDownloadModal() {
+    setExportFromDate(startDate || '')
+    setExportToDate(endDate || '')
+    setIsDownloadModalOpen(true)
+  }
+
+  function setPresetDate(type: 'today' | '7days' | '30days' | 'all') {
+    const now = new Date()
+    const toStr = now.toISOString().split('T')[0]
+    if (type === 'today') {
+      setExportFromDate(toStr)
+      setExportToDate(toStr)
+    } else if (type === '7days') {
+      const past = new Date()
+      past.setDate(past.getDate() - 7)
+      setExportFromDate(past.toISOString().split('T')[0])
+      setExportToDate(toStr)
+    } else if (type === '30days') {
+      const past = new Date()
+      past.setDate(past.getDate() - 30)
+      setExportFromDate(past.toISOString().split('T')[0])
+      setExportToDate(toStr)
+    } else if (type === 'all') {
+      setExportFromDate('')
+      setExportToDate('')
+    }
+  }
+
+  async function handleDownloadJsonSubmit(e: React.FormEvent) {
+    e.preventDefault()
     setExporting(true)
     try {
       const res = await exportActivityLogsJson({
         entityType: entityFilter || undefined,
         search: search || undefined,
-        startDate: startDate || undefined,
-        endDate: endDate || undefined,
+        startDate: exportFromDate || undefined,
+        endDate: exportToDate || undefined,
       })
 
       if (res.error || !res.data) {
@@ -146,11 +179,13 @@ export function ActivityLogsTab() {
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
 
-      const filenameDate = startDate && endDate
-        ? `${startDate}_to_${endDate}`
-        : startDate
-        ? `from_${startDate}`
-        : new Date().toISOString().split('T')[0]
+      const filenameDate = exportFromDate && exportToDate
+        ? `${exportFromDate}_to_${exportToDate}`
+        : exportFromDate
+        ? `from_${exportFromDate}`
+        : exportToDate
+        ? `until_${exportToDate}`
+        : 'all_time'
 
       a.href = url
       a.download = `activity_logs_${filenameDate}.json`
@@ -159,7 +194,8 @@ export function ActivityLogsTab() {
       document.body.removeChild(a)
       URL.revokeObjectURL(url)
 
-      toast.success('Activity logs downloaded as structured JSON!')
+      toast.success('Day-wise activity logs downloaded as JSON!')
+      setIsDownloadModalOpen(false)
     } catch (err: any) {
       toast.error(err.message || 'Export failed')
     } finally {
@@ -207,12 +243,12 @@ export function ActivityLogsTab() {
           </button>
 
           <button
-            onClick={handleDownloadJson}
-            disabled={exporting || loading}
+            onClick={openDownloadModal}
+            disabled={loading}
             className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold gradient-primary text-white hover:opacity-90 shadow-sm transition-all border border-transparent disabled:opacity-50"
-            title="Download structured day-wise JSON logs"
+            title="Download day-wise JSON logs by date"
           >
-            {exporting ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
+            <Download size={14} />
             Download JSON
           </button>
         </div>
@@ -386,6 +422,105 @@ export function ActivityLogsTab() {
           )}
         </div>
       )}
+
+      {/* Download JSON Modal with Date Range Filters */}
+      <Modal
+        isOpen={isDownloadModalOpen}
+        onClose={() => setIsDownloadModalOpen(false)}
+        title="Download Day-Wise JSON Logs"
+      >
+        <form onSubmit={handleDownloadJsonSubmit} className="space-y-4">
+          <p className="text-xs text-[hsl(var(--muted-foreground))]">
+            Select the date range to export day-grouped activity logs into a structured JSON file.
+          </p>
+
+          {/* Quick Presets */}
+          <div>
+            <label className="block text-xs font-bold mb-1.5 text-[hsl(var(--muted-foreground))] uppercase tracking-wider">
+              Quick Presets
+            </label>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => setPresetDate('today')}
+                className="px-3 py-1.5 rounded-lg text-xs font-medium bg-[hsl(var(--muted))] hover:bg-blue-500/10 hover:text-blue-500 transition-colors border border-[hsl(var(--border))]"
+              >
+                Today
+              </button>
+              <button
+                type="button"
+                onClick={() => setPresetDate('7days')}
+                className="px-3 py-1.5 rounded-lg text-xs font-medium bg-[hsl(var(--muted))] hover:bg-blue-500/10 hover:text-blue-500 transition-colors border border-[hsl(var(--border))]"
+              >
+                Last 7 Days
+              </button>
+              <button
+                type="button"
+                onClick={() => setPresetDate('30days')}
+                className="px-3 py-1.5 rounded-lg text-xs font-medium bg-[hsl(var(--muted))] hover:bg-blue-500/10 hover:text-blue-500 transition-colors border border-[hsl(var(--border))]"
+              >
+                Last 30 Days
+              </button>
+              <button
+                type="button"
+                onClick={() => setPresetDate('all')}
+                className="px-3 py-1.5 rounded-lg text-xs font-medium bg-[hsl(var(--muted))] hover:bg-blue-500/10 hover:text-blue-500 transition-colors border border-[hsl(var(--border))]"
+              >
+                All Time
+              </button>
+            </div>
+          </div>
+
+          {/* Date Pickers */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+            <div>
+              <label className="block text-xs font-semibold mb-1 text-[hsl(var(--muted-foreground))]">From Date</label>
+              <input
+                type="date"
+                value={exportFromDate}
+                onChange={e => setExportFromDate(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl bg-[hsl(var(--muted))] text-xs font-medium border border-[hsl(var(--border))] text-[hsl(var(--foreground))] outline-none focus:ring-2 focus:ring-blue-500/30"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold mb-1 text-[hsl(var(--muted-foreground))]">To Date</label>
+              <input
+                type="date"
+                value={exportToDate}
+                onChange={e => setExportToDate(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl bg-[hsl(var(--muted))] text-xs font-medium border border-[hsl(var(--border))] text-[hsl(var(--foreground))] outline-none focus:ring-2 focus:ring-blue-500/30"
+              />
+            </div>
+          </div>
+
+          {/* Active filter notice */}
+          {entityFilter && (
+            <div className="p-2.5 rounded-xl bg-blue-500/10 border border-blue-500/20 text-xs text-blue-500 font-medium">
+              Active Filter: <span className="font-bold uppercase">{entityFilter}</span> logs only
+            </div>
+          )}
+
+          {/* Action Buttons */}
+          <div className="flex items-center justify-end gap-2 pt-4 border-t border-[hsl(var(--border)/0.5)]">
+            <button
+              type="button"
+              onClick={() => setIsDownloadModalOpen(false)}
+              className="px-4 py-2 rounded-xl text-xs font-medium bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={exporting}
+              className="px-5 py-2.5 rounded-xl text-xs font-bold gradient-primary text-white hover:opacity-90 transition-all flex items-center gap-2 shadow-sm disabled:opacity-50"
+            >
+              {exporting ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
+              Download JSON File
+            </button>
+          </div>
+        </form>
+      </Modal>
     </div>
   )
 }
