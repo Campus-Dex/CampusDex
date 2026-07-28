@@ -270,6 +270,24 @@ export async function fetchCommentById(id: string) {
 export async function deletePost(postId: string) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { error: 'Not authenticated' }
+
+  // Verify caller is either the post author or an admin
+  const [postRes, profileRes] = await Promise.all([
+    supabase.from('posts').select('author_id').eq('id', postId).single(),
+    supabase.from('profiles').select('role').eq('id', user.id).single()
+  ])
+
+  const post = postRes.data
+  const profile = profileRes.data
+
+  const isAuthor = post?.author_id === user.id
+  const isAdminUser = profile?.role === 'admin' || profile?.role === 'superadmin'
+
+  if (!isAuthor && !isAdminUser) {
+    return { error: 'You do not have permission to delete this post.' }
+  }
+
   const { error } = await supabase.from('posts').delete().eq('id', postId)
   if (error) return { error: error.message }
   if (user) logActivity({ userId: user.id, action: 'post.delete', entityType: 'post', entityId: postId, description: 'Deleted a post' })

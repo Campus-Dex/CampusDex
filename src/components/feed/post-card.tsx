@@ -163,6 +163,21 @@ export function PostCard({ post, onLikeToggle, onDelete, style, userRole, curren
   const [showComments, setShowComments] = useState(false)
   const [animateLike, setAnimateLike] = useState(false)
   const [deleteLoading, setDeleteLoading] = useState(false)
+  const [activeUserId, setActiveUserId] = useState<string | null>(currentUserId || null)
+
+  useEffect(() => {
+    if (currentUserId) {
+      setActiveUserId(currentUserId)
+    } else {
+      const supabase = createClient()
+      supabase.auth.getUser().then(({ data }) => {
+        if (data?.user?.id) setActiveUserId(data.user.id)
+      })
+    }
+  }, [currentUserId])
+
+  const isAuthor = Boolean(activeUserId && (post.author_id === activeUserId || post.profiles?.id === activeUserId))
+  const canDelete = isAdmin(userRole) || isAuthor
 
   async function handleLike() {
     const originallyLiked = !!post.user_has_liked
@@ -292,7 +307,7 @@ export function PostCard({ post, onLikeToggle, onDelete, style, userRole, curren
         )}
 
         <div className="flex items-center gap-2">
-          {isAdmin(userRole) && (
+          {canDelete && (
             <button
               onClick={handleDelete}
               disabled={deleteLoading}
