@@ -1,6 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { logActivity } from './activity-logs'
 
 // Core XP increment RPC is defined in 001_initial_schema.sql
 export async function awardXP(userId: string, amount: number, reason: string, sourceType: string, sourceId?: string) {
@@ -12,6 +13,14 @@ export async function awardXP(userId: string, amount: number, reason: string, so
     xp_source_type: sourceType,
     xp_source_id: sourceId || null,
   } as any)
+  logActivity({
+    userId,
+    action: 'xp.grant',
+    entityType: 'xp',
+    entityId: sourceId,
+    metadata: { amount, reason, sourceType },
+    description: `Earned ${amount} XP — ${reason}`,
+  })
 }
 
 export async function awardCC(userId: string, amount: number, reason: string) {
@@ -21,6 +30,13 @@ export async function awardCC(userId: string, amount: number, reason: string) {
     cc_amount: amount,
     cc_reason: reason,
   } as any)
+  logActivity({
+    userId,
+    action: 'cc.grant',
+    entityType: 'cc',
+    metadata: { amount, reason },
+    description: `Earned ${amount} Campus Coins — ${reason}`,
+  })
 }
 
 export async function fetchXPHistory(userId: string) {

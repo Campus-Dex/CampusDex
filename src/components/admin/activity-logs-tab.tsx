@@ -1,0 +1,297 @@
+'use client'
+
+import { useState, useEffect, useCallback } from 'react'
+import { fetchActivityLogs } from '@/actions/activity-logs'
+import { createBrowserClient } from '@/lib/supabase/client'
+import {
+  Search, Filter, RefreshCw, Loader2, ChevronDown,
+  FileText, Calendar, Users, Zap, Coins, UserCog, Award,
+  Shield, Plus, Trash2, Edit, Eye, CheckCircle, XCircle,
+  ArrowUpDown, Clock,
+} from 'lucide-react'
+import { cn, getInitials } from '@/lib/utils'
+import { formatDistanceToNow } from 'date-fns'
+
+// Action → icon + color mapping
+const ACTION_CONFIG: Record<string, { icon: any; color: string; bg: string }> = {
+  'post.create':       { icon: Plus,        color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
+  'post.delete':       { icon: Trash2,      color: 'text-red-500',     bg: 'bg-red-500/10' },
+  'event.create':      { icon: Calendar,    color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
+  'event.update':      { icon: Edit,        color: 'text-blue-500',    bg: 'bg-blue-500/10' },
+  'event.delete':      { icon: Trash2,      color: 'text-red-500',     bg: 'bg-red-500/10' },
+  'event.attendance':  { icon: CheckCircle, color: 'text-blue-500',    bg: 'bg-blue-500/10' },
+  'club.create':       { icon: Plus,        color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
+  'club.approve':      { icon: CheckCircle, color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
+  'club.reject':       { icon: XCircle,     color: 'text-red-500',     bg: 'bg-red-500/10' },
+  'club.delete':       { icon: Trash2,      color: 'text-red-500',     bg: 'bg-red-500/10' },
+  'xp.grant':          { icon: Zap,         color: 'text-amber-500',   bg: 'bg-amber-500/10' },
+  'cc.grant':          { icon: Coins,       color: 'text-amber-500',   bg: 'bg-amber-500/10' },
+  'wallet.redeem':     { icon: Coins,       color: 'text-purple-500',  bg: 'bg-purple-500/10' },
+  'profile.update':    { icon: UserCog,     color: 'text-blue-500',    bg: 'bg-blue-500/10' },
+  'admin.role_change': { icon: Shield,      color: 'text-orange-500',  bg: 'bg-orange-500/10' },
+  'admin.verify':      { icon: CheckCircle, color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
+  'admin.unverify':    { icon: XCircle,     color: 'text-red-500',     bg: 'bg-red-500/10' },
+  'admin.designation': { icon: Shield,      color: 'text-orange-500',  bg: 'bg-orange-500/10' },
+  'cert.upload':       { icon: Award,       color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
+  'cert.verify':       { icon: CheckCircle, color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
+  'cert.reject':       { icon: XCircle,     color: 'text-red-500',     bg: 'bg-red-500/10' },
+}
+
+const DEFAULT_CONFIG = { icon: Eye, color: 'text-gray-500', bg: 'bg-gray-500/10' }
+
+const ENTITY_FILTERS = [
+  { value: '', label: 'All Types' },
+  { value: 'post', label: 'Posts' },
+  { value: 'event', label: 'Events' },
+  { value: 'club', label: 'Clubs' },
+  { value: 'xp', label: 'XP' },
+  { value: 'cc', label: 'Campus Coins' },
+  { value: 'wallet', label: 'Wallet' },
+  { value: 'profile', label: 'Profile' },
+  { value: 'admin', label: 'Admin' },
+  { value: 'certificate', label: 'Certificates' },
+]
+
+export function ActivityLogsTab() {
+  const [logs, setLogs] = useState<any[]>([])
+  const [total, setTotal] = useState(0)
+  const [loading, setLoading] = useState(true)
+  const [loadingMore, setLoadingMore] = useState(false)
+  const [search, setSearch] = useState('')
+  const [entityFilter, setEntityFilter] = useState('')
+  const [showFilters, setShowFilters] = useState(false)
+  const PAGE_SIZE = 50
+
+  const loadLogs = useCallback(async (append = false) => {
+    if (append) setLoadingMore(true)
+    else setLoading(true)
+
+    const offset = append ? logs.length : 0
+    const result = await fetchActivityLogs({
+      entityType: entityFilter || undefined,
+      search: search || undefined,
+      limit: PAGE_SIZE,
+      offset,
+    })
+
+    if (!result.error) {
+      if (append) {
+        setLogs(prev => [...prev, ...result.logs])
+      } else {
+        setLogs(result.logs)
+      }
+      setTotal(result.total)
+    }
+
+    setLoading(false)
+    setLoadingMore(false)
+  }, [entityFilter, search, logs.length])
+
+  useEffect(() => {
+    const timer = setTimeout(() => loadLogs(false), 300)
+    return () => clearTimeout(timer)
+  }, [entityFilter, search])
+
+  // Realtime subscription for live updates
+  useEffect(() => {
+    const supabase = createBrowserClient()
+    const channel = supabase
+      .channel('activity_logs_realtime')
+      .on('postgres_changes', {
+        event: 'INSERT',
+        schema: 'public',
+        table: 'activity_logs',
+      }, async (payload: any) => {
+        // Fetch the full log entry with profile data
+        const { data } = await supabase
+          .from('activity_logs')
+          .select('*, profiles:user_id(full_name, username, avatar_url, role, roll_no)')
+          .eq('id', payload.new.id)
+          .single()
+        if (data) {
+          setLogs(prev => [data, ...prev])
+          setTotal(prev => prev + 1)
+        }
+      })
+      .subscribe()
+
+    return () => { supabase.removeChannel(channel) }
+  }, [])
+
+  const hasMore = logs.length < total
+
+  return (
+    <div className="space-y-4 animate-fade-in">
+      {/* Header bar */}
+      <div className="flex flex-col sm:flex-row gap-3">
+        {/* Search */}
+        <div className="relative flex-1">
+          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[hsl(var(--muted-foreground))]" />
+          <input
+            type="text"
+            placeholder="Search activity logs..."
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            className="w-full pl-9 pr-4 py-2.5 rounded-xl bg-[hsl(var(--muted))] text-sm text-[hsl(var(--foreground))] placeholder-[hsl(var(--muted-foreground))] focus:outline-none focus:ring-2 focus:ring-blue-500/30 border border-[hsl(var(--border))]"
+          />
+        </div>
+
+        {/* Filter toggle + Refresh */}
+        <div className="flex gap-2">
+          <button
+            onClick={() => setShowFilters(f => !f)}
+            className={cn(
+              'flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-medium border transition-all',
+              showFilters
+                ? 'bg-blue-500/10 text-blue-500 border-blue-500/30'
+                : 'bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] border-[hsl(var(--border))] hover:text-[hsl(var(--foreground))]'
+            )}
+          >
+            <Filter size={14} /> Filters
+            <ChevronDown size={12} className={cn('transition-transform', showFilters && 'rotate-180')} />
+          </button>
+          <button
+            onClick={() => loadLogs(false)}
+            disabled={loading}
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-medium bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] border border-[hsl(var(--border))] transition-all"
+          >
+            <RefreshCw size={14} className={cn(loading && 'animate-spin')} /> Refresh
+          </button>
+        </div>
+      </div>
+
+      {/* Filter bar */}
+      {showFilters && (
+        <div className="flex flex-wrap gap-2 animate-fade-in">
+          {ENTITY_FILTERS.map(f => (
+            <button
+              key={f.value}
+              onClick={() => setEntityFilter(f.value)}
+              className={cn(
+                'px-3 py-1.5 rounded-lg text-xs font-medium transition-all border',
+                entityFilter === f.value
+                  ? 'gradient-primary text-white border-transparent shadow-sm'
+                  : 'bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] border-[hsl(var(--border))] hover:text-[hsl(var(--foreground))]'
+              )}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* Stats bar */}
+      <div className="flex items-center gap-4 text-xs text-[hsl(var(--muted-foreground))]">
+        <span className="flex items-center gap-1.5">
+          <ArrowUpDown size={12} />
+          {total.toLocaleString()} total log{total !== 1 ? 's' : ''}
+        </span>
+        <span className="flex items-center gap-1.5">
+          <Clock size={12} />
+          Showing {logs.length} of {total}
+        </span>
+      </div>
+
+      {/* Logs list */}
+      {loading ? (
+        <div className="space-y-3">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <div key={i} className="glass rounded-xl p-4 animate-pulse">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-full bg-[hsl(var(--muted))]" />
+                <div className="flex-1 space-y-2">
+                  <div className="h-3.5 w-3/4 bg-[hsl(var(--muted))] rounded" />
+                  <div className="h-3 w-1/3 bg-[hsl(var(--muted))] rounded" />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : logs.length === 0 ? (
+        <div className="glass rounded-2xl p-12 text-center">
+          <FileText className="w-12 h-12 mx-auto text-[hsl(var(--muted-foreground))] opacity-40 mb-3" />
+          <p className="text-sm font-medium text-[hsl(var(--foreground))]">No activity logs yet</p>
+          <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1">
+            Activity will appear here as users interact with the platform.
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-2">
+          {logs.map(log => {
+            const config = ACTION_CONFIG[log.action] || DEFAULT_CONFIG
+            const Icon = config.icon
+            const profile = log.profiles
+            const displayName = profile?.full_name || profile?.username || 'Unknown User'
+            const avatarUrl = profile?.avatar_url
+
+            return (
+              <div
+                key={log.id}
+                className="glass rounded-xl p-3.5 flex items-start gap-3 hover:bg-[hsl(var(--muted))]/50 transition-colors group"
+              >
+                {/* Action icon */}
+                <div className={cn('flex-shrink-0 w-9 h-9 rounded-full flex items-center justify-center', config.bg)}>
+                  <Icon size={16} className={config.color} />
+                </div>
+
+                {/* Content */}
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm text-[hsl(var(--foreground))] leading-snug">
+                    <span className="font-semibold">{displayName}</span>
+                    {profile?.roll_no && (
+                      <span className="text-[hsl(var(--muted-foreground))] text-xs ml-1">({profile.roll_no})</span>
+                    )}
+                    <span className="text-[hsl(var(--muted-foreground))]"> — </span>
+                    <span>{log.description}</span>
+                  </p>
+
+                  {/* Metadata pills */}
+                  {log.metadata && Object.keys(log.metadata).length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 mt-1.5">
+                      {Object.entries(log.metadata).slice(0, 4).map(([key, value]) => (
+                        <span
+                          key={key}
+                          className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-medium bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))]"
+                        >
+                          {key}: {String(value).slice(0, 40)}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Timestamp + entity badge */}
+                <div className="flex-shrink-0 text-right">
+                  <p className="text-[10px] text-[hsl(var(--muted-foreground))] whitespace-nowrap">
+                    {formatDistanceToNow(new Date(log.created_at), { addSuffix: true })}
+                  </p>
+                  <span className={cn(
+                    'inline-block mt-1 px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider',
+                    config.bg, config.color
+                  )}>
+                    {log.entity_type}
+                  </span>
+                </div>
+              </div>
+            )
+          })}
+
+          {/* Load more */}
+          {hasMore && (
+            <button
+              onClick={() => loadLogs(true)}
+              disabled={loadingMore}
+              className="w-full py-3 rounded-xl text-xs font-medium bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] transition-all flex items-center justify-center gap-2 border border-[hsl(var(--border))]"
+            >
+              {loadingMore ? (
+                <><Loader2 size={14} className="animate-spin" /> Loading...</>
+              ) : (
+                <>Load more ({total - logs.length} remaining)</>
+              )}
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}

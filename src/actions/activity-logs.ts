@@ -1,0 +1,73 @@
+'use server'
+
+import { createClient } from '@/lib/supabase/server'
+import { isAdmin as isAdminRole } from '@/lib/roles'
+
+// ---------------------------------------------------------------------------
+// Log an activity — fire-and-forget helper used internally by other actions.
+// This never throws so it won't break the calling action on failure.
+// ---------------------------------------------------------------------------
+export async function logActivity(params: {
+  userId: string
+  action: string
+  entityType: string
+  entityId?: string
+  metadata?: Record<string, any>
+  description: string
+}) {
+  try {
+    const supabase = await createClient()
+    await supabase.from('activity_logs').insert({
+      user_id: params.userId,
+      action: params.action,
+      entity_type: params.entityType,
+      entity_id: params.entityId || null,
+      metadata: params.metadata || {},
+      description: params.description,
+    })
+  } catch {
+    // Silently swallow — logging should never break the primary action
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Fetch activity logs (admin only) with filtering and pagination
+// ---------------------------------------------------------------------------
+export async function fetchActivityLogs(filters?: {
+  entityType?: string
+  action?: string
+  search?: string
+  limit?: number
+  offset?: number
+}) {
+  const supabase = await createClient() as any
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { error: 'Not authenticated', logs: [], total: 0 }
+
+  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
+  if (!isAdminRole(profile?.role)) return { error: 'Unauthorized', logs: [], total: 0 }
+
+  const limit = filters?.limit || 50
+  const offset = filters?.offset || 0
+
+  let query = supabase
+    .from('activity_logs')
+    .select('*, profiles:user_id(full_name, username, avatar_url, role, roll_no)', { count: 'exact' })
+    .order('created_at', { ascending: false })
+    .range(offset, offset + limit - 1)
+
+  if (filters?.entityType) {
+    query = query.eq('entity_type', filters.entityType)
+  }
+  if (filters?.action) {
+    query = query.eq('action', filters.action)
+  }
+  if (filters?.search) {
+    query = query.ilike('description', `%${filters.search}%`)
+  }
+
+  const { data, error, count } = await query
+
+  if (error) return { error: error.message, logs: [], total: 0 }
+  return { logs: data || [], total: count || 0 }
+}

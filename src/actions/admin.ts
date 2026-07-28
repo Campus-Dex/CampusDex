@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 // Aliased: several functions here use a local `const isAdmin = await verifyAdmin()`.
 import { isAdmin as isAdminRole, isSuperAdmin, canManageAdmins } from '@/lib/roles'
 import { sanitizeFilterValue } from '@/lib/sanitize'
+import { logActivity } from './activity-logs'
 
 async function verifyAdmin() {
   const supabase = await createClient() as any
@@ -101,6 +102,18 @@ export async function updateUserRole(userId: string, role: string) {
     .eq('id', userId)
 
   if (error) return { error: error.message }
+
+  const { data: { user: adminUser } } = await supabase.auth.getUser()
+  if (adminUser) {
+    logActivity({
+      userId: adminUser.id,
+      action: 'admin.role_change',
+      entityType: 'profile',
+      entityId: userId,
+      metadata: { newRole: role },
+      description: `Changed user role to ${role}`,
+    })
+  }
   return { success: true }
 }
 
@@ -122,6 +135,18 @@ export async function toggleUserVerified(userId: string, isVerified: boolean, ve
     .eq('id', userId)
 
   if (error) return { error: error.message }
+
+  const { data: { user: adminUser } } = await supabase.auth.getUser()
+  if (adminUser) {
+    logActivity({
+      userId: adminUser.id,
+      action: isVerified ? 'admin.verify' : 'admin.unverify',
+      entityType: 'profile',
+      entityId: userId,
+      metadata: { isVerified, verificationType },
+      description: isVerified ? `Verified user (${verificationType || 'student'})` : 'Unverified user',
+    })
+  }
   return { success: true }
 }
 
@@ -186,8 +211,18 @@ export async function deleteClubAdmin(clubId: string) {
   if (!isAdmin) return { error: 'Unauthorized' }
 
   const supabase = await createClient() as any
+  const { data: { user: adminUser } } = await supabase.auth.getUser()
   const { error } = await supabase.from('clubs').delete().eq('id', clubId)
   if (error) return { error: error.message }
+  if (adminUser) {
+    logActivity({
+      userId: adminUser.id,
+      action: 'club.delete',
+      entityType: 'club',
+      entityId: clubId,
+      description: 'Admin deleted a club',
+    })
+  }
   return { success: true }
 }
 
@@ -196,8 +231,18 @@ export async function deleteEventAdmin(eventId: string) {
   if (!isAdmin) return { error: 'Unauthorized' }
 
   const supabase = await createClient() as any
+  const { data: { user: adminUser } } = await supabase.auth.getUser()
   const { error } = await supabase.from('events').delete().eq('id', eventId)
   if (error) return { error: error.message }
+  if (adminUser) {
+    logActivity({
+      userId: adminUser.id,
+      action: 'event.delete',
+      entityType: 'event',
+      entityId: eventId,
+      description: 'Admin deleted an event',
+    })
+  }
   return { success: true }
 }
 
@@ -212,6 +257,17 @@ export async function updateUserDesignation(userId: string, designation: string)
     .eq('id', userId)
 
   if (error) return { error: error.message }
+  const { data: { user: adminUser } } = await supabase.auth.getUser()
+  if (adminUser) {
+    logActivity({
+      userId: adminUser.id,
+      action: 'admin.designation',
+      entityType: 'profile',
+      entityId: userId,
+      metadata: { designation },
+      description: `Updated faculty designation to ${designation}`,
+    })
+  }
   return { success: true }
 }
 

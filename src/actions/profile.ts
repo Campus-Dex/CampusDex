@@ -1,6 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { logActivity } from './activity-logs'
 
 export async function updateProfile(formData: FormData) {
   const supabase = await createClient()
@@ -79,6 +80,16 @@ export async function updateProfile(formData: FormData) {
     }
     return { error: error.message }
   }
+
+  logActivity({
+    userId: user.id,
+    action: 'profile.update',
+    entityType: 'profile',
+    entityId: user.id,
+    metadata: { full_name, department },
+    description: 'Updated profile settings',
+  })
+
   return { data }
 }
 

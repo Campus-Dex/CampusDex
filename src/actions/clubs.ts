@@ -3,6 +3,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { XP_REWARDS } from '@/lib/constants'
 import { awardXP, awardCC } from './gamification'
+import { logActivity } from './activity-logs'
 
 export async function fetchClubs(search?: string) {
   const supabase = await createClient()
@@ -198,6 +199,15 @@ export async function createClub(formData: FormData) {
 
   if (error) return { error: error.message }
 
+  logActivity({
+    userId: user.id,
+    action: 'club.create',
+    entityType: 'club',
+    entityId: data.id,
+    metadata: { name, category },
+    description: `Created new club "${name}"`,
+  })
+
   // If a leader was assigned, add them to club_members and update their role
   if (leader_id) {
     // 1. Update user role to club_leader and auto-verify as organization (purple badge)
@@ -370,6 +380,18 @@ export async function processApplication(applicationId: string, status: 'approve
       p_title: 'Application Status Update',
       p_message: `Your application to ${club?.name} was not approved at this time.`,
       p_link: `/clubs/${app.club_id}`
+    })
+  }
+
+  const { data: { user: reviewerUser } } = await supabase.auth.getUser()
+  if (reviewerUser) {
+    logActivity({
+      userId: reviewerUser.id,
+      action: status === 'approved' ? 'club.approve' : 'club.reject',
+      entityType: 'club',
+      entityId: app.club_id,
+      metadata: { targetUserId: app.user_id, status },
+      description: `${status === 'approved' ? 'Approved' : 'Rejected'} club membership application for ${club?.name || 'club'}`,
     })
   }
 

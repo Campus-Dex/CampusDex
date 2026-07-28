@@ -3,6 +3,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { createClient as createServiceClient } from '@supabase/supabase-js'
 import { revalidatePath } from 'next/cache'
+import { logActivity } from './activity-logs'
 
 // --- Admin Store Management ---
 
@@ -221,6 +222,15 @@ export async function redeemReward(rewardId: string) {
     } as any)
     return { error: 'Failed to complete redemption. CC has been refunded.' }
   }
+
+  logActivity({
+    userId: user.id,
+    action: 'wallet.redeem',
+    entityType: 'wallet',
+    entityId: reward.id,
+    metadata: { title: reward.title, cost: reward.cost },
+    description: `Redeemed reward "${reward.title}" for ${reward.cost} CC`,
+  })
 
   // Note: Stock updates are handled automatically via PostgreSQL database triggers on reward_redemptions.
   return { success: true }

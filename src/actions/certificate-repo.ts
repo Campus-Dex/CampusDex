@@ -2,6 +2,7 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { isAdmin } from '@/lib/roles'
+import { logActivity } from './activity-logs'
 
 // ─── Certificate CRUD ───────────────────────────────────────────────
 
@@ -51,6 +52,16 @@ export async function uploadCertificate(data: {
     .single()
 
   if (error) throw error
+
+  logActivity({
+    userId: user.id,
+    action: 'cert.upload',
+    entityType: 'certificate',
+    entityId: cert.id,
+    metadata: { title: data.title, issuer: data.issuer },
+    description: `Uploaded certificate "${data.title}" (${data.issuer})`,
+  })
+
   return cert
 }
 

@@ -6,6 +6,7 @@ import { XP_REWARDS } from '@/lib/constants'
 import { sanitizeFilterValue } from '@/lib/sanitize'
 import { isAdmin, isClubLeader } from '@/lib/roles'
 import { awardXP, awardCC } from './gamification'
+import { logActivity } from './activity-logs'
 
 export async function fetchEvents(filter?: string) {
   const supabase = await createClient()
@@ -476,6 +477,15 @@ export async function createEvent(formData: FormData) {
     xp_source_id: (data as any).id,
   } as any)
 
+  logActivity({
+    userId: user.id,
+    action: 'event.create',
+    entityType: 'event',
+    entityId: (data as any).id,
+    metadata: { title, category },
+    description: `Created event "${title}"`,
+  })
+
   return { data }
 }
 
@@ -496,6 +506,15 @@ export async function deleteEvent(eventId: string) {
 
   const { error } = await supabase.from('events').delete().eq('id', eventId)
   if (error) return { error: error.message }
+
+  logActivity({
+    userId: user.id,
+    action: 'event.delete',
+    entityType: 'event',
+    entityId: eventId,
+    description: `Deleted an event`,
+  })
+
   return { success: true }
 }
 

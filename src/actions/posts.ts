@@ -5,6 +5,7 @@ import { POSTS_PER_PAGE, XP_REWARDS } from '@/lib/constants'
 import { canCreateContent } from '@/lib/roles'
 
 import { extractAndSaveHashtags } from './search'
+import { logActivity } from './activity-logs'
 
 export async function createPost(formData: FormData) {
   const supabase = await createClient()
@@ -55,6 +56,14 @@ export async function createPost(formData: FormData) {
     import('./push').then(({ broadcastNativePushNotification }) =>
       broadcastNativePushNotification(postTitle, postPreview, '/feed')
     ),
+    logActivity({
+      userId: user.id,
+      action: 'post.create',
+      entityType: 'post',
+      entityId: data.id,
+      metadata: { category },
+      description: `Created a new ${category} post`,
+    }),
   ]).catch(console.error)
 
   return { data }
@@ -260,8 +269,10 @@ export async function fetchCommentById(id: string) {
 
 export async function deletePost(postId: string) {
   const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
   const { error } = await supabase.from('posts').delete().eq('id', postId)
   if (error) return { error: error.message }
+  if (user) logActivity({ userId: user.id, action: 'post.delete', entityType: 'post', entityId: postId, description: 'Deleted a post' })
   return { success: true }
 }
 
