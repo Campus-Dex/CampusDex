@@ -11,7 +11,7 @@ export async function signUp(formData: FormData) {
 
   const email = formData.get('email') as string
   const password = formData.get('password') as string
-  const username = formData.get('username') as string
+  const username = ((formData.get('username') as string) || '').trim().toLowerCase()
   const fullName = formData.get('fullName') as string
   const mobileNumber = formData.get('mobileNumber') as string
   const rollNo = formData.get('rollNo') as string

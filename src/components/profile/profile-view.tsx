@@ -370,7 +370,7 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
                 
                 {/* Username Row */}
                 <div className="text-[hsl(var(--foreground))] font-semibold text-sm sm:text-sm lg:text-base mb-2 flex items-center gap-1.5 flex-wrap">
-                  {profile.username ? `@${profile.username}` : profile.roll_no}
+                  {profile.username ? `@${profile.username.toLowerCase()}` : profile.roll_no}
                 </div>
 
                 {/* Bio Details */}
@@ -670,9 +670,19 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
             <label className="block text-sm font-medium mb-1.5 text-[hsl(var(--muted-foreground))]">Username</label>
             <div className="relative">
               <span className="absolute left-3 top-2 text-[hsl(var(--muted-foreground))] font-medium">@</span>
-              <input name="username" defaultValue={profile.username || ''} required pattern="^[a-zA-Z0-9_.]{3,20}$" title="Username must be 3-20 characters long and contain only letters, numbers, underscores, and dots." className="w-full pl-8 pr-3 py-2 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm" placeholder="your_username" />
+              <input 
+                name="username" 
+                defaultValue={(profile.username || '').toLowerCase()} 
+                required 
+                pattern="^[a-z0-9_.]{3,20}$" 
+                title="Username must be 3-20 characters long and contain only lowercase letters, numbers, underscores, and dots." 
+                onInput={(e) => { e.currentTarget.value = e.currentTarget.value.toLowerCase() }}
+                onChange={(e) => { e.currentTarget.value = e.currentTarget.value.toLowerCase() }}
+                className="w-full pl-8 pr-3 py-2 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm" 
+                placeholder="your_username" 
+              />
             </div>
-            <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1">Must be unique, 3-20 characters (letters, numbers, _, .).</p>
+            <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1">Must be unique, 3-20 characters (lowercase letters, numbers, _, .).</p>
           </div>
           <div>
             <label className="block text-sm font-medium mb-1.5 text-[hsl(var(--muted-foreground))]">Bio</label>

@@ -32,6 +32,9 @@ function Field({ label, icon: Icon, type = 'text', name, placeholder, required, 
           name={name}
           placeholder={placeholder}
           required={required}
+          onInput={(e) => {
+            if (name === 'username') e.currentTarget.value = e.currentTarget.value.toLowerCase()
+          }}
           className="w-full pl-10 pr-10 py-3 bg-white text-gray-900 text-sm rounded-xl placeholder-gray-400 focus:outline-none font-medium"
           {...rest}
         />
