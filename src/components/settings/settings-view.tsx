@@ -2,13 +2,13 @@
 
 import { useState, useEffect } from 'react'
 import { useTheme } from 'next-themes'
-import { signOut } from '@/actions/auth'
+import { signOut, changePassword } from '@/actions/auth'
 import { updateProfile, uploadAvatar } from '@/actions/profile'
 import { createClient } from '@/lib/supabase/client'
 import { DashboardContainer } from '@/components/ui/dashboard-container'
 import { 
   Settings, Moon, Sun, Monitor, Bell, Shield, LogOut, Check, ChevronRight, 
-  User, ChevronDown, Loader2, UploadCloud, ArrowLeft
+  User, ChevronDown, Loader2, UploadCloud, ArrowLeft, KeyRound, Eye, EyeOff, Lock
 } from 'lucide-react'
 import { cn, getInitials } from '@/lib/utils'
 import { toast } from 'sonner'
@@ -37,9 +37,26 @@ export function SettingsView({ userRole }: { userRole: string | null }) {
   const [selectedDepartment, setSelectedDepartment] = useState<string>('')
   const [selectedCourse, setSelectedCourse] = useState<string>('')
 
+  const [changingPassword, setChangingPassword] = useState(false)
+  const [showCurrentPw, setShowCurrentPw] = useState(false)
+  const [showNewPw, setShowNewPw] = useState(false)
+  const [showConfirmPw, setShowConfirmPw] = useState(false)
+
   const collegeKey = resolveCollegeKey(selectedCollege)
   const availableDepts = collegeKey ? Object.keys(COLLEGE_DEPARTMENTS_COURSES[collegeKey] || {}) : []
   const availableCourses = collegeKey && selectedDepartment ? (COLLEGE_DEPARTMENTS_COURSES[collegeKey] as any)[selectedDepartment] || [] : []
+
+  const isFaculty = profile?.role === 'faculty' || userRole === 'faculty'
+  const deptOptions = [...availableDepts]
+  if (isFaculty) {
+    const ashc = 'Applied Science & Humanities Cell (ASHC)'
+    if (!deptOptions.includes(ashc)) {
+      deptOptions.push(ashc)
+    }
+  }
+  if (selectedDepartment && !deptOptions.includes(selectedDepartment)) {
+    deptOptions.push(selectedDepartment)
+  }
 
   useEffect(() => {
     setMounted(true)
@@ -77,6 +94,20 @@ export function SettingsView({ userRole }: { userRole: string | null }) {
       setProfile(result.data)
       toast.success('Profile updated!')
       window.dispatchEvent(new Event('visibilitychange'))
+    }
+  }
+
+  async function handlePasswordReset(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    setChangingPassword(true)
+    const formData = new FormData(e.currentTarget)
+    const res = await changePassword(formData)
+    setChangingPassword(false)
+    if (res.error) {
+      toast.error(res.error)
+    } else {
+      toast.success('Password updated successfully!')
+      e.currentTarget.reset()
     }
   }
 
@@ -337,7 +368,7 @@ export function SettingsView({ userRole }: { userRole: string | null }) {
                           className="w-full px-3 py-2 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm appearance-none font-medium text-[hsl(var(--foreground))]"
                         >
                           <option value="" className="bg-[hsl(var(--card))]">Select Department...</option>
-                          {availableDepts.map(d => (
+                          {deptOptions.map(d => (
                             <option key={d} value={d} className="bg-[hsl(var(--card))]">{d}</option>
                           ))}
                         </select>
@@ -395,6 +426,94 @@ export function SettingsView({ userRole }: { userRole: string | null }) {
                 </div>
               </form>
             )}
+
+            {/* Reset Password Form Section */}
+            <div className="pt-6 border-t border-[hsl(var(--border)/0.5)] mt-6">
+              <div className="mb-4">
+                <h4 className="text-sm font-bold text-[hsl(var(--foreground))] flex items-center gap-2">
+                  <KeyRound className="w-4 h-4 text-blue-500" />
+                  Reset Password
+                </h4>
+                <p className="text-xs text-[hsl(var(--muted-foreground))] mt-0.5">
+                  Enter your current password to set a new password for your account.
+                </p>
+              </div>
+
+              <form onSubmit={handlePasswordReset} className="space-y-4 max-w-md">
+                <div>
+                  <label className="block text-xs font-semibold mb-1.5 text-[hsl(var(--muted-foreground))]">Current Password</label>
+                  <div className="relative">
+                    <input
+                      type={showCurrentPw ? 'text' : 'password'}
+                      name="currentPassword"
+                      required
+                      placeholder="Enter current password"
+                      className="w-full px-3 py-2 pr-10 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm font-medium"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowCurrentPw(!showCurrentPw)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
+                    >
+                      {showCurrentPw ? <EyeOff size={15} /> : <Eye size={15} />}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold mb-1.5 text-[hsl(var(--muted-foreground))]">New Password</label>
+                    <div className="relative">
+                      <input
+                        type={showNewPw ? 'text' : 'password'}
+                        name="newPassword"
+                        required
+                        minLength={6}
+                        placeholder="Min 6 characters"
+                        className="w-full px-3 py-2 pr-10 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm font-medium"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowNewPw(!showNewPw)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
+                      >
+                        {showNewPw ? <EyeOff size={15} /> : <Eye size={15} />}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold mb-1.5 text-[hsl(var(--muted-foreground))]">Confirm Password</label>
+                    <div className="relative">
+                      <input
+                        type={showConfirmPw ? 'text' : 'password'}
+                        name="confirmPassword"
+                        required
+                        minLength={6}
+                        placeholder="Repeat new password"
+                        className="w-full px-3 py-2 pr-10 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm font-medium"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowConfirmPw(!showConfirmPw)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
+                      >
+                        {showConfirmPw ? <EyeOff size={15} /> : <Eye size={15} />}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={changingPassword}
+                  className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-semibold text-xs transition-colors flex items-center justify-center gap-2 shadow-sm"
+                >
+                  {changingPassword ? <Loader2 className="w-4 h-4 animate-spin" /> : <Lock className="w-4 h-4" />}
+                  Update Password
+                </button>
+              </form>
+            </div>
           </div>
         )
       case 'appearance':

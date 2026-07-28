@@ -197,6 +197,7 @@ export function getShortDepartment(department?: string): string {
   if (!department) return 'N/A'
   const upper = department.toUpperCase().trim()
 
+  if (upper.includes('APPLIED SCIENCE') || upper.includes('HUMANITIES') || upper.includes('ASHC')) return 'ASHC'
   if (upper.includes('COMPUTER SCIENCE') || upper.includes('DCS')) return 'DCS'
   if (upper.includes('COMPUTER APPLICATIONS') || upper.includes('DCA')) return 'DCA'
   if (upper.includes('MANAGEMENT') || upper.includes('DMS')) return 'DMS'

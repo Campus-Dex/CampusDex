@@ -124,3 +124,60 @@ export async function signOut() {
   await supabase.auth.signOut()
   redirect('/')
 }
+
+export async function changePassword(formData: FormData) {
+  const currentPassword = formData.get('currentPassword') as string
+  const newPassword = formData.get('newPassword') as string
+  const confirmPassword = formData.get('confirmPassword') as string
+
+  if (!currentPassword || !newPassword) {
+    return { error: 'Please fill in all password fields.' }
+  }
+
+  if (newPassword.length < 6) {
+    return { error: 'New password must be at least 6 characters long.' }
+  }
+
+  if (confirmPassword && newPassword !== confirmPassword) {
+    return { error: 'New passwords do not match.' }
+  }
+
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user || !user.email) {
+    return { error: 'Not authenticated.' }
+  }
+
+  // 1. Verify current password by signing in
+  const { error: signInError } = await supabase.auth.signInWithPassword({
+    email: user.email,
+    password: currentPassword,
+  })
+
+  if (signInError) {
+    return { error: 'Incorrect current password. Please try again.' }
+  }
+
+  // 2. Update to new password
+  const { error: updateError } = await supabase.auth.updateUser({
+    password: newPassword,
+  })
+
+  if (updateError) {
+    return { error: updateError.message }
+  }
+
+  try {
+    const { logActivity } = await import('./activity-logs')
+    logActivity({
+      userId: user.id,
+      action: 'profile.update',
+      entityType: 'profile',
+      entityId: user.id,
+      description: 'Changed account password',
+    })
+  } catch {}
+
+  return { success: true }
+}
+
