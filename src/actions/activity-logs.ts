@@ -81,3 +81,84 @@ export async function fetchActivityLogs(filters?: {
   if (error) return { error: error.message, logs: [], total: 0 }
   return { logs: data || [], total: count || 0 }
 }
+
+// ---------------------------------------------------------------------------
+// Export structured day-wise JSON activity logs (admin only)
+// ---------------------------------------------------------------------------
+export async function exportActivityLogsJson(filters?: {
+  entityType?: string
+  action?: string
+  search?: string
+  startDate?: string
+  endDate?: string
+}) {
+  const supabase = await createClient() as any
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return { error: 'Not authenticated', data: null }
+
+  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
+  if (!isAdminRole(profile?.role)) return { error: 'Unauthorized', data: null }
+
+  let query = supabase
+    .from('activity_logs')
+    .select('*, profiles:user_id(full_name, username, avatar_url, role, roll_no)')
+    .order('created_at', { ascending: false })
+    .limit(2000)
+
+  if (filters?.entityType) {
+    query = query.eq('entity_type', filters.entityType)
+  }
+  if (filters?.action) {
+    query = query.eq('action', filters.action)
+  }
+  if (filters?.search) {
+    query = query.ilike('description', `%${filters.search}%`)
+  }
+  if (filters?.startDate) {
+    const startIso = new Date(`${filters.startDate}T00:00:00`).toISOString()
+    query = query.gte('created_at', startIso)
+  }
+  if (filters?.endDate) {
+    const endIso = new Date(`${filters.endDate}T23:59:59.999`).toISOString()
+    query = query.lte('created_at', endIso)
+  }
+
+  const { data: rawLogs, error } = await query
+  if (error) return { error: error.message, data: null }
+
+  // Group logs day-wise (YYYY-MM-DD)
+  const logsByDate: Record<string, any[]> = {}
+  for (const log of (rawLogs || [])) {
+    const day = log.created_at ? log.created_at.split('T')[0] : 'unknown_date'
+    if (!logsByDate[day]) {
+      logsByDate[day] = []
+    }
+    logsByDate[day].push({
+      id: log.id,
+      timestamp: log.created_at,
+      action: log.action,
+      entity_type: log.entity_type,
+      entity_id: log.entity_id,
+      description: log.description,
+      user: log.profiles ? {
+        full_name: log.profiles.full_name,
+        username: log.profiles.username,
+        roll_no: log.profiles.roll_no,
+        role: log.profiles.role,
+      } : null,
+      metadata: log.metadata,
+    })
+  }
+
+  const structuredExport = {
+    exported_at: new Date().toISOString(),
+    total_logs: (rawLogs || []).length,
+    date_range: {
+      from: filters?.startDate || 'all',
+      to: filters?.endDate || 'all',
+    },
+    logs_by_date: logsByDate,
+  }
+
+  return { data: structuredExport }
+}

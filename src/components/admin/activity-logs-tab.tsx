@@ -1,14 +1,15 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import { fetchActivityLogs } from '@/actions/activity-logs'
+import { fetchActivityLogs, exportActivityLogsJson } from '@/actions/activity-logs'
 import { createClient } from '@/lib/supabase/client'
 import {
   Search, Filter, RefreshCw, Loader2, ChevronDown,
   FileText, Calendar, Users, Zap, Coins, UserCog, Award,
   Shield, Plus, Trash2, Edit, Eye, CheckCircle, XCircle,
-  ArrowUpDown, Clock,
+  ArrowUpDown, Clock, Download,
 } from 'lucide-react'
+import { toast } from 'sonner'
 import { cn, getInitials } from '@/lib/utils'
 import { formatDistanceToNow, format } from 'date-fns'
 
@@ -122,7 +123,49 @@ export function ActivityLogsTab() {
     return () => { supabase.removeChannel(channel) }
   }, [])
 
+  const [exporting, setExporting] = useState(false)
   const hasMore = logs.length < total
+
+  async function handleDownloadJson() {
+    setExporting(true)
+    try {
+      const res = await exportActivityLogsJson({
+        entityType: entityFilter || undefined,
+        search: search || undefined,
+        startDate: startDate || undefined,
+        endDate: endDate || undefined,
+      })
+
+      if (res.error || !res.data) {
+        toast.error(res.error || 'Failed to export logs')
+        return
+      }
+
+      const jsonString = JSON.stringify(res.data, null, 2)
+      const blob = new Blob([jsonString], { type: 'application/json' })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+
+      const filenameDate = startDate && endDate
+        ? `${startDate}_to_${endDate}`
+        : startDate
+        ? `from_${startDate}`
+        : new Date().toISOString().split('T')[0]
+
+      a.href = url
+      a.download = `activity_logs_${filenameDate}.json`
+      document.body.appendChild(a)
+      a.click()
+      document.body.removeChild(a)
+      URL.revokeObjectURL(url)
+
+      toast.success('Activity logs downloaded as structured JSON!')
+    } catch (err: any) {
+      toast.error(err.message || 'Export failed')
+    } finally {
+      setExporting(false)
+    }
+  }
 
   return (
     <div className="space-y-4 animate-fade-in">
@@ -140,8 +183,8 @@ export function ActivityLogsTab() {
           />
         </div>
 
-        {/* Filter toggle + Refresh */}
-        <div className="flex gap-2">
+        {/* Filter toggle + Refresh + Download JSON */}
+        <div className="flex flex-wrap gap-2">
           <button
             onClick={() => setShowFilters(f => !f)}
             className={cn(
@@ -154,12 +197,23 @@ export function ActivityLogsTab() {
             <Filter size={14} /> Filters
             <ChevronDown size={12} className={cn('transition-transform', showFilters && 'rotate-180')} />
           </button>
+
           <button
             onClick={() => loadLogs(false)}
             disabled={loading}
             className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-medium bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] border border-[hsl(var(--border))] transition-all"
           >
             <RefreshCw size={14} className={cn(loading && 'animate-spin')} /> Refresh
+          </button>
+
+          <button
+            onClick={handleDownloadJson}
+            disabled={exporting || loading}
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold gradient-primary text-white hover:opacity-90 shadow-sm transition-all border border-transparent disabled:opacity-50"
+            title="Download structured day-wise JSON logs"
+          >
+            {exporting ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
+            Download JSON
           </button>
         </div>
       </div>
