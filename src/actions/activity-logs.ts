@@ -37,6 +37,8 @@ export async function fetchActivityLogs(filters?: {
   entityType?: string
   action?: string
   search?: string
+  startDate?: string
+  endDate?: string
   limit?: number
   offset?: number
 }) {
@@ -64,6 +66,14 @@ export async function fetchActivityLogs(filters?: {
   }
   if (filters?.search) {
     query = query.ilike('description', `%${filters.search}%`)
+  }
+  if (filters?.startDate) {
+    const startIso = new Date(`${filters.startDate}T00:00:00`).toISOString()
+    query = query.gte('created_at', startIso)
+  }
+  if (filters?.endDate) {
+    const endIso = new Date(`${filters.endDate}T23:59:59.999`).toISOString()
+    query = query.lte('created_at', endIso)
   }
 
   const { data, error, count } = await query

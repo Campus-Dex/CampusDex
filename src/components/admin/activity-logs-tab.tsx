@@ -10,7 +10,7 @@ import {
   ArrowUpDown, Clock,
 } from 'lucide-react'
 import { cn, getInitials } from '@/lib/utils'
-import { formatDistanceToNow } from 'date-fns'
+import { formatDistanceToNow, format } from 'date-fns'
 
 // Action → icon + color mapping
 const ACTION_CONFIG: Record<string, { icon: any; color: string; bg: string }> = {
@@ -59,6 +59,8 @@ export function ActivityLogsTab() {
   const [loadingMore, setLoadingMore] = useState(false)
   const [search, setSearch] = useState('')
   const [entityFilter, setEntityFilter] = useState('')
+  const [startDate, setStartDate] = useState('')
+  const [endDate, setEndDate] = useState('')
   const [showFilters, setShowFilters] = useState(false)
   const PAGE_SIZE = 50
 
@@ -70,6 +72,8 @@ export function ActivityLogsTab() {
     const result = await fetchActivityLogs({
       entityType: entityFilter || undefined,
       search: search || undefined,
+      startDate: startDate || undefined,
+      endDate: endDate || undefined,
       limit: PAGE_SIZE,
       offset,
     })
@@ -85,12 +89,12 @@ export function ActivityLogsTab() {
 
     setLoading(false)
     setLoadingMore(false)
-  }, [entityFilter, search, logs.length])
+  }, [entityFilter, search, startDate, endDate, logs.length])
 
   useEffect(() => {
     const timer = setTimeout(() => loadLogs(false), 300)
     return () => clearTimeout(timer)
-  }, [entityFilter, search])
+  }, [entityFilter, search, startDate, endDate])
 
   // Realtime subscription for live updates
   useEffect(() => {
@@ -162,21 +166,54 @@ export function ActivityLogsTab() {
 
       {/* Filter bar */}
       {showFilters && (
-        <div className="flex flex-wrap gap-2 animate-fade-in">
-          {ENTITY_FILTERS.map(f => (
-            <button
-              key={f.value}
-              onClick={() => setEntityFilter(f.value)}
-              className={cn(
-                'px-3 py-1.5 rounded-lg text-xs font-medium transition-all border',
-                entityFilter === f.value
-                  ? 'gradient-primary text-white border-transparent shadow-sm'
-                  : 'bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] border-[hsl(var(--border))] hover:text-[hsl(var(--foreground))]'
-              )}
-            >
-              {f.label}
-            </button>
-          ))}
+        <div className="space-y-3 p-3.5 glass rounded-2xl border border-[hsl(var(--border)/0.5)] animate-fade-in">
+          {/* Entity type options */}
+          <div className="flex flex-wrap gap-1.5">
+            {ENTITY_FILTERS.map(f => (
+              <button
+                key={f.value}
+                onClick={() => setEntityFilter(f.value)}
+                className={cn(
+                  'px-3 py-1.5 rounded-lg text-xs font-medium transition-all border',
+                  entityFilter === f.value
+                    ? 'gradient-primary text-white border-transparent shadow-sm'
+                    : 'bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] border-[hsl(var(--border))] hover:text-[hsl(var(--foreground))]'
+                )}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Date Range Search */}
+          <div className="flex flex-wrap items-center gap-3 pt-2.5 border-t border-[hsl(var(--border)/0.5)]">
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-semibold text-[hsl(var(--muted-foreground))]">From:</span>
+              <input
+                type="date"
+                value={startDate}
+                onChange={e => setStartDate(e.target.value)}
+                className="px-3 py-1.5 rounded-xl bg-[hsl(var(--muted))] text-xs font-medium border border-[hsl(var(--border))] text-[hsl(var(--foreground))] outline-none focus:ring-2 focus:ring-blue-500/30"
+              />
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-semibold text-[hsl(var(--muted-foreground))]">To:</span>
+              <input
+                type="date"
+                value={endDate}
+                onChange={e => setEndDate(e.target.value)}
+                className="px-3 py-1.5 rounded-xl bg-[hsl(var(--muted))] text-xs font-medium border border-[hsl(var(--border))] text-[hsl(var(--foreground))] outline-none focus:ring-2 focus:ring-blue-500/30"
+              />
+            </div>
+            {(startDate || endDate || entityFilter) && (
+              <button
+                onClick={() => { setStartDate(''); setEndDate(''); setEntityFilter(''); }}
+                className="text-xs font-bold text-red-500 hover:text-red-600 transition-colors px-2 py-1"
+              >
+                Clear filters
+              </button>
+            )}
+          </div>
         </div>
       )}
 
@@ -210,9 +247,9 @@ export function ActivityLogsTab() {
       ) : logs.length === 0 ? (
         <div className="glass rounded-2xl p-12 text-center">
           <FileText className="w-12 h-12 mx-auto text-[hsl(var(--muted-foreground))] opacity-40 mb-3" />
-          <p className="text-sm font-medium text-[hsl(var(--foreground))]">No activity logs yet</p>
+          <p className="text-sm font-medium text-[hsl(var(--foreground))]">No activity logs found</p>
           <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1">
-            Activity will appear here as users interact with the platform.
+            Try adjusting your search query, type filters, or date range.
           </p>
         </div>
       ) : (
@@ -260,8 +297,11 @@ export function ActivityLogsTab() {
                   )}
                 </div>
 
-                {/* Timestamp + entity badge */}
+                {/* Date & Time + Relative timestamp + entity badge */}
                 <div className="flex-shrink-0 text-right">
+                  <p className="text-xs font-semibold text-[hsl(var(--foreground))] whitespace-nowrap">
+                    {format(new Date(log.created_at), 'dd MMM yyyy, hh:mm a')}
+                  </p>
                   <p className="text-[10px] text-[hsl(var(--muted-foreground))] whitespace-nowrap">
                     {formatDistanceToNow(new Date(log.created_at), { addSuffix: true })}
                   </p>
