@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { fetchActivityLogs } from '@/actions/activity-logs'
-import { createBrowserClient } from '@/lib/supabase/client'
+import { createClient } from '@/lib/supabase/client'
 import {
   Search, Filter, RefreshCw, Loader2, ChevronDown,
   FileText, Calendar, Users, Zap, Coins, UserCog, Award,
@@ -94,7 +94,7 @@ export function ActivityLogsTab() {
 
   // Realtime subscription for live updates
   useEffect(() => {
-    const supabase = createBrowserClient()
+    const supabase = createClient()
     const channel = supabase
       .channel('activity_logs_realtime')
       .on('postgres_changes', {
