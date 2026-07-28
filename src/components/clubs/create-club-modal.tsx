@@ -7,6 +7,7 @@ import { toast } from 'sonner'
 import { useRouter } from 'next/navigation'
 import { Modal } from '@/components/ui/modal'
 import { fetchAllUsers } from '@/actions/admin'
+import { cn } from '@/lib/utils'
 
 export function CreateClubModal({ defaultType = 'club' }: { defaultType?: 'club' | 'cell' }) {
   const [open, setOpen] = useState(false)
