@@ -192,13 +192,24 @@ export async function createClub(formData: FormData) {
   const leader_id = formData.get('leader_id') as string || null
   const faculty_coordinator_id = formData.get('faculty_coordinator_id') as string || null
 
-  const { data, error } = await supabase
-    .from('clubs')
-    .insert({ name, description, category, type, leader_id, faculty_coordinator_id } as any)
-    .select()
-    .single()
+  const insertPayload: any = { 
+    name, 
+    description, 
+    category: type === 'cell' ? 'Cell' : category, 
+    type, 
+    leader_id, 
+    faculty_coordinator_id 
+  }
 
-  if (error) return { error: error.message }
+  let res = await supabase.from('clubs').insert(insertPayload).select().single()
+
+  if (res.error && (res.error.message.includes('type') || res.error.message.includes('schema cache') || res.error.message.includes('column'))) {
+    delete insertPayload.type
+    res = await supabase.from('clubs').insert(insertPayload).select().single()
+  }
+
+  if (res.error) return { error: res.error.message }
+  const data = res.data
 
   logActivity({
     userId: user.id,
