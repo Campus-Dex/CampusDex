@@ -16,7 +16,7 @@ export default async function CommunityDetailLayout(props: {
 
   // Fetch community details and channels
   const [{ data: community }, { data: channels }] = await Promise.all([
-    supabase.from('communities').select('*').eq('id', params.communityId).single(),
+    supabase.from('communities').select('*, community_members(count)').eq('id', params.communityId).single(),
     supabase.from('community_channels').select('*').eq('community_id', params.communityId).order('position', { ascending: true })
   ])
 

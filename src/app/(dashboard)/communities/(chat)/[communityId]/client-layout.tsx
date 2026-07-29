@@ -48,20 +48,35 @@ export function ClientLayout({
               )}
             </div>
             
-            <div className="flex flex-col min-w-0 pt-0.5 flex-1 pr-2">
-              <div className="flex items-center gap-2">
-                <h2 className="font-bold text-[hsl(var(--foreground))] text-lg leading-tight truncate">{community.name}</h2>
-                <div className="w-4 h-4 bg-indigo-500 rounded flex items-center justify-center shrink-0">
-                  {/* Mock star icon */}
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-2.5 h-2.5 text-white">
-                    <path fillRule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.006 5.404.434c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.434 2.082-5.005Z" clipRule="evenodd" />
-                  </svg>
+            {(() => {
+              const memberCount = community.community_members?.[0]?.count ?? 0
+              const privacyLabel = !community.is_private ? 'Public' : 'Private'
+              const fullSubtitle = `${!community.is_private ? 'Public Community' : 'Private Community'} · ${memberCount} ${memberCount === 1 ? 'member' : 'members'}`
+              return (
+                <div className="flex flex-col min-w-0 pt-0.5 flex-1 pr-1">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <h2 
+                      className="font-bold text-[hsl(var(--foreground))] text-base md:text-lg leading-tight truncate" 
+                      title={community.name}
+                    >
+                      {community.name}
+                    </h2>
+                    <div className="w-4 h-4 bg-indigo-500 rounded flex items-center justify-center shrink-0" title="Verified Community">
+                      {/* Mock star icon */}
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-2.5 h-2.5 text-white">
+                        <path fillRule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.006 5.404.434c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.434 2.082-5.005Z" clipRule="evenodd" />
+                      </svg>
+                    </div>
+                  </div>
+                  <p 
+                    className="text-xs text-[hsl(var(--muted-foreground))] mt-0.5 truncate font-medium"
+                    title={fullSubtitle}
+                  >
+                    {privacyLabel} · {memberCount} {memberCount === 1 ? 'member' : 'members'}
+                  </p>
                 </div>
-              </div>
-              <p className="text-[13px] text-[hsl(var(--muted-foreground))] mt-1 truncate">
-                {!community.is_private ? 'Public Community' : 'Private Community'} · {community.community_members?.[0]?.count || 0} members
-              </p>
-            </div>
+              )
+            })()}
             
             {isAdmin && (
               <div className="pt-0.5 shrink-0">
