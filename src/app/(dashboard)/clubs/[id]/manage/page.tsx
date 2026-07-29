@@ -44,8 +44,10 @@ export default function ManageClubPage() {
         return
       }
       
-      // Ensure only leader or admin can access
-      if (result.club.leader_id !== result.userId && role !== 'admin') {
+      // Ensure only leader, exec roles (president/VP/head), or admin can access
+      const EXEC_ROLES = ['president', 'vice_president', 'head']
+      const isExecMember = result.userClubRole != null && EXEC_ROLES.includes(result.userClubRole)
+      if (result.club.leader_id !== result.userId && role !== 'admin' && !isExecMember) {
         toast.error("Unauthorized")
         router.push(`/clubs/${clubId}`)
         return

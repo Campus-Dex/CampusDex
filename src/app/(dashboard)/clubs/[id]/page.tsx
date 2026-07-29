@@ -24,6 +24,7 @@ export default function ClubDetailPage() {
   const [actionLoading, setActionLoading] = useState(false)
   const [userId, setUserId] = useState<string | null>(null)
   const [userRole, setUserRole] = useState<string | null>(null)
+  const [userClubRole, setUserClubRole] = useState<string | null>(null)
   const [facultyCoordinator, setFacultyCoordinator] = useState<any>(null)
 
   const [positions, setPositions] = useState<any[]>([])
@@ -61,6 +62,7 @@ export default function ClubDetailPage() {
       setAnnouncements(result.announcements || [])
       setUserId(result.userId || null)
       setUserRole(role)
+      setUserClubRole(result.userClubRole || null)
       setFacultyCoordinator(result.facultyCoordinator || null)
       setLoading(false)
     }
@@ -175,7 +177,8 @@ export default function ClubDetailPage() {
   if (!club) return null
 
   const isLeader = userId === club.leader_id
-  const canManage = isLeader || isAdmin(userRole)
+  const EXEC_ROLES = ['president', 'vice_president', 'head']
+  const canManage = isLeader || isAdmin(userRole) || (userClubRole != null && EXEC_ROLES.includes(userClubRole))
 
   return (
     <div className="max-w-6xl mx-auto space-y-6">
@@ -362,7 +365,26 @@ export default function ClubDetailPage() {
                       </div>
                     )}
 
-                    {!club.profiles && !facultyCoordinator && (
+                    {/* Exec members (VP, Head, Coordinator) */}
+                    {members
+                      .filter((m: any) => ['vice_president', 'head', 'coordinator'].includes(m.role) && m.user_id !== club.leader_id)
+                      .map((m: any) => (
+                        <div key={m.id} className="flex items-center gap-3 p-2.5 rounded-xl bg-[hsl(var(--muted)/0.3)] border border-[hsl(var(--border)/0.3)]">
+                          <div className="w-10 h-10 rounded-full gradient-primary flex items-center justify-center shrink-0 border border-[hsl(var(--border)/0.5)] overflow-hidden">
+                            {m.profiles?.avatar_url ? <img src={m.profiles.avatar_url} alt="" className="w-full h-full object-cover" /> : getInitials(m.profiles?.full_name || 'U')}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-sm font-semibold truncate flex items-center gap-1.5">
+                              {m.profiles?.full_name}
+                              {m.profiles?.is_verified && <VerifiedBadge type={m.profiles?.verification_type} iconClassName="w-3.5 h-3.5" />}
+                            </p>
+                            <p className="text-xs text-blue-400 font-bold capitalize">{m.role.replace('_', ' ')}</p>
+                          </div>
+                        </div>
+                      ))
+                    }
+
+                    {!club.profiles && !facultyCoordinator && members.filter((m: any) => ['vice_president', 'head', 'coordinator'].includes(m.role)).length === 0 && (
                       <p className="text-xs text-[hsl(var(--muted-foreground))]">Leadership information not available.</p>
                     )}
                   </div>

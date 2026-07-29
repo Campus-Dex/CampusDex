@@ -50,14 +50,16 @@ export async function fetchClub(clubId: string) {
 
   // Check membership
   let isMember = false
+  let userClubRole: string | null = null
   if (user) {
     const { data: membership } = await supabase
       .from('club_members')
-      .select('id')
+      .select('id, role')
       .eq('club_id', clubId)
       .eq('user_id', user.id)
       .single()
     isMember = !!membership
+    userClubRole = membership?.role || null
   }
 
   // Fetch members
@@ -119,7 +121,8 @@ export async function fetchClub(clubId: string) {
     positions: positions || [],
     announcements: announcements || [],
     userId: user?.id,
-    facultyCoordinator
+    facultyCoordinator,
+    userClubRole
   }
 }
 
