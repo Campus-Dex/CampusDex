@@ -41,7 +41,8 @@ export function DigitalIDCard({ profile }: DigitalIDCardProps) {
     domain: profile.domain
   })
 
-  const isStudent = profile.role === 'student' || (!profile.role && !profile.designation)
+  const isClubLeader = profile.role === 'club_leader'
+  const isStudent = profile.role === 'student' || isClubLeader || (!profile.role && !profile.designation)
   const isFaculty = profile.role === 'faculty'
   const isSystemAdmin = profile.role === 'admin' || profile.role === 'superadmin'
 
@@ -49,7 +50,9 @@ export function DigitalIDCard({ profile }: DigitalIDCardProps) {
     ? 'ADMINISTRATOR' 
     : isFaculty 
       ? 'FACULTY MEMBER' 
-      : 'STUDENT'
+      : isClubLeader
+        ? 'CLUB LEADER'
+        : 'STUDENT'
 
   return (
     <div className="flex flex-col items-center p-2 sm:p-4">
