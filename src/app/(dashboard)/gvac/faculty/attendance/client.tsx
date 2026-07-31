@@ -5,6 +5,8 @@ import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
+import { DashboardContainer } from '@/components/ui/dashboard-container'
+import { GvacBackButton } from '@/components/gvac/back-button'
 import {
   Button,
   ExportMenu,
@@ -167,101 +169,95 @@ export function FacultyAttendanceClient({ courses }: { courses: GvacCourse[] }) 
   }
 
   // ---------------------------------------------------------------------------
-  // View 1: Course Selection Tiles Grid (when no course is selected)
+  // View 1: Course Selection View (Single Heading: Attendance)
   // ---------------------------------------------------------------------------
   if (!selectedCourseId) {
     return (
-      <Panel title="Select Course" description="Click on a course tile to open its attendance marking page">
-        {courses.length === 0 ? (
-          <EmptyState
-            icon={BookOpen}
-            title="No courses assigned"
-            description="You are not currently assigned as coordinator for any active GVAC course."
-          />
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {courses.map((c) => (
-              <div
-                key={c.id}
-                className="group relative p-5 rounded-2xl bg-[hsl(var(--card))] border border-[hsl(var(--border)/0.5)] hover:border-blue-500/40 hover:shadow-md transition-all flex flex-col justify-between gap-4"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-2">
-                    <span className="inline-block px-2.5 py-1 rounded-lg bg-blue-500/10 text-blue-500 text-xs font-bold tracking-wider uppercase">
-                      {c.code}
-                    </span>
-                    <span className="text-[11px] font-semibold text-[hsl(var(--muted-foreground))]">
-                      {c.duration_weeks} Weeks
-                    </span>
+      <DashboardContainer
+        backButton={<GvacBackButton href="/gvac/faculty" label="Back to Faculty Portal" />}
+        title="Attendance"
+      >
+        <Panel title="Select Course" description="Click on a course tile to open its attendance page">
+          {courses.length === 0 ? (
+            <EmptyState
+              icon={BookOpen}
+              title="No courses assigned"
+              description="You are not currently assigned as coordinator for any active GVAC course."
+            />
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {courses.map((c) => (
+                <div
+                  key={c.id}
+                  className="group relative p-5 rounded-2xl bg-[hsl(var(--card))] border border-[hsl(var(--border)/0.5)] hover:border-blue-500/40 hover:shadow-md transition-all flex flex-col justify-between gap-4"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-2">
+                      <span className="inline-block px-2.5 py-1 rounded-lg bg-blue-500/10 text-blue-500 text-xs font-bold tracking-wider uppercase">
+                        {c.code}
+                      </span>
+                      <span className="text-[11px] font-semibold text-[hsl(var(--muted-foreground))]">
+                        {c.duration_weeks} Weeks
+                      </span>
+                    </div>
+                    <h3 className="text-base font-bold text-[hsl(var(--foreground))] line-clamp-1">{c.title}</h3>
+                    <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1 line-clamp-2">
+                      {c.short_description || c.description || `${c.category} · ${c.department ?? 'General'}`}
+                    </p>
                   </div>
-                  <h3 className="text-base font-bold text-[hsl(var(--foreground))] line-clamp-1">{c.title}</h3>
-                  <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1 line-clamp-2">
-                    {c.short_description || c.description || `${c.category} · ${c.department ?? 'General'}`}
-                  </p>
-                </div>
 
-                <div className="pt-3 border-t border-[hsl(var(--border)/0.3)] flex items-center gap-2">
-                  <Button
-                    size="sm"
-                    icon={UserRoundCheck}
-                    onClick={() => {
-                      setSelectedCourseId(c.id)
-                      setActiveTab('mark')
-                    }}
-                    className="flex-1 text-xs"
-                  >
-                    Mark Attendance
-                  </Button>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    icon={History}
-                    onClick={() => {
-                      setSelectedCourseId(c.id)
-                      setActiveTab('history')
-                    }}
-                    className="text-xs"
-                  >
-                    History
-                  </Button>
+                  <div className="pt-3 border-t border-[hsl(var(--border)/0.3)] flex items-center gap-2">
+                    <Button
+                      size="sm"
+                      icon={UserRoundCheck}
+                      onClick={() => {
+                        setSelectedCourseId(c.id)
+                        setActiveTab('mark')
+                      }}
+                      className="flex-1 text-xs"
+                    >
+                      Mark Attendance
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      icon={History}
+                      onClick={() => {
+                        setSelectedCourseId(c.id)
+                        setActiveTab('history')
+                      }}
+                      className="text-xs"
+                    >
+                      History
+                    </Button>
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </Panel>
+              ))}
+            </div>
+          )}
+        </Panel>
+      </DashboardContainer>
     )
   }
 
   // ---------------------------------------------------------------------------
-  // View 2: Separate Dedicated Page for Selected Course
+  // View 2: Dedicated Course Page (Single Heading: Code — Title)
   // ---------------------------------------------------------------------------
   return (
-    <div className="space-y-4 animate-fade-in">
-      {/* Top Header Bar with Back Button & Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-[hsl(var(--border)/0.4)]">
-        <div className="flex items-center gap-3">
-          <Button
-            variant="ghost"
-            size="sm"
-            icon={ArrowLeft}
-            onClick={() => setSelectedCourseId(null)}
-            className="text-xs font-bold"
-          >
-            Back to Courses
-          </Button>
-          <div className="h-4 w-px bg-[hsl(var(--border))]" />
-          <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-blue-500">
-              {selectedCourse?.code}
-            </span>
-            <h2 className="text-base font-black tracking-tight text-[hsl(var(--foreground))]">
-              {selectedCourse?.title}
-            </h2>
-          </div>
-        </div>
-
-        {/* Sub-Navigation Tabs */}
+    <DashboardContainer
+      backButton={
+        <Button
+          variant="ghost"
+          size="sm"
+          icon={ArrowLeft}
+          onClick={() => setSelectedCourseId(null)}
+          className="text-xs font-bold"
+        >
+          Back to Courses
+        </Button>
+      }
+      title={`${selectedCourse?.code ?? ''} — ${selectedCourse?.title ?? 'Course'}`}
+      action={
         <div className="flex items-center gap-1.5 p-1.5 glass rounded-2xl w-fit">
           <button
             type="button"
@@ -290,18 +286,10 @@ export function FacultyAttendanceClient({ courses }: { courses: GvacCourse[] }) 
             Attendance History
           </button>
         </div>
-      </div>
-
+      }
+    >
       {activeTab === 'mark' ? (
-        <Panel
-          title={`Mark Attendance — ${selectedCourse?.title}`}
-          description={
-            roster.length > 0
-              ? `${roster.length} allocated students · ${counts.present} present · ${counts.absent} absent`
-              : 'Mark student attendance for the selected date'
-          }
-          bodyClassName="p-4"
-        >
+        <Panel bodyClassName="p-4">
           {/* Date & Actions Bar */}
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4 p-3 rounded-2xl bg-[hsl(var(--muted)/0.35)] border border-[hsl(var(--border)/0.4)]">
             <div className="flex items-center gap-2 w-full sm:w-auto">
@@ -423,10 +411,9 @@ export function FacultyAttendanceClient({ courses }: { courses: GvacCourse[] }) 
         </Panel>
       ) : (
         <Panel
-          title="Attendance History"
-          description={selectedCourse ? `Per-student day-wise totals for ${selectedCourse.title}` : undefined}
+          bodyClassName="p-0"
           action={
-            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto p-3">
               <TextInput
                 type="date"
                 value={historyFrom}
@@ -449,7 +436,6 @@ export function FacultyAttendanceClient({ courses }: { courses: GvacCourse[] }) 
               />
             </div>
           }
-          bodyClassName="p-0"
         >
           {history.length === 0 ? (
             <EmptyState
@@ -534,6 +520,6 @@ export function FacultyAttendanceClient({ courses }: { courses: GvacCourse[] }) 
         onCancel={() => setConfirmSave(false)}
         onConfirm={handleSave}
       />
-    </div>
+    </DashboardContainer>
   )
 }
