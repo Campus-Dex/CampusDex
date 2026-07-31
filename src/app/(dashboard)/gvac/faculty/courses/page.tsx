@@ -45,10 +45,10 @@ export default async function FacultyCoursesPage() {
                   Resources
                 </Link>
                 <Link
-                  href="/gvac/faculty/reports"
+                  href="/gvac/faculty/certificates"
                   className="text-center text-[11px] font-bold py-2 rounded-xl bg-[hsl(var(--muted)/0.6)] hover:bg-blue-500/10 hover:text-blue-500 transition-colors"
                 >
-                  Reports
+                  Certificates
                 </Link>
               </div>
             </div>

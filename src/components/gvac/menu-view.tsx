@@ -114,10 +114,10 @@ const FACULTY_OPTIONS: GvacMenuOption[] = [
     icon: FolderOpen,
   },
   {
-    href: '/gvac/faculty/reports',
-    label: 'Reports',
-    desc: 'View course rosters and attendance analytics.',
-    icon: BarChart3,
+    href: '/gvac/faculty/certificates',
+    label: 'Certificates',
+    desc: 'Issue course completion certificates for assigned courses.',
+    icon: Award,
   },
 ]
 

@@ -19,7 +19,7 @@ export default async function StudentCertificatesPage() {
 
   const profile = await getSessionProfile()
   if (isAdmin(profile?.role)) redirect('/gvac/admin/reports')
-  if (isFaculty(profile?.role)) redirect('/gvac/faculty/reports')
+  if (isFaculty(profile?.role)) redirect('/gvac/faculty/certificates')
 
   const [certificates, allocation] = await Promise.all([getMyCertificates(), getMyAllocation()])
 

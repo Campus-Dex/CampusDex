@@ -49,7 +49,7 @@ const FACULTY_TABS: GvacTab[] = [
   { href: '/gvac/faculty/courses', label: 'My Courses', icon: BookOpen },
   { href: '/gvac/faculty/attendance', label: 'Attendance', icon: ClipboardCheck },
   { href: '/gvac/faculty/resources', label: 'Resources', icon: FolderOpen },
-  { href: '/gvac/faculty/reports', label: 'Reports', icon: BarChart3 },
+  { href: '/gvac/faculty/certificates', label: 'Certificates', icon: Award },
   { href: '/gvac/menu', label: 'All Options', icon: LayoutGrid },
 ]
 
