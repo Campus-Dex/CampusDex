@@ -247,15 +247,14 @@ export function AdminAttendanceClient({ courses }: { courses: GvacCourse[] }) {
   return (
     <DashboardContainer
       backButton={
-        <Button
-          variant="ghost"
-          size="sm"
-          icon={ArrowLeft}
+        <button
+          type="button"
           onClick={() => setSelectedCourseId(null)}
-          className="text-xs font-bold"
+          aria-label="Back to Courses"
+          className="inline-flex items-center justify-center w-9 h-9 rounded-xl glass border border-[hsl(var(--border)/0.5)] text-[hsl(var(--foreground))] hover:bg-[hsl(var(--accent))] hover:text-[hsl(var(--accent-foreground))] transition-all shrink-0 shadow-sm cursor-pointer"
         >
-          Back to Courses
-        </Button>
+          <ArrowLeft className="w-5 h-5 stroke-[2.5]" />
+        </button>
       }
       title={`${selectedCourse?.code ?? ''} — ${selectedCourse?.title ?? 'Course'}`}
       action={
