@@ -86,15 +86,15 @@ export function AdminReportsClient({ reports }: { reports: GvacReports }) {
         {courses.length === 0 ? (
           <EmptyState icon={BarChart3} title="No course data" description="Create and publish courses to see reports." />
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+          <div className="overflow-x-auto p-3">
+            <table className="w-full text-sm border-collapse border border-[hsl(var(--border)/0.5)]">
               <thead>
-                <tr className="border-b border-[hsl(var(--border)/0.5)]">
+                <tr className="bg-[hsl(var(--muted)/0.3)]">
                   {['Course', 'Coordinator', 'Allocated', 'Utilisation', 'Attendance', 'Preference Demand', 'Status'].map(
                     (header) => (
                       <th
                         key={header}
-                        className="text-left px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-[hsl(var(--muted-foreground))] whitespace-nowrap"
+                        className="text-left px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-[hsl(var(--muted-foreground))] whitespace-nowrap border border-[hsl(var(--border)/0.5)]"
                       >
                         {header}
                       </th>
@@ -104,31 +104,31 @@ export function AdminReportsClient({ reports }: { reports: GvacReports }) {
               </thead>
               <tbody>
                 {courses.map((row) => (
-                  <tr key={row.course.id} className="border-b border-[hsl(var(--border)/0.3)] last:border-0">
-                    <td className="px-4 py-3 min-w-[180px]">
+                  <tr key={row.course.id} className="hover:bg-[hsl(var(--muted)/0.2)]">
+                    <td className="px-4 py-3 min-w-[180px] border border-[hsl(var(--border)/0.4)]">
                       <p className="text-xs font-bold truncate">{row.course.title}</p>
                       <p className="text-[11px] text-[hsl(var(--muted-foreground))]">{row.course.code}</p>
                     </td>
-                    <td className="px-4 py-3 text-xs whitespace-nowrap">
+                    <td className="px-4 py-3 text-xs whitespace-nowrap border border-[hsl(var(--border)/0.4)]">
                       {row.course.coordinator?.full_name ?? <span className="text-[hsl(var(--muted-foreground))]">Unassigned</span>}
                     </td>
-                    <td className="px-4 py-3 text-xs tabular-nums whitespace-nowrap">
+                    <td className="px-4 py-3 text-xs tabular-nums whitespace-nowrap border border-[hsl(var(--border)/0.4)]">
                       <span className="font-bold">{row.allocated}</span>
                       <span className="text-[hsl(var(--muted-foreground))]"> / {row.course.total_seats}</span>
                       {row.waitlisted > 0 && (
                         <span className="text-amber-500 font-semibold"> · {row.waitlisted} waitlisted</span>
                       )}
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3 border border-[hsl(var(--border)/0.4)]">
                       <Meter
                         value={row.utilisation}
                         tone={row.utilisation >= 90 ? 'bg-red-500' : row.utilisation >= 60 ? 'bg-emerald-500' : 'bg-blue-500'}
                       />
                     </td>
-                    <td className={cn('px-4 py-3 text-xs tabular-nums font-bold', attendanceTone(row.attendance))}>
+                    <td className={cn('px-4 py-3 text-xs tabular-nums font-bold border border-[hsl(var(--border)/0.4)]', attendanceTone(row.attendance))}>
                       {row.attendance}%
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3 border border-[hsl(var(--border)/0.4)]">
                       <div className="flex items-center gap-1">
                         {row.preferenceDemand.map((count, i) => (
                           <span key={i} className="flex items-center gap-0.5">
@@ -138,7 +138,7 @@ export function AdminReportsClient({ reports }: { reports: GvacReports }) {
                         ))}
                       </div>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3 border border-[hsl(var(--border)/0.4)]">
                       <CourseStatusBadge status={row.course.status} />
                     </td>
                   </tr>

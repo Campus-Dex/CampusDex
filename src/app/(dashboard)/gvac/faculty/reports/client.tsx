@@ -5,13 +5,13 @@ import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Button, ExportMenu, Field, Panel, Select, TextInput } from '@/components/gvac/controls'
+import { Button, ExportMenu, Field, Panel, TextInput } from '@/components/gvac/controls'
 import { ConfirmDialog } from '@/components/gvac/confirm-dialog'
 import { SeatMeter } from '@/components/gvac/badges'
 import { getCourseAttendanceReport, issueCertificates, type AttendanceHistoryRow } from '@/actions/gvac-faculty'
 import { attendanceTone } from '@/lib/gvac'
 import type { GvacCourse } from '@/types/gvac'
-import { Award, ClipboardList, Percent, Users } from 'lucide-react'
+import { Award, BookOpen, Check, ClipboardList, Percent, Users } from 'lucide-react'
 
 const TODAY = () => new Date().toISOString().slice(0, 10)
 
@@ -90,23 +90,66 @@ export function FacultyReportsClient({ courses }: { courses: GvacCourse[] }) {
 
   return (
     <div className="space-y-4">
-      <Panel title="Course">
-        <Select
-          value={courseId}
-          onChange={(e) => setCourseId(e.target.value)}
-          aria-label="Course"
-          options={courses.map((c) => ({ value: c.id, label: `${c.code} — ${c.title}` }))}
-        />
-        {course && <SeatMeter course={course} className="mt-4" />}
+      {/* Course Selection Tiles */}
+      <Panel title="Select Course" description="Click on a course tile to view detailed course analytics and student reports">
+        {courses.length === 0 ? (
+          <EmptyState
+            icon={BookOpen}
+            title="No courses assigned"
+            description="You are not currently assigned as coordinator for any active GVAC course."
+          />
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            {courses.map((c) => {
+              const isSelected = c.id === courseId
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => setCourseId(c.id)}
+                  className={cn(
+                    'relative text-left p-4 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between gap-3',
+                    isSelected
+                      ? 'bg-blue-500/10 border-blue-500/50 ring-2 ring-blue-500/50 shadow-md'
+                      : 'bg-[hsl(var(--card))] border-[hsl(var(--border)/0.5)] hover:border-blue-500/30 hover:bg-[hsl(var(--muted)/0.3)]'
+                  )}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <span className="inline-block px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-500 text-[10px] font-bold tracking-wider uppercase mb-1">
+                        {c.code}
+                      </span>
+                      <h3 className="text-sm font-bold text-[hsl(var(--foreground))] line-clamp-1">{c.title}</h3>
+                    </div>
+                    {isSelected && (
+                      <span className="w-6 h-6 rounded-full bg-blue-500 text-white flex items-center justify-center shrink-0 shadow-sm">
+                        <Check className="w-3.5 h-3.5 stroke-[3]" />
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-3 text-[11px] text-[hsl(var(--muted-foreground))] font-semibold pt-2 border-t border-[hsl(var(--border)/0.3)]">
+                    <span>{c.duration_weeks} Weeks</span>
+                    {c.department && <span>· {c.department}</span>}
+                    {c.category && <span>· {c.category}</span>}
+                  </div>
+                </button>
+              )
+            })}
+          </div>
+        )}
       </Panel>
 
+      {course && (
+        <div className="p-4 rounded-2xl bg-[hsl(var(--muted)/0.35)] border border-[hsl(var(--border)/0.4)]">
+          <SeatMeter course={course} />
+        </div>
+      )}
+
+      {/* Analytics Tiles */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        {tiles.map((tile, index) => (
-          <div
-            key={tile.label}
-            className="glass rounded-2xl p-4 sm:p-5 animate-fade-in"
-            style={{ animationDelay: `${index * 0.05}s`, opacity: 0 }}
-          >
+        {tiles.map((tile) => (
+          <div key={tile.label} className="glass rounded-2xl p-4 sm:p-5">
             <div className={cn('w-9 h-9 rounded-xl flex items-center justify-center mb-3', tile.tone)}>
               <tile.icon className="w-4 h-4" />
             </div>
@@ -118,60 +161,62 @@ export function FacultyReportsClient({ courses }: { courses: GvacCourse[] }) {
         ))}
       </div>
 
+      {/* Student Report & Certification */}
       <Panel
         title="Student Report"
         description="Select students to issue completion certificates"
         action={
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2">
             <ExportMenu
               rows={rows}
               filename={`gvac-report-${course?.code ?? 'course'}`}
-              title={`GVAC Report — ${course?.title ?? ''}`}
+              title={`GVAC Student Report — ${course?.title ?? ''}`}
               columns={[
                 { header: 'Name', value: (r) => r.student.full_name },
-                { header: 'Roll No', value: (r) => r.student.roll_no ?? '' },
-                { header: 'Course', value: (r) => r.student.course ?? 'B.Tech CSE' },
-                { header: 'Department', value: (r) => r.student.department ?? '' },
-                { header: 'Semester', value: (r) => r.student.semester ?? '' },
-                { header: 'Sessions', value: (r) => r.total },
+                { header: 'Roll No', value: (r) => r.student.roll_no ?? '—' },
                 { header: 'Present', value: (r) => r.present },
                 { header: 'Absent', value: (r) => r.absent },
-                { header: 'Attendance %', value: (r) => `${r.percentage}%` },
+                { header: 'Percentage', value: (r) => `${r.percentage}%` },
               ]}
             />
-            <Button size="sm" icon={Award} disabled={selected.size === 0} onClick={() => setConfirming(true)}>
+            <Button
+              size="sm"
+              icon={Award}
+              disabled={selected.size === 0}
+              onClick={() => setConfirming(true)}
+            >
               Issue ({selected.size})
             </Button>
           </div>
         }
-        bodyClassName="p-0"
+        bodyClassName="p-4"
       >
         {loading ? (
-          <div className="p-4 space-y-2">
-            {[...Array(5)].map((_, i) => (
+          <div className="space-y-2">
+            {[...Array(4)].map((_, i) => (
               <Skeleton key={i} className="h-12 w-full rounded-xl" />
             ))}
           </div>
         ) : rows.length === 0 ? (
-          <EmptyState
-            icon={Users}
-            title="No students allocated"
-            description="Students appear here once the GVAC office allocates them to this course."
-          />
+          <EmptyState icon={Users} title="No student data" description="No students allocated to this course yet." />
         ) : (
           <>
-            <div className="px-4 py-2.5 border-b border-[hsl(var(--border)/0.4)] flex items-center gap-2">
-              <input
-                type="checkbox"
-                aria-label="Select all students"
-                checked={selected.size === rows.length && rows.length > 0}
-                onChange={(e) => setSelected(e.target.checked ? new Set(rows.map((r) => r.student.id)) : new Set())}
-                className="w-4 h-4 rounded accent-blue-500"
-              />
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[hsl(var(--muted-foreground))]">
-                Select all
-              </span>
-              <Field label="" className="ml-auto">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-3 p-3 rounded-2xl bg-[hsl(var(--muted)/0.35)] border border-[hsl(var(--border)/0.4)]">
+              <div className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  aria-label="Select all students"
+                  checked={selected.size === rows.length && rows.length > 0}
+                  onChange={(e) =>
+                    setSelected(e.target.checked ? new Set(rows.map((r) => r.student.id)) : new Set())
+                  }
+                  className="w-4 h-4 rounded accent-blue-500"
+                />
+                <span className="text-xs font-bold text-[hsl(var(--foreground))]">Select all students</span>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-bold text-[hsl(var(--foreground))] whitespace-nowrap">Completion Date:</span>
                 <TextInput
                   type="date"
                   value={completionDate}
@@ -179,17 +224,17 @@ export function FacultyReportsClient({ courses }: { courses: GvacCourse[] }) {
                   aria-label="Completion date"
                   className="py-1.5 text-xs w-auto"
                 />
-              </Field>
+              </div>
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="w-full text-sm border-collapse border border-[hsl(var(--border)/0.5)]">
                 <thead>
-                  <tr className="border-b border-[hsl(var(--border)/0.5)]">
-                    {['', 'Student', 'Roll No', 'Sessions', 'Present', 'Absent', 'Attendance'].map((header, i) => (
+                  <tr className="bg-[hsl(var(--muted)/0.3)]">
+                    {['', 'Student', 'Roll No', 'Present', 'Absent', 'Attendance'].map((header, i) => (
                       <th
                         key={i}
-                        className="text-left px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-[hsl(var(--muted-foreground))]"
+                        className="text-left px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-[hsl(var(--muted-foreground))] whitespace-nowrap border border-[hsl(var(--border)/0.5)]"
                       >
                         {header}
                       </th>
@@ -198,8 +243,8 @@ export function FacultyReportsClient({ courses }: { courses: GvacCourse[] }) {
                 </thead>
                 <tbody>
                   {rows.map((row) => (
-                    <tr key={row.student.id} className="border-b border-[hsl(var(--border)/0.3)] last:border-0">
-                      <td className="px-4 py-3">
+                    <tr key={row.student.id} className="hover:bg-[hsl(var(--muted)/0.2)]">
+                      <td className="px-4 py-3 border border-[hsl(var(--border)/0.4)]">
                         <input
                           type="checkbox"
                           aria-label={`Select ${row.student.full_name}`}
@@ -208,12 +253,11 @@ export function FacultyReportsClient({ courses }: { courses: GvacCourse[] }) {
                           className="w-4 h-4 rounded accent-blue-500"
                         />
                       </td>
-                      <td className="px-4 py-3 font-semibold text-xs">{row.student.full_name}</td>
-                      <td className="px-4 py-3 text-xs text-[hsl(var(--muted-foreground))]">{row.student.roll_no ?? '—'}</td>
-                      <td className="px-4 py-3 text-xs tabular-nums">{row.total}</td>
-                      <td className="px-4 py-3 text-xs tabular-nums text-emerald-500 font-bold">{row.present}</td>
-                      <td className="px-4 py-3 text-xs tabular-nums text-red-500 font-bold">{row.absent}</td>
-                      <td className={cn('px-4 py-3 text-xs tabular-nums font-black', attendanceTone(row.percentage))}>
+                      <td className="px-4 py-3 font-semibold text-xs whitespace-nowrap border border-[hsl(var(--border)/0.4)]">{row.student.full_name}</td>
+                      <td className="px-4 py-3 text-xs text-[hsl(var(--muted-foreground))] whitespace-nowrap border border-[hsl(var(--border)/0.4)]">{row.student.roll_no ?? '—'}</td>
+                      <td className="px-4 py-3 text-xs tabular-nums text-emerald-500 font-bold whitespace-nowrap border border-[hsl(var(--border)/0.4)]">{row.present}</td>
+                      <td className="px-4 py-3 text-xs tabular-nums text-red-500 font-bold whitespace-nowrap border border-[hsl(var(--border)/0.4)]">{row.absent}</td>
+                      <td className={cn('px-4 py-3 text-xs tabular-nums font-black whitespace-nowrap border border-[hsl(var(--border)/0.4)]', attendanceTone(row.percentage))}>
                         {row.percentage}%
                       </td>
                     </tr>
