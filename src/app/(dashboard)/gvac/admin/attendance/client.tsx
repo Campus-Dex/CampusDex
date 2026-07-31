@@ -122,7 +122,6 @@ export function AdminAttendanceClient({ courses }: { courses: GvacCourse[] }) {
     })
 
     cols.push(
-      { header: 'Total Sessions', value: (r: AttendanceHistoryRow) => String(r.total) },
       { header: 'Present', value: (r: AttendanceHistoryRow) => String(r.present) },
       { header: 'Absent', value: (r: AttendanceHistoryRow) => String(r.absent) },
       { header: 'Percentage', value: (r: AttendanceHistoryRow) => `${r.percentage}%` }
@@ -465,7 +464,7 @@ export function AdminAttendanceClient({ courses }: { courses: GvacCourse[] }) {
                         {formatGvacDate(s.session_date)}
                       </th>
                     ))}
-                    {['Sessions', 'Present', 'Absent', 'Attendance'].map((header) => (
+                    {['Present', 'Absent', 'Attendance'].map((header) => (
                       <th
                         key={header}
                         className="text-left px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-[hsl(var(--muted-foreground))] whitespace-nowrap"
@@ -496,7 +495,6 @@ export function AdminAttendanceClient({ courses }: { courses: GvacCourse[] }) {
                           </td>
                         )
                       })}
-                      <td className="px-4 py-3 text-xs tabular-nums whitespace-nowrap">{row.total}</td>
                       <td className="px-4 py-3 text-xs tabular-nums text-emerald-500 font-bold whitespace-nowrap">{row.present}</td>
                       <td className="px-4 py-3 text-xs tabular-nums text-red-500 font-bold whitespace-nowrap">{row.absent}</td>
                       <td className={cn('px-4 py-3 text-xs tabular-nums font-black whitespace-nowrap', attendanceTone(row.percentage))}>
