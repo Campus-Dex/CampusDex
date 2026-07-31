@@ -405,17 +405,17 @@ export function AdminAttendanceClient({ courses }: { courses: GvacCourse[] }) {
         </Panel>
       ) : (
         <Panel
-          bodyClassName="p-0"
+          title="Student Attendance Summary"
+          description={history.length > 0 ? `Per-student attendance records across ${historySessions.length} session dates` : undefined}
           action={
-            <div className="flex items-center justify-end p-3">
-              <ExportMenu
-                rows={history}
-                filename={`gvac-admin-attendance-${selectedCourse?.code ?? 'course'}`}
-                title={`GVAC Attendance — ${selectedCourse?.title ?? ''}`}
-                columns={exportColumns}
-              />
-            </div>
+            <ExportMenu
+              rows={history}
+              filename={`gvac-admin-attendance-${selectedCourse?.code ?? 'course'}`}
+              title={`GVAC Attendance — ${selectedCourse?.title ?? ''}`}
+              columns={exportColumns}
+            />
           }
+          bodyClassName="p-4"
         >
           {history.length === 0 ? (
             <EmptyState
@@ -424,7 +424,7 @@ export function AdminAttendanceClient({ courses }: { courses: GvacCourse[] }) {
               description="Totals appear here once attendance is saved for a session."
             />
           ) : (
-            <div className="overflow-x-auto p-3">
+            <div className="overflow-x-auto">
               <table className="w-full text-sm border-collapse border border-[hsl(var(--border)/0.5)]">
                 <thead>
                   <tr className="bg-[hsl(var(--muted)/0.3)]">
