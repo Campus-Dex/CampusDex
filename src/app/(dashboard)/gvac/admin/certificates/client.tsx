@@ -207,9 +207,9 @@ export function AdminCertificatesClient({ courses }: { courses: GvacCourse[] }) 
   if (!selectedCourseId || !selectedCourse) {
     return (
       <DashboardContainer
-        backButton={<GvacBackButton href="/gvac/admin/dashboard" label="Back to Dashboard" />}
-        title="Certificates Designer & Issuance"
-        subtitle="Select a course to configure its certificate template & issue certificates."
+        backButton={<GvacBackButton href="/gvac/admin" label="Back to Admin Portal" />}
+        title="Certificate Designer & Issuing"
+        subtitle="Upload custom certificate templates, align student text placement, customize fonts course-by-course & issue certificates."
       >
         <Panel title="Select Course" description="Click on a course tile to open its certificate workspace">
           {courses.length === 0 ? (
