@@ -68,8 +68,11 @@ export function RankCard({
   const relativeXPCount = useCountUp(relativeXP, inView)
 
   const progress = Math.min(100, Math.max(0, xpProgress))
+  // Standing is public — it's derived from the same leaderboard everyone can
+  // already browse, so a visitor sees it too. Only the XP-to-next-stage
+  // breakdown below stays owner-only.
   const topPercent =
-    isOwnProfile && actualRank && totalUsers ? Math.max(1, Math.round((actualRank / totalUsers) * 100)) : null
+    actualRank && totalUsers ? Math.max(1, Math.round((actualRank / totalUsers) * 100)) : null
 
   return (
     <motion.div
@@ -129,11 +132,9 @@ export function RankCard({
                   {actualRank ? rankCount : '—'}
                 </span>
               </div>
-              {isOwnProfile && (
-                <p className="mt-0.5 truncate text-xs sm:text-sm font-bold text-blue-500">
-                  {getStageTitle(level)}
-                </p>
-              )}
+              <p className="mt-0.5 truncate text-xs sm:text-sm font-bold text-blue-500">
+                {getStageTitle(level)}
+              </p>
               {topPercent !== null && (
                 <p className="mt-0.5 text-[10px] sm:text-[11px] font-semibold text-[hsl(var(--muted-foreground))]">
                   Top {topPercent}% of {totalUsers?.toLocaleString()}

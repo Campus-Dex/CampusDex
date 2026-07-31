@@ -174,8 +174,21 @@ export async function fetchUserStats(userId: string) {
   }
 }
 
+/**
+ * A user's private activity log — XP, Campus Coin and event-registration
+ * history.
+ *
+ * Owner-only. RLS already restricts `xp_transactions` and `coin_transactions`
+ * to the caller's own rows, but `event_registrations` is readable by anyone
+ * (`FOR SELECT USING (true)`, needed for attendee lists), so without this check
+ * passing someone else's id would return their event history. Hiding the tab in
+ * the UI is not sufficient — a server action is a callable endpoint.
+ */
 export async function fetchUserActivity(userId: string) {
   const supabase = await createClient()
+
+  const user = await getSessionUser()
+  if (!user || user.id !== userId) return { activities: [] }
 
   const [xpTx, coinTx, eventRegs] = await Promise.all([
     supabase
