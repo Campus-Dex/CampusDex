@@ -179,14 +179,13 @@ export function FacultyReportsClient({ courses }: { courses: GvacCourse[] }) {
             </div>
             <ExportMenu
               rows={rows}
-              filename={`gvac-report-${course?.code ?? 'course'}`}
-              title={`GVAC Student Report — ${course?.title ?? ''}`}
+              filename={`gvac-certificates-${course?.code ?? 'course'}`}
+              title={`GVAC Certificates Report — ${course?.title ?? ''}`}
               columns={[
                 { header: 'Name', value: (r) => r.student.full_name },
                 { header: 'Roll No', value: (r) => r.student.roll_no ?? '—' },
-                { header: 'Present', value: (r) => r.present },
-                { header: 'Absent', value: (r) => r.absent },
-                { header: 'Percentage', value: (r) => `${r.percentage}%` },
+                { header: 'Department', value: (r) => r.student.department ?? '—' },
+                { header: 'Status', value: () => 'Eligible' },
               ]}
             />
             <Button
@@ -225,7 +224,7 @@ export function FacultyReportsClient({ courses }: { courses: GvacCourse[] }) {
                       className="w-4 h-4 rounded accent-blue-500 cursor-pointer"
                     />
                   </th>
-                  {['Student', 'Roll No', 'Present', 'Absent', 'Attendance'].map((header, i) => (
+                  {['Student', 'Roll No', 'Department', 'Status'].map((header, i) => (
                     <th
                       key={i}
                       className="text-left px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-[hsl(var(--muted-foreground))] whitespace-nowrap border border-[hsl(var(--border)/0.5)]"
@@ -249,10 +248,11 @@ export function FacultyReportsClient({ courses }: { courses: GvacCourse[] }) {
                     </td>
                     <td className="px-4 py-3 font-semibold text-xs whitespace-nowrap border border-[hsl(var(--border)/0.4)]">{row.student.full_name}</td>
                     <td className="px-4 py-3 text-xs text-[hsl(var(--muted-foreground))] whitespace-nowrap border border-[hsl(var(--border)/0.4)]">{row.student.roll_no ?? '—'}</td>
-                    <td className="px-4 py-3 text-xs tabular-nums text-emerald-500 font-bold whitespace-nowrap border border-[hsl(var(--border)/0.4)]">{row.present}</td>
-                    <td className="px-4 py-3 text-xs tabular-nums text-red-500 font-bold whitespace-nowrap border border-[hsl(var(--border)/0.4)]">{row.absent}</td>
-                    <td className={cn('px-4 py-3 text-xs tabular-nums font-black whitespace-nowrap border border-[hsl(var(--border)/0.4)]', attendanceTone(row.percentage))}>
-                      {row.percentage}%
+                    <td className="px-4 py-3 text-xs text-[hsl(var(--muted-foreground))] whitespace-nowrap border border-[hsl(var(--border)/0.4)]">{row.student.department ?? '—'}</td>
+                    <td className="px-4 py-3 text-xs whitespace-nowrap border border-[hsl(var(--border)/0.4)]">
+                      <span className="inline-block px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-500 font-bold text-[11px]">
+                        Eligible
+                      </span>
                     </td>
                   </tr>
                 ))}
