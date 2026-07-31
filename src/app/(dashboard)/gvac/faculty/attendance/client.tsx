@@ -111,7 +111,7 @@ export function FacultyAttendanceClient({ courses }: { courses: GvacCourse[] }) 
 
     historySessions.forEach((s) => {
       cols.push({
-        header: `${formatGvacDate(s.session_date)} (${s.title})`,
+        header: formatGvacDate(s.session_date),
         value: (r: AttendanceHistoryRow) => r.sessionMap[s.id] ?? '—',
       })
     })
@@ -423,14 +423,14 @@ export function FacultyAttendanceClient({ courses }: { courses: GvacCourse[] }) 
               description="Totals appear here once attendance is saved for a session."
             />
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+            <div className="overflow-x-auto p-3">
+              <table className="w-full text-sm border-collapse border border-[hsl(var(--border)/0.5)]">
                 <thead>
-                  <tr className="border-b border-[hsl(var(--border)/0.5)]">
+                  <tr className="bg-[hsl(var(--muted)/0.3)]">
                     {['Student', 'Roll No', 'Course', 'Department'].map((header) => (
                       <th
                         key={header}
-                        className="text-left px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-[hsl(var(--muted-foreground))] whitespace-nowrap"
+                        className="text-left px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-[hsl(var(--muted-foreground))] whitespace-nowrap border border-[hsl(var(--border)/0.5)]"
                       >
                         {header}
                       </th>
@@ -438,7 +438,7 @@ export function FacultyAttendanceClient({ courses }: { courses: GvacCourse[] }) 
                     {historySessions.map((s) => (
                       <th
                         key={s.id}
-                        className="text-center px-3 py-3 text-[10px] font-bold uppercase tracking-wider text-[hsl(var(--muted-foreground))] whitespace-nowrap"
+                        className="text-center px-3 py-3 text-[10px] font-bold uppercase tracking-wider text-[hsl(var(--muted-foreground))] whitespace-nowrap border border-[hsl(var(--border)/0.5)]"
                         title={s.title}
                       >
                         {formatGvacDate(s.session_date)}
@@ -447,7 +447,7 @@ export function FacultyAttendanceClient({ courses }: { courses: GvacCourse[] }) 
                     {['Present', 'Absent', 'Attendance'].map((header) => (
                       <th
                         key={header}
-                        className="text-left px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-[hsl(var(--muted-foreground))] whitespace-nowrap"
+                        className="text-left px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-[hsl(var(--muted-foreground))] whitespace-nowrap border border-[hsl(var(--border)/0.5)]"
                       >
                         {header}
                       </th>
@@ -456,15 +456,15 @@ export function FacultyAttendanceClient({ courses }: { courses: GvacCourse[] }) 
                 </thead>
                 <tbody>
                   {history.map((row) => (
-                    <tr key={row.student.id} className="border-b border-[hsl(var(--border)/0.3)] last:border-0">
-                      <td className="px-4 py-3 font-semibold text-xs whitespace-nowrap">{row.student.full_name}</td>
-                      <td className="px-4 py-3 text-xs text-[hsl(var(--muted-foreground))] whitespace-nowrap">{row.student.roll_no ?? '—'}</td>
-                      <td className="px-4 py-3 text-xs font-medium text-[hsl(var(--muted-foreground))] whitespace-nowrap">{row.student.course ?? 'B.Tech CSE'}</td>
-                      <td className="px-4 py-3 text-xs text-[hsl(var(--muted-foreground))] whitespace-nowrap">{row.student.department ?? '—'}</td>
+                    <tr key={row.student.id} className="hover:bg-[hsl(var(--muted)/0.2)]">
+                      <td className="px-4 py-3 font-semibold text-xs whitespace-nowrap border border-[hsl(var(--border)/0.4)]">{row.student.full_name}</td>
+                      <td className="px-4 py-3 text-xs text-[hsl(var(--muted-foreground))] whitespace-nowrap border border-[hsl(var(--border)/0.4)]">{row.student.roll_no ?? '—'}</td>
+                      <td className="px-4 py-3 text-xs font-medium text-[hsl(var(--muted-foreground))] whitespace-nowrap border border-[hsl(var(--border)/0.4)]">{row.student.course ?? 'B.Tech CSE'}</td>
+                      <td className="px-4 py-3 text-xs text-[hsl(var(--muted-foreground))] whitespace-nowrap border border-[hsl(var(--border)/0.4)]">{row.student.department ?? '—'}</td>
                       {historySessions.map((s) => {
                         const st = row.sessionMap[s.id] ?? '—'
                         return (
-                          <td key={s.id} className="px-3 py-3 text-center text-xs whitespace-nowrap">
+                          <td key={s.id} className="px-3 py-3 text-center text-xs whitespace-nowrap border border-[hsl(var(--border)/0.4)]">
                             {st === 'Present' ? (
                               <span className="inline-block px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-500 font-bold text-[11px]">P</span>
                             ) : st === 'Absent' ? (
@@ -475,9 +475,9 @@ export function FacultyAttendanceClient({ courses }: { courses: GvacCourse[] }) 
                           </td>
                         )
                       })}
-                      <td className="px-4 py-3 text-xs tabular-nums text-emerald-500 font-bold whitespace-nowrap">{row.present}</td>
-                      <td className="px-4 py-3 text-xs tabular-nums text-red-500 font-bold whitespace-nowrap">{row.absent}</td>
-                      <td className={cn('px-4 py-3 text-xs tabular-nums font-black whitespace-nowrap', attendanceTone(row.percentage))}>
+                      <td className="px-4 py-3 text-xs tabular-nums text-emerald-500 font-bold whitespace-nowrap border border-[hsl(var(--border)/0.4)]">{row.present}</td>
+                      <td className="px-4 py-3 text-xs tabular-nums text-red-500 font-bold whitespace-nowrap border border-[hsl(var(--border)/0.4)]">{row.absent}</td>
+                      <td className={cn('px-4 py-3 text-xs tabular-nums font-black whitespace-nowrap border border-[hsl(var(--border)/0.4)]', attendanceTone(row.percentage))}>
                         {row.percentage}%
                       </td>
                     </tr>
