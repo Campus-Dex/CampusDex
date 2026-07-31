@@ -201,7 +201,7 @@ export function AdminAttendanceClient({ courses }: { courses: GvacCourse[] }) {
                     </p>
                   </div>
 
-                  <div className="pt-3 border-t border-[hsl(var(--border)/0.3)] flex items-center gap-2">
+                  <div className="pt-3 border-t border-[hsl(var(--border)/0.3)]">
                     <Button
                       size="sm"
                       icon={UserRoundCheck}
@@ -209,21 +209,9 @@ export function AdminAttendanceClient({ courses }: { courses: GvacCourse[] }) {
                         setSelectedCourseId(c.id)
                         setActiveTab('mark')
                       }}
-                      className="flex-1 text-xs"
+                      className="w-full text-xs"
                     >
                       Mark Attendance
-                    </Button>
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      icon={History}
-                      onClick={() => {
-                        setSelectedCourseId(c.id)
-                        setActiveTab('history')
-                      }}
-                      className="text-xs"
-                    >
-                      History
                     </Button>
                   </div>
                 </div>
