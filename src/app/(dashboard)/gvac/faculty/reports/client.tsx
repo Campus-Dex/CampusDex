@@ -166,7 +166,17 @@ export function FacultyReportsClient({ courses }: { courses: GvacCourse[] }) {
         title="Student Report"
         description="Select students to issue completion certificates"
         action={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-1.5">
+              <span className="text-xs font-bold text-[hsl(var(--muted-foreground))] whitespace-nowrap">Date:</span>
+              <TextInput
+                type="date"
+                value={completionDate}
+                onChange={(e) => setCompletionDate(e.target.value)}
+                aria-label="Completion date"
+                className="py-1 text-xs w-36"
+              />
+            </div>
             <ExportMenu
               rows={rows}
               filename={`gvac-report-${course?.code ?? 'course'}`}
@@ -200,72 +210,55 @@ export function FacultyReportsClient({ courses }: { courses: GvacCourse[] }) {
         ) : rows.length === 0 ? (
           <EmptyState icon={Users} title="No student data" description="No students allocated to this course yet." />
         ) : (
-          <>
-            <div className="flex flex-wrap items-center justify-between gap-3 mb-3 p-3 rounded-2xl bg-[hsl(var(--muted)/0.35)] border border-[hsl(var(--border)/0.4)]">
-              <div className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  aria-label="Select all students"
-                  checked={selected.size === rows.length && rows.length > 0}
-                  onChange={(e) =>
-                    setSelected(e.target.checked ? new Set(rows.map((r) => r.student.id)) : new Set())
-                  }
-                  className="w-4 h-4 rounded accent-blue-500"
-                />
-                <span className="text-xs font-bold text-[hsl(var(--foreground))]">Select all students</span>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-[hsl(var(--foreground))] whitespace-nowrap">Completion Date:</span>
-                <TextInput
-                  type="date"
-                  value={completionDate}
-                  onChange={(e) => setCompletionDate(e.target.value)}
-                  aria-label="Completion date"
-                  className="py-1.5 text-xs w-auto"
-                />
-              </div>
-            </div>
-
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm border-collapse border border-[hsl(var(--border)/0.5)]">
-                <thead>
-                  <tr className="bg-[hsl(var(--muted)/0.3)]">
-                    {['', 'Student', 'Roll No', 'Present', 'Absent', 'Attendance'].map((header, i) => (
-                      <th
-                        key={i}
-                        className="text-left px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-[hsl(var(--muted-foreground))] whitespace-nowrap border border-[hsl(var(--border)/0.5)]"
-                      >
-                        {header}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((row) => (
-                    <tr key={row.student.id} className="hover:bg-[hsl(var(--muted)/0.2)]">
-                      <td className="px-4 py-3 border border-[hsl(var(--border)/0.4)]">
-                        <input
-                          type="checkbox"
-                          aria-label={`Select ${row.student.full_name}`}
-                          checked={selected.has(row.student.id)}
-                          onChange={() => toggle(row.student.id)}
-                          className="w-4 h-4 rounded accent-blue-500"
-                        />
-                      </td>
-                      <td className="px-4 py-3 font-semibold text-xs whitespace-nowrap border border-[hsl(var(--border)/0.4)]">{row.student.full_name}</td>
-                      <td className="px-4 py-3 text-xs text-[hsl(var(--muted-foreground))] whitespace-nowrap border border-[hsl(var(--border)/0.4)]">{row.student.roll_no ?? '—'}</td>
-                      <td className="px-4 py-3 text-xs tabular-nums text-emerald-500 font-bold whitespace-nowrap border border-[hsl(var(--border)/0.4)]">{row.present}</td>
-                      <td className="px-4 py-3 text-xs tabular-nums text-red-500 font-bold whitespace-nowrap border border-[hsl(var(--border)/0.4)]">{row.absent}</td>
-                      <td className={cn('px-4 py-3 text-xs tabular-nums font-black whitespace-nowrap border border-[hsl(var(--border)/0.4)]', attendanceTone(row.percentage))}>
-                        {row.percentage}%
-                      </td>
-                    </tr>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm border-collapse border border-[hsl(var(--border)/0.5)]">
+              <thead>
+                <tr className="bg-[hsl(var(--muted)/0.3)]">
+                  <th className="px-4 py-3 border border-[hsl(var(--border)/0.5)] w-10 text-center">
+                    <input
+                      type="checkbox"
+                      aria-label="Select all students"
+                      checked={selected.size === rows.length && rows.length > 0}
+                      onChange={(e) =>
+                        setSelected(e.target.checked ? new Set(rows.map((r) => r.student.id)) : new Set())
+                      }
+                      className="w-4 h-4 rounded accent-blue-500 cursor-pointer"
+                    />
+                  </th>
+                  {['Student', 'Roll No', 'Present', 'Absent', 'Attendance'].map((header, i) => (
+                    <th
+                      key={i}
+                      className="text-left px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-[hsl(var(--muted-foreground))] whitespace-nowrap border border-[hsl(var(--border)/0.5)]"
+                    >
+                      {header}
+                    </th>
                   ))}
-                </tbody>
-              </table>
-            </div>
-          </>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <tr key={row.student.id} className="hover:bg-[hsl(var(--muted)/0.2)]">
+                    <td className="px-4 py-3 border border-[hsl(var(--border)/0.4)] text-center">
+                      <input
+                        type="checkbox"
+                        aria-label={`Select ${row.student.full_name}`}
+                        checked={selected.has(row.student.id)}
+                        onChange={() => toggle(row.student.id)}
+                        className="w-4 h-4 rounded accent-blue-500 cursor-pointer"
+                      />
+                    </td>
+                    <td className="px-4 py-3 font-semibold text-xs whitespace-nowrap border border-[hsl(var(--border)/0.4)]">{row.student.full_name}</td>
+                    <td className="px-4 py-3 text-xs text-[hsl(var(--muted-foreground))] whitespace-nowrap border border-[hsl(var(--border)/0.4)]">{row.student.roll_no ?? '—'}</td>
+                    <td className="px-4 py-3 text-xs tabular-nums text-emerald-500 font-bold whitespace-nowrap border border-[hsl(var(--border)/0.4)]">{row.present}</td>
+                    <td className="px-4 py-3 text-xs tabular-nums text-red-500 font-bold whitespace-nowrap border border-[hsl(var(--border)/0.4)]">{row.absent}</td>
+                    <td className={cn('px-4 py-3 text-xs tabular-nums font-black whitespace-nowrap border border-[hsl(var(--border)/0.4)]', attendanceTone(row.percentage))}>
+                      {row.percentage}%
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </Panel>
 
