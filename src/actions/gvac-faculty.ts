@@ -313,32 +313,42 @@ export async function getCourseAttendanceReport(
   filters: { from?: string; to?: string; section?: string } = {}
 ): Promise<CourseAttendanceReport> {
   const supabase = await createClient()
+  const roster = await getCourseRoster(courseId)
 
-  let sessionQuery = supabase
-    .from('gvac_sessions')
-    .select('*')
+  // 1. Fetch all attendance records saved for this course
+  const { data: records } = await supabase
+    .from('gvac_attendance')
+    .select('student_id, session_id, status')
     .eq('course_id', courseId)
-    .order('session_date', { ascending: true })
 
-  if (filters.from) sessionQuery = sessionQuery.gte('session_date', filters.from)
-  if (filters.to) sessionQuery = sessionQuery.lte('session_date', filters.to)
-  if (filters.section && filters.section !== 'all') sessionQuery = sessionQuery.eq('section', filters.section)
+  const markedSessionIds = Array.from(new Set((records ?? []).map((r) => r.session_id)))
 
-  const [{ data: sessionData }, roster] = await Promise.all([sessionQuery, getCourseRoster(courseId)])
-  const sessions = (sessionData ?? []) as GvacSession[]
-  const sessionIds = sessions.map((s) => s.id)
-
-  if (sessionIds.length === 0) {
+  if (markedSessionIds.length === 0) {
     return {
       sessions: [],
       rows: roster.map((student) => ({ student, total: 0, present: 0, absent: 0, percentage: 0, sessionMap: {} })),
     }
   }
 
-  const { data: records } = await supabase
-    .from('gvac_attendance')
-    .select('student_id, session_id, status')
-    .in('session_id', sessionIds)
+  // 2. Fetch session details for marked sessions
+  let sessionQuery = supabase
+    .from('gvac_sessions')
+    .select('*')
+    .in('id', markedSessionIds)
+    .order('session_date', { ascending: true })
+
+  if (filters.from) sessionQuery = sessionQuery.gte('session_date', filters.from)
+  if (filters.to) sessionQuery = sessionQuery.lte('session_date', filters.to)
+
+  const { data: sessionData } = await sessionQuery
+  const sessions = (sessionData ?? []) as GvacSession[]
+
+  if (sessions.length === 0) {
+    return {
+      sessions: [],
+      rows: roster.map((student) => ({ student, total: 0, present: 0, absent: 0, percentage: 0, sessionMap: {} })),
+    }
+  }
 
   const byStudent = new Map<string, { present: number; absent: number; total: number; sessionMap: Record<string, string> }>()
   for (const record of (records ?? []) as any[]) {
