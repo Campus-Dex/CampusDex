@@ -590,7 +590,6 @@ export function ExportMenu<T>({
           className="absolute left-0 sm:left-auto sm:right-0 top-full mt-2 w-48 glass-strong rounded-2xl p-1.5 shadow-2xl border border-[hsl(var(--border)/0.6)] z-50 animate-scale-in origin-top-left sm:origin-top-right space-y-0.5"
         >
           {[
-            { label: 'Excel (.xls)', icon: FileSpreadsheet, onClick: exportExcel },
             { label: 'CSV', icon: FileText, onClick: exportCsv },
             { label: 'PDF', icon: FileText, onClick: exportPdf },
           ].map((item) => (
