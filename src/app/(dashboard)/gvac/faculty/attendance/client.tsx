@@ -25,7 +25,7 @@ import {
 } from '@/actions/gvac-faculty'
 import { attendanceTone, formatGvacDate } from '@/lib/gvac'
 import type { GvacAttendanceStatus, GvacCourse, GvacRosterStudent, GvacSession } from '@/types/gvac'
-import { CheckCheck, ClipboardList, History, Save, UserRoundCheck, UserRoundX, Users } from 'lucide-react'
+import { BookOpen, Check, CheckCheck, ClipboardList, History, Save, UserRoundCheck, UserRoundX, Users } from 'lucide-react'
 
 const TODAY = () => new Date().toISOString().slice(0, 10)
 
@@ -198,28 +198,63 @@ export function FacultyAttendanceClient({ courses }: { courses: GvacCourse[] }) 
 
       {activeTab === 'mark' ? (
         <>
-          {/* Step 1: Course Selection */}
-          <Panel title="Select Course" description="First choose a course to open attendance marking">
-            <Field label="Course" className="max-w-md">
-              <Select
-                value={courseId}
-                onChange={(e) => setCourseId(e.target.value)}
-                options={
-                  courses.length > 0
-                    ? courses.map((c) => ({ value: c.id, label: `${c.code} — ${c.title}` }))
-                    : [{ value: '', label: 'No courses available' }]
-                }
+          {/* Step 1: Course Tiles Selection */}
+          <Panel title="Select Course" description="Click on a course tile to open attendance marking">
+            {courses.length === 0 ? (
+              <EmptyState
+                icon={BookOpen}
+                title="No courses assigned"
+                description="You are not currently assigned as coordinator for any active GVAC course."
               />
-            </Field>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                {courses.map((c) => {
+                  const isSelected = c.id === courseId
+                  return (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => setCourseId(c.id)}
+                      className={cn(
+                        'relative text-left p-4 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between gap-3',
+                        isSelected
+                          ? 'bg-blue-500/10 border-blue-500/50 ring-2 ring-blue-500/50 shadow-md'
+                          : 'bg-[hsl(var(--card))] border-[hsl(var(--border)/0.5)] hover:border-blue-500/30 hover:bg-[hsl(var(--muted)/0.3)]'
+                      )}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <span className="inline-block px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-500 text-[10px] font-bold tracking-wider uppercase mb-1">
+                            {c.code}
+                          </span>
+                          <h3 className="text-sm font-bold text-[hsl(var(--foreground))] line-clamp-1">{c.title}</h3>
+                        </div>
+                        {isSelected && (
+                          <span className="w-6 h-6 rounded-full bg-blue-500 text-white flex items-center justify-center shrink-0 shadow-sm">
+                            <Check className="w-3.5 h-3.5 stroke-[3]" />
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-3 text-[11px] text-[hsl(var(--muted-foreground))] font-semibold pt-2 border-t border-[hsl(var(--border)/0.3)]">
+                        <span>{c.duration_weeks} Weeks</span>
+                        {c.department && <span>· {c.department}</span>}
+                        {c.category && <span>· {c.category}</span>}
+                      </div>
+                    </button>
+                  )
+                })}
+              </div>
+            )}
           </Panel>
 
-          {/* Step 2: Mark Attendance Section (Appears when Course is selected) */}
+          {/* Step 2: Mark Attendance Section (Appears when Course Tile is clicked) */}
           {!courseId ? (
             <Panel>
               <EmptyState
                 icon={ClipboardList}
                 title="No course selected"
-                description="Select a course above to open the attendance marking panel."
+                description="Click on a course tile above to open the attendance marking panel."
               />
             </Panel>
           ) : (
@@ -355,15 +390,54 @@ export function FacultyAttendanceClient({ courses }: { courses: GvacCourse[] }) 
         </>
       ) : (
         <>
-          {/* Course Selection Bar for History Page */}
-          <Panel title="Select Course" description="Choose a course to view complete student attendance history and day-wise totals">
-            <Field label="Course" className="max-w-md">
-              <Select
-                value={courseId}
-                onChange={(e) => setCourseId(e.target.value)}
-                options={courses.map((c) => ({ value: c.id, label: `${c.code} — ${c.title}` }))}
+          {/* Course Selection Tiles for History Page */}
+          <Panel title="Select Course" description="Click on a course tile to view complete student attendance history">
+            {courses.length === 0 ? (
+              <EmptyState
+                icon={BookOpen}
+                title="No courses assigned"
+                description="No active GVAC courses were found."
               />
-            </Field>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                {courses.map((c) => {
+                  const isSelected = c.id === courseId
+                  return (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => setCourseId(c.id)}
+                      className={cn(
+                        'relative text-left p-4 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between gap-3',
+                        isSelected
+                          ? 'bg-blue-500/10 border-blue-500/50 ring-2 ring-blue-500/50 shadow-md'
+                          : 'bg-[hsl(var(--card))] border-[hsl(var(--border)/0.5)] hover:border-blue-500/30 hover:bg-[hsl(var(--muted)/0.3)]'
+                      )}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <span className="inline-block px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-500 text-[10px] font-bold tracking-wider uppercase mb-1">
+                            {c.code}
+                          </span>
+                          <h3 className="text-sm font-bold text-[hsl(var(--foreground))] line-clamp-1">{c.title}</h3>
+                        </div>
+                        {isSelected && (
+                          <span className="w-6 h-6 rounded-full bg-blue-500 text-white flex items-center justify-center shrink-0 shadow-sm">
+                            <Check className="w-3.5 h-3.5 stroke-[3]" />
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-3 text-[11px] text-[hsl(var(--muted-foreground))] font-semibold pt-2 border-t border-[hsl(var(--border)/0.3)]">
+                        <span>{c.duration_weeks} Weeks</span>
+                        {c.department && <span>· {c.department}</span>}
+                        {c.category && <span>· {c.category}</span>}
+                      </div>
+                    </button>
+                  )
+                })}
+              </div>
+            )}
           </Panel>
 
           {/* History Page */}
