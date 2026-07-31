@@ -281,7 +281,7 @@ export default function LeaderboardPage() {
       ) : (
         <>
           {profiles.length > 0 && (
-            <div className="grid grid-cols-3 gap-2 sm:gap-4 items-end max-w-2xl mx-auto pt-20 pb-2 sm:pt-24 sm:pb-3 animate-fade-in">
+            <div className="grid grid-cols-3 gap-2 sm:gap-4 items-end max-w-2xl mx-auto pt-16 pb-2 sm:pt-20 sm:pb-3 animate-fade-in">
               {/* 2nd Place */}
               {profiles[1] && (
                 <Link
@@ -332,11 +332,11 @@ export default function LeaderboardPage() {
                   className="flex flex-col items-center text-center justify-end relative py-2 z-10 transition-all duration-300 hover:-translate-y-2 hover:scale-105 cursor-pointer"
                 >
                   <div className="relative mb-2">
-                    <div className="absolute -top-20 sm:-top-22 left-1/2 -translate-x-1/2 z-20 w-32 h-32 sm:w-36 sm:h-36 pointer-events-none">
-                      <img src="/crown.png" alt="Crown" className="w-full h-full object-contain drop-shadow-md" />
+                    <div className="absolute -top-28 sm:-top-32 left-1/2 -translate-x-1/2 z-20 w-44 h-44 sm:w-48 sm:h-48 pointer-events-none">
+                      <img src="/crown.png" alt="Crown" className="w-full h-full object-contain drop-shadow-lg" />
                     </div>
-                    <div className="absolute -top-6 -left-4 text-amber-400 text-xs animate-pulse">✦</div>
-                    <div className="absolute -top-6 -right-4 text-amber-400 text-xs animate-pulse">✦</div>
+                    <div className="absolute -top-10 -left-6 text-amber-400 text-sm animate-pulse">✦</div>
+                    <div className="absolute -top-10 -right-6 text-amber-400 text-sm animate-pulse">✦</div>
                     
                     {/* Gold Gradient Frame Wrapper */}
                     <div className="w-24 h-24 rounded-full bg-gradient-to-tr from-amber-600 via-yellow-300 via-amber-100 to-yellow-500 p-[3.5px] shadow-xl shadow-amber-500/10 flex items-center justify-center relative">
