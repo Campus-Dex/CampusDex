@@ -1,13 +1,14 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { getSessionUser } from '@/lib/auth'
 import { revalidatePath } from 'next/cache'
 import { uploadToImageKit } from './imagekit-actions'
 
 export async function fetchClubsForCommunityCreation() {
   try {
     const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const user = await getSessionUser()
 
     if (!user) return { clubs: [] }
 
@@ -38,7 +39,7 @@ export async function fetchClubsForCommunityCreation() {
 export async function createCommunity(formData: FormData) {
   try {
     const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const user = await getSessionUser()
 
     if (!user) {
       return { error: 'Not authenticated' }
@@ -122,7 +123,7 @@ export async function createCommunity(formData: FormData) {
 export async function joinCommunity(communityId: string) {
   try {
     const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const user = await getSessionUser()
 
     if (!user) {
       return { error: 'Not authenticated' }
@@ -149,7 +150,7 @@ export async function joinCommunity(communityId: string) {
 export async function fetchUserCommunities() {
   try {
     const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const user = await getSessionUser()
 
     if (!user) {
       return { error: 'Not authenticated' }
@@ -200,7 +201,7 @@ export async function fetchCommunityChannels(communityId: string) {
 export async function createChannel(communityId: string, name: string, type: 'text' | 'announcement' = 'text') {
   try {
     const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const user = await getSessionUser()
 
     if (!user) {
       return { error: 'Not authenticated' }
@@ -259,7 +260,7 @@ export async function fetchChannelMessages(channelId: string, limit = 50) {
 export async function sendMessage(channelId: string, content: string, attachments: string[] = []) {
   try {
     const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const user = await getSessionUser()
 
     if (!user) {
       return { error: 'Not authenticated' }
@@ -319,7 +320,7 @@ export async function fetchCommunityMembers(communityId: string) {
 export async function updateCommunity(communityId: string, formData: FormData) {
   try {
     const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const user = await getSessionUser()
 
     if (!user) {
       return { error: 'Not authenticated' }
@@ -355,7 +356,7 @@ export async function updateCommunity(communityId: string, formData: FormData) {
 export async function deleteCommunity(communityId: string) {
   try {
     const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const user = await getSessionUser()
 
     if (!user) {
       return { error: 'Not authenticated' }

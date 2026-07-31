@@ -1,6 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { getSessionUser } from '@/lib/auth'
 import { sanitizeFilterValue } from '@/lib/sanitize'
 
 // ─── Alumni Directory ───────────────────────────────────────────────
@@ -46,7 +47,7 @@ export async function getAlumniProfile(userId: string) {
 
 export async function requestMentorship(alumniId: string, topic: string, message: string) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) throw new Error('Not authenticated')
 
   const { data, error } = await supabase
@@ -61,7 +62,7 @@ export async function requestMentorship(alumniId: string, topic: string, message
 
 export async function getMyMentorshipRequests() {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) throw new Error('Not authenticated')
 
   const { data: profile } = await supabase
@@ -121,7 +122,7 @@ export async function postJobReferral(data: {
   location?: string; job_type?: string; application_url?: string
 }) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) throw new Error('Not authenticated')
 
   const { data: referral, error } = await supabase
@@ -152,7 +153,7 @@ export async function getAlumniStories() {
 
 export async function submitAlumniStory(data: { title: string; content: string; image_url?: string }) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) throw new Error('Not authenticated')
 
   const { data: story, error } = await supabase

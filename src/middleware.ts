@@ -34,7 +34,21 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  // Existing auth/session behavior — unchanged.
+  // `updateSession` calls supabase.auth.getUser(), which is an HTTPS round trip
+  // to the Auth server — not a cookie read. Link prefetches would each pay for
+  // one, and the sidebar plus the GVAC tab rail prefetch a dozen links on
+  // mount, so a single page view could trigger a dozen auth calls for pages
+  // the user never opens.
+  //
+  // Prefetches don't need it: they only warm the router cache, cookie rotation
+  // can wait for the real navigation, and the prefetched payload is still
+  // rendered by page guards and RLS. Skipping is a latency win, not a hole.
+  if (request.headers.get('Next-Router-Prefetch') === '1') {
+    const response = NextResponse.next({ request })
+    applySecurityHeaders(response.headers)
+    return response
+  }
+
   const response = await updateSession(request)
   applySecurityHeaders(response.headers)
   return response

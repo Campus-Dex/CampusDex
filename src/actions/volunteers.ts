@@ -1,12 +1,13 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { getSessionUser } from '@/lib/auth'
 
 // ─── Volunteer Applications ────────────────────────────────────────
 
 export async function applyAsVolunteer(eventId: string, teamId?: string) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) throw new Error('Not authenticated')
 
   const { data, error } = await supabase
@@ -26,7 +27,7 @@ export async function applyAsVolunteer(eventId: string, teamId?: string) {
 
 export async function withdrawVolunteerApplication(eventId: string) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) throw new Error('Not authenticated')
 
   const { error } = await supabase
@@ -134,7 +135,7 @@ export async function getEventVolunteers(eventId: string) {
 
 export async function getMyVolunteerHistory() {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) throw new Error('Not authenticated')
 
   const { data, error } = await supabase
@@ -149,7 +150,7 @@ export async function getMyVolunteerHistory() {
 
 export async function getMyVolunteerStats() {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) throw new Error('Not authenticated')
 
   const { data, error } = await supabase

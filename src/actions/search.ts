@@ -1,6 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { getSessionUser } from '@/lib/auth'
 import { revalidatePath } from 'next/cache'
 import { sanitizeFilterValue } from '@/lib/sanitize'
 
@@ -52,7 +53,7 @@ export async function getTrendingHashtags() {
 
 export async function toggleSavePost(postId: string, currentSaved: boolean) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated' }
 
   if (currentSaved) {

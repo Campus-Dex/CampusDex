@@ -3,14 +3,15 @@ import { redirect } from 'next/navigation'
 import { fetchStudentSubjects, fetchTimetable, fetchStudentAttendance, fetchAssignments, fetchExamMarks } from '@/actions/academic'
 import { StudentAcademicClient } from './client'
 import { DashboardContainer } from '@/components/ui/dashboard-container'
+import { getSessionProfile, getSessionUser } from '@/lib/auth'
 
 export default async function StudentAcademicPage() {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
 
   if (!user) redirect('/portal')
 
-  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
+  const profile = await getSessionProfile()
   if (!['student', 'alumni', 'club_leader', 'user'].includes(profile?.role || 'user')) {
     redirect('/feed')
   }

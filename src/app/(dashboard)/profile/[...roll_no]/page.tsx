@@ -1,13 +1,14 @@
-import { createClient } from '@/lib/supabase/server'
 import { notFound } from 'next/navigation'
 import { ProfileView } from '@/components/profile/profile-view'
 import { sanitizeFilterValue } from '@/lib/sanitize'
+import { getSessionUser } from '@/lib/auth'
+import { createClient } from '@/lib/supabase/server'
 
 export default async function PublicProfilePage({ params }: { params: Promise<{ roll_no: string[] | string }> }) {
   const { roll_no } = await params
-  const supabase = await createClient()
 
-  const { data: { user } } = await supabase.auth.getUser()
+  const supabase = await createClient()
+  const user = await getSessionUser()
 
   // Reconstruct the roll number if it was split by the catch-all dynamic route
   const rawRollNo = Array.isArray(roll_no) ? roll_no.join('/') : roll_no

@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { useInView } from 'react-intersection-observer'
 import { fetchPosts, fetchPostById } from '@/actions/posts'
 import { createClient } from '@/lib/supabase/client'
+import { useSessionUserId } from '@/providers/session-provider'
 import { PostCard } from '@/components/feed/post-card'
 import { CreatePostModal } from '@/components/feed/create-post-modal'
 import { EventBanner } from '@/components/feed/event-banner'
@@ -29,7 +30,8 @@ export default function FeedPage() {
   const [activeCategory, setActiveCategory] = useState('all')
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
   const [isFilterOpen, setIsFilterOpen] = useState(false)
-  const [currentUserId, setCurrentUserId] = useState<string | undefined>(undefined)
+  // From the session context — no auth round trip on mount.
+  const currentUserId = useSessionUserId() ?? undefined
   const { ref: loadMoreRef, inView } = useInView()
 
   const loadPosts = useCallback(async (cursor?: string) => {
@@ -59,14 +61,6 @@ export default function FeedPage() {
   useEffect(() => {
     loadPosts()
   }, [loadPosts, activeCategory])
-
-  // Fetch current user once at page level
-  useEffect(() => {
-    const supabase = createClient()
-    supabase.auth.getUser().then(({ data: { user } }) => {
-      if (user) setCurrentUserId(user.id)
-    })
-  }, [])
 
   useEffect(() => {
     if (inView && hasMore && !loading && !loadingMore) {

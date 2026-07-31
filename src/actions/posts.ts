@@ -1,6 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { getSessionUser } from '@/lib/auth'
 import { POSTS_PER_PAGE, XP_REWARDS } from '@/lib/constants'
 import { canCreateContent } from '@/lib/roles'
 
@@ -9,7 +10,7 @@ import { logActivity } from './activity-logs'
 
 export async function createPost(formData: FormData) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated' }
 
   // Check role
@@ -71,7 +72,7 @@ export async function createPost(formData: FormData) {
 
 export async function fetchPosts(cursor?: string, category?: string) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   
   // Build posts query
   let query = supabase
@@ -134,7 +135,7 @@ export async function fetchPosts(cursor?: string, category?: string) {
 
 export async function fetchPostById(id: string) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
 
   const { data: post, error } = await supabase
     .from('posts')
@@ -162,7 +163,7 @@ export async function fetchPostById(id: string) {
 
 export async function likePost(postId: string) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated' }
 
   const { error } = await supabase
@@ -203,7 +204,7 @@ export async function likePost(postId: string) {
 
 export async function unlikePost(postId: string) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated' }
 
   const { error } = await supabase
@@ -218,7 +219,7 @@ export async function unlikePost(postId: string) {
 
 export async function addComment(postId: string, content: string) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated' }
 
   const { data, error } = await supabase
@@ -269,7 +270,7 @@ export async function fetchCommentById(id: string) {
 
 export async function deletePost(postId: string) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated' }
 
   // Verify caller is either the post author or an admin
@@ -303,7 +304,7 @@ export async function deleteComment(commentId: string) {
 
 export async function voteInPoll(postId: string, optionIndex: number) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated' }
 
   // Check if user has already voted

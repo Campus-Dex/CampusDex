@@ -1,6 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { getSessionUser } from '@/lib/auth'
 import { isAdmin } from '@/lib/roles'
 import { logActivity } from './activity-logs'
 
@@ -17,7 +18,7 @@ export async function uploadCertificate(data: {
   expiry_date?: string
 }, imageBase64?: string, fileName?: string) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) throw new Error('Not authenticated')
 
   // User-submitted certificates are now auto-verified
@@ -67,7 +68,7 @@ export async function uploadCertificate(data: {
 
 export async function getMyCertificates() {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) throw new Error('Not authenticated')
 
   const { data: externalData, error: externalError } = await supabase
@@ -142,7 +143,7 @@ export async function getUserCertificates(userId: string) {
 
 export async function deleteCertificate(certId: string) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) throw new Error('Not authenticated')
 
   const { error } = await supabase
@@ -171,7 +172,7 @@ export async function getPendingCertificates() {
 
 export async function verifyCertificate(certId: string, approve: boolean, reason?: string) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) throw new Error('Not authenticated')
 
   // Verification is an admin-only action: it flips a certificate to a
@@ -206,7 +207,7 @@ export async function getUserSkills(userId?: string) {
 
   let targetUserId = userId
   if (!targetUserId) {
-    const { data: { user } } = await supabase.auth.getUser()
+    const user = await getSessionUser()
     if (!user) throw new Error('Not authenticated')
     targetUserId = user.id
   }

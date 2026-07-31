@@ -1,13 +1,14 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { SettingsForm } from './settings-form'
+import { getSessionProfile, getSessionUser } from '@/lib/auth'
 
 export default async function CommunitySettingsPage(props: {
   params: Promise<{ communityId: string }>
 }) {
   const params = await props.params;
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
 
   if (!user) redirect('/portal')
 
@@ -30,11 +31,7 @@ export default async function CommunitySettingsPage(props: {
     .eq('user_id', user.id)
     .single()
 
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('role')
-    .eq('id', user.id)
-    .single()
+  const profile = await getSessionProfile()
 
   const isSystemAdmin = profile?.role === 'admin' || profile?.role === 'superadmin'
   const isCommunityAdmin = membership?.role === 'owner' || membership?.role === 'admin'

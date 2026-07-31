@@ -10,6 +10,7 @@ import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 import { isAdmin } from '@/lib/roles'
 import { Modal } from '@/components/ui/modal'
+import { useSessionProfile } from '@/providers/session-provider'
 
 function formatCC(amount: number): string {
   if (amount >= 1000) {
@@ -20,23 +21,10 @@ function formatCC(amount: number): string {
 }
 
 export default function WalletPage() {
-  const [role, setRole] = useState<string | null>(null)
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    async function loadRole() {
-      const supabase = createClient()
-      const { data: { user } } = await supabase.auth.getUser()
-      if (user) {
-        const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
-        setRole(profile?.role || 'student')
-      }
-      setLoading(false)
-    }
-    loadRole()
-  }, [])
-
-  if (loading) return <div className="flex justify-center p-10"><Loader2 className="w-8 h-8 animate-spin text-blue-500" /></div>
+  // The shell resolved this server-side, so the wallet picks its view on the
+  // first paint instead of flashing a spinner through two round trips.
+  const profile = useSessionProfile()
+  const role = profile?.role ?? null
 
   if (isAdmin(role)) return <AdminWalletView />
   if (role === 'faculty') return <FacultyWalletView />

@@ -1,17 +1,12 @@
-import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { ProfileView } from '@/components/profile/profile-view'
+import { getSessionProfile, getSessionUser } from '@/lib/auth'
 
 export default async function ProfilePage() {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) redirect('/portal')
 
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('*')
-    .eq('id', user.id)
-    .single()
+  const profile = await getSessionProfile()
 
   if (!profile) redirect('/portal')
 

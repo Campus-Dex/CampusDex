@@ -1,6 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { getSessionUser } from '@/lib/auth'
 import { createClient as createAdminClient } from '@supabase/supabase-js'
 import { XP_REWARDS } from '@/lib/constants'
 import { sanitizeFilterValue } from '@/lib/sanitize'
@@ -10,7 +11,7 @@ import { logActivity } from './activity-logs'
 
 export async function fetchEvents(filter?: string) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
 
   let query = supabase
     .from('events')
@@ -57,7 +58,7 @@ export async function fetchEvents(filter?: string) {
 
 export async function fetchEvent(eventId: string) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
 
   const { data: event, error } = await supabase
     .from('events')
@@ -168,7 +169,7 @@ export async function fetchAllEventRegistrations(eventId: string) {
 
 export async function registerForEvent(eventId: string) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated' }
 
   // Check capacity
@@ -232,7 +233,7 @@ export async function registerForTeamEvent(
   payload: { teamName?: string; teamCode?: string }
 ) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated' }
 
   // Check event capacity
@@ -345,7 +346,7 @@ export async function registerForTeamEvent(
 
 export async function unregisterFromEvent(eventId: string) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated' }
 
   const { error } = await supabase
@@ -360,7 +361,7 @@ export async function unregisterFromEvent(eventId: string) {
 
 export async function createEvent(formData: FormData) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated' }
 
   const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
@@ -491,7 +492,7 @@ export async function createEvent(formData: FormData) {
 
 export async function deleteEvent(eventId: string) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated' }
 
   // Must be admin or organizer
@@ -595,7 +596,7 @@ export async function updateEventBanner(eventId: string, formData: FormData) {
 
 export async function volunteerForEvent(eventId: string) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated' }
 
   // Prevent participants from volunteering
@@ -803,7 +804,7 @@ export async function fetchEventAttendees(eventId: string) {
 
 export async function toggleEventBookmark(eventId: string) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated' }
 
   const { data: existing } = await (supabase as any).from('event_bookmarks')
@@ -823,7 +824,7 @@ export async function toggleEventBookmark(eventId: string) {
 
 export async function toggleEventReminder(eventId: string) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated' }
 
   const { data: existing } = await (supabase as any).from('event_reminders')
@@ -945,7 +946,7 @@ export async function submitEventFeedback(eventId: string, payload: {
   custom_answers?: Record<string, string | number>
 }) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated' }
 
   const { error } = await supabase
@@ -1001,7 +1002,7 @@ export async function fetchAllDailyAttendanceLogs(eventId: string) {
 
 export async function markDailyCheckIn(eventId: string, targetUserId: string, date: string) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated' }
 
   const now = new Date().toISOString()
@@ -1028,7 +1029,7 @@ export async function markDailyCheckIn(eventId: string, targetUserId: string, da
 
 export async function markDailyCheckOut(eventId: string, targetUserId: string, date: string) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated' }
 
   const now = new Date().toISOString()
@@ -1174,7 +1175,7 @@ export async function deleteScheduleDay(eventId: string, date: string) {
 
 export async function grantFacultyAccess(eventId: string, identifier: string) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated' }
 
   // Must be admin or organizer
@@ -1225,7 +1226,7 @@ export async function grantFacultyAccess(eventId: string, identifier: string) {
 
 export async function grantCoordinatorAccess(eventId: string, identifier: string) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated' }
 
   // Must be admin or organizer or existing coordinator

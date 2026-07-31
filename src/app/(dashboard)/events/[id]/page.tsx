@@ -14,10 +14,12 @@ import { fetchEvent, registerForEvent, unregisterFromEvent, volunteerForEvent, t
 import { getEventAnnouncements } from '@/actions/communications'
 import { TeamRegistrationModal } from '@/components/events/team-registration-modal'
 import { EventFeedbackModal } from '@/components/events/event-feedback-modal'
+import { useSessionUserId } from '@/providers/session-provider'
 
 export default function EventDetailPage() {
   const params = useParams()
   const router = useRouter()
+  const sessionUserId = useSessionUserId()
   const eventId = params.id as string
 
   const [event, setEvent] = useState<any>(null)
@@ -124,7 +126,9 @@ export default function EventDetailPage() {
         )
         .subscribe()
 
-      const { data: { user } } = await supabase.auth.getUser()
+      // Identity comes from the session context, so this effect no longer
+      // waits on an auth round trip before it can query volunteer state.
+      const user = sessionUserId ? { id: sessionUserId } : null
       if (!active) return
       if (user) {
         setUserId(user.id)
@@ -167,7 +171,7 @@ export default function EventDetailPage() {
         }
       }
     }
-  }, [eventId, router])
+  }, [eventId, router, sessionUserId])
 
   async function handleRegister() {
     if (event.is_team_event) {

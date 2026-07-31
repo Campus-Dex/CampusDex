@@ -1,11 +1,12 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { getSessionUser } from '@/lib/auth'
 import { logActivity } from './activity-logs'
 
 export async function updateProfile(formData: FormData) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated' }
 
   const full_name = formData.get('full_name') as string
@@ -95,7 +96,7 @@ export async function updateProfile(formData: FormData) {
 
 export async function uploadAvatar(formData: FormData) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated' }
 
   const file = formData.get('avatar') as File

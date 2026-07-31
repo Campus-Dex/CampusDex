@@ -1,6 +1,6 @@
-import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { MessageSquareOff } from 'lucide-react'
+import { createClient } from '@/lib/supabase/server'
 
 export default async function CommunityRootPage(props: {
   params: Promise<{ communityId: string }>

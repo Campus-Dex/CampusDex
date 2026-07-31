@@ -1,16 +1,17 @@
-import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { fetchFacultySubjects, fetchTimetable, fetchAssignments, fetchStudentsBySubject } from '@/actions/academic'
 import { FacultyAcademicClient } from './client'
 import { DashboardContainer } from '@/components/ui/dashboard-container'
+import { getSessionProfile, getSessionUser } from '@/lib/auth'
+import { createClient } from '@/lib/supabase/server'
 
 export default async function FacultyAcademicPage() {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
 
   if (!user) redirect('/portal')
 
-  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
+  const profile = await getSessionProfile()
   if (!['faculty', 'admin', 'superadmin'].includes(profile?.role || 'user')) {
     redirect('/feed')
   }

@@ -10,6 +10,7 @@ import { getStageTitle, getXPProgress, getXPForNextLevel } from '@/lib/constants
 import Link from 'next/link'
 import type { Profile } from '@/types/database'
 import { getClubLeaderboard } from '@/actions/leaderboard'
+import { useSessionUserId } from '@/providers/session-provider'
 
 const timeframes: { value: Timeframe; label: string }[] = [
   { value: 'all-time', label: 'All-time' },
@@ -22,23 +23,12 @@ export default function LeaderboardPage() {
   const [timeframe, setTimeframe] = useState<Timeframe>('all-time')
   const [profiles, setProfiles] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
-  const [currentUserId, setCurrentUserId] = useState<string | null>(null)
+  // From the session context — no auth round trip on mount.
+  const currentUserId = useSessionUserId()
   const [error, setError] = useState<string | null>(null)
   const [selectedFilters, setSelectedFilters] = useState<LeaderboardFilters>({})
   const [tempFilters, setTempFilters] = useState<LeaderboardFilters>({})
   const [showFilterPanel, setShowFilterPanel] = useState(false)
-
-  useEffect(() => {
-    async function getSession() {
-      const { createClient } = await import('@/lib/supabase/client')
-      const supabase = createClient()
-      const { data: { user } } = await supabase.auth.getUser()
-      if (user) {
-        setCurrentUserId(user.id)
-      }
-    }
-    getSession()
-  }, [])
 
   useEffect(() => {
     async function load() {

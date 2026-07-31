@@ -44,6 +44,9 @@ const mainNavItems = [
   { href: '/communities', label: 'Communities', icon: CustomUsersIcon },
   { href: '/leaderboard', label: 'Leaderboard', icon: Trophy },
   { href: '/wallet', label: 'Wallet', icon: CreditCard },
+  // One entry for the whole module — `/gvac` resolves to the caller's role
+  // home, and the sections live in a tab rail inside the page.
+  { href: '/gvac', label: 'GVAC', icon: GraduationCap },
   // { href: '/alumni', label: 'Alumni Network', icon: GraduationCap },
   // { href: '/placement', label: 'Placement Hub', icon: Briefcase },
   { href: '/settings', label: 'Settings', icon: Settings },

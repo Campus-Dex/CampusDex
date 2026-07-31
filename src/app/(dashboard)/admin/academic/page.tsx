@@ -2,14 +2,15 @@ import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { fetchDepartments, fetchSubjects, fetchBatches } from '@/actions/academic'
 import { AdminAcademicClient } from './client'
+import { getSessionProfile, getSessionUser } from '@/lib/auth'
 
 export default async function AdminAcademicPage() {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
 
   if (!user) redirect('/portal')
 
-  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
+  const profile = await getSessionProfile()
   if (profile?.role !== 'admin' && profile?.role !== 'superadmin') {
     redirect('/feed')
   }

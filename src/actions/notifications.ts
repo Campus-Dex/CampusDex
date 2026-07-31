@@ -1,11 +1,12 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { getSessionUser } from '@/lib/auth'
 import { revalidatePath } from 'next/cache'
 
 export async function fetchNotifications() {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) return { notifications: [] }
 
   const { data, error } = await supabase
@@ -31,7 +32,7 @@ export async function markAsRead(notificationId: string) {
 
 export async function markAllAsRead() {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated' }
 
   const { error } = await (supabase.from('notifications') as any)

@@ -1,10 +1,11 @@
-import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { CommunitiesPane } from './communities-pane'
+import { getSessionProfile, getSessionUser } from '@/lib/auth'
+import { createClient } from '@/lib/supabase/server'
 
 export default async function CommunitiesLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
 
   if (!user) redirect('/portal')
 
@@ -42,11 +43,7 @@ export default async function CommunitiesLayout({ children }: { children: React.
   const availableCommunities = publicCommunities?.filter(c => !myCommunityIds.has(c.id)) || []
 
   // Fetch user role
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('role')
-    .eq('id', user.id)
-    .single()
+  const profile = await getSessionProfile()
 
   return (
     <div className="flex h-[calc(100vh-8rem)] bg-[hsl(var(--background)/0.3)] border border-[hsl(var(--border)/0.5)] rounded-[2rem] overflow-hidden shadow-sm relative">

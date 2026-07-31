@@ -1,13 +1,14 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { getSessionUser } from '@/lib/auth'
 import { XP_REWARDS } from '@/lib/constants'
 import { awardXP, awardCC } from './gamification'
 import { logActivity } from './activity-logs'
 
 export async function fetchClubs(search?: string) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
 
   let query = supabase
     .from('clubs')
@@ -38,7 +39,7 @@ export async function fetchClubs(search?: string) {
 
 export async function fetchClub(clubId: string) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
 
   const { data: club, error } = await supabase
     .from('clubs')
@@ -129,7 +130,7 @@ export async function fetchClub(clubId: string) {
 export async function joinClub(clubId: string) {
   try {
     const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const user = await getSessionUser()
     if (!user) return { error: 'Not authenticated' }
 
     const { error } = await supabase
@@ -163,7 +164,7 @@ export async function joinClub(clubId: string) {
 export async function leaveClub(clubId: string) {
   try {
     const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const user = await getSessionUser()
     if (!user) return { error: 'Not authenticated' }
 
     const { error } = await supabase
@@ -182,7 +183,7 @@ export async function leaveClub(clubId: string) {
 
 export async function createClub(formData: FormData) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated' }
 
   const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
@@ -245,7 +246,7 @@ export async function createClub(formData: FormData) {
 
 export async function updateClubBranding(clubId: string, formData: FormData) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated' }
 
   // Check if admin or leader
@@ -303,7 +304,7 @@ export async function updateClubBranding(clubId: string, formData: FormData) {
 export async function applyToClub(clubId: string, message: string, positionId?: string) {
   try {
     const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const user = await getSessionUser()
     if (!user) return { error: 'Not authenticated' }
 
     const { error } = await (supabase.from('club_applications') as any).upsert({
@@ -440,7 +441,7 @@ export async function fetchClubAnnouncements(clubId: string) {
 
 export async function postClubAnnouncement(formData: FormData) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated' }
 
   const clubId = formData.get('clubId') as string

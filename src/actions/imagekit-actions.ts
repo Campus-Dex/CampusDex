@@ -1,6 +1,6 @@
 'use server'
 
-import { createClient } from '@/lib/supabase/server'
+import { getSessionUser } from '@/lib/auth'
 import { serverUpload, deleteFile, type ImageKitUploadResult } from '@/lib/imagekit'
 
 // ─── Allowed MIME Types ─────────────────────────────────────────────
@@ -42,8 +42,7 @@ export async function uploadToImageKit(
   fileName?: string
 ): Promise<{ data?: ImageKitUploadResult; error?: string }> {
   // Auth check
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated' }
 
   try {
@@ -85,8 +84,7 @@ export async function uploadBase64ToImageKit(
   fileName: string,
   contentType?: string
 ): Promise<{ data?: ImageKitUploadResult; error?: string }> {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated' }
 
   try {
@@ -139,8 +137,7 @@ export async function uploadBufferToImageKit(
 // ─── Delete File ────────────────────────────────────────────────────
 
 export async function deleteImageKitFile(fileId: string): Promise<{ success?: boolean; error?: string }> {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated' }
 
   try {

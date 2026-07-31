@@ -2,15 +2,15 @@
 
 import { useState, useEffect } from 'react'
 import { fetchPosts } from '@/actions/posts'
-import { createClient } from '@/lib/supabase/client'
 import { PostCard } from '@/components/feed/post-card'
 import { Loader2 } from 'lucide-react'
+import { useSessionUserId } from '@/providers/session-provider'
 import type { PostWithStatus } from '@/types/database'
 
 export function EventFeed() {
   const [posts, setPosts] = useState<PostWithStatus[]>([])
   const [loading, setLoading] = useState(true)
-  const [currentUserId, setCurrentUserId] = useState<string | undefined>(undefined)
+  const currentUserId = useSessionUserId() ?? undefined
 
   useEffect(() => {
     async function load() {
@@ -19,11 +19,6 @@ export function EventFeed() {
       setLoading(false)
     }
     load()
-
-    const supabase = createClient()
-    supabase.auth.getUser().then(({ data: { user } }) => {
-      if (user) setCurrentUserId(user.id)
-    })
   }, [])
 
   if (loading) {

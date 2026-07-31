@@ -1,6 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { getSessionUser } from '@/lib/auth'
 import { generateMockQuestions, evaluateMockAnswer, generateMockInterviewFeedback } from '@/lib/ai'
 import { sanitizeFilterValue } from '@/lib/sanitize'
 
@@ -8,7 +9,7 @@ import { sanitizeFilterValue } from '@/lib/sanitize'
 
 export async function getResume() {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) throw new Error('Not authenticated')
 
   const { data, error } = await supabase
@@ -24,7 +25,7 @@ export async function getResume() {
 
 export async function saveResume(resumeData: any, template?: string) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) throw new Error('Not authenticated')
 
   // Check if resume exists
@@ -79,7 +80,7 @@ export async function getInternshipListings(filters?: {
 
 export async function applyToInternship(listingId: string, resumeId?: string, coverLetter?: string) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) throw new Error('Not authenticated')
 
   const { data, error } = await supabase
@@ -99,7 +100,7 @@ export async function applyToInternship(listingId: string, resumeId?: string, co
 
 export async function getMyApplications() {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) throw new Error('Not authenticated')
 
   const { data, error } = await supabase
@@ -145,7 +146,7 @@ export async function getPlacementStats() {
 
 export async function getMyMockInterviews() {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) throw new Error('Not authenticated')
 
   const { data, error } = await supabase
@@ -174,7 +175,7 @@ export async function updateMockInterview(sessionId: string, updates: {
 
 export async function startMockInterviewAction(type: string, domain: string) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) throw new Error('Not authenticated')
 
   // Generate 5 questions using AI

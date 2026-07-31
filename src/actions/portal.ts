@@ -16,6 +16,7 @@
 import { redirect } from 'next/navigation'
 import { headers } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
+import { getSessionUser } from '@/lib/auth'
 
 export interface ResolvedInstitution {
   id: string
@@ -170,7 +171,7 @@ export async function portalSignIn(formData: FormData) {
   if (error) return { error: error.message }
 
   // Now, check the user's role and tenant mapping
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) {
     await supabase.auth.signOut()
     return { error: 'Authentication failed. Please try again.' }

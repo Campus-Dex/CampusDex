@@ -1,6 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { getSessionUser } from '@/lib/auth'
 import { createBrowserClient } from '@supabase/ssr'
 import { Database } from '@/types/database'
 import { unstable_cache, updateTag } from 'next/cache'
@@ -256,7 +257,7 @@ export async function fetchStudentsBySubject(subjectId: string) {
 
 export async function markAttendance(subjectId: string, date: string, records: { student_id: string, status: string }[]) {
   const supabase = await createClient() as any
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated' }
 
   const inserts = records.map(r => ({
@@ -414,7 +415,7 @@ export async function fetchAssignments(subjectIds: string[]) {
 
 export async function createAssignment(data: { subject_id: string, title: string, description: string, due_date: string, max_marks: number }) {
   const supabase = await createClient() as any
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated' }
 
   const { error } = await supabase.from('assignments').insert({
@@ -429,7 +430,7 @@ export async function createAssignment(data: { subject_id: string, title: string
 
 export async function submitAssignment(assignmentId: string, fileUrl: string, content: string) {
   const supabase = await createClient() as any
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated' }
 
   const { error } = await supabase.from('assignment_submissions').upsert({
@@ -478,7 +479,7 @@ export async function fetchExamMarks(studentId: string) {
 
 export async function uploadExamMarks(subjectId: string, examType: string, records: { student_id: string, marks_obtained: number, max_marks: number }[]) {
   const supabase = await createClient() as any
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated' }
 
   const inserts = records.map(r => ({

@@ -1,6 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { getSessionUser } from '@/lib/auth'
 import { revalidatePath } from 'next/cache'
 
 export async function fetchSubjectResources(subjectId: string) {
@@ -29,7 +30,7 @@ export async function fetchSubjectResources(subjectId: string) {
 
 export async function createSubjectResource(formData: FormData) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) return { success: false, error: 'Unauthorized' }
 
   const subjectId = formData.get('subjectId') as string
@@ -84,7 +85,7 @@ export async function createSubjectResource(formData: FormData) {
 
 export async function deleteSubjectResource(id: string, fileUrl?: string | null) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) return { success: false, error: 'Unauthorized' }
 
   // Check if owner or admin

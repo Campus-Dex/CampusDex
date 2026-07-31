@@ -1,6 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { getSessionUser } from '@/lib/auth'
 import { isAdmin as isAdminRole } from '@/lib/roles'
 
 // ---------------------------------------------------------------------------
@@ -43,7 +44,7 @@ export async function fetchActivityLogs(filters?: {
   offset?: number
 }) {
   const supabase = await createClient() as any
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated', logs: [], total: 0 }
 
   const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
@@ -93,7 +94,7 @@ export async function exportActivityLogsJson(filters?: {
   endDate?: string
 }) {
   const supabase = await createClient() as any
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated', data: null }
 
   const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()

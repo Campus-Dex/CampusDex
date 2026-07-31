@@ -2,6 +2,7 @@
 
 import { useState, useEffect, type CSSProperties } from 'react'
 import { likePost, unlikePost, deletePost } from '@/actions/posts'
+import { useSessionUserId } from '@/providers/session-provider'
 import { CommentSection } from './comment-section'
 import { formatRelativeTime, getInitials, cn } from '@/lib/utils'
 import { getStageTitle } from '@/lib/constants'
@@ -163,18 +164,10 @@ export function PostCard({ post, onLikeToggle, onDelete, style, userRole, curren
   const [showComments, setShowComments] = useState(false)
   const [animateLike, setAnimateLike] = useState(false)
   const [deleteLoading, setDeleteLoading] = useState(false)
-  const [activeUserId, setActiveUserId] = useState<string | null>(currentUserId || null)
-
-  useEffect(() => {
-    if (currentUserId) {
-      setActiveUserId(currentUserId)
-    } else {
-      const supabase = createClient()
-      supabase.auth.getUser().then(({ data }) => {
-        if (data?.user?.id) setActiveUserId(data.user.id)
-      })
-    }
-  }, [currentUserId])
+  // Rendered once per post, so the old mount-effect fired one auth round trip
+  // per card. The session context already knows who this is.
+  const sessionUserId = useSessionUserId()
+  const activeUserId = currentUserId || sessionUserId
 
   const isAuthor = Boolean(activeUserId && (post.author_id === activeUserId || post.profiles?.id === activeUserId))
   const canDelete = isAdmin(userRole) || isAuthor

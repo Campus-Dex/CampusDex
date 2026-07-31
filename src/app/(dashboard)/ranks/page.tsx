@@ -1,21 +1,16 @@
-import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { getLevelFromXP } from '@/lib/constants'
 import { ArrowLeft } from 'lucide-react'
 import Link from 'next/link'
 import { RankProgression } from '@/components/ranks/rank-progression'
+import { getSessionProfile, getSessionUser } from '@/lib/auth'
 
 export default async function RanksPage() {
-  const supabase = await createClient()
 
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) redirect('/portal')
 
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('xp_points, level')
-    .eq('id', user.id)
-    .single()
+  const profile = await getSessionProfile()
 
   if (!profile) redirect('/portal')
 

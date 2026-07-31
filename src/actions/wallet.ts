@@ -1,6 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { getSessionUser } from '@/lib/auth'
 import { createClient as createServiceClient } from '@supabase/supabase-js'
 import { revalidatePath } from 'next/cache'
 import { logActivity } from './activity-logs'
@@ -9,7 +10,7 @@ import { logActivity } from './activity-logs'
 
 export async function createReward(formData: FormData) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated' }
 
   const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
@@ -46,7 +47,7 @@ export async function createReward(formData: FormData) {
 
 export async function deleteReward(rewardId: string) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated' }
 
   const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
@@ -61,7 +62,7 @@ export async function deleteReward(rewardId: string) {
 
 export async function updateReward(rewardId: string, formData: FormData) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated' }
 
   const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
@@ -102,7 +103,7 @@ export async function updateReward(rewardId: string, formData: FormData) {
 
 export async function fetchAdminRedemptions() {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated', redemptions: [] }
 
   const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
@@ -119,7 +120,7 @@ export async function fetchAdminRedemptions() {
 
 export async function updateRedemptionStatus(redemptionId: string, status: 'fulfilled' | 'rejected') {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated' }
 
   const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
@@ -174,7 +175,7 @@ export async function fetchActiveRewards() {
 
 export async function redeemReward(rewardId: string) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated' }
 
   // 1. Fetch reward details
@@ -238,7 +239,7 @@ export async function redeemReward(rewardId: string) {
 
 export async function fetchStudentRedemptions() {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated', redemptions: [] }
 
   const { data, error } = await supabase
@@ -255,7 +256,7 @@ export async function fetchStudentRedemptions() {
 
 export async function searchStudents(query: string) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated', students: [] }
 
   const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
@@ -293,7 +294,7 @@ export async function searchStudents(query: string) {
 
 export async function grantCoins(targetUserId: string, amount: number, reason: string) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated' }
 
   const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()

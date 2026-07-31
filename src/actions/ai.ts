@@ -1,13 +1,14 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { getSessionUser } from '@/lib/auth'
 import { extractSkillsFromCertificate } from '@/lib/ai'
 
 // ─── AI Chat Sessions ───────────────────────────────────────────────
 
 export async function createChatSession(contextType: string = 'general') {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) throw new Error('Not authenticated')
 
   const { data, error } = await supabase
@@ -26,7 +27,7 @@ export async function createChatSession(contextType: string = 'general') {
 
 export async function getChatSessions() {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) throw new Error('Not authenticated')
 
   const { data, error } = await supabase
@@ -42,7 +43,7 @@ export async function getChatSessions() {
 
 export async function getChatSession(sessionId: string) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) throw new Error('Not authenticated')
 
   const { data, error } = await supabase
@@ -58,7 +59,7 @@ export async function getChatSession(sessionId: string) {
 
 export async function deleteChatSession(sessionId: string) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) throw new Error('Not authenticated')
 
   const { error } = await supabase
@@ -110,7 +111,7 @@ export async function submitEventFeedback(eventId: string, feedback: {
   would_recommend?: boolean
 }) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) throw new Error('Not authenticated')
 
   const { data, error } = await supabase
@@ -131,7 +132,7 @@ export async function submitEventFeedback(eventId: string, feedback: {
 
 export async function extractAndSaveSkills(certificateId: string) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) throw new Error('Not authenticated')
 
   // Get certificate details

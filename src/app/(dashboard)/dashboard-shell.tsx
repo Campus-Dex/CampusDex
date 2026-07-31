@@ -6,6 +6,7 @@ import { MobileNav } from '@/components/layout/mobile-nav'
 import type { Profile } from '@/types/database'
 import { useState } from 'react'
 import { cn } from '@/lib/utils'
+import { SessionProvider } from '@/providers/session-provider'
 
 interface DashboardShellProps {
   profile: Profile | null
@@ -17,22 +18,26 @@ export function DashboardShell({ profile, children }: DashboardShellProps) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(true)
 
   return (
-    <div className="min-h-screen">
-      <Sidebar user={profile} mobileOpen={mobileMenuOpen} setMobileOpen={setMobileMenuOpen} collapsed={sidebarCollapsed} setCollapsed={setSidebarCollapsed} />
-      <div className={cn(
-        "transition-all duration-300", 
-        sidebarCollapsed 
-          ? "lg:pl-[var(--sidebar-collapsed-width)] lg:pr-[var(--sidebar-collapsed-width)]" 
-          : "lg:pl-[var(--sidebar-width)] lg:pr-[var(--sidebar-width)]"
-      )}>
-        <div className="w-full transition-transform duration-300">
-          <Topbar user={profile} setMobileMenuOpen={setMobileMenuOpen} />
-          <main className="p-4 lg:p-6 pb-24 lg:pb-6 min-h-[calc(100vh_-_var(--topbar-height))]">
-            {children}
-          </main>
+    // Seeds the client session context so descendants read the current user
+    // from memory instead of each calling supabase.auth.getUser() on mount.
+    <SessionProvider profile={profile}>
+      <div className="min-h-screen">
+        <Sidebar user={profile} mobileOpen={mobileMenuOpen} setMobileOpen={setMobileMenuOpen} collapsed={sidebarCollapsed} setCollapsed={setSidebarCollapsed} />
+        <div className={cn(
+          "transition-all duration-300",
+          sidebarCollapsed
+            ? "lg:pl-[var(--sidebar-collapsed-width)] lg:pr-[var(--sidebar-collapsed-width)]"
+            : "lg:pl-[var(--sidebar-width)] lg:pr-[var(--sidebar-width)]"
+        )}>
+          <div className="w-full transition-transform duration-300">
+            <Topbar user={profile} setMobileMenuOpen={setMobileMenuOpen} />
+            <main className="p-4 lg:p-6 pb-24 lg:pb-6 min-h-[calc(100vh_-_var(--topbar-height))]">
+              {children}
+            </main>
+          </div>
         </div>
+        <MobileNav />
       </div>
-      <MobileNav />
-    </div>
+    </SessionProvider>
   )
 }

@@ -5,6 +5,7 @@ import { useTheme } from 'next-themes'
 import { signOut, changePassword } from '@/actions/auth'
 import { updateProfile, uploadAvatar } from '@/actions/profile'
 import { createClient } from '@/lib/supabase/client'
+import { useSessionProfile } from '@/providers/session-provider'
 import { DashboardContainer } from '@/components/ui/dashboard-container'
 import { 
   Settings, Moon, Sun, Monitor, Bell, Shield, LogOut, Check, ChevronRight, 
@@ -17,6 +18,7 @@ import { DEPARTMENTS, COLLEGE_DEPARTMENTS_COURSES, resolveCollegeKey } from '@/l
 type TabId = 'account' | 'appearance' | 'notifications' | 'privacy'
 
 export function SettingsView({ userRole }: { userRole: string | null }) {
+  const sessionProfile = useSessionProfile()
   const { theme, setTheme } = useTheme()
   const [mounted, setMounted] = useState(false)
   const [notifications, setNotifications] = useState(true)
@@ -58,29 +60,18 @@ export function SettingsView({ userRole }: { userRole: string | null }) {
     deptOptions.push(selectedDepartment)
   }
 
+  // The shell already resolved this profile server-side, so the page paints
+  // populated instead of spending two round trips (auth + profile) on mount.
   useEffect(() => {
     setMounted(true)
-    async function loadProfile() {
-      try {
-        const supabase = createClient()
-        const { data: { user } } = await supabase.auth.getUser()
-        if (user) {
-          const { data } = await supabase.from('profiles').select('*').eq('id', user.id).single()
-          setProfile(data)
-          if (data) {
-            setSelectedCollege(data.college || '')
-            setSelectedDepartment(data.department || '')
-            setSelectedCourse(data.course || '')
-          }
-        }
-      } catch (err) {
-        console.error('Failed to load profile:', err)
-      } finally {
-        setProfileLoading(false)
-      }
+    if (sessionProfile) {
+      setProfile(sessionProfile)
+      setSelectedCollege(sessionProfile.college || '')
+      setSelectedDepartment(sessionProfile.department || '')
+      setSelectedCourse(sessionProfile.course || '')
     }
-    loadProfile()
-  }, [])
+    setProfileLoading(false)
+  }, [sessionProfile])
 
   async function handleProfileSave(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()

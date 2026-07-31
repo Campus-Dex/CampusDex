@@ -1,6 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { getSessionUser } from '@/lib/auth'
 import { logActivity } from './activity-logs'
 
 // Core XP increment RPC is defined in 001_initial_schema.sql
@@ -86,7 +87,7 @@ export async function getGamificationProfile(roll_no: string) {
 
 export async function getWalletTransactions() {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated' }
 
   const { data: transactions } = await supabase

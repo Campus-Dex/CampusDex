@@ -1,6 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { getSessionUser } from '@/lib/auth'
 import webpush from 'web-push'
 
 // Configure web-push with VAPID keys only if they exist
@@ -20,7 +21,7 @@ try {
 
 export async function savePushSubscription(subscription: any) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated' }
 
   const { error } = await supabase.from('push_subscriptions').upsert({

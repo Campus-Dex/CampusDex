@@ -1,6 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { getSessionUser } from '@/lib/auth'
 
 // ─── Broadcast Messages ─────────────────────────────────────────────
 
@@ -11,7 +12,7 @@ export async function createBroadcast(data: {
   send_push?: boolean; scheduled_at?: string;
 }) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) throw new Error('Not authenticated')
 
   const status = data.scheduled_at ? 'scheduled' : 'draft'
@@ -39,7 +40,7 @@ export async function sendBroadcastNow(broadcastId: string) {
 
 export async function getBroadcastHistory() {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) throw new Error('Not authenticated')
 
   const { data, error } = await supabase
@@ -55,7 +56,7 @@ export async function getBroadcastHistory() {
 
 export async function getMyBroadcasts() {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) throw new Error('Not authenticated')
 
   const { data, error } = await supabase
@@ -88,7 +89,7 @@ export async function sendEventBroadcast(eventId: string, data: {
   message_type: string
 }) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) throw new Error('Not authenticated')
 
   // Create the broadcast targeted at event participants

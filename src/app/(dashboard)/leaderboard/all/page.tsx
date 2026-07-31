@@ -9,6 +9,7 @@ import { getStageTitle } from '@/lib/constants'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import type { Profile } from '@/types/database'
+import { useSessionUserId } from '@/providers/session-provider'
 
 function AllLeaderboardPageContent() {
   const searchParams = useSearchParams()
@@ -16,19 +17,8 @@ function AllLeaderboardPageContent() {
 
   const [profiles, setProfiles] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
-  const [currentUserId, setCurrentUserId] = useState<string | null>(null)
-
-  useEffect(() => {
-    async function getSession() {
-      const { createClient } = await import('@/lib/supabase/client')
-      const supabase = createClient()
-      const { data: { user } } = await supabase.auth.getUser()
-      if (user) {
-        setCurrentUserId(user.id)
-      }
-    }
-    getSession()
-  }, [])
+  // From the session context — no auth round trip on mount.
+  const currentUserId = useSessionUserId()
 
   useEffect(() => {
     async function load() {

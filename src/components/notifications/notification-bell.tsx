@@ -5,6 +5,7 @@ import { Bell, Heart, MessageSquare, Info, Check, AlertCircle, Smartphone } from
 import { fetchNotifications, markAsRead, markAllAsRead } from '@/actions/notifications'
 import { savePushSubscription } from '@/actions/push'
 import { createClient } from '@/lib/supabase/client'
+import { useSessionUserId } from '@/providers/session-provider'
 import { formatRelativeTime } from '@/lib/utils'
 import Link from 'next/link'
 import type { DbNotification } from '@/types/database'
@@ -13,7 +14,9 @@ import { toast } from 'sonner'
 export function NotificationBell() {
   const [notifications, setNotifications] = useState<DbNotification[]>([])
   const [isOpen, setIsOpen] = useState(false)
-  const [userId, setUserId] = useState<string | null>(null)
+  // Drives the realtime subscription filter below; read from the session
+  // context so the bell doesn't cost an auth round trip on every page load.
+  const userId = useSessionUserId()
   const [pushPermission, setPushPermission] = useState<NotificationPermission>('default')
 
   useEffect(() => {
@@ -25,9 +28,6 @@ export function NotificationBell() {
 
   useEffect(() => {
     async function load() {
-      const { data: { user } } = await supabase.auth.getUser()
-      if (user) setUserId(user.id)
-      
       const res = await fetchNotifications()
       if (res.notifications) {
         setNotifications(res.notifications as DbNotification[])

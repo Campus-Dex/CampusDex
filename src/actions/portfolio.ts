@@ -1,6 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { getSessionUser } from '@/lib/auth'
 
 // ─── Portfolio Data Aggregation ─────────────────────────────────────
 
@@ -9,7 +10,7 @@ export async function getPortfolio(userId?: string) {
 
   let targetUserId = userId
   if (!targetUserId) {
-    const { data: { user } } = await supabase.auth.getUser()
+    const user = await getSessionUser()
     if (!user) throw new Error('Not authenticated')
     targetUserId = user.id
   }
@@ -106,7 +107,7 @@ export async function updatePortfolio(data: {
   is_portfolio_public?: boolean
 }) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) throw new Error('Not authenticated')
 
   const { error } = await supabase
@@ -119,7 +120,7 @@ export async function updatePortfolio(data: {
 
 export async function getPortfolioSlug() {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getSessionUser()
   if (!user) throw new Error('Not authenticated')
 
   const { data, error } = await supabase

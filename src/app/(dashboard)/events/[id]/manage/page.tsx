@@ -20,10 +20,12 @@ import Link from 'next/link'
 import ReactMarkdown from 'react-markdown'
 import { CertificateConfig } from '@/components/events/certificate-config'
 import { DocxReportModal } from '@/components/events/docx-report-modal'
+import { useSessionUserId } from '@/providers/session-provider'
 
 export default function ManageEventPage() {
   const params = useParams()
   const router = useRouter()
+  const sessionUserId = useSessionUserId()
   const eventId = params.id as string
 
   const [event, setEvent] = useState<any>(null)
@@ -103,8 +105,9 @@ export default function ManageEventPage() {
       
       const { createClient } = await import('@/lib/supabase/client')
       const supabase = createClient()
-      const { data: { user } } = await supabase.auth.getUser()
-      
+      // Identity comes from the session context — no auth round trip here.
+      const user = sessionUserId ? { id: sessionUserId } : null
+
       // Check access
       let isOrg = user?.id === result.event.organizer_id
       let isScan = false
@@ -143,7 +146,7 @@ export default function ManageEventPage() {
       getEventReport(eventId).then(rep => setEventReport(rep)).catch(() => {})
     }
     load()
-  }, [eventId, router])
+  }, [eventId, router, sessionUserId])
 
   useEffect(() => {
     if (activeTab === 'volunteers' || activeTab === 'settings') {

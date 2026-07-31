@@ -1,5 +1,5 @@
-import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
+import { getSessionProfile, getSessionUser } from '@/lib/auth'
 import { DashboardShell } from './dashboard-shell'
 
 export default async function DashboardLayout({
@@ -7,18 +7,15 @@ export default async function DashboardLayout({
 }: {
   children: React.ReactNode
 }) {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  // Both reads are request-cached, so the pages rendered inside this layout
+  // reuse the same user/profile instead of re-querying Supabase per segment.
+  const user = await getSessionUser()
 
   if (!user) {
     redirect('/portal')
   }
 
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('*')
-    .eq('id', user.id)
-    .single()
+  const profile = await getSessionProfile()
 
   return <DashboardShell profile={profile}>{children}</DashboardShell>
 }
