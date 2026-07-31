@@ -313,13 +313,13 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
             </div>
           </div>
         ) : (
-          <div className="relative w-full max-w-xl sm:max-w-2xl mx-auto h-fit py-2 px-2 sm:px-4 bg-transparent border-none shadow-none flex justify-center">
-            <div className="flex flex-row gap-4.5 sm:gap-7 items-start justify-center">
+          <div className="relative w-full max-w-xl sm:max-w-2xl mx-auto bg-card/50 backdrop-blur-sm rounded-3xl border border-[hsl(var(--border)/0.5)] shadow-sm py-6 px-5 sm:px-8 flex justify-center">
+            <div className="flex flex-row gap-5 sm:gap-7 items-center justify-center">
               
               {/* Avatar Column */}
-              <div className="flex flex-col items-center gap-2.5 shrink-0">
+              <div className="flex flex-col items-center shrink-0">
                 <div className="relative shrink-0 group">
-                  <div className="w-25 h-25 sm:w-30 sm:h-30 rounded-full gradient-primary flex items-center justify-center text-white text-2xl sm:text-3xl font-bold border-4 border-[hsl(var(--background))] shadow-md overflow-hidden">
+                  <div className="w-25 h-25 sm:w-28 sm:h-28 rounded-full gradient-primary flex items-center justify-center text-white text-2xl sm:text-3xl font-bold border-4 border-[hsl(var(--background))] shadow-md overflow-hidden">
                     {profile.avatar_url ? (
                       <img src={profile.avatar_url} alt="" className="w-full h-full object-cover" />
                     ) : (
@@ -341,18 +341,13 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
                     </label>
                   )}
                 </div>
-                {profile.role !== 'admin' && profile.role !== 'superadmin' && profile.role !== 'faculty' && (
-                  <span className="px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-500 text-xs font-extrabold flex items-center gap-1 uppercase tracking-wider shadow-sm mt-2.5 sm:mt-1">
-                    <Star className="w-3 h-3 fill-current" /> {getStageTitle(level)}
-                  </span>
-                )}
               </div>
 
-              {/* Bio & Details Row */}
-              <div className="flex flex-col text-xs sm:text-sm text-[hsl(var(--foreground))] flex-1 min-w-0 pt-1 sm:pt-0.5">
+              {/* Bio & Details Column */}
+              <div className="flex flex-col text-xs sm:text-sm text-[hsl(var(--foreground))] flex-1 min-w-0 pt-0.5">
                 
-                {/* Full Name Row (Top Level) */}
-                <div className="flex items-center flex-wrap gap-2 mb-1">
+                {/* Full Name Row */}
+                <div className="flex items-center flex-wrap gap-2 mb-0.5">
                   <span className="font-extrabold text-xl sm:text-xl lg:text-2xl tracking-tight truncate flex items-center gap-1.5">
                     {profile.full_name}
                     {profile.is_verified && <VerifiedBadge type={profile.verification_type} size="md" />}
@@ -369,12 +364,12 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
                 </div>
                 
                 {/* Username Row */}
-                <div className="text-[hsl(var(--foreground))] font-semibold text-sm sm:text-sm lg:text-base mb-2 flex items-center gap-1.5 flex-wrap">
+                <div className="text-[hsl(var(--muted-foreground))] font-semibold text-sm sm:text-sm lg:text-base mb-1.5">
                   {profile.username ? `@${profile.username.toLowerCase()}` : profile.roll_no}
                 </div>
 
                 {/* Bio Details */}
-                <div className="space-y-1 font-medium mb-2.5 last:mb-0 text-[13px] sm:text-sm">
+                <div className="space-y-0.5 font-medium mb-2 text-[13px] sm:text-sm">
                   <p className="text-[hsl(var(--foreground))] font-semibold">
                     {profile.role === 'superadmin'
                       ? 'System Super Administrator'
@@ -392,16 +387,23 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
                   )}
                 </div>
 
+                {/* Stage Badge - inline in the details column */}
+                {profile.role !== 'admin' && profile.role !== 'superadmin' && profile.role !== 'faculty' && (
+                  <span className="px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-500 text-xs font-extrabold flex items-center gap-1 uppercase tracking-wider shadow-sm w-fit">
+                    <Star className="w-3 h-3 fill-current" /> {getStageTitle(level)}
+                  </span>
+                )}
+
                 {/* Bio Text */}
                 {profile.bio && (
-                  <div className="whitespace-pre-wrap text-xs sm:text-sm text-[hsl(var(--foreground))] mb-3 leading-relaxed last:mb-0">
+                  <div className="whitespace-pre-wrap text-xs sm:text-sm text-[hsl(var(--foreground))] mt-2 leading-relaxed">
                     {profile.bio}
                   </div>
                 )}
 
-                {/* Social Links inside Bio */}
+                {/* Social Links */}
                 {(profile.instagram_url || profile.linkedin_url || profile.github_url) && (
-                  <div className="flex items-center gap-2 sm:gap-2.5 mb-1 last:mb-0">
+                  <div className="flex items-center gap-2 sm:gap-2.5 mt-2">
                     {profile.instagram_url && (
                       <a href={profile.instagram_url} target="_blank" rel="noreferrer" className="w-7.5 h-7.5 sm:w-8 sm:h-8 rounded-full bg-pink-500/10 flex items-center justify-center text-pink-500 hover:bg-pink-500/20 hover:scale-110 transition-all shadow-sm">
                         <Instagram className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
