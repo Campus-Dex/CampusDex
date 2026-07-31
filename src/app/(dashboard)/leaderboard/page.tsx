@@ -281,7 +281,7 @@ export default function LeaderboardPage() {
       ) : (
         <>
           {profiles.length > 0 && (
-            <div className="grid grid-cols-3 gap-2 sm:gap-4 items-end max-w-2xl mx-auto pt-4 pb-2 sm:pt-6 sm:pb-3 animate-fade-in">
+            <div className="grid grid-cols-3 gap-2 sm:gap-4 items-end max-w-2xl mx-auto pt-12 pb-2 sm:pt-14 sm:pb-3 animate-fade-in">
               {/* 2nd Place */}
               {profiles[1] && (
                 <Link
@@ -332,7 +332,7 @@ export default function LeaderboardPage() {
                   className="flex flex-col items-center text-center justify-end relative py-2 z-10 transition-all duration-300 hover:-translate-y-2 hover:scale-105 cursor-pointer"
                 >
                   <div className="relative mb-2">
-                    <div className="absolute -top-24 left-1/2 -translate-x-1/2 z-20 w-36 h-36">
+                    <div className="absolute -top-11 sm:-top-13 left-1/2 -translate-x-1/2 z-20 w-20 h-20 sm:w-24 sm:h-24 pointer-events-none">
                       <img src="/crown.png" alt="Crown" className="w-full h-full object-contain drop-shadow-md" />
                     </div>
                     <div className="absolute -top-6 -left-4 text-amber-400 text-xs animate-pulse">✦</div>
