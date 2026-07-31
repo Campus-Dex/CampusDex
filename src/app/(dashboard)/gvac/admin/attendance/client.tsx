@@ -37,7 +37,7 @@ export function AdminAttendanceClient({ courses }: { courses: GvacCourse[] }) {
   const [roster, setRoster] = useState<GvacRosterStudent[]>([])
   const [marks, setMarks] = useState<Record<string, GvacAttendanceStatus>>({})
   const [search, setSearch] = useState('')
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(false)
   const [saving, setSaving] = useState(false)
   const [confirmSave, setConfirmSave] = useState(false)
 
@@ -51,7 +51,12 @@ export function AdminAttendanceClient({ courses }: { courses: GvacCourse[] }) {
 
   // Course + Date change → load or auto-create session for date and fetch attendance & roster.
   useEffect(() => {
-    if (!courseId || !markDate) return
+    if (!courseId || !markDate) {
+      setRoster([])
+      setCurrentSession(null)
+      setMarks({})
+      return
+    }
     let cancelled = false
     setLoading(true)
 
@@ -193,142 +198,160 @@ export function AdminAttendanceClient({ courses }: { courses: GvacCourse[] }) {
 
       {activeTab === 'mark' ? (
         <>
-          {/* Course & Date Selector */}
-          <Panel title="Mark Attendance" description="Select a course and date to mark student attendance">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl">
-              <Field label="Select Course">
-                <Select
-                  value={courseId}
-                  onChange={(e) => setCourseId(e.target.value)}
-                  options={courses.map((c) => ({ value: c.id, label: `${c.code} — ${c.title}` }))}
-                />
-              </Field>
-
-              <Field label="Attendance Date">
-                <TextInput
-                  type="date"
-                  value={markDate}
-                  onChange={(e) => setMarkDate(e.target.value)}
-                />
-              </Field>
-            </div>
-          </Panel>
-
-          {/* Student Roster Marking Panel */}
-          <Panel
-            title={`Student Roster — ${formatGvacDate(markDate)}`}
-            description={
-              roster.length > 0
-                ? `${roster.length} allocated students · ${counts.present} present · ${counts.absent} absent`
-                : 'Select a course and date to mark attendance'
-            }
-            action={
-              <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  icon={CheckCheck}
-                  disabled={roster.length === 0}
-                  onClick={() => setAll('present')}
-                  className="flex-1 sm:flex-none"
-                >
-                  Mark All Present
-                </Button>
-                <Button
-                  size="sm"
-                  icon={Save}
-                  disabled={!currentSession || roster.length === 0}
-                  loading={saving}
-                  onClick={() => setConfirmSave(true)}
-                  className="flex-1 sm:flex-none"
-                >
-                  Save Attendance
-                </Button>
-              </div>
-            }
-            bodyClassName="p-4"
-          >
-            <SearchInput
-              value={search}
-              onChange={setSearch}
-              placeholder="Search student by name or roll number…"
-              className="mb-3 w-full sm:max-w-sm"
-            />
-
-            {loading ? (
-              <div className="space-y-2">
-                {[...Array(5)].map((_, i) => (
-                  <Skeleton key={i} className="h-14 w-full rounded-xl" />
-                ))}
-              </div>
-            ) : roster.length === 0 ? (
-              <EmptyState
-                icon={Users}
-                title="No students allocated"
-                description="Allocate students to this course from the Allocations tab to enable attendance marking."
+          {/* Step 1: Course Selection */}
+          <Panel title="Select Course" description="First choose a course to open attendance marking">
+            <Field label="Course" className="max-w-md">
+              <Select
+                value={courseId}
+                onChange={(e) => setCourseId(e.target.value)}
+                options={
+                  courses.length > 0
+                    ? courses.map((c) => ({ value: c.id, label: `${c.code} — ${c.title}` }))
+                    : [{ value: '', label: 'No courses available' }]
+                }
               />
-            ) : visibleRoster.length === 0 ? (
-              <EmptyState icon={Users} title="No students match" description="Try a different name or roll number." />
-            ) : (
-              <ul className="space-y-1.5">
-                {visibleRoster.map((student) => {
-                  const status = marks[student.id] ?? 'present'
-                  return (
-                    <li
-                      key={student.id}
-                      className="flex items-center justify-between gap-2 sm:gap-3 px-3 py-2.5 rounded-xl bg-[hsl(var(--muted)/0.35)]"
-                    >
-                      <span className="w-8 h-8 rounded-full bg-[hsl(var(--muted))] flex items-center justify-center text-[11px] font-bold shrink-0 overflow-hidden">
-                        {student.avatar_url ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src={student.avatar_url} alt="" className="w-full h-full object-cover" />
-                        ) : (
-                          student.full_name.slice(0, 2).toUpperCase()
-                        )}
-                      </span>
-
-                      <div className="min-w-0 flex-1">
-                        <p className="text-xs font-bold truncate">{student.full_name}</p>
-                        <p className="text-[11px] text-[hsl(var(--muted-foreground))] truncate">
-                          {student.roll_no ?? '—'}
-                          {student.department && ` · ${student.department}`}
-                        </p>
-                      </div>
-
-                      <div className="flex items-center gap-1 shrink-0" role="group" aria-label={`Attendance for ${student.full_name}`}>
-                        <button
-                          onClick={() => setMarks((m) => ({ ...m, [student.id]: 'present' }))}
-                          aria-pressed={status === 'present'}
-                          className={cn(
-                            'px-2.5 py-2 sm:py-1.5 rounded-lg text-[11px] font-bold transition-colors inline-flex items-center gap-1',
-                            status === 'present'
-                              ? 'bg-emerald-500 text-white'
-                              : 'bg-[hsl(var(--card))] text-[hsl(var(--muted-foreground))] hover:bg-emerald-500/10 hover:text-emerald-500'
-                          )}
-                        >
-                          <UserRoundCheck className="w-3.5 h-3.5" />
-                          <span className="hidden sm:inline">Present</span>
-                        </button>
-                        <button
-                          onClick={() => setMarks((m) => ({ ...m, [student.id]: 'absent' }))}
-                          aria-pressed={status === 'absent'}
-                          className={cn(
-                            'px-2.5 py-2 sm:py-1.5 rounded-lg text-[11px] font-bold transition-colors inline-flex items-center gap-1',
-                            status === 'absent'
-                              ? 'bg-red-500 text-white'
-                              : 'bg-[hsl(var(--card))] text-[hsl(var(--muted-foreground))] hover:bg-red-500/10 hover:text-red-500'
-                          )}
-                        >
-                          <UserRoundX className="w-3.5 h-3.5" />
-                          <span className="hidden sm:inline">Absent</span>
-                        </button>
-                      </div>
-                    </li>
-                  )
-                })}
-              </ul>
-            )}
+            </Field>
           </Panel>
+
+          {/* Step 2: Mark Attendance Section (Appears when Course is selected) */}
+          {!courseId ? (
+            <Panel>
+              <EmptyState
+                icon={ClipboardList}
+                title="No course selected"
+                description="Select a course above to open the attendance marking panel."
+              />
+            </Panel>
+          ) : (
+            <Panel
+              title={`Mark Attendance — ${course?.title ?? 'Course'}`}
+              description={
+                roster.length > 0
+                  ? `${roster.length} allocated students · ${counts.present} present · ${counts.absent} absent`
+                  : 'Mark student attendance for the selected date'
+              }
+              bodyClassName="p-4"
+            >
+              {/* Date & Actions Bar */}
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-4 p-3 rounded-2xl bg-[hsl(var(--muted)/0.35)] border border-[hsl(var(--border)/0.4)]">
+                <div className="flex items-center gap-2 w-full sm:w-auto">
+                  <span className="text-xs font-bold text-[hsl(var(--foreground))] whitespace-nowrap">
+                    Attendance Date:
+                  </span>
+                  <TextInput
+                    type="date"
+                    value={markDate}
+                    onChange={(e) => setMarkDate(e.target.value)}
+                    className="py-1.5 text-xs w-full sm:w-44"
+                  />
+                </div>
+
+                <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    icon={CheckCheck}
+                    disabled={roster.length === 0}
+                    onClick={() => setAll('present')}
+                    className="flex-1 sm:flex-none text-xs"
+                  >
+                    Mark All Present
+                  </Button>
+                  <Button
+                    size="sm"
+                    icon={Save}
+                    disabled={!currentSession || roster.length === 0}
+                    loading={saving}
+                    onClick={() => setConfirmSave(true)}
+                    className="flex-1 sm:flex-none text-xs"
+                  >
+                    Save Attendance
+                  </Button>
+                </div>
+              </div>
+
+              <SearchInput
+                value={search}
+                onChange={setSearch}
+                placeholder="Search student by name or roll number…"
+                className="mb-3 w-full sm:max-w-sm"
+              />
+
+              {loading ? (
+                <div className="space-y-2">
+                  {[...Array(5)].map((_, i) => (
+                    <Skeleton key={i} className="h-14 w-full rounded-xl" />
+                  ))}
+                </div>
+              ) : roster.length === 0 ? (
+                <EmptyState
+                  icon={Users}
+                  title="No students allocated"
+                  description="Allocate students to this course from the Allocations tab to enable attendance marking."
+                />
+              ) : visibleRoster.length === 0 ? (
+                <EmptyState icon={Users} title="No students match" description="Try a different name or roll number." />
+              ) : (
+                <ul className="space-y-1.5">
+                  {visibleRoster.map((student) => {
+                    const status = marks[student.id] ?? 'present'
+                    return (
+                      <li
+                        key={student.id}
+                        className="flex items-center justify-between gap-2 sm:gap-3 px-3 py-2.5 rounded-xl bg-[hsl(var(--muted)/0.35)]"
+                      >
+                        <span className="w-8 h-8 rounded-full bg-[hsl(var(--muted))] flex items-center justify-center text-[11px] font-bold shrink-0 overflow-hidden">
+                          {student.avatar_url ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={student.avatar_url} alt="" className="w-full h-full object-cover" />
+                          ) : (
+                            student.full_name.slice(0, 2).toUpperCase()
+                          )}
+                        </span>
+
+                        <div className="min-w-0 flex-1">
+                          <p className="text-xs font-bold truncate">{student.full_name}</p>
+                          <p className="text-[11px] text-[hsl(var(--muted-foreground))] truncate">
+                            {student.roll_no ?? '—'}
+                            {student.department && ` · ${student.department}`}
+                          </p>
+                        </div>
+
+                        <div className="flex items-center gap-1 shrink-0" role="group" aria-label={`Attendance for ${student.full_name}`}>
+                          <button
+                            onClick={() => setMarks((m) => ({ ...m, [student.id]: 'present' }))}
+                            aria-pressed={status === 'present'}
+                            className={cn(
+                              'px-2.5 py-2 sm:py-1.5 rounded-lg text-[11px] font-bold transition-colors inline-flex items-center gap-1',
+                              status === 'present'
+                                ? 'bg-emerald-500 text-white'
+                                : 'bg-[hsl(var(--card))] text-[hsl(var(--muted-foreground))] hover:bg-emerald-500/10 hover:text-emerald-500'
+                            )}
+                          >
+                            <UserRoundCheck className="w-3.5 h-3.5" />
+                            <span className="hidden sm:inline">Present</span>
+                          </button>
+                          <button
+                            onClick={() => setMarks((m) => ({ ...m, [student.id]: 'absent' }))}
+                            aria-pressed={status === 'absent'}
+                            className={cn(
+                              'px-2.5 py-2 sm:py-1.5 rounded-lg text-[11px] font-bold transition-colors inline-flex items-center gap-1',
+                              status === 'absent'
+                                ? 'bg-red-500 text-white'
+                                : 'bg-[hsl(var(--card))] text-[hsl(var(--muted-foreground))] hover:bg-red-500/10 hover:text-red-500'
+                            )}
+                          >
+                            <UserRoundX className="w-3.5 h-3.5" />
+                            <span className="hidden sm:inline">Absent</span>
+                          </button>
+                        </div>
+                      </li>
+                    )
+                  })}
+                </ul>
+              )}
+            </Panel>
+          )}
         </>
       ) : (
         <>
