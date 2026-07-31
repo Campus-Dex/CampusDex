@@ -1,28 +1,20 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Button, ExportMenu, Field, Panel, TextInput } from '@/components/gvac/controls'
-import { ConfirmDialog } from '@/components/gvac/confirm-dialog'
+import { ExportMenu, Panel } from '@/components/gvac/controls'
 import { SeatMeter } from '@/components/gvac/badges'
-import { getCourseAttendanceReport, issueCertificates, type AttendanceHistoryRow } from '@/actions/gvac-faculty'
+import { getCourseAttendanceReport, type AttendanceHistoryRow } from '@/actions/gvac-faculty'
 import { attendanceTone } from '@/lib/gvac'
 import type { GvacCourse } from '@/types/gvac'
-import { Award, BookOpen, Check, ClipboardList, Percent, Users } from 'lucide-react'
-
-const TODAY = () => new Date().toISOString().slice(0, 10)
+import { AlertTriangle, BookOpen, Check, ClipboardList, Percent, Users } from 'lucide-react'
 
 export function FacultyReportsClient({ courses }: { courses: GvacCourse[] }) {
   const [courseId, setCourseId] = useState(courses[0]?.id ?? '')
   const [rows, setRows] = useState<AttendanceHistoryRow[]>([])
   const [loading, setLoading] = useState(true)
-  const [selected, setSelected] = useState<Set<string>>(new Set())
-  const [completionDate, setCompletionDate] = useState(TODAY)
-  const [confirming, setConfirming] = useState(false)
-  const [working, setWorking] = useState(false)
 
   const course = courses.find((c) => c.id === courseId)
 
@@ -30,7 +22,6 @@ export function FacultyReportsClient({ courses }: { courses: GvacCourse[] }) {
     if (!courseId) return
     let cancelled = false
     setLoading(true)
-    setSelected(new Set())
 
     getCourseAttendanceReport(courseId).then((data) => {
       if (cancelled) return
@@ -56,42 +47,22 @@ export function FacultyReportsClient({ courses }: { courses: GvacCourse[] }) {
     }
   }, [rows])
 
-  const toggle = (id: string) => {
-    setSelected((current) => {
-      const next = new Set(current)
-      if (next.has(id)) next.delete(id)
-      else next.add(id)
-      return next
-    })
-  }
-
-  const handleIssue = async () => {
-    setWorking(true)
-    const result = await issueCertificates(courseId, [...selected], completionDate)
-    setWorking(false)
-    setConfirming(false)
-
-    if (!result.success) return toast.error(result.error)
-    toast.success(`${result.data.issued} certificate${result.data.issued === 1 ? '' : 's'} issued`)
-    setSelected(new Set())
-  }
-
   const tiles = [
-    { label: 'Students', value: stats.students, icon: Users, tone: 'bg-blue-500/10 text-blue-500' },
-    { label: 'Sessions Held', value: stats.sessions, icon: ClipboardList, tone: 'bg-violet-500/10 text-violet-500' },
+    { label: 'Students Enrolled', value: stats.students, icon: Users, tone: 'bg-blue-500/10 text-blue-500' },
+    { label: 'Sessions Conducted', value: stats.sessions, icon: ClipboardList, tone: 'bg-violet-500/10 text-violet-500' },
     {
       label: 'Average Attendance',
       value: `${stats.average}%`,
       icon: Percent,
       tone: cn('bg-emerald-500/10', attendanceTone(stats.average)),
     },
-    { label: 'Below 75%', value: stats.atRisk, icon: Award, tone: 'bg-amber-500/10 text-amber-500' },
+    { label: 'At Risk (< 75%)', value: stats.atRisk, icon: AlertTriangle, tone: 'bg-amber-500/10 text-amber-500' },
   ]
 
   return (
     <div className="space-y-4">
-      {/* Course Selection Tiles */}
-      <Panel title="Select Course" description="Click on a course tile to view detailed course analytics and student reports">
+      {/* 1. Course Selection Tiles */}
+      <Panel title="Select Course" description="Click on a course tile to view its performance & attendance report">
         {courses.length === 0 ? (
           <EmptyState
             icon={BookOpen}
@@ -140,13 +111,14 @@ export function FacultyReportsClient({ courses }: { courses: GvacCourse[] }) {
         )}
       </Panel>
 
+      {/* 2. Seat Capacity Bar */}
       {course && (
         <div className="p-4 rounded-2xl bg-[hsl(var(--muted)/0.35)] border border-[hsl(var(--border)/0.4)]">
           <SeatMeter course={course} />
         </div>
       )}
 
-      {/* Analytics Tiles */}
+      {/* 3. Analytics Summary Tiles */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {tiles.map((tile) => (
           <div key={tile.label} className="glass rounded-2xl p-4 sm:p-5">
@@ -161,42 +133,24 @@ export function FacultyReportsClient({ courses }: { courses: GvacCourse[] }) {
         ))}
       </div>
 
-      {/* Student Report & Certification */}
+      {/* 4. Student Performance Report Table */}
       <Panel
-        title="Student Report"
-        description="Select students to issue completion certificates"
+        title="Student Performance Report"
+        description="Comprehensive attendance breakdown and course progress statistics per student"
         action={
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-1.5">
-              <span className="text-xs font-bold text-[hsl(var(--muted-foreground))] whitespace-nowrap">Date:</span>
-              <TextInput
-                type="date"
-                value={completionDate}
-                onChange={(e) => setCompletionDate(e.target.value)}
-                aria-label="Completion date"
-                className="py-1 text-xs w-36"
-              />
-            </div>
-            <ExportMenu
-              rows={rows}
-              filename={`gvac-certificates-${course?.code ?? 'course'}`}
-              title={`GVAC Certificates Report — ${course?.title ?? ''}`}
-              columns={[
-                { header: 'Name', value: (r) => r.student.full_name },
-                { header: 'Roll No', value: (r) => r.student.roll_no ?? '—' },
-                { header: 'Department', value: (r) => r.student.department ?? '—' },
-                { header: 'Status', value: () => 'Eligible' },
-              ]}
-            />
-            <Button
-              size="sm"
-              icon={Award}
-              disabled={selected.size === 0}
-              onClick={() => setConfirming(true)}
-            >
-              Issue ({selected.size})
-            </Button>
-          </div>
+          <ExportMenu
+            rows={rows}
+            filename={`gvac-report-${course?.code ?? 'course'}`}
+            title={`GVAC Student Performance Report — ${course?.title ?? ''}`}
+            columns={[
+              { header: 'Name', value: (r) => r.student.full_name },
+              { header: 'Roll No', value: (r) => r.student.roll_no ?? '—' },
+              { header: 'Department', value: (r) => r.student.department ?? '—' },
+              { header: 'Attended', value: (r) => r.present },
+              { header: 'Total Sessions', value: (r) => r.total },
+              { header: 'Attendance %', value: (r) => `${r.percentage}%` },
+            ]}
+          />
         }
         bodyClassName="p-4"
       >
@@ -213,18 +167,7 @@ export function FacultyReportsClient({ courses }: { courses: GvacCourse[] }) {
             <table className="w-full text-sm border-collapse border border-[hsl(var(--border)/0.5)]">
               <thead>
                 <tr className="bg-[hsl(var(--muted)/0.3)]">
-                  <th className="px-4 py-3 border border-[hsl(var(--border)/0.5)] w-10 text-center">
-                    <input
-                      type="checkbox"
-                      aria-label="Select all students"
-                      checked={selected.size === rows.length && rows.length > 0}
-                      onChange={(e) =>
-                        setSelected(e.target.checked ? new Set(rows.map((r) => r.student.id)) : new Set())
-                      }
-                      className="w-4 h-4 rounded accent-blue-500 cursor-pointer"
-                    />
-                  </th>
-                  {['Student', 'Roll No', 'Department', 'Status'].map((header, i) => (
+                  {['Student', 'Roll No', 'Department', 'Attended', 'Total Sessions', 'Attendance'].map((header, i) => (
                     <th
                       key={i}
                       className="text-left px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-[hsl(var(--muted-foreground))] whitespace-nowrap border border-[hsl(var(--border)/0.5)]"
@@ -237,22 +180,13 @@ export function FacultyReportsClient({ courses }: { courses: GvacCourse[] }) {
               <tbody>
                 {rows.map((row) => (
                   <tr key={row.student.id} className="hover:bg-[hsl(var(--muted)/0.2)]">
-                    <td className="px-4 py-3 border border-[hsl(var(--border)/0.4)] text-center">
-                      <input
-                        type="checkbox"
-                        aria-label={`Select ${row.student.full_name}`}
-                        checked={selected.has(row.student.id)}
-                        onChange={() => toggle(row.student.id)}
-                        className="w-4 h-4 rounded accent-blue-500 cursor-pointer"
-                      />
-                    </td>
                     <td className="px-4 py-3 font-semibold text-xs whitespace-nowrap border border-[hsl(var(--border)/0.4)]">{row.student.full_name}</td>
                     <td className="px-4 py-3 text-xs text-[hsl(var(--muted-foreground))] whitespace-nowrap border border-[hsl(var(--border)/0.4)]">{row.student.roll_no ?? '—'}</td>
                     <td className="px-4 py-3 text-xs text-[hsl(var(--muted-foreground))] whitespace-nowrap border border-[hsl(var(--border)/0.4)]">{row.student.department ?? '—'}</td>
-                    <td className="px-4 py-3 text-xs whitespace-nowrap border border-[hsl(var(--border)/0.4)]">
-                      <span className="inline-block px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-500 font-bold text-[11px]">
-                        Eligible
-                      </span>
+                    <td className="px-4 py-3 text-xs tabular-nums text-emerald-500 font-bold whitespace-nowrap border border-[hsl(var(--border)/0.4)]">{row.present}</td>
+                    <td className="px-4 py-3 text-xs tabular-nums whitespace-nowrap border border-[hsl(var(--border)/0.4)]">{row.total}</td>
+                    <td className={cn('px-4 py-3 text-xs tabular-nums font-black whitespace-nowrap border border-[hsl(var(--border)/0.4)]', attendanceTone(row.percentage))}>
+                      {row.percentage}%
                     </td>
                   </tr>
                 ))}
@@ -261,16 +195,6 @@ export function FacultyReportsClient({ courses }: { courses: GvacCourse[] }) {
           </div>
         )}
       </Panel>
-
-      <ConfirmDialog
-        open={confirming}
-        title="Issue completion certificates?"
-        description={`${selected.size} student${selected.size === 1 ? '' : 's'} will be marked complete with completion date ${completionDate} and notified that a certificate is available.`}
-        confirmLabel="Issue Certificates"
-        loading={working}
-        onCancel={() => setConfirming(false)}
-        onConfirm={handleIssue}
-      />
     </div>
   )
 }
