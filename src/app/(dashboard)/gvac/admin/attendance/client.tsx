@@ -46,8 +46,6 @@ export function AdminAttendanceClient({ courses }: { courses: GvacCourse[] }) {
   // History state
   const [history, setHistory] = useState<AttendanceHistoryRow[]>([])
   const [historySessions, setHistorySessions] = useState<GvacSession[]>([])
-  const [historyFrom, setHistoryFrom] = useState('')
-  const [historyTo, setHistoryTo] = useState('')
 
   const selectedCourse = courses.find((c) => c.id === selectedCourseId)
 
@@ -91,10 +89,7 @@ export function AdminAttendanceClient({ courses }: { courses: GvacCourse[] }) {
 
   const loadHistory = async () => {
     if (!selectedCourseId) return
-    const report = await getCourseAttendanceReport(selectedCourseId, {
-      from: historyFrom || undefined,
-      to: historyTo || undefined,
-    })
+    const report = await getCourseAttendanceReport(selectedCourseId)
     setHistory(report.rows)
     setHistorySessions(report.sessions)
   }
@@ -104,7 +99,7 @@ export function AdminAttendanceClient({ courses }: { courses: GvacCourse[] }) {
       loadHistory()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedCourseId, historyFrom, historyTo])
+  }, [selectedCourseId])
 
   const exportColumns = useMemo(() => {
     const cols = [
@@ -412,21 +407,7 @@ export function AdminAttendanceClient({ courses }: { courses: GvacCourse[] }) {
         <Panel
           bodyClassName="p-0"
           action={
-            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto p-3">
-              <TextInput
-                type="date"
-                value={historyFrom}
-                onChange={(e) => setHistoryFrom(e.target.value)}
-                aria-label="From date"
-                className="flex-1 min-w-[120px] sm:w-auto sm:flex-none py-1.5 text-xs"
-              />
-              <TextInput
-                type="date"
-                value={historyTo}
-                onChange={(e) => setHistoryTo(e.target.value)}
-                aria-label="To date"
-                className="flex-1 min-w-[120px] sm:w-auto sm:flex-none py-1.5 text-xs"
-              />
+            <div className="flex items-center justify-end p-3">
               <ExportMenu
                 rows={history}
                 filename={`gvac-admin-attendance-${selectedCourse?.code ?? 'course'}`}
