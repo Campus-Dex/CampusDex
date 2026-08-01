@@ -1,7 +1,8 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
-import { getSessionUser } from '@/lib/auth'
+import { getSessionUser, getSessionProfile } from '@/lib/auth'
+import { isAdmin } from '@/lib/roles'
 import { XP_REWARDS } from '@/lib/constants'
 import { awardXP, awardCC } from './gamification'
 import { logActivity } from './activity-logs'
@@ -565,7 +566,30 @@ export async function deleteClubPosition(positionId: string) {
 // --- Phase 10: Role Management ---
 export async function promoteClubMember(clubId: string, targetUserId: string, newRole: string) {
   const supabase = await createClient()
-  
+  const callerProfile = await getSessionProfile()
+  if (!callerProfile) return { error: 'Not authenticated' }
+
+  const callerIsAdmin = isAdmin(callerProfile.role)
+
+  // Fetch club info & target member info to check if target is the Club Leader
+  const [{ data: club }, { data: targetMember }] = await Promise.all([
+    supabase.from('clubs').select('name, leader_id').eq('id', clubId).single(),
+    supabase.from('club_members').select('role, profiles(role)').eq('club_id', clubId).eq('user_id', targetUserId).single()
+  ])
+
+  const targetProfileRole = (targetMember as any)?.profiles?.role
+  const isTargetLeader = 
+    club?.leader_id === targetUserId || 
+    targetMember?.role === 'leader' || 
+    targetProfileRole === 'club_leader'
+
+  const isAssigningLeaderRole = newRole === 'leader'
+
+  // Only system administrators can change or assign the Club Leader role
+  if ((isTargetLeader || isAssigningLeaderRole) && !callerIsAdmin) {
+    return { error: 'Only an administrator can change or assign the Club Leader role.' }
+  }
+
   const { error } = await (supabase.from('club_members') as any)
     .update({ role: newRole })
     .eq('club_id', clubId)
@@ -574,7 +598,6 @@ export async function promoteClubMember(clubId: string, targetUserId: string, ne
   if (error) return { error: error.message }
   
   // Notify user
-  const { data: club } = await supabase.from('clubs').select('name').eq('id', clubId).single()
   await supabase.rpc('create_notification', {
     p_user_id: targetUserId,
     p_type: 'announcement',
@@ -588,7 +611,27 @@ export async function promoteClubMember(clubId: string, targetUserId: string, ne
 
 export async function removeClubMember(clubId: string, targetUserId: string) {
   const supabase = await createClient()
-  
+  const callerProfile = await getSessionProfile()
+  if (!callerProfile) return { error: 'Not authenticated' }
+
+  const callerIsAdmin = isAdmin(callerProfile.role)
+
+  // Fetch club info & target member info to check if target is the Club Leader
+  const [{ data: club }, { data: targetMember }] = await Promise.all([
+    supabase.from('clubs').select('leader_id').eq('id', clubId).single(),
+    supabase.from('club_members').select('role, profiles(role)').eq('club_id', clubId).eq('user_id', targetUserId).single()
+  ])
+
+  const targetProfileRole = (targetMember as any)?.profiles?.role
+  const isTargetLeader = 
+    club?.leader_id === targetUserId || 
+    targetMember?.role === 'leader' || 
+    targetProfileRole === 'club_leader'
+
+  if (isTargetLeader && !callerIsAdmin) {
+    return { error: 'Only an administrator can remove a Club Leader.' }
+  }
+
   const { error } = await supabase
     .from('club_members')
     .delete()

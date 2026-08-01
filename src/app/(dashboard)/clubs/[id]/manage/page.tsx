@@ -7,6 +7,7 @@ import { getInitials, formatRelativeTime, cn } from '@/lib/utils'
 import { ArrowLeft, Loader2, Users, ClipboardList, MessageSquare, Shield, Check, X, Briefcase, BarChart3, Trash2, Settings, Image as ImageIcon, Calendar } from 'lucide-react'
 import { toast } from 'sonner'
 import Link from 'next/link'
+import { isAdmin } from '@/lib/roles'
 import { EventCard } from '@/components/events/event-card'
 
 export default function ManageClubPage() {
@@ -22,6 +23,7 @@ export default function ManageClubPage() {
   const [analytics, setAnalytics] = useState<any>(null)
   const [loading, setLoading] = useState(true)
   const [userId, setUserId] = useState<string | null>(null)
+  const [userRole, setUserRole] = useState<string | null>(null)
 
   const [activeTab, setActiveTab] = useState<'members' | 'applications' | 'positions' | 'events' | 'analytics' | 'settings'>('applications')
   const [mobileShowContent, setMobileShowContent] = useState(false)
@@ -56,6 +58,7 @@ export default function ManageClubPage() {
       setClub(result.club)
       setMembers(result.members || [])
       setUserId(result.userId || null)
+      setUserRole(role)
       
       // Fetch everything else
       const [apps, pos, evs, stats] = await Promise.all([
@@ -388,41 +391,67 @@ export default function ManageClubPage() {
           {activeTab === 'members' && (
             <div className="glass rounded-2xl p-6">
               <h2 className="text-lg font-semibold mb-4">Manage Roles</h2>
-              <p className="text-sm text-[hsl(var(--muted-foreground))] mb-6">Promote members to leadership positions. This will give them access to manage club features based on their tier.</p>
+              <p className="text-sm text-[hsl(var(--muted-foreground))] mb-6">
+                Promote members to leadership positions. Note: Only system administrators can change or remove a Club Leader.
+              </p>
               
               <div className="space-y-3">
-                {members.map((m: any) => (
-                  <div key={m.id} className="flex items-center justify-between p-3 rounded-xl bg-[hsl(var(--muted)/0.5)] border border-[hsl(var(--border)/0.5)]">
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full gradient-primary flex items-center justify-center text-white text-xs font-semibold flex-shrink-0">
-                        {getInitials(m.profiles?.full_name || 'U')}
+                {members.map((m: any) => {
+                  const isTargetLeader = m.role === 'leader' || m.user_id === club?.leader_id || m.profiles?.role === 'club_leader'
+                  const callerIsAdmin = isAdmin(userRole)
+                  const isSelf = m.user_id === userId
+
+                  return (
+                    <div key={m.id} className="flex items-center justify-between p-3 rounded-xl bg-[hsl(var(--muted)/0.5)] border border-[hsl(var(--border)/0.5)]">
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-full gradient-primary flex items-center justify-center text-white text-xs font-semibold flex-shrink-0">
+                          {getInitials(m.profiles?.full_name || 'U')}
+                        </div>
+                        <div>
+                          <p className="text-sm font-medium">{m.profiles?.full_name}</p>
+                          {isTargetLeader && (
+                            <span className="text-[10px] text-purple-400 font-medium">Club Leader</span>
+                          )}
+                        </div>
                       </div>
-                      <p className="text-sm font-medium">{m.profiles?.full_name}</p>
-                    </div>
-                    {m.user_id !== userId && (
+
                       <div className="flex items-center gap-2">
-                        <select
-                          value={m.role}
-                          onChange={(e) => handlePromote(m.user_id, e.target.value)}
-                          className="bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-xs py-1.5 px-2 focus:outline-none focus:ring-1 focus:ring-blue-500 capitalize"
-                        >
-                          <option value="member">Member</option>
-                          <option value="core_team">Core Team</option>
-                          <option value="treasurer">Treasurer</option>
-                          <option value="secretary">Secretary</option>
-                          <option value="vice_president">Vice President</option>
-                          <option value="president">President</option>
-                        </select>
-                        <button onClick={() => handleRemove(m.user_id)} className="p-1.5 text-red-500 hover:bg-red-500/10 rounded-lg transition-colors" title="Remove Member">
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                        {isTargetLeader && !callerIsAdmin ? (
+                          <span className="text-xs px-2.5 py-1 rounded-full bg-purple-500/10 text-purple-400 border border-purple-500/20 font-medium flex items-center gap-1.5">
+                            <Shield className="w-3.5 h-3.5" /> Club Leader (Admin Only)
+                          </span>
+                        ) : isSelf && !callerIsAdmin ? (
+                          <span className="text-xs px-2 py-1 rounded-full bg-amber-500/10 text-amber-500 font-medium capitalize">
+                            {(m.role || 'member').replace('_', ' ')} (You)
+                          </span>
+                        ) : (
+                          <>
+                            <select
+                              value={m.role}
+                              onChange={(e) => handlePromote(m.user_id, e.target.value)}
+                              className="bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-xs py-1.5 px-2 focus:outline-none focus:ring-1 focus:ring-blue-500 capitalize"
+                            >
+                              <option value="member">Member</option>
+                              <option value="core_team">Core Team</option>
+                              <option value="treasurer">Treasurer</option>
+                              <option value="secretary">Secretary</option>
+                              <option value="vice_president">Vice President</option>
+                              <option value="president">President</option>
+                              {callerIsAdmin && <option value="leader">Club Leader</option>}
+                            </select>
+                            <button
+                              onClick={() => handleRemove(m.user_id)}
+                              className="p-1.5 text-red-500 hover:bg-red-500/10 rounded-lg transition-colors"
+                              title="Remove Member"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </>
+                        )}
                       </div>
-                    )}
-                    {m.user_id === userId && (
-                      <span className="text-xs px-2 py-1 rounded-full bg-amber-500/10 text-amber-500 font-medium capitalize">{m.role.replace('_', ' ')} (You)</span>
-                    )}
-                  </div>
-                ))}
+                    </div>
+                  )
+                })}
               </div>
             </div>
           )}
