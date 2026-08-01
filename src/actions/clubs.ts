@@ -312,11 +312,15 @@ export async function updateClubBranding(clubId: string, formData: FormData) {
     }
   }
 
+  const userIsAdmin = isAdmin(profileRes.data?.role)
+  const faculty_coordinator_id = formData.get('faculty_coordinator_id') as string | null
+
   const updates: any = {}
   if (logo_url) { updates.logo_url = logo_url; updates.logo_file_id = logo_file_id }
   if (banner_url) { updates.banner_url = banner_url; updates.banner_file_id = banner_file_id }
   if (description !== null) { updates.description = description }
   if (tagline !== null) { updates.tagline = tagline }
+  if (faculty_coordinator_id !== null && userIsAdmin) { updates.faculty_coordinator_id = faculty_coordinator_id || null }
 
   if (Object.keys(updates).length > 0) {
     const { error } = await supabase.from('clubs').update(updates).eq('id', clubId)

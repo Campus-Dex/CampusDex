@@ -10,6 +10,8 @@ import Link from 'next/link'
 import { isAdmin } from '@/lib/roles'
 import { EventCard } from '@/components/events/event-card'
 
+import { createClient } from '@/lib/supabase/client'
+
 export default function ManageClubPage() {
   const params = useParams()
   const router = useRouter()
@@ -21,6 +23,7 @@ export default function ManageClubPage() {
   const [positions, setPositions] = useState<any[]>([])
   const [events, setEvents] = useState<any[]>([])
   const [analytics, setAnalytics] = useState<any>(null)
+  const [facultyList, setFacultyList] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const [userId, setUserId] = useState<string | null>(null)
   const [userRole, setUserRole] = useState<string | null>(null)
@@ -61,17 +64,20 @@ export default function ManageClubPage() {
       setUserRole(role)
       
       // Fetch everything else
-      const [apps, pos, evs, stats] = await Promise.all([
+      const supabase = createClient()
+      const [apps, pos, evs, stats, facultiesRes] = await Promise.all([
         fetchClubApplications(clubId),
         fetchClubPositions(clubId),
         fetchClubEvents(clubId),
-        fetchClubAnalytics(clubId)
+        fetchClubAnalytics(clubId),
+        supabase.from('profiles').select('id, full_name, email, role, department').in('role', ['faculty', 'admin'])
       ])
 
       setApplications(apps.applications || [])
       setPositions(pos.positions || [])
       setEvents(evs.events || [])
       setAnalytics(stats.analytics || null)
+      setFacultyList(facultiesRes.data || [])
       
       setLoading(false)
     }
@@ -236,6 +242,23 @@ export default function ManageClubPage() {
                     className="w-full px-4 py-3 rounded-xl bg-[hsl(var(--background))] border border-[hsl(var(--border)/0.8)] focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition-all text-sm font-medium resize-none"
                   />
                 </div>
+
+                {isAdmin(userRole) && (
+                  <div className="space-y-1.5">
+                    <label className="block text-sm font-bold text-[hsl(var(--foreground))]">Faculty Coordinator <span className="text-[11px] font-semibold text-blue-600 dark:text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded-full ml-1.5 border border-blue-500/20">Admin Only</span></label>
+                    <p className="text-xs text-[hsl(var(--muted-foreground))] font-medium">Assign or update the faculty member supervising this club.</p>
+                    <select 
+                      name="faculty_coordinator_id" 
+                      defaultValue={club.faculty_coordinator_id || ''}
+                      className="w-full px-4 py-2.5 rounded-xl bg-[hsl(var(--background))] border border-[hsl(var(--border)/0.8)] focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition-all text-sm font-medium"
+                    >
+                      <option value="">No Faculty Coordinator assigned</option>
+                      {facultyList.map(f => (
+                        <option key={f.id} value={f.id}>{f.full_name} ({f.role === 'admin' ? 'Admin' : (f.department || 'Faculty')})</option>
+                      ))}
+                    </select>
+                  </div>
+                )}
 
                 <div className="pt-4 border-t border-[hsl(var(--border)/0.4)] space-y-3">
                   <div>
