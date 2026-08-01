@@ -158,15 +158,22 @@ export default function ManageClubPage() {
   if (loading) return <div className="max-w-4xl mx-auto"><div className="glass rounded-2xl h-64 animate-pulse" /></div>
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <button onClick={() => router.push(`/clubs/${clubId}`)} className="p-2 rounded-xl hover:bg-[hsl(var(--muted))] transition-colors">
-            <ArrowLeft className="w-5 h-5 text-[hsl(var(--muted-foreground))]" />
+    <div className="max-w-5xl mx-auto space-y-6 w-full min-w-0">
+      <div className="flex items-center justify-between min-w-0 w-full">
+        <div className="flex items-center gap-3 min-w-0 flex-1">
+          <button 
+            onClick={() => {
+              if (mobileShowContent) setMobileShowContent(false)
+              else router.push(`/clubs/${clubId}`)
+            }} 
+            className="w-10 h-10 rounded-2xl bg-[hsl(var(--card))] border border-[hsl(var(--border)/0.6)] shadow-sm hover:shadow-md hover:bg-[hsl(var(--muted)/0.5)] text-[hsl(var(--foreground))] transition-all inline-flex items-center justify-center cursor-pointer shrink-0"
+            title={mobileShowContent ? "Back to Menu" : "Back to Club Details"}
+          >
+            <ArrowLeft className="w-5 h-5" />
           </button>
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">Manage {club.name}</h1>
-            <p className="text-[hsl(var(--muted-foreground))] text-sm">Recruitment, Feed, and Leadership</p>
+          <div className="min-w-0 flex-1">
+            <h1 className="text-base sm:text-2xl font-black tracking-tight break-words line-clamp-2 leading-tight">Manage {club.name}</h1>
+            <p className="text-[hsl(var(--muted-foreground))] text-xs sm:text-sm font-medium truncate">Recruitment, Feed, and Leadership</p>
           </div>
         </div>
       </div>
@@ -195,15 +202,7 @@ export default function ManageClubPage() {
         </div>
 
         {/* Content Area */}
-        <div className={cn("flex-1 space-y-6 animate-fade-in", mobileShowContent ? "block" : "hidden md:block")}>
-          {mobileShowContent && (
-            <button 
-              onClick={() => setMobileShowContent(false)} 
-              className="md:hidden flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[hsl(var(--muted))] text-sm font-semibold text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted)/0.8)] transition-all mb-4"
-            >
-              <ArrowLeft className="w-4 h-4" /> Back to Menu
-            </button>
-          )}
+        <div className={cn("flex-1 space-y-6 animate-fade-in min-w-0 w-full", mobileShowContent ? "block" : "hidden md:block")}>
           
           {/* Settings / Branding */}
           {activeTab === 'settings' && (

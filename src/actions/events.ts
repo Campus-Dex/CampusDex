@@ -594,6 +594,27 @@ export async function updateEventBanner(eventId: string, formData: FormData) {
   return { success: true, banner_url: uploadResult.data!.url }
 }
 
+export async function updateEventDetails(eventId: string, updates: Record<string, any>) {
+  const supabaseUser = await createClient()
+  const { data: { user } } = await supabaseUser.auth.getUser()
+  if (!user) return { error: 'Not authenticated' }
+
+  let client;
+  try {
+    client = await getClientForEvent(eventId, user.id)
+  } catch (e: any) {
+    return { error: e.message || 'Unauthorized' }
+  }
+
+  const { error } = await client
+    .from('events')
+    .update(updates as any)
+    .eq('id', eventId)
+
+  if (error) return { error: error.message }
+  return { success: true }
+}
+
 export async function volunteerForEvent(eventId: string) {
   const supabase = await createClient()
   const user = await getSessionUser()

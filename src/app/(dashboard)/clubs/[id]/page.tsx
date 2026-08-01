@@ -182,30 +182,39 @@ export default function ClubDetailPage() {
 
   return (
     <div className="max-w-6xl mx-auto space-y-6">
-      <div className="flex items-center gap-4 animate-fade-in">
-        <button onClick={() => router.push('/clubs')} className="p-2 rounded-xl hover:bg-[hsl(var(--muted))] transition-colors">
-          <ArrowLeft className="w-5 h-5 text-[hsl(var(--muted-foreground))]" />
-        </button>
-        <h1 className="text-xl font-bold tracking-tight">Club Profile</h1>
+      <div className="flex items-center gap-3 animate-fade-in">
+        <Link href="/clubs" className="w-10 h-10 rounded-2xl bg-[hsl(var(--card))] border border-[hsl(var(--border)/0.6)] shadow-sm hover:shadow-md hover:bg-[hsl(var(--muted)/0.5)] text-[hsl(var(--foreground))] transition-all inline-flex items-center justify-center cursor-pointer shrink-0" title="Back to Clubs">
+          <ArrowLeft className="w-5 h-5" />
+        </Link>
+        <h1 className="text-xl sm:text-2xl font-black tracking-tight">Club Profile</h1>
       </div>
 
       {/* Banner & Header */}
-      <div className="glass rounded-2xl overflow-hidden animate-fade-in border border-[hsl(var(--border)/0.5)]">
-        <div className="h-32 md:h-44 bg-blue-500 relative w-full">
+      <div className="glass rounded-3xl overflow-hidden animate-fade-in border border-[hsl(var(--border)/0.6)] shadow-lg bg-[hsl(var(--card))]">
+        <div className="h-32 md:h-48 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 relative w-full overflow-hidden">
           {club.banner_url && (
             <img src={club.banner_url} alt={`${club.name} Banner`} className="w-full h-full object-cover" />
           )}
+          <div className="absolute inset-0 bg-black/10" />
         </div>
-        <div className="px-6 pb-5 pt-3 relative z-10">
+        <div className="px-6 pb-6 pt-3 relative z-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between -mt-12 md:-mt-16 gap-4">
-            <div className="w-20 h-20 md:w-24 md:h-24 rounded-2xl gradient-primary flex items-center justify-center text-white text-2xl font-bold border-4 border-[hsl(var(--background))] shadow-lg overflow-hidden shrink-0 bg-white">
+            <div className="w-20 h-20 md:w-28 md:h-28 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-2xl md:text-3xl font-black border-4 border-[hsl(var(--card))] shadow-xl overflow-hidden shrink-0">
               {club.logo_url ? <img src={club.logo_url} alt={club.name} className="w-full h-full object-cover" /> : getInitials(club.name)}
             </div>
+            
             <div className="flex-1 mt-1 md:mt-0">
-              <h1 className="text-xl md:text-2xl font-bold text-[hsl(var(--foreground))]">{club.name}</h1>
-              <div className="flex items-center gap-3 text-xs text-[hsl(var(--muted-foreground))] mt-0.5">
-                <span className="flex items-center gap-1"><Users className="w-3.5 h-3.5" />{club.member_count} members</span>
-                <span className="px-2 py-0.5 rounded-full bg-[hsl(var(--muted))] text-[10px] font-medium">{club.category}</span>
+              <h1 className="text-xl md:text-3xl font-black tracking-tight text-[hsl(var(--foreground))]">{club.name}</h1>
+              <div className="flex flex-wrap items-center gap-3 text-xs sm:text-sm text-[hsl(var(--muted-foreground))] mt-1 font-medium">
+                <span className="flex items-center gap-1.5 font-bold text-[hsl(var(--foreground))]">
+                  <Users className="w-4 h-4 text-blue-500" />
+                  {club.member_count} {club.member_count === 1 ? 'member' : 'members'}
+                </span>
+                {club.category && (
+                  <span className="px-2.5 py-0.5 rounded-full bg-[hsl(var(--muted))] text-xs font-semibold text-[hsl(var(--muted-foreground))]">
+                    {club.category}
+                  </span>
+                )}
               </div>
             </div>
             
@@ -216,21 +225,21 @@ export default function ClubDetailPage() {
                   <button
                     onClick={handleLeave}
                     disabled={actionLoading}
-                    className="px-3.5 py-1.5 rounded-xl text-xs font-medium transition-all flex items-center gap-2 bg-[hsl(var(--muted))] hover:bg-red-500/10 hover:text-red-400"
+                    className="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 bg-red-500/10 hover:bg-red-500/20 text-red-500 border border-red-500/20"
                   >
-                    {actionLoading ? <Loader2 className="w-3 h-3 animate-spin" /> : <><UserMinus className="w-3.5 h-3.5" />Leave</>}
+                    {actionLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <><UserMinus className="w-4 h-4" />Leave Club</>}
                   </button>
                 ) : applicationStatus === 'pending' ? (
-                  <button disabled className="px-3.5 py-1.5 rounded-xl text-xs font-medium transition-all flex items-center gap-2 bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))]">
-                    <Loader2 className="w-3 h-3 animate-spin" /> Pending Approval
+                  <button disabled className="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))]">
+                    <Loader2 className="w-4 h-4 animate-spin" /> Pending Approval
                   </button>
                 ) : (
                   <button
                     onClick={() => setShowApplyModal(true)}
                     disabled={actionLoading}
-                    className="px-3.5 py-1.5 rounded-xl text-xs font-medium transition-all flex items-center gap-2 gradient-primary text-white shadow-sm"
+                    className="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 bg-blue-500 hover:bg-blue-600 text-white shadow-md cursor-pointer"
                   >
-                    {actionLoading ? <Loader2 className="w-3 h-3 animate-spin" /> : <><UserPlus className="w-3.5 h-3.5" />Apply to Join</>}
+                    {actionLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <><UserPlus className="w-4 h-4" />Apply to Join</>}
                   </button>
                 )}
               </div>
@@ -240,9 +249,9 @@ export default function ClubDetailPage() {
               <div className="mt-2 md:mt-0">
                 <Link
                   href={`/clubs/${clubId}/manage`}
-                  className="px-3.5 py-1.5 rounded-xl text-xs font-medium transition-all flex items-center gap-2 bg-[hsl(var(--muted))] hover:bg-[hsl(var(--muted)/0.8)] text-[hsl(var(--foreground))]"
+                  className="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 bg-blue-500 hover:bg-blue-600 text-white shadow-md cursor-pointer"
                 >
-                  <Shield className="w-3.5 h-3.5" />
+                  <Shield className="w-4 h-4" />
                   Manage Settings
                 </Link>
               </div>

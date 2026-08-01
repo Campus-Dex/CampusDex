@@ -6,7 +6,7 @@ import { format } from 'date-fns'
 import { getInitials, formatRelativeTime, cn } from '@/lib/utils'
 import { getStageTitle } from '@/lib/constants'
 import { VerifiedBadge } from '@/components/ui/verified-badge'
-import { MapPin, Calendar, Users, UserPlus, UserMinus, ArrowLeft, Loader2, Clock, HandHeart, Check, Settings, QrCode, X, Bookmark, Share2, Bell, Trophy, Megaphone, Star, GraduationCap } from 'lucide-react'
+import { MapPin, Calendar, Users, UserPlus, UserMinus, ArrowLeft, ChevronLeft, Loader2, Clock, HandHeart, Check, Settings, QrCode, X, Bookmark, Share2, Bell, Trophy, Megaphone, Star, GraduationCap } from 'lucide-react'
 import { QRCodeCanvas } from 'qrcode.react'
 import { toast } from 'sonner'
 import Link from 'next/link'
@@ -268,7 +268,7 @@ export default function EventDetailPage() {
   const userTeam = userRegistration?.event_teams
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
+    <div className="max-w-3xl mx-auto space-y-3">
       {showTeamModal && (
         <TeamRegistrationModal
           eventId={eventId}
@@ -287,12 +287,28 @@ export default function EventDetailPage() {
         />
       )}
 
-      <button onClick={() => router.back()} className="flex items-center gap-2 text-sm text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] transition-colors">
-        <ArrowLeft className="w-4 h-4" /> Back
-      </button>
+      <div className="flex items-center justify-between gap-4 w-full">
+        <Link href="/events" className="w-10 h-10 rounded-2xl bg-[hsl(var(--card))] border border-[hsl(var(--border)/0.6)] shadow-sm hover:shadow-md hover:bg-[hsl(var(--muted)/0.5)] text-[hsl(var(--foreground))] transition-all inline-flex items-center justify-center cursor-pointer shrink-0" title="Back to Events">
+          <ArrowLeft className="w-5 h-5" />
+        </Link>
+
+        <div className="sm:hidden flex items-center gap-2 shrink-0">
+          {(isOrganizer || isCoordinator) ? (
+            <Link href={`/events/${eventId}/manage`} className="flex items-center gap-1.5 px-3.5 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-xl text-xs font-bold transition-colors shadow-sm cursor-pointer">
+              <Settings className="w-3.5 h-3.5" /> Manage
+            </Link>
+          ) : (
+            canScan && (
+              <Link href={`/events/${eventId}/manage`} className="flex items-center gap-1.5 px-3.5 py-2 bg-purple-500 hover:bg-purple-600 text-white rounded-xl text-xs font-bold transition-colors shadow-sm cursor-pointer">
+                <QrCode className="w-3.5 h-3.5" /> Scan Tickets
+              </Link>
+            )
+          )}
+        </div>
+      </div>
 
       <div className="glass rounded-2xl overflow-hidden animate-fade-in">
-        <div className="h-64 sm:h-80 w-full relative overflow-hidden bg-[hsl(var(--muted))] border-b border-[hsl(var(--border)/0.5)]">
+        <div className="aspect-[16/9] sm:aspect-[21/9] max-h-80 w-full relative overflow-hidden bg-[hsl(var(--muted))] border-b border-[hsl(var(--border)/0.5)]">
           <img 
             src={event.banner_url || '/default-event-banner.png'} 
             alt="" 
@@ -300,26 +316,45 @@ export default function EventDetailPage() {
           />
         </div>
 
-        <div className="p-6 space-y-6">
-          <div className="flex justify-between items-start gap-4">
-            <div>
-              <h1 className="text-2xl sm:text-3xl font-black tracking-tight">{event.title}</h1>
-              <div className="flex flex-wrap gap-4 mt-3 text-sm text-[hsl(var(--muted-foreground))]">
-                <span className="flex items-center gap-1.5"><Calendar className="w-4 h-4 text-blue-500" />{format(new Date(event.start_date), 'MMM dd, yyyy')}</span>
-                <span className="flex items-center gap-1.5"><Clock className="w-4 h-4 text-blue-500" />{format(new Date(event.start_date), 'h:mm a')} - {format(new Date(event.end_date), 'h:mm a')}</span>
-                <span className="flex items-center gap-1.5"><MapPin className="w-4 h-4 text-blue-500" />{event.location}</span>
+        <div className="p-6 space-y-3">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div className="space-y-1 w-full">
+              <div className="flex items-center justify-between gap-4 w-full">
+                <h1 className="text-2xl sm:text-3xl font-black tracking-tight">{event.title}</h1>
+                {isRegistered && !isOrganizer && !isCoordinator && (
+                  <button
+                    onClick={handleReminder}
+                    disabled={reminderLoading}
+                    className={`p-1.5 rounded-lg transition-colors cursor-pointer bg-transparent hover:bg-[hsl(var(--muted)/0.5)] shrink-0 ${
+                      isReminded ? 'text-blue-500' : 'text-[hsl(var(--muted-foreground))] hover:text-blue-500'
+                    }`}
+                    title={isReminded ? 'Reminder set' : 'Set reminder'}
+                  >
+                    {reminderLoading ? (
+                      <Loader2 className="w-5 h-5 animate-spin" />
+                    ) : (
+                      <Bell className={`w-5 h-5 ${isReminded ? 'fill-current' : ''}`} />
+                    )}
+                  </button>
+                )}
+              </div>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 text-sm text-[hsl(var(--muted-foreground))] font-medium">
+                <div className="flex items-center gap-2">
+                  <Calendar className="w-4 h-4 text-blue-500 shrink-0" />
+                  <span className="whitespace-nowrap">{format(new Date(event.start_date), 'MMM dd, yyyy')}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-blue-500 shrink-0" />
+                  <span className="whitespace-nowrap">{format(new Date(event.start_date), 'h:mm a')} - {format(new Date(event.end_date), 'h:mm a')}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <MapPin className="w-4 h-4 text-blue-500 shrink-0" />
+                  <span className="truncate">{event.location}</span>
+                </div>
               </div>
             </div>
             
-            <div className="flex items-center gap-2 shrink-0">
-              <button onClick={handleShare} className="p-2 rounded-xl bg-[hsl(var(--muted)/0.5)] hover:bg-[hsl(var(--muted))] transition-colors text-[hsl(var(--muted-foreground))] hover:text-blue-500 cursor-pointer">
-                <Share2 className="w-5 h-5" />
-              </button>
-              {!isOrganizer && !isCoordinator && (
-                <button onClick={handleBookmark} disabled={bookmarkLoading} className={`p-2 rounded-xl transition-colors cursor-pointer ${isBookmarked ? 'bg-blue-500/10 text-blue-500' : 'bg-[hsl(var(--muted)/0.5)] hover:bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] hover:text-blue-500'}`}>
-                  {bookmarkLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Bookmark className={`w-5 h-5 ${isBookmarked ? 'fill-current' : ''}`} />}
-                </button>
-              )}
+            <div className="hidden sm:flex items-center gap-2 shrink-0">
               {(isOrganizer || isCoordinator) ? (
                 <Link href={`/events/${eventId}/manage`} className="flex items-center gap-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-xl text-sm font-medium transition-colors cursor-pointer">
                   <Settings className="w-4 h-4" /> Manage
@@ -338,58 +373,69 @@ export default function EventDetailPage() {
             <div className="flex flex-col sm:flex-row gap-3 pt-2 border-t border-[hsl(var(--border)/0.3)]">
               {isRegistered ? (
                 <>
-                  <button onClick={() => setShowQR(true)} className="flex-1 py-2.5 rounded-xl font-medium text-sm transition-all flex items-center justify-center gap-2 bg-blue-500 hover:bg-blue-600 text-white shadow-lg shadow-blue-500/20 cursor-pointer">
+                  <button onClick={() => setShowQR(true)} className="w-full sm:flex-1 py-2.5 rounded-xl font-medium text-sm transition-all flex items-center justify-center gap-2 bg-blue-500 hover:bg-blue-600 text-white shadow-lg shadow-blue-500/20 cursor-pointer">
                     <QrCode className="w-4 h-4" /> View My Ticket
                   </button>
                   {event.feedback_published && (
-                    <button onClick={() => setShowFeedbackModal(true)} className="flex-1 py-2.5 rounded-xl font-medium text-sm transition-all flex items-center justify-center gap-2 bg-purple-500 hover:bg-purple-600 text-white shadow-lg shadow-purple-500/20 cursor-pointer">
+                    <button onClick={() => setShowFeedbackModal(true)} className="w-full sm:flex-1 py-2.5 rounded-xl font-medium text-sm transition-all flex items-center justify-center gap-2 bg-purple-500 hover:bg-purple-600 text-white shadow-lg shadow-purple-500/20 cursor-pointer">
                       <Star className="w-4 h-4" /> Provide Feedback
                     </button>
                   )}
-                  <button onClick={handleReminder} disabled={reminderLoading} className={`px-4 py-2.5 rounded-xl font-medium text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer ${isReminded ? 'bg-blue-500/10 text-blue-500' : 'bg-[hsl(var(--muted))] hover:bg-[hsl(var(--muted)/0.8)]'}`}>
-                    {reminderLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Bell className={`w-4 h-4 ${isReminded ? 'fill-current' : ''}`} />}
-                  </button>
-                  <button onClick={handleUnregister} disabled={actionLoading} className="px-4 py-2.5 rounded-xl font-medium text-sm bg-[hsl(var(--muted))] hover:bg-red-500/10 hover:text-red-400 transition-colors flex items-center justify-center gap-2 cursor-pointer">
-                    {actionLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserMinus className="w-4 h-4" />}
-                  </button>
+                  <div className="flex items-center gap-3 w-full sm:w-auto">
+                    <button onClick={handleUnregister} title="Unregister" disabled={actionLoading} className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl font-medium text-sm bg-[hsl(var(--muted))] hover:bg-red-500/10 hover:text-red-400 transition-colors flex items-center justify-center gap-2 cursor-pointer">
+                      {actionLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserMinus className="w-4 h-4" />}
+                    </button>
+                    <button
+                      onClick={handleVolunteer}
+                      disabled={actionLoading || isVolunteering}
+                      className="flex-1 sm:flex-none sm:px-6 py-2.5 rounded-xl font-medium text-sm transition-all flex items-center justify-center gap-2 bg-[hsl(var(--muted))] hover:bg-[hsl(var(--muted)/0.8)] border border-[hsl(var(--border))] cursor-pointer text-[hsl(var(--foreground))]"
+                    >
+                      {isVolunteering ? (
+                        volunteerStatus === 'rejected' ? <><X className="w-4 h-4 text-red-500" /> Rejected</> :
+                        volunteerStatus === 'approved' ? <><Check className="w-4 h-4 text-green-500" /> Approved</> :
+                        <><Clock className="w-4 h-4 text-yellow-500" /> Applied</>
+                      ) : <><HandHeart className="w-4 h-4 text-blue-400" /> Volunteer</>}
+                    </button>
+                  </div>
                 </>
               ) : (
-                <button
-                  onClick={handleRegister}
-                  disabled={actionLoading || isFull}
-                  className={`flex-1 py-2.5 rounded-xl font-medium text-sm transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                    isFull ? 'bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] cursor-not-allowed' : 'gradient-primary text-white shadow-md shadow-[hsl(221_83%_53%/0.2)]'
-                  }`}
-                >
-                  {actionLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : isFull ? 'Event Full' : <><UserPlus className="w-3.5 h-3.5" /> Register for Event</>}
-                </button>
+                <>
+                  <button
+                    onClick={handleRegister}
+                    disabled={actionLoading || isFull}
+                    className={`flex-1 py-2.5 rounded-xl font-medium text-sm transition-all flex items-center justify-center gap-2 cursor-pointer ${
+                      isFull ? 'bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] cursor-not-allowed' : 'gradient-primary text-white shadow-md shadow-[hsl(221_83%_53%/0.2)]'
+                    }`}
+                  >
+                    {actionLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : isFull ? 'Event Full' : <><UserPlus className="w-3.5 h-3.5" /> Register for Event</>}
+                  </button>
+                  <button
+                    onClick={handleVolunteer}
+                    disabled={actionLoading || isVolunteering}
+                    className="w-full sm:w-auto sm:px-6 py-2.5 rounded-xl font-medium text-sm transition-all flex items-center justify-center gap-2 bg-[hsl(var(--muted))] hover:bg-[hsl(var(--muted)/0.8)] border border-[hsl(var(--border))] cursor-pointer text-[hsl(var(--foreground))]"
+                  >
+                    {isVolunteering ? (
+                      volunteerStatus === 'rejected' ? <><X className="w-4 h-4 text-red-500" /> Rejected</> :
+                      volunteerStatus === 'approved' ? <><Check className="w-4 h-4 text-green-500" /> Approved</> :
+                      <><Clock className="w-4 h-4 text-yellow-500" /> Applied</>
+                    ) : <><HandHeart className="w-4 h-4 text-blue-400" /> Volunteer</>}
+                  </button>
+                </>
               )}
-              
-              <button
-                onClick={handleVolunteer}
-                disabled={actionLoading || isVolunteering}
-                className="flex-1 sm:flex-none sm:px-6 py-2.5 rounded-xl font-medium text-sm transition-all flex items-center justify-center gap-2 bg-[hsl(var(--muted))] hover:bg-[hsl(var(--muted)/0.8)] border border-[hsl(var(--border))] cursor-pointer text-[hsl(var(--foreground))]"
-              >
-                {isVolunteering ? (
-                  volunteerStatus === 'rejected' ? <><X className="w-4 h-4 text-red-500" /> Rejected</> :
-                  volunteerStatus === 'approved' ? <><Check className="w-4 h-4 text-green-500" /> Approved</> :
-                  <><Clock className="w-4 h-4 text-yellow-500" /> Applied</>
-                ) : <><HandHeart className="w-4 h-4 text-blue-400" /> Volunteer</>}
-              </button>
             </div>
           )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 pt-4 border-t border-[hsl(var(--border)/0.3)]">
             <div className="flex items-center gap-3 p-3 rounded-xl bg-[hsl(var(--muted)/0.3)] border border-[hsl(var(--border)/0.5)]">
-              <div className="w-9 h-9 rounded-full gradient-primary flex items-center justify-center text-white text-xs font-semibold shrink-0">
+              <div className="w-9.5 h-9.5 rounded-full gradient-primary flex items-center justify-center text-white text-xs font-semibold shrink-0 shadow-sm">
                 {event.organizer_name ? getInitials(event.organizer_name) : (event.profiles?.avatar_url ? <img src={event.profiles.avatar_url} alt="" className="w-full h-full rounded-full object-cover" /> : getInitials(event.profiles?.full_name || 'U'))}
               </div>
-              <div className="min-w-0">
-                <p className="text-[10px] text-[hsl(var(--muted-foreground))] leading-none mb-0.5">Organized by</p>
+              <div className="min-w-0 flex flex-col justify-center">
+                <p className="text-[11px] font-medium text-[hsl(var(--muted-foreground))] leading-snug">Organized by</p>
                 {event.organizer_name ? (
-                  <span className="text-xs font-bold text-[hsl(var(--foreground))] truncate block">{event.organizer_name}</span>
+                  <span className="text-xs font-bold text-[hsl(var(--foreground))] truncate block mt-0.5">{event.organizer_name}</span>
                 ) : (
-                  <Link href={`/profile/${event.profiles?.username || event.profiles?.roll_no}`} className="text-xs font-bold text-[hsl(var(--foreground))] hover:underline flex items-center gap-1 truncate">
+                  <Link href={`/profile/${event.profiles?.username || event.profiles?.roll_no}`} className="text-xs font-bold text-[hsl(var(--foreground))] hover:underline flex items-center gap-1 truncate mt-0.5">
                     {event.profiles?.full_name}
                     {event.profiles?.is_verified && <VerifiedBadge type={event.profiles?.verification_type} iconClassName="w-3 h-3" />}
                   </Link>
@@ -399,24 +445,24 @@ export default function EventDetailPage() {
 
             {event.faculty_coordinators && event.faculty_coordinators.map((coordinator: string, idx: number) => (
               <div key={`fac-${idx}`} className="flex items-center gap-3 p-3 rounded-xl bg-[hsl(var(--muted)/0.3)] border border-[hsl(var(--border)/0.5)]">
-                <div className="w-9 h-9 rounded-full bg-blue-500/10 flex items-center justify-center text-blue-500 shrink-0">
+                <div className="w-9.5 h-9.5 rounded-full bg-blue-500/10 flex items-center justify-center text-blue-500 shrink-0">
                   <GraduationCap className="w-5 h-5" />
                 </div>
-                <div className="min-w-0">
-                  <p className="text-[10px] text-[hsl(var(--muted-foreground))] leading-none mb-0.5">Faculty Coordinator</p>
-                  <span className="text-xs font-bold text-[hsl(var(--foreground))] truncate block">{coordinator}</span>
+                <div className="min-w-0 flex flex-col justify-center">
+                  <p className="text-[11px] font-medium text-[hsl(var(--muted-foreground))] leading-snug">Faculty Coordinator</p>
+                  <span className="text-xs font-bold text-[hsl(var(--foreground))] truncate block mt-0.5">{coordinator}</span>
                 </div>
               </div>
             ))}
 
             {event.student_coordinators && event.student_coordinators.map((coordinator: string, idx: number) => (
-              <div key={`stu-${idx}`} className="flex items-center gap-3 p-3 rounded-xl bg-[hsl(var(--muted)/0.3)] border border-[hsl(var(--border)/0.5)] font-medium">
-                <div className="w-9 h-9 rounded-full bg-blue-400/10 flex items-center justify-center text-blue-400 shrink-0">
+              <div key={`stu-${idx}`} className="flex items-center gap-3 p-3 rounded-xl bg-[hsl(var(--muted)/0.3)] border border-[hsl(var(--border)/0.5)]">
+                <div className="w-9.5 h-9.5 rounded-full bg-blue-400/10 flex items-center justify-center text-blue-400 shrink-0">
                   <Users className="w-5 h-5" />
                 </div>
-                <div className="min-w-0">
-                  <p className="text-[10px] text-[hsl(var(--muted-foreground))] leading-none mb-0.5">Student Coordinator</p>
-                  <span className="text-xs font-bold text-[hsl(var(--foreground))] truncate block">{coordinator}</span>
+                <div className="min-w-0 flex flex-col justify-center">
+                  <p className="text-[11px] font-medium text-[hsl(var(--muted-foreground))] leading-snug">Student Coordinator</p>
+                  <span className="text-xs font-bold text-[hsl(var(--foreground))] truncate block mt-0.5">{coordinator}</span>
                 </div>
               </div>
             ))}

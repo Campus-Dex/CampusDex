@@ -616,7 +616,20 @@ export function SettingsView({ userRole }: { userRole: string | null }) {
   }
 
   return (
-    <DashboardContainer title="Settings" subtitle="Manage your preferences and account" className="max-w-3xl">
+    <DashboardContainer 
+      title="Settings" 
+      subtitle="Manage your preferences and account" 
+      className="max-w-3xl"
+      backButton={viewingTabMobile ? (
+        <button
+          onClick={() => setViewingTabMobile(false)}
+          className="w-10 h-10 rounded-2xl bg-[hsl(var(--card))] border border-[hsl(var(--border)/0.6)] shadow-sm hover:shadow-md hover:bg-[hsl(var(--muted)/0.5)] text-[hsl(var(--foreground))] transition-all inline-flex items-center justify-center cursor-pointer shrink-0"
+          title="Back to Settings"
+        >
+          <ArrowLeft className="w-5 h-5" />
+        </button>
+      ) : undefined}
+    >
       <div className="space-y-6 animate-fade-in w-full">
         
         {!viewingTabMobile ? (
@@ -650,14 +663,6 @@ export function SettingsView({ userRole }: { userRole: string | null }) {
         ) : (
           /* Sub-tab detailed settings panel */
           <div className="space-y-4">
-            <button 
-              onClick={() => setViewingTabMobile(false)}
-              className="flex items-center gap-2 text-sm font-bold text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] transition-colors pb-1"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              Back to Settings
-            </button>
-            
             <div className="glass rounded-3xl overflow-hidden border border-[hsl(var(--border))] shadow-md">
               <div className="p-6 border-b border-[hsl(var(--border)/0.5)] bg-[hsl(var(--muted)/0.3)]">
                 <h3 className="text-lg font-bold flex items-center gap-2">

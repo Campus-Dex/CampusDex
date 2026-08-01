@@ -386,29 +386,29 @@ export function DocxReportModal({ eventId, open, onClose }: DocxReportModalProps
           {step === 'form' && preflight && (
             <div className="space-y-6">
               {/* Auto-filled summary */}
-              <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
-                <h3 className="text-sm font-semibold text-emerald-500 mb-2 flex items-center gap-2">
-                  <Check className="w-4 h-4" />
+              <div className="p-3.5 sm:p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 overflow-hidden">
+                <h3 className="text-sm font-semibold text-emerald-500 mb-2.5 flex items-center gap-2">
+                  <Check className="w-4 h-4 shrink-0" />
                   Auto-filled details ({Object.values(preflight.autoFilled).filter(v => v && v.length > 0).length + (creativeImage ? 4 : 0)} fields)
                 </h3>
-                <div className="grid gap-1.5">
+                <div className="grid gap-2 min-w-0">
                   {Object.entries(preflight.autoFilled)
                     .filter(([, v]) => v && v.length > 0)
                     .map(([key, value]) => (
-                      <div key={key} className="text-xs flex gap-2">
-                        <span className="text-[hsl(var(--muted-foreground))] shrink-0 w-44">{FIELD_LABELS[key] || key}:</span>
-                        <span className="font-medium truncate">{value}</span>
+                      <div key={key} className="text-xs flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2 min-w-0">
+                        <span className="text-[hsl(var(--muted-foreground))] shrink-0 sm:w-44 font-medium">{FIELD_LABELS[key] || key}:</span>
+                        <span className="font-semibold break-words min-w-0 text-[hsl(var(--foreground))]">{value}</span>
                       </div>
                     ))}
                   {creativeImage && (
                     <>
-                      <div className="text-xs flex gap-2">
-                        <span className="text-[hsl(var(--muted-foreground))] shrink-0 w-44">Attached Annexure:</span>
-                        <span className="font-medium text-indigo-500 truncate">Event Creative / Poster Image</span>
+                      <div className="text-xs flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2 min-w-0">
+                        <span className="text-[hsl(var(--muted-foreground))] shrink-0 sm:w-44 font-medium">Attached Annexure:</span>
+                        <span className="font-semibold text-indigo-500 break-words min-w-0">Event Creative / Poster Image</span>
                       </div>
-                      <div className="text-xs flex gap-2">
-                        <span className="text-[hsl(var(--muted-foreground))] shrink-0 w-44">AI Extraction:</span>
-                        <span className="font-medium text-emerald-600 truncate">Chief Guest, Judges, Rules, Outcomes</span>
+                      <div className="text-xs flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2 min-w-0">
+                        <span className="text-[hsl(var(--muted-foreground))] shrink-0 sm:w-44 font-medium">AI Extraction:</span>
+                        <span className="font-semibold text-emerald-600 break-words min-w-0">Chief Guest, Judges, Rules, Outcomes</span>
                       </div>
                     </>
                   )}

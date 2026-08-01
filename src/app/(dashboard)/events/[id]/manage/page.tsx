@@ -2,12 +2,12 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { useParams, useRouter } from 'next/navigation'
-import { fetchEvent, fetchEventVolunteers, processVolunteer, fetchEventAttendees, checkInAttendee, fetchEventTeamsWithMembers, fetchAllEventRegistrations, fetchEventWinners, markEventWinner, removeEventWinner, publishEventFeedback, fetchDailyAttendanceLogs, fetchAllDailyAttendanceLogs, markDailyCheckIn, markDailyCheckOut, updateEventCategory, updateVolunteerAccess, updateEventBanner, processSmartScan, deleteEvent, fetchEventSchedule, upsertScheduleDay, deleteScheduleDay, updateEventTiming, grantFacultyAccess, grantCoordinatorAccess } from '@/actions/events'
+import { fetchEvent, fetchEventVolunteers, processVolunteer, fetchEventAttendees, checkInAttendee, fetchEventTeamsWithMembers, fetchAllEventRegistrations, fetchEventWinners, markEventWinner, removeEventWinner, publishEventFeedback, fetchDailyAttendanceLogs, fetchAllDailyAttendanceLogs, markDailyCheckIn, markDailyCheckOut, updateEventCategory, updateVolunteerAccess, updateEventBanner, processSmartScan, deleteEvent, fetchEventSchedule, upsertScheduleDay, deleteScheduleDay, updateEventTiming, grantFacultyAccess, grantCoordinatorAccess, updateEventDetails } from '@/actions/events'
 import { fetchEventCertificates, issueCertificate, resetEventCertificates } from '@/actions/certificates'
 import { sendEventBroadcast, getEventBroadcasts } from '@/actions/communications'
 import { getEventReport } from '@/actions/ai'
 import { getInitials } from '@/lib/utils'
-import { Shield, ClipboardCheck, HandHeart, Check, X, Award, Settings, ChevronLeft, QrCode, Users, ChevronDown, ChevronUp, Download, Loader2, Trophy, Megaphone, Send, Sparkles, ImagePlus, Printer, FileText, LogOut, Calendar, Plus, Trash2, Star, MessageSquare } from 'lucide-react'
+import { Shield, ClipboardCheck, HandHeart, Check, X, Award, Settings, ChevronLeft, ArrowLeft, QrCode, Users, ChevronDown, ChevronUp, Download, Loader2, Trophy, Megaphone, Send, Sparkles, ImagePlus, Printer, FileText, LogOut, Calendar, Plus, Trash2, Star, MessageSquare } from 'lucide-react'
 import dynamic from 'next/dynamic'
 // Code-split the QR scanner (camera + decoding libs) — only mounts when
 // an organizer opens the scanner tab, so keep it off the initial bundle.
@@ -98,6 +98,11 @@ export default function ManageEventPage() {
   const [isEditingSchedule, setIsEditingSchedule] = useState(false)
   const [savingSchedule, setSavingSchedule] = useState(false)
 
+  // Event Settings State
+  const [isUpdatingGeneral, setIsUpdatingGeneral] = useState(false)
+  const [isUpdatingCapacity, setIsUpdatingCapacity] = useState(false)
+  const [isTeamEventChecked, setIsTeamEventChecked] = useState(false)
+
   useEffect(() => {
     async function load() {
       const result = await fetchEvent(eventId)
@@ -141,6 +146,7 @@ export default function ManageEventPage() {
       }
 
       setEvent(result.event)
+      setIsTeamEventChecked(!!result.event.is_team_event)
       setLoading(false)
 
       getEventReport(eventId).then(rep => setEventReport(rep)).catch(() => {})
@@ -352,6 +358,66 @@ export default function ManageEventPage() {
     setCertificates(prev => [...prev, res.data])
   }
 
+  async function handleUpdateGeneralDetails(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const formData = new FormData(e.currentTarget)
+    const title = (formData.get('title') as string || '').trim()
+    const location = (formData.get('location') as string || '').trim()
+    const organizer_name = (formData.get('organizer_name') as string || '').trim() || null
+    const description = (formData.get('description') as string || '').trim()
+
+    if (!title || !description || !location) {
+      toast.error('Please fill in Title, Location, and Description')
+      return
+    }
+
+    setIsUpdatingGeneral(true)
+    const updates = { title, location, organizer_name, description }
+    const res = await updateEventDetails(eventId, updates)
+    setIsUpdatingGeneral(false)
+
+    if (res.error) {
+      toast.error(res.error)
+    } else {
+      toast.success('General event info updated successfully!')
+      setEvent((prev: any) => ({ ...prev, ...updates }))
+    }
+  }
+
+  async function handleUpdateCapacityAndRules(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const formData = new FormData(e.currentTarget)
+    const rawMax = formData.get('max_attendees') as string
+    const max_attendees = rawMax && parseInt(rawMax) > 0 ? parseInt(rawMax) : null
+    const category = formData.get('category') as string || 'competitive'
+    const is_club_only = formData.get('is_club_only') === 'on'
+    const require_daily_attendance = formData.get('require_daily_attendance') === 'on'
+    const is_team_event = formData.get('is_team_event') === 'on'
+    const min_team_size = parseInt(formData.get('min_team_size') as string) || 1
+    const rawMaxTeam = formData.get('max_team_size') as string
+    const max_team_size = rawMaxTeam && parseInt(rawMaxTeam) > 0 ? parseInt(rawMaxTeam) : null
+
+    setIsUpdatingCapacity(true)
+    const updates = {
+      max_attendees,
+      category,
+      is_club_only,
+      require_daily_attendance,
+      is_team_event,
+      min_team_size,
+      max_team_size
+    }
+    const res = await updateEventDetails(eventId, updates)
+    setIsUpdatingCapacity(false)
+
+    if (res.error) {
+      toast.error(res.error)
+    } else {
+      toast.success('Capacity & registration rules updated!')
+      setEvent((prev: any) => ({ ...prev, ...updates }))
+    }
+  }
+
   async function handleUpdateCategory(newCategory: string) {
     const res = await updateEventCategory(eventId, newCategory)
     if (res.error) toast.error(res.error)
@@ -539,35 +605,44 @@ export default function ManageEventPage() {
   async function handleExportCSV() {
     setExporting(true)
     try {
-      const { registrations, attendees } = await fetchAllEventRegistrations(eventId)
+      const [{ registrations, attendees }, logsRes, schedRes] = await Promise.all([
+        fetchAllEventRegistrations(eventId),
+        fetchAllDailyAttendanceLogs(eventId),
+        fetchEventSchedule(eventId)
+      ])
       
-      const attendedUserIds = new Set(attendees.map((a: any) => a.user_id))
+      const attendedUserIds = new Set((attendees || []).map((a: any) => a.user_id))
+      const attendeesMap = new Map((attendees || []).map((a: any) => [a.user_id, a]))
       
-      const baseHeaders = ['Name', 'Roll No', 'Email', 'Phone', 'Department', 'Course', 'Semester', 'Registered At', 'Attended (Overall)']
+      // Group daily attendance logs by user_id
+      const dailyLogsMap = new Map<string, any[]>()
+      const allLogs = logsRes.logs || []
+      allLogs.forEach((log: any) => {
+        const userLogs = dailyLogsMap.get(log.user_id) || []
+        userLogs.push(log)
+        dailyLogsMap.set(log.user_id, userLogs)
+      })
+      
+      const baseHeaders = [
+        'Name', 
+        'Roll No', 
+        'Email', 
+        'Phone', 
+        'Department', 
+        'Course', 
+        'Semester', 
+        'Registered At', 
+        'Attended (Overall)',
+        'Check-In Time',
+        'Check-Out Time'
+      ]
       let headers = event.is_team_event ? [...baseHeaders, 'Team Name', 'Team Code'] : baseHeaders
 
-      // Fetch day-wise data if required
       let scheduleDates: string[] = []
-      let dailyLogsMap = new Map<string, any[]>() // map of user_id to their logs
-      
       if (event?.require_daily_attendance) {
-        const [schedRes, logsRes] = await Promise.all([
-          fetchEventSchedule(eventId),
-          fetchAllDailyAttendanceLogs(eventId)
-        ])
-        scheduleDates = (schedRes.schedule || []).map(s => s.date).sort()
-        
-        // Add dynamic headers for each day
-        scheduleDates.forEach(date => {
-          headers.push(`Day ${scheduleDates.indexOf(date) + 1} (${date})`)
-        })
-
-        // Group logs by user_id
-        const allLogs = logsRes.logs || []
-        allLogs.forEach(log => {
-          const userLogs = dailyLogsMap.get(log.user_id) || []
-          userLogs.push(log)
-          dailyLogsMap.set(log.user_id, userLogs)
+        scheduleDates = (schedRes.schedule || []).map((s: any) => s.date).sort()
+        scheduleDates.forEach((date, i) => {
+          headers.push(`Day ${i + 1} Check-In (${date})`, `Day ${i + 1} Check-Out (${date})`)
         })
       }
       
@@ -575,6 +650,28 @@ export default function ManageEventPage() {
         const p = reg.profiles || {}
         const t = reg.event_teams || {}
         const isAttended = attendedUserIds.has(reg.user_id) ? 'Yes' : 'No'
+        const attendeeInfo = attendeesMap.get(reg.user_id)
+        const userLogs = dailyLogsMap.get(reg.user_id) || []
+
+        let checkInTimeStr = 'N/A'
+        let checkOutTimeStr = 'N/A'
+
+        if (userLogs.length > 0) {
+          const sortedIn = userLogs.map(l => l.check_in_time).filter(Boolean).sort()
+          const sortedOut = userLogs.map(l => l.check_out_time).filter(Boolean).sort()
+          
+          if (sortedIn.length > 0) {
+            checkInTimeStr = new Date(sortedIn[0]).toLocaleString()
+          } else if (attendeeInfo?.check_in_time) {
+            checkInTimeStr = new Date(attendeeInfo.check_in_time).toLocaleString()
+          }
+
+          if (sortedOut.length > 0) {
+            checkOutTimeStr = new Date(sortedOut[sortedOut.length - 1]).toLocaleString()
+          }
+        } else if (attendeeInfo?.check_in_time) {
+          checkInTimeStr = new Date(attendeeInfo.check_in_time).toLocaleString()
+        }
         
         const baseRow = [
           p.full_name || 'N/A',
@@ -585,18 +682,19 @@ export default function ManageEventPage() {
           p.course || 'N/A',
           p.semester || 'N/A',
           new Date(reg.registered_at).toLocaleString(),
-          isAttended
+          isAttended,
+          checkInTimeStr,
+          checkOutTimeStr
         ]
 
         let row = event.is_team_event ? [...baseRow, t.name || 'N/A', t.code || 'N/A'] : baseRow
 
-        // Add day-wise status
         if (event?.require_daily_attendance) {
-          const userLogs = dailyLogsMap.get(reg.user_id) || []
           scheduleDates.forEach(date => {
             const logForDay = userLogs.find(l => l.date === date)
-            const status = logForDay?.check_in_time ? 'Present' : 'Absent'
-            row.push(status)
+            const dayCheckIn = logForDay?.check_in_time ? new Date(logForDay.check_in_time).toLocaleTimeString() : 'N/A'
+            const dayCheckOut = logForDay?.check_out_time ? new Date(logForDay.check_out_time).toLocaleTimeString() : 'N/A'
+            row.push(dayCheckIn, dayCheckOut)
           })
         }
 
@@ -800,8 +898,8 @@ export default function ManageEventPage() {
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       <div className="flex items-center gap-4">
-        <Link href={`/events/${eventId}`} className="p-2 rounded-xl bg-[hsl(var(--muted))] hover:bg-[hsl(var(--muted)/0.8)] transition-colors">
-          <ChevronLeft className="w-5 h-5" />
+        <Link href={`/events/${eventId}`} className="w-10 h-10 rounded-2xl bg-[hsl(var(--card))] border border-[hsl(var(--border)/0.6)] shadow-sm hover:shadow-md hover:bg-[hsl(var(--muted)/0.5)] text-[hsl(var(--foreground))] transition-all inline-flex items-center justify-center cursor-pointer shrink-0" title="Back to Event Details">
+          <ArrowLeft className="w-5 h-5" />
         </Link>
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-2">
@@ -1256,34 +1354,209 @@ export default function ManageEventPage() {
         )}
 
         {activeTab === 'settings' && (
-          <div className="space-y-6">
-            <h2 className="text-xl font-bold flex items-center gap-2 mb-6">
-              <Settings className="w-6 h-6 text-blue-500" /> Event Settings
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start mt-6">
-              {/* Left Column: General & Timing */}
+          <div className="space-y-6 animate-fade-in">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-xl font-bold flex items-center gap-2 text-[hsl(var(--foreground))]">
+                  <Settings className="w-6 h-6 text-blue-500" /> Event Settings
+                </h2>
+                <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1">Manage general event details, capacity, rules, duration, banner, and permissions.</p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start mt-6">
+              {/* Left Column: General Details & Capacity */}
               <div className="space-y-6">
-                {/* Event Category */}
-                <div className="p-5 rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] shadow-sm space-y-3">
-                  <label className="block text-sm font-bold text-[hsl(var(--foreground))]">Event Category</label>
-                  <div className="relative">
-                    <select
-                      value={event.category || 'competitive'}
-                      onChange={(e) => handleUpdateCategory(e.target.value)}
-                      className="w-full pl-4 pr-10 py-3 rounded-xl bg-[hsl(var(--muted)/0.5)] border border-[hsl(var(--border))] focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/20 outline-none transition-all appearance-none text-sm font-medium cursor-pointer"
-                    >
-                      <option value="competitive">Competitive</option>
-                      <option value="workshop">Workshop</option>
-                      <option value="seminar">Seminar</option>
-                    </select>
-                    <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[hsl(var(--muted-foreground))] pointer-events-none" />
+                {/* General Information Card */}
+                <div className="p-5 rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] shadow-sm space-y-4">
+                  <div className="border-b border-[hsl(var(--border)/0.5)] pb-3">
+                    <h3 className="text-sm font-bold text-[hsl(var(--foreground))] flex items-center gap-2">
+                      <FileText className="w-4 h-4 text-blue-500" /> General Information
+                    </h3>
+                    <p className="text-xs text-[hsl(var(--muted-foreground))] mt-0.5">Edit title, location, organizer name, and description</p>
                   </div>
-                  <p className="text-xs text-[hsl(var(--muted-foreground))] leading-normal">Only Competitive events have a Winner Leaderboard section.</p>
+
+                  <form onSubmit={handleUpdateGeneralDetails} className="space-y-4">
+                    <div className="space-y-1">
+                      <label className="block text-xs font-semibold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">Event Title *</label>
+                      <input
+                        type="text"
+                        name="title"
+                        defaultValue={event.title}
+                        required
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[hsl(var(--muted)/0.5)] border border-[hsl(var(--border))] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="space-y-1">
+                        <label className="block text-xs font-semibold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">Location / Venue *</label>
+                        <input
+                          type="text"
+                          name="location"
+                          defaultValue={event.location}
+                          required
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-[hsl(var(--muted)/0.5)] border border-[hsl(var(--border))] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <label className="block text-xs font-semibold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">Organizer Name</label>
+                        <input
+                          type="text"
+                          name="organizer_name"
+                          defaultValue={event.organizer_name || ''}
+                          placeholder="e.g. ACM Student Chapter"
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-[hsl(var(--muted)/0.5)] border border-[hsl(var(--border))] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="block text-xs font-semibold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">Description *</label>
+                      <textarea
+                        name="description"
+                        defaultValue={event.description}
+                        required
+                        rows={4}
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-[hsl(var(--muted)/0.5)] border border-[hsl(var(--border))] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 resize-y"
+                      />
+                    </div>
+
+                    <div className="flex justify-end pt-2">
+                      <button
+                        type="submit"
+                        disabled={isUpdatingGeneral}
+                        className="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold flex items-center gap-2 transition-all shadow-md shadow-blue-500/10 hover:shadow-lg active:scale-95 disabled:opacity-50 cursor-pointer"
+                      >
+                        {isUpdatingGeneral ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
+                        Save General Info
+                      </button>
+                    </div>
+                  </form>
                 </div>
 
+                {/* Capacity & Registration Rules Card */}
+                <div className="p-5 rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] shadow-sm space-y-4">
+                  <div className="border-b border-[hsl(var(--border)/0.5)] pb-3">
+                    <h3 className="text-sm font-bold text-[hsl(var(--foreground))] flex items-center gap-2">
+                      <Users className="w-4 h-4 text-blue-500" /> Capacity & Registration Rules
+                    </h3>
+                    <p className="text-xs text-[hsl(var(--muted-foreground))] mt-0.5">Control attendee limit, event category, team setup, and access restrictions</p>
+                  </div>
+
+                  <form onSubmit={handleUpdateCapacityAndRules} className="space-y-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="space-y-1">
+                        <label className="block text-xs font-semibold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">Max Capacity / Attendees</label>
+                        <input
+                          type="number"
+                          name="max_attendees"
+                          defaultValue={event.max_attendees || ''}
+                          placeholder="Unlimited (leave empty)"
+                          min="1"
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-[hsl(var(--muted)/0.5)] border border-[hsl(var(--border))] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+                        />
+                        <p className="text-[10px] text-[hsl(var(--muted-foreground))] mt-0.5">Leave empty for unlimited capacity</p>
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="block text-xs font-semibold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">Event Category</label>
+                        <div className="relative">
+                          <select
+                            name="category"
+                            defaultValue={event.category || 'competitive'}
+                            className="w-full pl-3.5 pr-8 py-2.5 rounded-xl bg-[hsl(var(--muted)/0.5)] border border-[hsl(var(--border))] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 appearance-none font-medium cursor-pointer"
+                          >
+                            <option value="competitive">Competitive</option>
+                            <option value="workshop">Workshop</option>
+                            <option value="seminar">Seminar</option>
+                          </select>
+                          <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[hsl(var(--muted-foreground))] pointer-events-none" />
+                        </div>
+                        <p className="text-[10px] text-[hsl(var(--muted-foreground))] mt-0.5">Competitive events feature Winner Leaderboard</p>
+                      </div>
+                    </div>
+
+                    <div className="space-y-3 pt-2">
+                      <label className="flex items-center gap-3 cursor-pointer select-none">
+                        <input
+                          type="checkbox"
+                          name="is_club_only"
+                          defaultChecked={!!event.is_club_only}
+                          className="w-4 h-4 rounded border-[hsl(var(--border))] text-blue-600 focus:ring-blue-500 cursor-pointer"
+                        />
+                        <span className="text-xs font-semibold text-[hsl(var(--foreground))]">Restrict to Club Members Only</span>
+                      </label>
+
+                      <label className="flex items-center gap-3 cursor-pointer select-none">
+                        <input
+                          type="checkbox"
+                          name="require_daily_attendance"
+                          defaultChecked={!!event.require_daily_attendance}
+                          className="w-4 h-4 rounded border-[hsl(var(--border))] text-blue-600 focus:ring-blue-500 cursor-pointer"
+                        />
+                        <span className="text-xs font-semibold text-[hsl(var(--foreground))]">Require Daily Attendance Check-ins</span>
+                      </label>
+
+                      <label className="flex items-center gap-3 cursor-pointer select-none">
+                        <input
+                          type="checkbox"
+                          name="is_team_event"
+                          defaultChecked={!!event.is_team_event}
+                          onChange={(e) => setIsTeamEventChecked(e.target.checked)}
+                          className="w-4 h-4 rounded border-[hsl(var(--border))] text-blue-600 focus:ring-blue-500 cursor-pointer"
+                        />
+                        <span className="text-xs font-semibold text-[hsl(var(--foreground))]">Team Event (Group Registrations)</span>
+                      </label>
+                    </div>
+
+                    {isTeamEventChecked && (
+                      <div className="grid grid-cols-2 gap-4 p-3.5 rounded-xl bg-[hsl(var(--muted)/0.3)] border border-[hsl(var(--border)/0.5)] animate-fade-in">
+                        <div className="space-y-1">
+                          <label className="block text-[11px] font-semibold text-[hsl(var(--muted-foreground))] uppercase">Min Team Size</label>
+                          <input
+                            type="number"
+                            name="min_team_size"
+                            defaultValue={event.min_team_size || 1}
+                            min="1"
+                            className="w-full px-3 py-2 rounded-lg bg-[hsl(var(--background))] border border-[hsl(var(--border))] text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <label className="block text-[11px] font-semibold text-[hsl(var(--muted-foreground))] uppercase">Max Team Size</label>
+                          <input
+                            type="number"
+                            name="max_team_size"
+                            defaultValue={event.max_team_size || ''}
+                            placeholder="Unlimited"
+                            min="1"
+                            className="w-full px-3 py-2 rounded-lg bg-[hsl(var(--background))] border border-[hsl(var(--border))] text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="flex justify-end pt-2">
+                      <button
+                        type="submit"
+                        disabled={isUpdatingCapacity}
+                        className="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold flex items-center gap-2 transition-all shadow-md shadow-blue-500/10 hover:shadow-lg active:scale-95 disabled:opacity-50 cursor-pointer"
+                      >
+                        {isUpdatingCapacity ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
+                        Save Capacity & Rules
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+
+              {/* Right Column: Duration, Banner, Access & Danger Zone */}
+              <div className="space-y-6">
                 {/* Event Duration */}
                 <div className="p-5 rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] shadow-sm space-y-4">
-                  <label className="block text-sm font-bold text-[hsl(var(--foreground))]">Event Duration</label>
+                  <label className="block text-sm font-bold text-[hsl(var(--foreground))] flex items-center gap-2">
+                    <Calendar className="w-4 h-4 text-blue-500" /> Event Duration
+                  </label>
                   <form onSubmit={handleUpdateTiming} className="space-y-4">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-1">
@@ -1322,7 +1595,9 @@ export default function ManageEventPage() {
 
                 {/* Event Banner */}
                 <div className="p-5 rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] shadow-sm space-y-3">
-                  <label className="block text-sm font-bold text-[hsl(var(--foreground))]">Event Banner</label>
+                  <label className="block text-sm font-bold text-[hsl(var(--foreground))] flex items-center gap-2">
+                    <ImagePlus className="w-4 h-4 text-blue-500" /> Event Banner
+                  </label>
                   <div
                     className="relative border-2 border-dashed border-[hsl(var(--border))] rounded-2xl p-6 text-center hover:bg-[hsl(var(--muted)/0.3)] hover:border-blue-500/50 transition-all cursor-pointer group"
                     onClick={() => document.getElementById('banner-update-upload')?.click()}
@@ -1364,10 +1639,7 @@ export default function ManageEventPage() {
                     />
                   </div>
                 </div>
-              </div>
 
-              {/* Right Column: Access & Danger Zone */}
-              <div className="space-y-6">
                 {/* Event Coordinator Access */}
                 <div className="p-5 rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] shadow-sm space-y-4">
                   <div>
