@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { fetchClubs } from '@/actions/clubs'
 import { ClubCard } from '@/components/clubs/club-card'
 import { CreateClubModal } from '@/components/clubs/create-club-modal'
+import { ReorderClubsModal } from '@/components/clubs/reorder-clubs-modal'
 import { Search, Users, Compass, X } from 'lucide-react'
 import type { ClubWithLeader } from '@/types/database'
 import { DashboardContainer } from '@/components/ui/dashboard-container'
@@ -113,7 +114,19 @@ export default function ClubsPage() {
             </button>
           )}
 
-          {isAdmin(userRole) && <CreateClubModal defaultType={activeTab === 'cells' ? 'cell' : 'club'} />}
+          {isAdmin(userRole) && (
+            <>
+              <ReorderClubsModal 
+                clubs={filteredClubs} 
+                onSaveSuccess={() => {
+                  fetchClubs(search || undefined).then(res => {
+                    setClubs((res.clubs || []) as ClubWithLeader[])
+                  })
+                }} 
+              />
+              <CreateClubModal defaultType={activeTab === 'cells' ? 'cell' : 'club'} />
+            </>
+          )}
         </div>
       </div>
 
@@ -127,34 +140,45 @@ export default function ClubsPage() {
         />
       ) : (
         <div className="space-y-6 animate-fade-in">
-          {/* Joined Section */}
-          {joinedClubs.length > 0 && (
-            <div className="space-y-4">
-              <h2 className="text-base font-extrabold text-[hsl(var(--foreground))]">
-                Joined {activeTab === 'clubs' ? 'Clubs' : 'Cells'}
-              </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {joinedClubs.map((club, i) => (
-                  <ClubCard key={club.id} club={club} index={i} />
-                ))}
-              </div>
+          {/* Master Position Grid if positions configured */}
+          {filteredClubs.some((c: any) => c.display_order && c.display_order > 0) ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredClubs.map((club, i) => (
+                <ClubCard key={club.id} club={club} index={i} />
+              ))}
             </div>
-          )}
-
-          {/* Discover Section */}
-          {discoverClubs.length > 0 && (
-            <div className="space-y-4">
+          ) : (
+            <>
+              {/* Joined Section */}
               {joinedClubs.length > 0 && (
-                <h2 className="text-base font-extrabold text-[hsl(var(--foreground))]">
-                  Discover {activeTab === 'clubs' ? 'Clubs' : 'Cells'}
-                </h2>
+                <div className="space-y-4">
+                  <h2 className="text-base font-extrabold text-[hsl(var(--foreground))]">
+                    Joined {activeTab === 'clubs' ? 'Clubs' : 'Cells'}
+                  </h2>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {joinedClubs.map((club, i) => (
+                      <ClubCard key={club.id} club={club} index={i} />
+                    ))}
+                  </div>
+                </div>
               )}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {discoverClubs.map((club, i) => (
-                  <ClubCard key={club.id} club={club} index={i} />
-                ))}
-              </div>
-            </div>
+
+              {/* Discover Section */}
+              {discoverClubs.length > 0 && (
+                <div className="space-y-4">
+                  {joinedClubs.length > 0 && (
+                    <h2 className="text-base font-extrabold text-[hsl(var(--foreground))]">
+                      Discover {activeTab === 'clubs' ? 'Clubs' : 'Cells'}
+                    </h2>
+                  )}
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {discoverClubs.map((club, i) => (
+                      <ClubCard key={club.id} club={club} index={i} />
+                    ))}
+                  </div>
+                </div>
+              )}
+            </>
           )}
         </div>
       )}

@@ -14,15 +14,39 @@ export async function fetchClubs(search?: string) {
   let query = supabase
     .from('clubs')
     .select('*, profiles!clubs_leader_id_fkey(*)')
+    .order('display_order', { ascending: true, nullsFirst: false })
     .order('member_count', { ascending: false })
 
   if (search) {
     query = query.ilike('name', `%${search}%`)
   }
 
-  const { data, error } = await query
+  let { data, error } = await query
 
-  if (error) return { error: error.message, clubs: [], joinedClubIds: [] }
+  // Fallback if display_order column does not exist in DB schema yet
+  if (error) {
+    let fallbackQuery = supabase
+      .from('clubs')
+      .select('*, profiles!clubs_leader_id_fkey(*)')
+      .order('member_count', { ascending: false })
+
+    if (search) {
+      fallbackQuery = fallbackQuery.ilike('name', `%${search}%`)
+    }
+
+    const fallbackRes = await fallbackQuery
+    data = fallbackRes.data
+  }
+
+  // Sort by display_order if present (> 0)
+  if (data && data.length > 0) {
+    data.sort((a: any, b: any) => {
+      const orderA = (a.display_order && a.display_order > 0) ? a.display_order : 999999
+      const orderB = (b.display_order && b.display_order > 0) ? b.display_order : 999999
+      if (orderA !== orderB) return orderA - orderB
+      return (b.member_count || 0) - (a.member_count || 0)
+    })
+  }
 
   let joinedClubIds: string[] = []
   if (user) {
@@ -679,4 +703,31 @@ export async function fetchClubAnalytics(clubId: string) {
       applications: appStats
     }
   }
+}
+
+export async function updateClubsOrder(clubOrders: { id: string; display_order: number }[]) {
+  const profile = await getSessionProfile()
+  if (!profile || !isAdmin(profile.role)) {
+    return { error: 'Only admins can reorder clubs' }
+  }
+
+  const supabase = await createClient()
+  let firstError: string | null = null
+
+  for (const item of clubOrders) {
+    const { error } = await (supabase.from('clubs') as any)
+      .update({ display_order: item.display_order })
+      .eq('id', item.id)
+
+    if (error && !firstError) {
+      console.error('Error updating club position:', error.message)
+      firstError = error.message
+    }
+  }
+
+  if (firstError) {
+    return { error: `Could not save positions to database: ${firstError}. Please run migration 151_add_club_display_order.sql on Supabase.` }
+  }
+
+  return { success: true }
 }
