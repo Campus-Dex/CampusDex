@@ -138,35 +138,35 @@ export function CreateChannelModal({ communityId }: { communityId: string }) {
 
   return (
     <>
-      <button onClick={() => setIsOpen(true)} className="p-1.5 hover:bg-primary/10 rounded-lg transition-all group" title="Create new channel">
-        <MessageSquarePlus className="w-4 h-4 text-[hsl(var(--muted-foreground))] group-hover:text-primary transition-colors" />
+      <button onClick={() => setIsOpen(true)} className="p-1 hover:bg-[hsl(var(--muted))] rounded-lg transition-all group cursor-pointer" title="Create new channel">
+        <MessageSquarePlus className="w-4 h-4 text-[hsl(var(--muted-foreground))] group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors" />
       </button>
 
       {isOpen && mounted && createPortal(
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="glass w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
-            <div className="p-5 border-b border-[hsl(var(--border)/0.5)] flex items-center justify-between">
-              <h2 className="font-bold text-lg">Create Channel</h2>
-              <button onClick={() => setIsOpen(false)} className="p-1 hover:bg-[hsl(var(--muted))] rounded-lg"><X className="w-5 h-5" /></button>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+          <div className="glass w-full max-w-sm rounded-3xl border border-[hsl(var(--border)/0.6)] bg-[hsl(var(--card))] shadow-2xl overflow-hidden animate-fade-in">
+            <div className="p-4 sm:p-5 border-b border-[hsl(var(--border)/0.4)] flex items-center justify-between">
+              <h2 className="font-extrabold text-base text-[hsl(var(--foreground))]">Create Channel</h2>
+              <button onClick={() => setIsOpen(false)} className="p-1 hover:bg-[hsl(var(--muted))] rounded-xl text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] transition-colors cursor-pointer"><X className="w-5 h-5" /></button>
             </div>
             
-            <form onSubmit={handleSubmit} className="p-6 space-y-4">
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider mb-2">Channel Name</label>
+            <form onSubmit={handleSubmit} className="p-5 space-y-4">
+              <div className="space-y-1.5">
+                <label className="block text-xs font-extrabold uppercase tracking-wider text-[hsl(var(--foreground))]">Channel Name</label>
                 <div className="relative">
-                  <span className="absolute left-3 top-2.5 text-[hsl(var(--muted-foreground))]">#</span>
+                  <span className="absolute left-3 top-2.5 text-[hsl(var(--muted-foreground))] font-bold text-sm">#</span>
                   <input 
                     name="name" 
                     required
                     placeholder="new-channel"
-                    className="w-full bg-[hsl(var(--muted)/0.5)] border border-[hsl(var(--border))] rounded-xl py-2.5 pl-7 pr-3 focus:outline-none focus:ring-2 focus:ring-primary/50" 
+                    className="w-full bg-[hsl(var(--background))] border border-[hsl(var(--border)/0.8)] focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 rounded-xl py-2 pl-7 pr-3 text-xs font-medium text-[hsl(var(--foreground))] focus:outline-none transition-all" 
                   />
                 </div>
               </div>
 
-              <div className="pt-4 flex justify-end gap-2">
-                <button type="button" onClick={() => setIsOpen(false)} className="px-4 py-2 text-sm font-medium hover:bg-[hsl(var(--muted))] rounded-xl">Cancel</button>
-                <button type="submit" disabled={loading} className="bg-primary text-primary-foreground px-4 py-2 rounded-xl font-medium flex items-center gap-2 disabled:opacity-50">
+              <div className="pt-2 flex justify-end gap-2">
+                <button type="button" onClick={() => setIsOpen(false)} className="px-4 py-2 text-xs font-bold text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted))] rounded-xl cursor-pointer">Cancel</button>
+                <button type="submit" disabled={loading} className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl font-extrabold text-xs flex items-center gap-2 disabled:opacity-50 shadow-md cursor-pointer">
                   {loading && <Loader2 className="w-4 h-4 animate-spin" />}
                   Create
                 </button>

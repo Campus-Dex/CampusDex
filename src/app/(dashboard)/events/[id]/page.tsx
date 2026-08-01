@@ -307,8 +307,8 @@ export default function EventDetailPage() {
         </div>
       </div>
 
-      <div className="glass rounded-2xl overflow-hidden animate-fade-in">
-        <div className="aspect-[16/9] sm:aspect-[21/9] max-h-80 w-full relative overflow-hidden bg-[hsl(var(--muted))] border-b border-[hsl(var(--border)/0.5)]">
+      <div className="glass rounded-2xl overflow-hidden animate-fade-in border border-[hsl(var(--border)/0.6)] shadow-sm">
+        <div className="aspect-[21/9] sm:aspect-[24/9] max-h-80 w-full relative overflow-hidden bg-[hsl(var(--muted))] border-b border-[hsl(var(--border)/0.5)]">
           <img 
             src={event.banner_url || '/default-event-banner.png'} 
             alt="" 
@@ -689,40 +689,76 @@ export default function EventDetailPage() {
         </div>
 
         <div className="md:col-span-1 space-y-6">
-          <div className="glass rounded-3xl p-5">
-            <h3 className="font-bold flex items-center gap-2 mb-4 text-sm text-[hsl(var(--foreground))]">
-              <Users className="w-4 h-4 text-blue-400" /> Attendees
-            </h3>
-            
-            <div className="mb-4">
-              <div className="flex items-end justify-between mb-2">
-                <span className="text-2xl font-bold">{event.registered_count}</span>
-                {event.max_attendees && <span className="text-xs text-[hsl(var(--muted-foreground))]">/ {event.max_attendees} limit</span>}
+          {/* Attendees Card */}
+          <div className="glass rounded-3xl p-5 sm:p-6 border border-[hsl(var(--border)/0.6)] bg-[hsl(var(--card))] shadow-lg space-y-4 animate-fade-in relative overflow-hidden">
+            {/* Header */}
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-500 shrink-0">
+                <Users className="w-4 h-4" />
               </div>
+              <div>
+                <h3 className="font-extrabold text-sm text-[hsl(var(--foreground))] leading-none">Attendees</h3>
+                <span className="text-[10px] text-[hsl(var(--muted-foreground))] font-semibold">Registered for this event</span>
+              </div>
+            </div>
+
+            {/* Numeric Display */}
+            <div className="pt-1">
+              <div className="flex items-baseline justify-between">
+                <div className="text-4xl sm:text-5xl font-black tracking-tight text-[hsl(var(--foreground))] flex items-baseline gap-1.5">
+                  <span>{event.registered_count || attendees.length}</span>
+                  <span className="text-xs font-bold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">Users</span>
+                </div>
+
+                {event.max_attendees && (
+                  <div className="text-right">
+                    <span className="text-xl font-black text-blue-500">{Math.round(capacityPercent)}%</span>
+                    <p className="text-[10px] text-[hsl(var(--muted-foreground))] font-bold uppercase tracking-wider">Filled</p>
+                  </div>
+                )}
+              </div>
+
+              {/* Capacity Progress Bar */}
               {event.max_attendees && (
-                <div className="w-full h-1.5 bg-[hsl(var(--muted))] rounded-full overflow-hidden">
-                  <div className="h-full gradient-primary transition-all duration-1000" style={{ width: `${Math.min(capacityPercent, 100)}%` }} />
+                <div className="w-full h-2 bg-[hsl(var(--muted))] rounded-full overflow-hidden mt-2.5">
+                  <div
+                    className="h-full bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500 rounded-full transition-all duration-1000"
+                    style={{ width: `${Math.min(capacityPercent, 100)}%` }}
+                  />
                 </div>
               )}
             </div>
 
-            <div className="flex flex-wrap gap-2">
-              {attendees.slice(0, 10).map((a, i) => (
-                <div key={i} className="w-8 h-8 rounded-full border-2 border-[hsl(var(--background))] -ml-2 first:ml-0 bg-[hsl(var(--muted))] flex items-center justify-center overflow-hidden">
-                  {a.profiles?.avatar_url ? (
-                    <img src={a.profiles.avatar_url} alt="" className="w-full h-full object-cover" />
-                  ) : (
-                    <span className="text-[10px] font-semibold">{getInitials(a.profiles?.full_name)}</span>
+            {/* Avatar Preview Row */}
+            {attendees.length > 0 ? (
+              <div className="pt-2 border-t border-[hsl(var(--border)/0.4)]">
+                <div className="flex items-center -space-x-3 overflow-x-auto py-1 px-0.5 scrollbar-none">
+                  {attendees.slice(0, 7).map((a, i) => (
+                    <div
+                      key={i}
+                      title={a.profiles?.full_name || 'Attendee'}
+                      className="relative shrink-0 hover:z-20 transition-transform hover:scale-110 cursor-pointer"
+                    >
+                      <div className="w-11 h-11 rounded-full ring-2 ring-[hsl(var(--card))] bg-gradient-to-r from-blue-600 to-indigo-600 flex items-center justify-center text-white text-xs sm:text-sm font-extrabold overflow-hidden shadow-md">
+                        {a.profiles?.avatar_url ? (
+                          <img src={a.profiles.avatar_url} alt={a.profiles?.full_name || ''} className="w-full h-full object-cover" />
+                        ) : (
+                          getInitials(a.profiles?.full_name)
+                        )}
+                      </div>
+                    </div>
+                  ))}
+
+                  {attendees.length > 7 && (
+                    <div className="w-11 h-11 rounded-full ring-2 ring-[hsl(var(--card))] bg-blue-500/10 text-blue-600 dark:text-blue-400 text-xs sm:text-sm font-black flex items-center justify-center shrink-0 shadow-md">
+                      +{attendees.length - 7}
+                    </div>
                   )}
                 </div>
-              ))}
-              {attendees.length > 10 && (
-                <div className="w-8 h-8 rounded-full border-2 border-[hsl(var(--background))] -ml-2 bg-[hsl(var(--muted))] flex items-center justify-center text-[9px] font-bold">
-                  +{attendees.length - 10}
-                </div>
-              )}
-            </div>
-            {attendees.length === 0 && <p className="text-xs text-[hsl(var(--muted-foreground))]">No attendees yet. Be the first!</p>}
+              </div>
+            ) : (
+              <p className="text-xs text-[hsl(var(--muted-foreground))]">No attendees yet. Be the first to register!</p>
+            )}
           </div>
         </div>
       </div>

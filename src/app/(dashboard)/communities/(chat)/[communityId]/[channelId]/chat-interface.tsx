@@ -393,7 +393,7 @@ export function ChatInterface({
         </div>
 
         {/* Input Bar */}
-        <div className="px-4 pb-4 pt-2 shrink-0 bg-[hsl(var(--background))] z-10">
+        <div className="px-3 sm:px-4 pb-[76px] md:pb-4 pt-2 shrink-0 bg-[hsl(var(--background))] z-10">
           
           {attachments.length > 0 && (
             <div className="flex gap-2 flex-wrap mb-2">
@@ -451,7 +451,7 @@ export function ChatInterface({
 
           {/* Emoji Popover */}
           {showEmojis && (
-            <div className="absolute bottom-[72px] right-4 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-2xl p-3 shadow-xl grid grid-cols-5 gap-2 animate-in fade-in slide-in-from-bottom-2 z-20">
+            <div className="absolute bottom-[136px] md:bottom-[72px] right-4 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-2xl p-3 shadow-xl grid grid-cols-5 gap-2 animate-in fade-in slide-in-from-bottom-2 z-20">
               {emojis.map(e => (
                 <button key={e} type="button" onClick={() => setInput(prev => prev + e)} className="w-10 h-10 text-xl hover:bg-[hsl(var(--muted))] rounded-xl flex items-center justify-center transition-colors">
                   {e}

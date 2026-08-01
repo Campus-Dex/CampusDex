@@ -51,30 +51,30 @@ export default function ClubsPage() {
       <div className="flex items-start justify-between gap-3 mb-5 sm:mb-6 border-b border-[hsl(var(--border)/0.4)] pb-4 sm:pb-5">
         <div>
           {/* Toggle Header: Clubs vs Cells */}
-          <div className="flex items-center gap-1.5 p-1 bg-[hsl(var(--muted)/0.7)] rounded-2xl border border-[hsl(var(--border)/0.5)] w-fit mb-1">
+          <div className="flex items-center gap-1.5 p-1.5 glass rounded-full border border-[hsl(var(--border)/0.6)] w-fit mb-2">
             <button
               onClick={() => setActiveTab('clubs')}
               className={cn(
-                'flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-base sm:text-2xl font-black tracking-tight transition-all',
+                'flex items-center gap-2 px-4 sm:px-6 py-2 rounded-full text-sm sm:text-lg font-extrabold tracking-tight transition-all',
                 activeTab === 'clubs'
-                  ? 'bg-white text-gray-900 shadow-md border border-gray-200/80 dark:bg-gray-800 dark:text-white dark:border-gray-700'
+                  ? 'bg-[hsl(var(--background))] text-blue-600 dark:text-blue-400 shadow-sm border border-[hsl(var(--border)/0.5)]'
                   : 'text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]'
               )}
             >
-              <Users className={cn('w-4.5 h-4.5 sm:w-6 sm:h-6 stroke-[2.5]', activeTab === 'clubs' ? 'text-blue-500' : 'text-gray-400')} />
+              <Users className={cn('w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]', activeTab === 'clubs' ? 'text-blue-600 dark:text-blue-400' : 'text-[hsl(var(--muted-foreground))]')} />
               <span>Clubs</span>
             </button>
 
             <button
               onClick={() => setActiveTab('cells')}
               className={cn(
-                'flex items-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-base sm:text-2xl font-black tracking-tight transition-all',
+                'flex items-center gap-2 px-4 sm:px-6 py-2 rounded-full text-sm sm:text-lg font-extrabold tracking-tight transition-all',
                 activeTab === 'cells'
-                  ? 'bg-white text-gray-900 shadow-md border border-gray-200/80 dark:bg-gray-800 dark:text-white dark:border-gray-700'
+                  ? 'bg-[hsl(var(--background))] text-blue-600 dark:text-blue-400 shadow-sm border border-[hsl(var(--border)/0.5)]'
                   : 'text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]'
               )}
             >
-              <Compass className={cn('w-4.5 h-4.5 sm:w-6 sm:h-6 stroke-[2.5]', activeTab === 'cells' ? 'text-purple-500' : 'text-gray-400')} />
+              <Compass className={cn('w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]', activeTab === 'cells' ? 'text-blue-600 dark:text-blue-400' : 'text-[hsl(var(--muted-foreground))]')} />
               <span>Cells</span>
             </button>
           </div>

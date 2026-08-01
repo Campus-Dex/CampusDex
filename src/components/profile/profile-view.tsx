@@ -247,24 +247,16 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
 
   // Tabs configuration. Activity is a private log — XP, coin and event history
   // — so it is only offered on your own profile, never to a visitor.
-  const tabs = isAdminOrFaculty
-    ? []
-    : [
-        { id: 'overview', label: 'Overview' },
-        { id: 'certificates', label: 'Certificates' },
-        ...(isOwnProfile ? [{ id: 'activity', label: 'Activity' }] : []),
-      ]
+  const tabs = [
+    { id: 'overview', label: 'Overview' },
+    { id: 'certificates', label: 'Certificates' },
+    ...(isOwnProfile ? [{ id: 'activity', label: 'Activity' }] : []),
+  ]
 
   return (
     <div className="max-w-6xl mx-auto space-y-6">
       {/* Top Header Row */}
-      <div className={cn(
-        "flex flex-col lg:flex-row gap-6 animate-fade-in lg:items-start",
-        // Centred only on your own profile, where the owner-only controls fill
-        // the row. A visitor's view is narrower, so centring left it floating
-        // mid-page instead of aligned with the tabs and content below.
-        isOwnProfile ? "lg:justify-center" : "lg:justify-start"
-      )}>
+      <div className="flex flex-col lg:flex-row gap-6 animate-fade-in lg:items-start lg:justify-center">
         {/* Left Card: Identity */}
         {/* Left Card: Identity */}
         {isAdminOrFaculty ? (
@@ -322,14 +314,8 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
             </div>
           </div>
         ) : (
-          <div className={cn(
-            "relative w-full max-w-xl sm:max-w-2xl h-fit py-2 px-2 sm:px-4 bg-transparent border-none shadow-none flex",
-            isOwnProfile ? "mx-auto justify-center" : "justify-start"
-          )}>
-            <div className={cn(
-              "flex flex-row gap-4.5 sm:gap-7 items-start",
-              isOwnProfile ? "justify-center" : "justify-start"
-            )}>
+          <div className="relative w-full max-w-xl sm:max-w-2xl h-fit py-2 px-2 sm:px-4 bg-transparent border-none shadow-none flex mx-auto justify-center">
+            <div className="flex flex-row gap-4.5 sm:gap-7 items-start justify-center">
               
               {/* Avatar Column */}
               <div className="flex flex-col items-center gap-2.5 shrink-0">
@@ -455,34 +441,114 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
       )}
 
       {/* Tabs */}
-      {!isAdminOrFaculty && (
-        <div className="flex justify-center overflow-x-auto gap-8 pb-0 scrollbar-none animate-fade-in stagger-2" style={{ opacity: 0 }}>
-          {tabs.map(tab => {
-            const tabId = tab.id as any
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tabId)}
-                className={cn(
-                  "pb-3 text-sm font-semibold transition-all relative whitespace-nowrap",
-                  activeTab === tabId
-                    ? "text-blue-500"
-                    : "text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
-                )}
-              >
-                {tab.label}
-                {activeTab === tabId && (
-                  <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-500 rounded-t-full" />
-                )}
-              </button>
-            )
-          })}
-        </div>
-      )}
+      <div className="flex justify-center overflow-x-auto gap-8 pb-0 scrollbar-none animate-fade-in border-b border-[hsl(var(--border)/0.4)]">
+        {tabs.map(tab => {
+          const tabId = tab.id as any
+          return (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tabId)}
+              className={cn(
+                "pb-3 text-sm font-extrabold transition-all relative whitespace-nowrap cursor-pointer",
+                activeTab === tabId
+                  ? "text-blue-600 dark:text-blue-400"
+                  : "text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
+              )}
+            >
+              {tab.label}
+              {activeTab === tabId && (
+                <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600 dark:bg-blue-400 rounded-t-full" />
+              )}
+            </button>
+          )
+        })}
+      </div>
 
       {/* Tab Content */}
-      <div className="animate-fade-in stagger-3" style={{ opacity: 0 }}>
-        {isAdminOrFaculty ? (
+      <div className="animate-fade-in">
+        {activeTab === 'certificates' ? (
+          <CertificatesTab userId={profile.id} isOwnProfile={isOwnProfile} />
+        ) : activeTab === 'activity' && isOwnProfile ? (
+          <div className="max-w-2xl mx-auto space-y-4">
+            <h3 className="text-sm font-bold ml-2 text-[hsl(var(--muted-foreground))] uppercase tracking-wider">Activity Log</h3>
+            
+            {activitiesLoading ? (
+              <div className="space-y-3">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <div key={i} className="h-16 rounded-2xl bg-[hsl(var(--muted))] animate-pulse" />
+                ))}
+              </div>
+            ) : activities.length === 0 ? (
+              <div className="p-8 rounded-2xl border border-dashed border-[hsl(var(--border))] text-center bg-card">
+                <Activity className="w-8 h-8 text-[hsl(var(--muted-foreground))] mx-auto mb-3" />
+                <p className="text-sm font-semibold text-[hsl(var(--foreground))]">No recent activity</p>
+                <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1">Activities will appear here as you participate in events, earn XP, and gain Campus Coins.</p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {activities.map((item: any) => {
+                  const isXP = item.type === 'xp'
+                  const isCC = item.type === 'cc'
+                  const isEvent = item.type === 'event'
+                  
+                  let icon = Calendar
+                  let iconClass = 'bg-blue-500/10 text-blue-500'
+                  let badgeText = ''
+                  let badgeClass = ''
+
+                  if (isXP) {
+                    icon = Trophy
+                    iconClass = 'bg-amber-500/10 text-amber-500'
+                    const isPositive = item.amount >= 0
+                    badgeText = `${isPositive ? '+' : ''}${item.amount} XP`
+                    badgeClass = isPositive ? 'text-emerald-600 dark:text-emerald-400 font-extrabold' : 'text-red-600 dark:text-red-400 font-extrabold'
+                  } else if (isCC) {
+                    icon = Coins
+                    iconClass = 'bg-purple-500/10 text-purple-500'
+                    const isPositive = item.amount >= 0
+                    badgeText = `${isPositive ? '+' : ''}${item.amount} CC`
+                    badgeClass = isPositive ? 'text-emerald-600 dark:text-emerald-400 font-extrabold' : 'text-red-600 dark:text-red-400 font-extrabold'
+                  } else {
+                    icon = Calendar
+                    iconClass = 'bg-blue-500/10 text-blue-500'
+                    badgeText = 'Event'
+                    badgeClass = 'bg-blue-500/10 text-blue-600 dark:text-blue-400'
+                  }
+
+                  const IconComponent = icon
+
+                  return (
+                    <div key={item.id} className="flex items-center justify-between p-3.5 rounded-2xl bg-card border border-[hsl(var(--border)/0.5)] shadow-sm hover:translate-x-0.5 transition-transform">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className={cn("w-9 h-9 rounded-xl flex items-center justify-center shrink-0", iconClass)}>
+                          <IconComponent className="w-4.5 h-4.5" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-[hsl(var(--foreground))] truncate leading-snug">
+                            {item.title}
+                          </p>
+                          <p className="text-[10px] text-[hsl(var(--muted-foreground))] mt-0.5 font-medium">
+                            {new Date(item.date).toLocaleDateString('en-US', {
+                              month: 'short',
+                              day: 'numeric',
+                              hour: '2-digit',
+                              minute: '2-digit'
+                            })}
+                          </p>
+                        </div>
+                      </div>
+                      {badgeText && (
+                        <span className={cn("text-xs font-black px-2.5 py-1 rounded-full shrink-0", badgeClass)}>
+                          {badgeText}
+                        </span>
+                      )}
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+          </div>
+        ) : isAdminOrFaculty ? (
           <div className="grid grid-cols-1 gap-6">
             <div className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -511,109 +577,19 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
             </div>
           </div>
         ) : (
-          <>
-            {activeTab === 'activity' && isOwnProfile && (
-              <div className="max-w-2xl mx-auto space-y-4">
-                <h3 className="text-sm font-bold ml-2 text-[hsl(var(--muted-foreground))] uppercase tracking-wider">Activity Log</h3>
-                
-                {activitiesLoading ? (
-                  <div className="space-y-3">
-                    {Array.from({ length: 4 }).map((_, i) => (
-                      <div key={i} className="h-16 rounded-2xl bg-[hsl(var(--muted))] animate-pulse" />
-                    ))}
-                  </div>
-                ) : activities.length === 0 ? (
-                  <div className="p-8 rounded-2xl border border-dashed border-[hsl(var(--border))] text-center bg-card">
-                    <Activity className="w-8 h-8 text-[hsl(var(--muted-foreground))] mx-auto mb-3" />
-                    <p className="text-sm font-semibold text-[hsl(var(--foreground))]">No recent activity</p>
-                    <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1">Activities will appear here as you participate in events, earn XP, and gain Campus Coins.</p>
-                  </div>
-                ) : (
-                  <div className="space-y-3">
-                    {activities.map((item: any) => {
-                      const isXP = item.type === 'xp'
-                      const isCC = item.type === 'cc'
-                      const isEvent = item.type === 'event'
-                      
-                      let icon = Calendar
-                      let iconClass = 'bg-blue-500/10 text-blue-500'
-                      let badgeText = ''
-                      let badgeClass = ''
-
-                      if (isXP) {
-                        icon = Trophy
-                        iconClass = 'bg-amber-500/10 text-amber-500'
-                        const isPositive = item.amount >= 0
-                        badgeText = `${isPositive ? '+' : ''}${item.amount} XP`
-                        badgeClass = isPositive ? 'text-emerald-600 dark:text-emerald-400 font-extrabold' : 'text-red-600 dark:text-red-400 font-extrabold'
-                      } else if (isCC) {
-                        icon = Coins
-                        iconClass = 'bg-purple-500/10 text-purple-500'
-                        const isPositive = item.amount >= 0
-                        badgeText = `${isPositive ? '+' : ''}${item.amount} CC`
-                        badgeClass = isPositive ? 'text-emerald-600 dark:text-emerald-400 font-extrabold' : 'text-red-600 dark:text-red-400 font-extrabold'
-                      } else {
-                        icon = Calendar
-                        iconClass = 'bg-blue-500/10 text-blue-500'
-                        badgeText = 'Event'
-                        badgeClass = 'bg-blue-500/10 text-blue-600 dark:text-blue-400'
-                      }
-
-                      const IconComponent = icon
-
-                      return (
-                        <div key={item.id} className="flex items-center justify-between p-3.5 rounded-2xl bg-card border border-[hsl(var(--border)/0.5)] shadow-sm hover:translate-x-0.5 transition-transform">
-                          <div className="flex items-center gap-3 min-w-0">
-                            <div className={cn("w-9 h-9 rounded-xl flex items-center justify-center shrink-0", iconClass)}>
-                              <IconComponent className="w-4.5 h-4.5" />
-                            </div>
-                            <div className="min-w-0">
-                              <p className="text-sm font-semibold text-[hsl(var(--foreground))] truncate leading-snug">
-                                {item.title}
-                              </p>
-                              <p className="text-[10px] text-[hsl(var(--muted-foreground))] mt-0.5 font-medium">
-                                {new Date(item.date).toLocaleDateString('en-US', {
-                                  month: 'short',
-                                  day: 'numeric',
-                                  hour: '2-digit',
-                                  minute: '2-digit'
-                                })}
-                              </p>
-                            </div>
-                          </div>
-                          {badgeText && (
-                            <span className={cn("text-xs font-black px-2.5 py-1 rounded-full shrink-0", badgeClass)}>
-                              {badgeText}
-                            </span>
-                          )}
-                        </div>
-                      )
-                    })}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {activeTab === 'overview' && (
-              <PortfolioTab
-                portfolio={portfolio}
-                loading={portfolioLoading}
-                isOwnProfile={isOwnProfile}
-                profile={profile}
-                badges={badges}
-                actualRank={actualRank}
-                totalUsers={totalUsers}
-                level={level}
-                xpPoints={xpPoints}
-                nextLevelXP={nextLevelXP}
-                xpProgress={xpProgress}
-              />
-            )}
-
-            {activeTab === 'certificates' && (
-              <CertificatesTab userId={profile.id} isOwnProfile={isOwnProfile} />
-            )}
-          </>
+          <PortfolioTab
+            portfolio={portfolio}
+            loading={portfolioLoading}
+            isOwnProfile={isOwnProfile}
+            profile={profile}
+            badges={badges}
+            actualRank={actualRank}
+            totalUsers={totalUsers}
+            level={level}
+            xpPoints={xpPoints}
+            nextLevelXP={nextLevelXP}
+            xpProgress={xpProgress}
+          />
         )}
       </div>
 

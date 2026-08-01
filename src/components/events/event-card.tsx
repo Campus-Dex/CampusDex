@@ -21,7 +21,7 @@ export function EventCard({ event, index }: EventCardProps) {
       style={{ opacity: 0, animationDelay: `${index * 0.05}s` }}
     >
       {/* Banner */}
-      <div className={`aspect-video relative ${event.banner_url ? 'bg-[hsl(var(--muted))] flex items-center justify-center' : 'gradient-accent'}`}>
+      <div className={`aspect-[2.2/1] relative ${event.banner_url ? 'bg-[hsl(var(--muted))] flex items-center justify-center' : 'gradient-accent'}`}>
         <img 
           src={event.banner_url || '/default-event-banner.png'} 
           alt="" 

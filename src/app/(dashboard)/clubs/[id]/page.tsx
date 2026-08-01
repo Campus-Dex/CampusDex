@@ -5,7 +5,7 @@ import { useParams, useRouter } from 'next/navigation'
 import { fetchClub, joinClub, leaveClub, applyToClub, fetchClubApplications, processApplication, postClubAnnouncement, deleteClubAnnouncement } from '@/actions/clubs'
 import { getInitials, formatRelativeTime } from '@/lib/utils'
 import { isAdmin } from '@/lib/roles'
-import { Users, Calendar, UserPlus, UserMinus, ArrowLeft, Loader2, Check, X, ClipboardList, BarChart3, MessageSquare, Briefcase, Shield, UploadCloud, Globe, Lock, Trash2, BadgeCheck, Info } from 'lucide-react'
+import { Users, Calendar, UserPlus, UserMinus, ArrowLeft, Loader2, Check, X, ClipboardList, BarChart3, MessageSquare, Briefcase, Shield, Settings, UploadCloud, Globe, Lock, Trash2, BadgeCheck, Info } from 'lucide-react'
 import { VerifiedBadge } from '@/components/ui/verified-badge'
 import { toast } from 'sonner'
 import Link from 'next/link'
@@ -181,110 +181,168 @@ export default function ClubDetailPage() {
   const canManage = isLeader || isAdmin(userRole) || (userClubRole != null && EXEC_ROLES.includes(userClubRole))
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6">
-      <div className="flex items-center gap-3 animate-fade-in">
-        <Link href="/clubs" className="w-10 h-10 rounded-2xl bg-[hsl(var(--card))] border border-[hsl(var(--border)/0.6)] shadow-sm hover:shadow-md hover:bg-[hsl(var(--muted)/0.5)] text-[hsl(var(--foreground))] transition-all inline-flex items-center justify-center cursor-pointer shrink-0" title="Back to Clubs">
-          <ArrowLeft className="w-5 h-5" />
-        </Link>
-        <h1 className="text-xl sm:text-2xl font-black tracking-tight">Club Profile</h1>
-      </div>
-
-      {/* Banner & Header */}
-      <div className="glass rounded-3xl overflow-hidden animate-fade-in border border-[hsl(var(--border)/0.6)] shadow-lg bg-[hsl(var(--card))]">
-        <div className="h-32 md:h-48 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 relative w-full overflow-hidden">
-          {club.banner_url && (
-            <img src={club.banner_url} alt={`${club.name} Banner`} className="w-full h-full object-cover" />
-          )}
-          <div className="absolute inset-0 bg-black/10" />
+    <div className="max-w-3xl mx-auto space-y-6">
+      <div className="flex items-center justify-between gap-4 animate-fade-in w-full">
+        <div className="flex items-center gap-3">
+          <Link href="/clubs" className="w-10 h-10 rounded-2xl bg-[hsl(var(--card))] border border-[hsl(var(--border)/0.6)] shadow-sm hover:shadow-md hover:bg-[hsl(var(--muted)/0.5)] text-[hsl(var(--foreground))] transition-all inline-flex items-center justify-center cursor-pointer shrink-0" title="Back to Clubs">
+            <ArrowLeft className="w-5 h-5" />
+          </Link>
+          <h1 className="text-xl sm:text-2xl font-black tracking-tight">Club Profile</h1>
         </div>
-        <div className="px-6 pb-6 pt-3 relative z-10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between -mt-12 md:-mt-16 gap-4">
-            <div className="w-20 h-20 md:w-28 md:h-28 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-2xl md:text-3xl font-black border-4 border-[hsl(var(--card))] shadow-xl overflow-hidden shrink-0">
-              {club.logo_url ? <img src={club.logo_url} alt={club.name} className="w-full h-full object-cover" /> : getInitials(club.name)}
-            </div>
-            
-            <div className="flex-1 mt-1 md:mt-0">
-              <h1 className="text-xl md:text-3xl font-black tracking-tight text-[hsl(var(--foreground))]">{club.name}</h1>
-              <div className="flex flex-wrap items-center gap-3 text-xs sm:text-sm text-[hsl(var(--muted-foreground))] mt-1 font-medium">
-                <span className="flex items-center gap-1.5 font-bold text-[hsl(var(--foreground))]">
-                  <Users className="w-4 h-4 text-blue-500" />
-                  {club.member_count} {club.member_count === 1 ? 'member' : 'members'}
-                </span>
-                {club.category && (
-                  <span className="px-2.5 py-0.5 rounded-full bg-[hsl(var(--muted))] text-xs font-semibold text-[hsl(var(--muted-foreground))]">
-                    {club.category}
-                  </span>
-                )}
-              </div>
-            </div>
-            
-            {/* Action Buttons */}
-            {!isLeader && userRole !== 'admin' && (
-              <div className="mt-2 md:mt-0">
-                {isMember ? (
-                  <button
-                    onClick={handleLeave}
-                    disabled={actionLoading}
-                    className="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 bg-red-500/10 hover:bg-red-500/20 text-red-500 border border-red-500/20"
-                  >
-                    {actionLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <><UserMinus className="w-4 h-4" />Leave Club</>}
-                  </button>
-                ) : applicationStatus === 'pending' ? (
-                  <button disabled className="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))]">
-                    <Loader2 className="w-4 h-4 animate-spin" /> Pending Approval
-                  </button>
-                ) : (
-                  <button
-                    onClick={() => setShowApplyModal(true)}
-                    disabled={actionLoading}
-                    className="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 bg-blue-500 hover:bg-blue-600 text-white shadow-md cursor-pointer"
-                  >
-                    {actionLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <><UserPlus className="w-4 h-4" />Apply to Join</>}
-                  </button>
-                )}
-              </div>
-            )}
-            
-            {canManage && (
-              <div className="mt-2 md:mt-0">
-                <Link
-                  href={`/clubs/${clubId}/manage`}
-                  className="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 bg-blue-500 hover:bg-blue-600 text-white shadow-md cursor-pointer"
-                >
-                  <Shield className="w-4 h-4" />
-                  Manage Settings
-                </Link>
-              </div>
+
+        {/* Action Button on top right inline with heading */}
+        {!isLeader && userRole !== 'admin' && (
+          <div>
+            {isMember ? (
+              <button
+                onClick={handleLeave}
+                disabled={actionLoading}
+                className="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 bg-red-500/10 hover:bg-red-500/20 text-red-500 border border-red-500/20 cursor-pointer"
+              >
+                {actionLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <><UserMinus className="w-4 h-4" />Leave Club</>}
+              </button>
+            ) : applicationStatus === 'pending' ? (
+              <button disabled className="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))]">
+                <Loader2 className="w-4 h-4 animate-spin" /> Pending Approval
+              </button>
+            ) : (
+              <button
+                onClick={() => setShowApplyModal(true)}
+                disabled={actionLoading}
+                className="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 bg-blue-500 hover:bg-blue-600 text-white shadow-md cursor-pointer"
+              >
+                {actionLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <><UserPlus className="w-4 h-4" />Apply to Join</>}
+              </button>
             )}
           </div>
+        )}
+
+        {canManage && (
+          <div>
+            <Link
+              href={`/clubs/${clubId}/manage`}
+              className="px-3.5 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-xl text-xs sm:text-sm font-bold transition-all shadow-md flex items-center gap-2 cursor-pointer shrink-0"
+            >
+              <Settings className="w-4 h-4" />
+              <span>Manage</span>
+            </Link>
+          </div>
+        )}
+      </div>
+
+      {/* Club Profile Header Card */}
+      <div className="glass rounded-3xl p-6 sm:p-8 md:p-10 animate-fade-in border border-[hsl(var(--border)/0.6)] shadow-lg bg-[hsl(var(--card))]">
+        <div className="flex flex-row items-center gap-5 sm:gap-7">
+          {/* Avatar */}
+          <div className="w-28 h-28 sm:w-36 sm:h-36 md:w-44 md:h-44 rounded-3xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-3xl sm:text-5xl font-black shadow-xl overflow-hidden shrink-0 border-2 border-[hsl(var(--border)/0.3)]">
+            {club.logo_url ? <img src={club.logo_url} alt={club.name} className="w-full h-full object-cover" /> : getInitials(club.name)}
+          </div>
+
+          {/* Info */}
+          <div className="flex-1 min-w-0 space-y-1.5 sm:space-y-2">
+            <h1 className="text-xl sm:text-3xl md:text-4xl font-black tracking-tight text-[hsl(var(--foreground))] break-words line-clamp-2 leading-snug">{club.name}</h1>
+            {club.tagline && (
+              <p className="text-xs sm:text-base text-[hsl(var(--muted-foreground))] font-medium line-clamp-2 leading-relaxed">{club.tagline}</p>
+            )}
+
+            <div className="flex flex-wrap items-center gap-3 sm:gap-4 pt-1">
+              <span className="flex items-center gap-2 text-xs sm:text-base font-bold text-[hsl(var(--foreground))]">
+                <Users className="w-4 h-4 sm:w-5 sm:h-5 text-blue-500 shrink-0" />
+                {club.member_count} {club.member_count === 1 ? 'member' : 'members'}
+              </span>
+              {club.category && (
+                <span className="px-3 py-1 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 text-xs sm:text-sm font-bold">
+                  {club.category}
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Leadership Team */}
+      <div className="animate-fade-in space-y-3">
+        <h2 className="text-sm font-semibold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">Leadership Team</h2>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
+          {club.profiles && (
+            <div className="flex items-center gap-3 py-1">
+              <div className="w-12 h-12 rounded-full gradient-primary flex items-center justify-center shrink-0 border-2 border-[hsl(var(--border)/0.5)] overflow-hidden text-white text-sm font-bold">
+                {club.profiles.avatar_url ? <img src={club.profiles.avatar_url} alt="" className="w-full h-full object-cover" /> : getInitials(club.profiles.full_name)}
+              </div>
+              <div className="min-w-0">
+                <div className="text-sm font-bold flex items-center gap-1.5">
+                  <span className="text-[hsl(var(--foreground))] whitespace-nowrap">{club.profiles.full_name}</span>
+                  {club.profiles.is_verified && <VerifiedBadge type={club.profiles.verification_type} iconClassName="w-3.5 h-3.5 shrink-0" />}
+                </div>
+                <p className="text-xs text-amber-500 font-bold whitespace-nowrap">President</p>
+              </div>
+            </div>
+          )}
+
+          {facultyCoordinator && (
+            <div className="flex items-center gap-3 py-1">
+              <div className="w-12 h-12 rounded-full bg-slate-800 flex items-center justify-center shrink-0 border-2 border-[hsl(var(--border)/0.5)] overflow-hidden text-white text-sm font-bold">
+                {facultyCoordinator.avatar_url ? <img src={facultyCoordinator.avatar_url} alt="" className="w-full h-full object-cover" /> : getInitials(facultyCoordinator.full_name)}
+              </div>
+              <div className="min-w-0">
+                <div className="text-sm font-bold flex items-center gap-1.5">
+                  <span className="text-[hsl(var(--foreground))] whitespace-nowrap">{facultyCoordinator.full_name}</span>
+                  {facultyCoordinator.is_verified && <VerifiedBadge type={facultyCoordinator.verification_type} iconClassName="w-3.5 h-3.5 shrink-0" />}
+                </div>
+                <p className="text-xs text-blue-400 font-bold whitespace-nowrap">Faculty Coordinator</p>
+              </div>
+            </div>
+          )}
+
+          {members
+            .filter((m: any) => ['vice_president', 'head', 'coordinator'].includes(m.role) && m.user_id !== club.leader_id)
+            .map((m: any) => (
+              <div key={m.id} className="flex items-center gap-3 py-1">
+                <div className="w-12 h-12 rounded-full gradient-primary flex items-center justify-center shrink-0 border-2 border-[hsl(var(--border)/0.5)] overflow-hidden text-white text-sm font-bold">
+                  {m.profiles?.avatar_url ? <img src={m.profiles.avatar_url} alt="" className="w-full h-full object-cover" /> : getInitials(m.profiles?.full_name || 'U')}
+                </div>
+                <div className="min-w-0">
+                  <div className="text-sm font-bold flex items-center gap-1.5">
+                    <span className="text-[hsl(var(--foreground))] whitespace-nowrap">{m.profiles?.full_name}</span>
+                    {m.profiles?.is_verified && <VerifiedBadge type={m.profiles?.verification_type} iconClassName="w-3.5 h-3.5 shrink-0" />}
+                  </div>
+                  <p className="text-xs text-blue-400 font-bold capitalize whitespace-nowrap">{m.role === 'leader' ? 'President' : m.role.replace('_', ' ')}</p>
+                </div>
+              </div>
+            ))
+          }
+
+          {!club.profiles && !facultyCoordinator && members.filter((m: any) => ['vice_president', 'head', 'coordinator'].includes(m.role)).length === 0 && (
+            <p className="text-xs text-[hsl(var(--muted-foreground))]">Leadership information not available.</p>
+          )}
         </div>
       </div>
 
       <div className="space-y-6">
         {/* Tabs */}
-        <div className="flex gap-2 p-1 glass rounded-xl animate-fade-in overflow-x-auto">
+        <div className="grid grid-cols-3 gap-1.5 p-1.5 glass rounded-full animate-fade-in border border-[hsl(var(--border)/0.6)] w-full">
           <button
             onClick={() => setActiveTab('about')}
-            className={`flex-1 py-2 px-4 rounded-lg text-sm font-medium transition-all whitespace-nowrap ${activeTab === 'about' ? 'bg-[hsl(var(--background))] shadow-sm font-bold text-[hsl(var(--foreground))]' : 'text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]'}`}
+            className={`w-full py-2 px-2 sm:px-4 rounded-full text-xs sm:text-sm font-medium transition-all whitespace-nowrap ${activeTab === 'about' ? 'bg-[hsl(var(--background))] shadow-sm font-extrabold text-blue-600 dark:text-blue-400' : 'text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]'}`}
           >
-            <div className="flex items-center justify-center gap-2">
-              <Info className="w-4 h-4" /> About
+            <div className="flex items-center justify-center gap-1.5 sm:gap-2">
+              <Info className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> About
             </div>
           </button>
           <button
             onClick={() => setActiveTab('feed')}
-            className={`flex-1 py-2 px-4 rounded-lg text-sm font-medium transition-all whitespace-nowrap ${activeTab === 'feed' ? 'bg-[hsl(var(--background))] shadow-sm font-bold text-[hsl(var(--foreground))]' : 'text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]'}`}
+            className={`w-full py-2 px-2 sm:px-4 rounded-full text-xs sm:text-sm font-medium transition-all whitespace-nowrap ${activeTab === 'feed' ? 'bg-[hsl(var(--background))] shadow-sm font-extrabold text-blue-600 dark:text-blue-400' : 'text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]'}`}
           >
-            <div className="flex items-center justify-center gap-2">
-              <MessageSquare className="w-4 h-4" /> Feed {!(isMember || canManage) && <Lock className="w-3 h-3 text-[hsl(var(--muted-foreground))/0.7]" />}
+            <div className="flex items-center justify-center gap-1.5 sm:gap-2">
+              <MessageSquare className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> Feed {!(isMember || canManage) && <Lock className="w-3 h-3 text-[hsl(var(--muted-foreground))/0.7]" />}
             </div>
           </button>
           <button
             onClick={() => setActiveTab('members')}
-            className={`flex-1 py-2 px-4 rounded-lg text-sm font-medium transition-all whitespace-nowrap ${activeTab === 'members' ? 'bg-[hsl(var(--background))] shadow-sm font-bold text-[hsl(var(--foreground))]' : 'text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]'}`}
+            className={`w-full py-2 px-2 sm:px-4 rounded-full text-xs sm:text-sm font-medium transition-all whitespace-nowrap ${activeTab === 'members' ? 'bg-[hsl(var(--background))] shadow-sm font-extrabold text-blue-600 dark:text-blue-400' : 'text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]'}`}
           >
-            <div className="flex items-center justify-center gap-2">
-              <Users className="w-4 h-4" /> Members ({club.member_count}) {!(isMember || canManage) && <Lock className="w-3 h-3 text-[hsl(var(--muted-foreground))/0.7]" />}
+            <div className="flex items-center justify-center gap-1.5 sm:gap-2">
+              <Users className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> Members ({club.member_count}) {!(isMember || canManage) && <Lock className="w-3 h-3 text-[hsl(var(--muted-foreground))/0.7]" />}
             </div>
           </button>
         </div>
@@ -297,16 +355,13 @@ export default function ClubDetailPage() {
               <div className="lg:col-span-2 space-y-6">
                 {/* About Card */}
                 <div className="glass rounded-2xl p-6 border border-[hsl(var(--border)/0.5)]">
-                  <h2 className="text-lg font-bold mb-3 flex items-center gap-2">
-                    <Info className="w-5 h-5 text-blue-500" />
-                    About {club.name}
+                  <h2 className="text-lg font-bold mb-3 flex items-center gap-2.5">
+                    <Info className="w-5 h-5 text-blue-500 shrink-0" />
+                    <span>About {club.name}</span>
                   </h2>
                   <p className="text-sm leading-relaxed text-[hsl(var(--foreground)/0.9)] whitespace-pre-wrap">
                     {club.description}
                   </p>
-                  <div className="mt-6 pt-4 border-t border-[hsl(var(--border)/0.3)] flex items-center gap-2 text-xs text-[hsl(var(--muted-foreground))]">
-                    <Calendar className="w-4 h-4" /> Founded {new Date(club.created_at).getFullYear()}
-                  </div>
                 </div>
 
                 {/* Open Positions Card */}
@@ -340,64 +395,7 @@ export default function ClubDetailPage() {
 
               {/* Sidebar Column (Span 1) */}
               <div className="space-y-6">
-                {/* Leadership Team Card */}
-                <div className="glass rounded-2xl p-6 border border-[hsl(var(--border)/0.5)]">
-                  <h2 className="text-sm font-semibold text-[hsl(var(--muted-foreground))] mb-4 uppercase tracking-wider">Leadership Team</h2>
-                  <div className="space-y-4">
-                    {club.profiles && (
-                      <div className="flex items-center gap-3 p-2.5 rounded-xl bg-[hsl(var(--muted)/0.3)] border border-[hsl(var(--border)/0.3)]">
-                        <div className="w-10 h-10 rounded-full gradient-primary flex items-center justify-center shrink-0 border border-[hsl(var(--border)/0.5)] overflow-hidden">
-                          {club.profiles.avatar_url ? <img src={club.profiles.avatar_url} alt="" className="w-full h-full object-cover" /> : getInitials(club.profiles.full_name)}
-                        </div>
-                        <div className="min-w-0">
-                          <p className="text-sm font-semibold truncate flex items-center gap-1.5">
-                            {club.profiles.full_name}
-                            {club.profiles.is_verified && <VerifiedBadge type={club.profiles.verification_type} iconClassName="w-3.5 h-3.5" />}
-                          </p>
-                          <p className="text-xs text-amber-500 font-bold">Club President</p>
-                        </div>
-                      </div>
-                    )}
 
-                    {facultyCoordinator && (
-                      <div className="flex items-center gap-3 p-2.5 rounded-xl bg-[hsl(var(--muted)/0.3)] border border-[hsl(var(--border)/0.3)]">
-                        <div className="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center shrink-0 border border-[hsl(var(--border)/0.5)] overflow-hidden">
-                          {facultyCoordinator.avatar_url ? <img src={facultyCoordinator.avatar_url} alt="" className="w-full h-full object-cover" /> : getInitials(facultyCoordinator.full_name)}
-                        </div>
-                        <div className="min-w-0">
-                          <p className="text-sm font-semibold truncate flex items-center gap-1.5">
-                            {facultyCoordinator.full_name}
-                            {facultyCoordinator.is_verified && <VerifiedBadge type={facultyCoordinator.verification_type} iconClassName="w-3.5 h-3.5" />}
-                          </p>
-                          <p className="text-xs text-blue-400 font-bold">Faculty Coordinator</p>
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Exec members (VP, Head, Coordinator) */}
-                    {members
-                      .filter((m: any) => ['vice_president', 'head', 'coordinator'].includes(m.role) && m.user_id !== club.leader_id)
-                      .map((m: any) => (
-                        <div key={m.id} className="flex items-center gap-3 p-2.5 rounded-xl bg-[hsl(var(--muted)/0.3)] border border-[hsl(var(--border)/0.3)]">
-                          <div className="w-10 h-10 rounded-full gradient-primary flex items-center justify-center shrink-0 border border-[hsl(var(--border)/0.5)] overflow-hidden">
-                            {m.profiles?.avatar_url ? <img src={m.profiles.avatar_url} alt="" className="w-full h-full object-cover" /> : getInitials(m.profiles?.full_name || 'U')}
-                          </div>
-                          <div className="min-w-0">
-                            <p className="text-sm font-semibold truncate flex items-center gap-1.5">
-                              {m.profiles?.full_name}
-                              {m.profiles?.is_verified && <VerifiedBadge type={m.profiles?.verification_type} iconClassName="w-3.5 h-3.5" />}
-                            </p>
-                            <p className="text-xs text-blue-400 font-bold capitalize">{m.role.replace('_', ' ')}</p>
-                          </div>
-                        </div>
-                      ))
-                    }
-
-                    {!club.profiles && !facultyCoordinator && members.filter((m: any) => ['vice_president', 'head', 'coordinator'].includes(m.role)).length === 0 && (
-                      <p className="text-xs text-[hsl(var(--muted-foreground))]">Leadership information not available.</p>
-                    )}
-                  </div>
-                </div>
 
                 {/* Upcoming Events Card */}
                 {events.length > 0 && (
@@ -451,20 +449,36 @@ export default function ClubDetailPage() {
 
           {/* Members Tab */}
           {activeTab === 'members' && (isMember || canManage) && (
-            <div className="glass rounded-2xl p-5 border border-[hsl(var(--border)/0.5)]">
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-                {members.map((m: any) => (
-                  <Link key={m.id} href={`/profile/${m.profiles?.username || m.profiles?.roll_no}`} className="flex items-center gap-3 p-3 rounded-xl bg-[hsl(var(--muted)/0.3)] hover:bg-[hsl(var(--muted)/0.6)] transition-colors border border-[hsl(var(--border)/0.3)] hover:scale-[1.02] transform duration-200">
-                    <div className="w-10 h-10 rounded-full gradient-primary flex items-center justify-center text-white text-sm font-semibold flex-shrink-0 border border-[hsl(var(--border)/0.5)] overflow-hidden">
-                      {m.profiles?.avatar_url ? <img src={m.profiles.avatar_url} alt="" className="w-full h-full rounded-full object-cover" /> : getInitials(m.profiles?.full_name || 'U')}
+            <div className="glass rounded-2xl p-4 sm:p-5 border border-[hsl(var(--border)/0.5)]">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-2">
+                {members.map((m: any, index: number) => (
+                  <Link
+                    key={m.id}
+                    href={`/profile/${m.profiles?.username || m.profiles?.roll_no}`}
+                    className="flex items-center gap-2.5 py-1.5 px-2.5 rounded-xl hover:bg-[hsl(var(--muted)/0.4)] transition-colors group"
+                  >
+                    {/* Serial Number */}
+                    <span className="w-6 h-6 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 text-[11px] font-black flex items-center justify-center shrink-0">
+                      #{index + 1}
+                    </span>
+
+                    {/* Avatar */}
+                    <div className="w-10 h-10 rounded-full gradient-primary flex items-center justify-center text-white text-sm font-black shrink-0 border border-[hsl(var(--border)/0.6)] overflow-hidden shadow-sm">
+                      {m.profiles?.avatar_url ? (
+                        <img src={m.profiles.avatar_url} alt="" className="w-full h-full object-cover rounded-full" />
+                      ) : (
+                        getInitials(m.profiles?.full_name || 'U')
+                      )}
                     </div>
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium truncate flex items-center gap-1.5">
+
+                    {/* User Info */}
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-extrabold text-[hsl(var(--foreground))] group-hover:text-blue-500 transition-colors truncate flex items-center gap-1.5">
                         {m.profiles?.full_name}
-                        {m.profiles?.is_verified && <VerifiedBadge type={m.profiles?.verification_type} iconClassName="w-3.5 h-3.5" />}
+                        {m.profiles?.is_verified && <VerifiedBadge type={m.profiles?.verification_type} iconClassName="w-3.5 h-3.5 shrink-0" />}
                       </p>
-                      <p className={`text-[10px] capitalize font-semibold ${m.role === 'president' || m.role === 'leader' ? 'text-amber-500' : m.role === 'member' ? 'text-[hsl(var(--muted-foreground))]' : 'text-blue-400'}`}>
-                        {m.role.replace('_', ' ')}
+                      <p className={`text-[11px] capitalize font-bold ${m.role === 'president' || m.role === 'leader' ? 'text-amber-500' : m.role === 'member' ? 'text-[hsl(var(--muted-foreground))]' : 'text-blue-500'}`}>
+                        {m.role === 'leader' ? 'President' : m.role.replace('_', ' ')}
                       </p>
                     </div>
                   </Link>

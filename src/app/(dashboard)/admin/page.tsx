@@ -166,6 +166,7 @@ export default function AdminPage() {
     <DashboardContainer
       title={isSuper ? 'Super Admin Dashboard' : 'Admin Dashboard'}
       subtitle={isSuper ? 'Manage the platform, organizations and institutions' : 'Manage your campus platform'}
+      className="pb-28 md:pb-8"
     >
 
       {/* Tabs */}
@@ -257,7 +258,7 @@ export default function AdminPage() {
                         </p>
                       </div>
                     </div>
-                    <div className="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto mt-2 sm:mt-0">
+                    <div className="flex flex-wrap items-center justify-start sm:justify-end gap-2 w-full sm:w-auto mt-2 sm:mt-0">
                       {user.role !== 'admin' && user.role !== 'faculty' ? (
                         <span className="text-xs text-blue-400 font-medium whitespace-nowrap">{user.xp_points} XP</span>
                       ) : (

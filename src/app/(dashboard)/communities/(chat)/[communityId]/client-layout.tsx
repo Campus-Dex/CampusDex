@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation'
 import Link from 'next/link'
 import { Hash, Volume2, ChevronLeft, Settings, Info } from 'lucide-react'
 import { CommunitySettingsModal, CreateChannelModal } from './community-modals'
+import { cn } from '@/lib/utils'
 
 export function ClientLayout({ 
   community, 
@@ -92,27 +93,30 @@ export function ClientLayout({
           </div>
 
           {/* Channels List Body */}
-          <div className="flex-1 overflow-y-auto py-4 px-3 space-y-6 no-scrollbar">
+          <div className="flex-1 overflow-y-auto py-4 px-3 space-y-6 scrollbar-none">
             
             {/* Information Category */}
             {infoChannels.length > 0 && (
-              <div>
-                <h3 className="text-xs font-bold text-[hsl(var(--muted-foreground))] mb-2 px-3 tracking-wider uppercase">Information</h3>
-                <div className="space-y-0.5">
+              <div className="space-y-1">
+                <h3 className="text-[11px] font-extrabold text-[hsl(var(--muted-foreground))] mb-1.5 px-3 tracking-wider uppercase flex items-center justify-between">
+                  <span>Information</span>
+                </h3>
+                <div className="space-y-1">
                   {infoChannels.map(channel => {
                     const isActive = pathname === `/communities/${community.id}/${channel.id}`
                     return (
                       <Link 
                         key={channel.id} 
                         href={`/communities/${community.id}/${channel.id}`}
-                        className={`flex items-center gap-3 px-3 py-2 rounded-xl transition-all font-medium ${
+                        className={cn(
+                          "flex items-center gap-2.5 px-3 py-2 rounded-xl transition-all text-xs sm:text-sm font-bold cursor-pointer",
                           isActive 
-                            ? 'bg-primary text-white' 
-                            : 'text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted))]'
-                        }`}
+                            ? "bg-blue-600 text-white shadow-md" 
+                            : "text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted)/0.6)] hover:text-[hsl(var(--foreground))]"
+                        )}
                       >
-                        <Hash className="w-5 h-5 opacity-80" />
-                        <span className="text-[15px] truncate">{channel.name}</span>
+                        <Hash className="w-4 h-4 shrink-0 opacity-80" />
+                        <span className="truncate">{channel.name}</span>
                       </Link>
                     )
                   })}
@@ -121,47 +125,48 @@ export function ClientLayout({
             )}
 
             {/* Text Channels Category */}
-            <div>
-              <div className="flex items-center justify-between mb-2 px-3">
-                <h3 className="text-xs font-bold text-[hsl(var(--muted-foreground))] tracking-wider uppercase">Text Channels</h3>
+            <div className="space-y-1">
+              <div className="flex items-center justify-between mb-1.5 px-3">
+                <h3 className="text-[11px] font-extrabold text-[hsl(var(--muted-foreground))] tracking-wider uppercase">Text Channels</h3>
                 {isAdmin && <CreateChannelModal communityId={community.id} />}
               </div>
-              <div className="space-y-0.5">
+              <div className="space-y-1">
                 {textChannels.map(channel => {
                   const isActive = pathname === `/communities/${community.id}/${channel.id}`
                   return (
                     <Link 
                       key={channel.id} 
                       href={`/communities/${community.id}/${channel.id}`}
-                      className={`flex items-center gap-3 px-3 py-2 rounded-xl transition-all font-medium ${
+                      className={cn(
+                        "flex items-center gap-2.5 px-3 py-2 rounded-xl transition-all text-xs sm:text-sm font-bold cursor-pointer",
                         isActive 
-                          ? 'bg-primary text-white' 
-                          : 'text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted))]'
-                      }`}
+                          ? "bg-blue-600 text-white shadow-md" 
+                          : "text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted)/0.6)] hover:text-[hsl(var(--foreground))]"
+                      )}
                     >
-                      <Hash className="w-5 h-5 opacity-80" />
-                      <span className="text-[15px] truncate">{channel.name}</span>
+                      <Hash className="w-4 h-4 shrink-0 opacity-80" />
+                      <span className="truncate">{channel.name}</span>
                     </Link>
                   )
                 })}
                 {textChannels.length === 0 && (
-                  <div className="px-3 py-2 text-sm text-[hsl(var(--muted-foreground))]">No text channels</div>
+                  <div className="px-3 py-2 text-xs font-medium text-[hsl(var(--muted-foreground))]">No text channels</div>
                 )}
               </div>
             </div>
 
             {/* Voice Channels Category */}
             {voiceChannels.length > 0 && (
-              <div>
-                <h3 className="text-xs font-bold text-[hsl(var(--muted-foreground))] mb-2 px-3 tracking-wider uppercase">Voice Channels</h3>
-                <div className="space-y-0.5">
+              <div className="space-y-1">
+                <h3 className="text-[11px] font-extrabold text-[hsl(var(--muted-foreground))] mb-1.5 px-3 tracking-wider uppercase">Voice Rooms</h3>
+                <div className="space-y-1">
                   {voiceChannels.map(channel => (
                     <button 
                       key={channel.id} 
-                      className="w-full flex items-center gap-3 px-3 py-2 rounded-xl transition-all font-medium text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted))]"
+                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl transition-all text-xs sm:text-sm font-bold text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted)/0.6)] hover:text-[hsl(var(--foreground))] cursor-pointer"
                     >
-                      <Volume2 className="w-5 h-5 opacity-80" />
-                      <span className="text-[15px] truncate">{channel.name}</span>
+                      <Volume2 className="w-4 h-4 shrink-0 text-emerald-500" />
+                      <span className="truncate">{channel.name}</span>
                     </button>
                   ))}
                 </div>

@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { getInitials } from '@/lib/utils'
-import { Users, ArrowRight, Shield } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 import type { ClubWithLeader } from '@/types/database'
 
 interface ClubCardProps {
@@ -11,78 +11,48 @@ interface ClubCardProps {
   isLeaderOrAdmin?: boolean
 }
 
-export function ClubCard({ club, index, isLeaderOrAdmin }: ClubCardProps) {
+export function ClubCard({ club, index }: ClubCardProps) {
   return (
-    <div
-      className="glass rounded-3xl overflow-hidden border border-[hsl(var(--border)/0.6)] shadow-md hover:shadow-xl transition-all duration-300 card-hover animate-fade-in flex flex-col justify-between group bg-[hsl(var(--card))]"
-      style={{ opacity: 0, animationDelay: `${index * 0.05}s` }}
+    <Link
+      href={`/clubs/${club.id}`}
+      className="glass rounded-3xl p-4 sm:p-5 border border-[hsl(var(--border)/0.5)] shadow-sm hover:shadow-md hover:border-blue-500/30 transition-all duration-200 block group bg-[hsl(var(--card))] animate-fade-in"
+      style={{ opacity: 0, animationDelay: `${index * 0.04}s` }}
     >
-      <div>
-        {/* Banner Section */}
-        <div className="h-28 sm:h-32 w-full relative overflow-hidden bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600">
-          {club.banner_url && (
-            <img src={club.banner_url} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+      <div className="flex items-center gap-4">
+        {/* Left Avatar */}
+        <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-xl sm:text-2xl font-black shadow-md overflow-hidden shrink-0">
+          {club.logo_url ? (
+            <img src={club.logo_url} alt={club.name} className="w-full h-full object-cover" />
+          ) : (
+            getInitials(club.name)
           )}
-          <div className="absolute inset-0 bg-black/10" />
         </div>
 
-        {/* Logo Badge Overlap */}
-        <div className="px-5 relative flex justify-between items-end">
-          <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white text-lg sm:text-2xl font-black border-4 border-[hsl(var(--card))] shadow-lg overflow-hidden shrink-0 -mt-8 sm:-mt-10 relative z-10">
-            {club.logo_url ? (
-              <img src={club.logo_url} alt={club.name} className="w-full h-full object-cover" />
-            ) : (
-              getInitials(club.name)
-            )}
-          </div>
-        </div>
+        {/* Center Details */}
+        <div className="flex-1 min-w-0 space-y-1">
+          <h3 className="font-extrabold text-base sm:text-lg text-[hsl(var(--foreground))] group-hover:text-blue-500 transition-colors line-clamp-2 leading-snug break-words">
+            {club.name}
+          </h3>
 
-        {/* Card Body */}
-        <div className="p-5 pt-3 space-y-2.5">
-          <div>
-            <h3 className="font-black text-base sm:text-lg text-[hsl(var(--foreground))] group-hover:text-blue-500 transition-colors line-clamp-2 leading-snug">
-              {club.name}
-            </h3>
-            {club.tagline && (
-              <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1 line-clamp-2 leading-relaxed font-medium">
-                {club.tagline}
-              </p>
-            )}
-          </div>
+          {club.tagline && (
+            <p className="text-xs text-[hsl(var(--muted-foreground))] line-clamp-2 leading-relaxed font-medium">
+              {club.tagline}
+            </p>
+          )}
 
-          <div className="flex flex-wrap items-center gap-2 text-xs text-[hsl(var(--muted-foreground))] pt-1">
-            <span className="flex items-center gap-1.5 font-bold text-[hsl(var(--foreground))]">
-              <Users className="w-3.5 h-3.5 text-blue-500" />
-              {club.member_count} {club.member_count === 1 ? 'member' : 'members'}
-            </span>
+          <div className="flex flex-wrap items-center gap-2 pt-0.5 text-xs text-[hsl(var(--muted-foreground))]">
+            <span className="font-medium">{club.member_count} {club.member_count === 1 ? 'member' : 'members'}</span>
             {club.category && (
-              <span className="px-2.5 py-0.5 rounded-full bg-[hsl(var(--muted))] text-[11px] font-semibold text-[hsl(var(--muted-foreground))]">
+              <span className="px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 text-[11px] font-bold">
                 {club.category}
               </span>
             )}
           </div>
         </div>
-      </div>
 
-      {/* Card Action Footer */}
-      <div className="p-5 pt-0 mt-2">
-        <Link
-          href={`/clubs/${club.id}`}
-          className="w-full py-2.5 px-4 rounded-2xl bg-[hsl(var(--muted)/0.6)] hover:bg-[hsl(var(--muted))] font-bold text-xs sm:text-sm text-[hsl(var(--foreground))] transition-all flex items-center justify-center gap-2 shadow-sm border border-[hsl(var(--border)/0.5)] group-hover:border-blue-500/40"
-        >
-          {isLeaderOrAdmin ? (
-            <>
-              <Shield className="w-4 h-4 text-blue-500" />
-              <span>Manage Settings</span>
-            </>
-          ) : (
-            <>
-              <span>View Club</span>
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </>
-          )}
-        </Link>
+        {/* Right Chevron */}
+        <ChevronRight className="w-5 h-5 text-[hsl(var(--muted-foreground))] group-hover:text-blue-500 group-hover:translate-x-0.5 transition-all shrink-0 ml-1" />
       </div>
-    </div>
+    </Link>
   )
 }

@@ -174,7 +174,7 @@ export function Sidebar({ user, mobileOpen, setMobileOpen, collapsed, setCollaps
         }}
         transition={{ type: 'spring', stiffness: 280, damping: 32 }}
         className={cn(
-          'flex flex-col fixed left-0 top-0 h-screen z-50 glass-strong rounded-r-[2rem] overflow-hidden transition-transform duration-300 ease-in-out',
+          'flex flex-col fixed left-0 top-0 h-screen z-50 bg-[hsl(var(--card))] border-r border-[hsl(var(--border)/0.8)] shadow-2xl rounded-r-[2rem] overflow-hidden transition-transform duration-300 ease-in-out',
           isCollapsed ? 'w-[72px]' : 'w-[252px]',
           !mobileOpen ? '-translate-x-full lg:translate-x-0' : 'translate-x-0'
         )}

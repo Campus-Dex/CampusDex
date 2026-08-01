@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { fetchClub, fetchClubApplications, processApplication, fetchClubAnnouncements, postClubAnnouncement, fetchClubPositions, createClubPosition, deleteClubPosition, promoteClubMember, fetchClubAnalytics, removeClubMember, deleteClubAnnouncement, updateClubBranding, fetchClubEvents } from '@/actions/clubs'
 import { getInitials, formatRelativeTime, cn } from '@/lib/utils'
-import { ArrowLeft, Loader2, Users, ClipboardList, MessageSquare, Shield, Check, X, Briefcase, BarChart3, Trash2, Settings, Image as ImageIcon, Calendar } from 'lucide-react'
+import { ArrowLeft, Loader2, Users, ClipboardList, MessageSquare, Shield, Check, X, Briefcase, BarChart3, Trash2, Settings, Image as ImageIcon, Calendar, Zap } from 'lucide-react'
 import { toast } from 'sonner'
 import Link from 'next/link'
 import { isAdmin } from '@/lib/roles'
@@ -206,65 +206,63 @@ export default function ManageClubPage() {
           
           {/* Settings / Branding */}
           {activeTab === 'settings' && (
-            <div className="glass rounded-2xl p-6">
-              <h2 className="text-xl font-bold mb-1">Club Settings</h2>
-              <p className="text-sm text-[hsl(var(--muted-foreground))] mb-6">Update your club's profile details, description, avatar, and banner image.</p>
-              
-              <form onSubmit={handleUpdateBranding} className="space-y-8">
-                <div className="space-y-2">
-                  <label className="block text-sm font-semibold text-[hsl(var(--foreground))]">Club Tagline</label>
-                  <p className="text-xs text-[hsl(var(--muted-foreground))]">A short, catchy one-line description shown on your club's preview card.</p>
+            <div className="glass rounded-3xl p-6 sm:p-8 border border-[hsl(var(--border)/0.6)] bg-[hsl(var(--card))] shadow-sm">
+              <div className="mb-6 pb-4 border-b border-[hsl(var(--border)/0.4)]">
+                <h2 className="text-xl font-extrabold text-[hsl(var(--foreground))]">Club Settings</h2>
+                <p className="text-xs sm:text-sm text-[hsl(var(--muted-foreground))] mt-1 font-medium">Update your club's tagline, description, and logo avatar.</p>
+              </div>
+
+              <form onSubmit={handleUpdateBranding} className="space-y-6">
+                <div className="space-y-1.5">
+                  <label className="block text-sm font-bold text-[hsl(var(--foreground))]">Club Tagline</label>
+                  <p className="text-xs text-[hsl(var(--muted-foreground))] font-medium">A short, catchy one-line description shown on your club's preview card.</p>
                   <input 
                     type="text"
                     name="tagline" 
                     defaultValue={club.tagline || ''}
                     placeholder="e.g. Coding enthusiasts building the future"
-                    className="w-full px-4 py-2.5 rounded-xl bg-[hsl(var(--muted)/0.5)] border border-[hsl(var(--border)/0.5)] focus:border-[hsl(var(--ring))] focus:ring-2 focus:ring-[hsl(var(--ring)/0.2)] outline-none transition-all text-sm"
+                    className="w-full px-4 py-2.5 rounded-xl bg-[hsl(var(--background))] border border-[hsl(var(--border)/0.8)] focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition-all text-sm font-medium"
                   />
                 </div>
 
-                <div className="space-y-2">
-                  <label className="block text-sm font-semibold text-[hsl(var(--foreground))]">Club Description</label>
-                  <p className="text-xs text-[hsl(var(--muted-foreground))]">Write a brief overview of your club's mission, goals, and activities.</p>
+                <div className="space-y-1.5">
+                  <label className="block text-sm font-bold text-[hsl(var(--foreground))]">Club Description</label>
+                  <p className="text-xs text-[hsl(var(--muted-foreground))] font-medium">Write a brief overview of your club's mission, goals, and activities.</p>
                   <textarea 
                     name="description" 
                     rows={4}
                     defaultValue={club.description || ''}
                     placeholder="Tell students what your club is about..."
-                    className="w-full px-4 py-3 rounded-xl bg-[hsl(var(--muted)/0.5)] border border-[hsl(var(--border)/0.5)] focus:border-[hsl(var(--ring))] focus:ring-2 focus:ring-[hsl(var(--ring)/0.2)] outline-none transition-all text-sm resize-none"
+                    className="w-full px-4 py-3 rounded-xl bg-[hsl(var(--background))] border border-[hsl(var(--border)/0.8)] focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition-all text-sm font-medium resize-none"
                   />
                 </div>
 
-                <div className="pt-6 border-t border-[hsl(var(--border)/0.5)] space-y-3">
+                <div className="pt-4 border-t border-[hsl(var(--border)/0.4)] space-y-3">
                   <div>
-                    <label className="block text-sm font-semibold text-[hsl(var(--foreground))]">Club Avatar</label>
-                    <p className="text-xs text-[hsl(var(--muted-foreground))]">This logo will be displayed on the club list and header.</p>
+                    <label className="block text-sm font-bold text-[hsl(var(--foreground))]">Club Avatar</label>
+                    <p className="text-xs text-[hsl(var(--muted-foreground))] font-medium">This logo will be displayed on the club list and header.</p>
                   </div>
-                  <div className="flex items-center gap-6 bg-[hsl(var(--muted)/0.2)] p-4 rounded-xl border border-[hsl(var(--border)/0.3)]">
-                    <div className="w-16 h-16 rounded-xl gradient-primary flex items-center justify-center overflow-hidden shrink-0 shadow-sm border border-[hsl(var(--border)/0.5)]">
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 bg-[hsl(var(--muted)/0.3)] p-4 rounded-2xl border border-[hsl(var(--border)/0.5)] min-w-0 overflow-hidden">
+                    <div className="w-16 h-16 rounded-2xl gradient-primary flex items-center justify-center overflow-hidden shrink-0 shadow-sm border border-[hsl(var(--border)/0.5)]">
                       {club.logo_url ? <img src={club.logo_url} alt="" className="w-full h-full object-cover" /> : <Users className="w-8 h-8 text-white/50" />}
                     </div>
-                    <input type="file" name="avatar" accept="image/*" className="text-sm text-[hsl(var(--muted-foreground))] file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-500/10 file:text-blue-500 hover:file:bg-blue-500/20 file:transition-colors file:cursor-pointer" />
+                    <div className="flex-1 min-w-0 w-full overflow-hidden">
+                      <input
+                        type="file"
+                        name="avatar"
+                        accept="image/*"
+                        className="w-full max-w-full text-xs text-[hsl(var(--muted-foreground))] file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-extrabold file:bg-blue-500/10 file:text-blue-600 dark:file:text-blue-400 hover:file:bg-blue-500/20 file:transition-colors file:cursor-pointer"
+                      />
+                    </div>
                   </div>
                 </div>
 
-                <div className="pt-6 border-t border-[hsl(var(--border)/0.5)] space-y-3">
-                  <div>
-                    <label className="block text-sm font-semibold text-[hsl(var(--foreground))]">Club Banner</label>
-                    <p className="text-xs text-[hsl(var(--muted-foreground))]">Upload a wide banner image to showcase on your club page header.</p>
-                  </div>
-                  <div className="space-y-4 bg-[hsl(var(--muted)/0.2)] p-4 rounded-xl border border-[hsl(var(--border)/0.3)]">
-                    {club.banner_url && (
-                      <div className="w-full h-32 rounded-xl overflow-hidden bg-black/10 border border-[hsl(var(--border)/0.5)]">
-                        <img src={club.banner_url} alt="Current Banner" className="w-full h-full object-cover" />
-                      </div>
-                    )}
-                    <input type="file" name="banner" accept="image/*" className="text-sm text-[hsl(var(--muted-foreground))] file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-500/10 file:text-blue-500 hover:file:bg-blue-500/20 file:transition-colors file:cursor-pointer" />
-                  </div>
-                </div>
-
-                <div className="pt-6 border-t border-[hsl(var(--border)/0.5)] flex justify-end">
-                  <button type="submit" disabled={actionLoading} className="px-6 py-2.5 bg-blue-500 hover:bg-blue-600 text-white rounded-xl text-sm font-medium transition-colors flex items-center gap-2 shadow-sm">
+                <div className="pt-4 border-t border-[hsl(var(--border)/0.4)] flex justify-end">
+                  <button
+                    type="submit"
+                    disabled={actionLoading}
+                    className="px-6 py-2.5 bg-blue-500 hover:bg-blue-600 text-white rounded-xl text-sm font-extrabold transition-all flex items-center gap-2 shadow-md hover:shadow-lg cursor-pointer"
+                  >
                     {actionLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
                     Save Settings
                   </button>
@@ -456,54 +454,73 @@ export default function ManageClubPage() {
           )}
 
           {activeTab === 'analytics' && analytics && (
-            <div className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="glass rounded-2xl p-6">
-                  <p className="text-sm text-[hsl(var(--muted-foreground))] mb-1 font-medium tracking-wide uppercase">Total Members</p>
-                  <p className="text-4xl font-black text-blue-500">{analytics.member_count}</p>
-                  <p className="text-xs text-[hsl(var(--muted-foreground))] mt-2">Currently active in club</p>
+            <div className="space-y-6 animate-fade-in">
+              {/* 3 Metric Cards Side-by-Side in 1 Row */}
+              <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
+                {/* Total Members */}
+                <div className="glass rounded-2xl p-3 sm:p-5 border border-[hsl(var(--border)/0.6)] bg-[hsl(var(--card))] shadow-sm space-y-1 sm:space-y-2 min-w-0">
+                  <div className="flex items-center justify-between gap-1 min-w-0">
+                    <span className="text-[9px] sm:text-xs font-bold text-[hsl(var(--muted-foreground))] uppercase tracking-wider truncate">Members</span>
+                    <Users className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-500 shrink-0" />
+                  </div>
+                  <p className="text-xl sm:text-4xl font-black text-blue-500 tracking-tight">{analytics.member_count}</p>
+                  <p className="text-[10px] sm:text-xs text-[hsl(var(--muted-foreground))] font-medium truncate hidden sm:block">Active in club</p>
                 </div>
-                <div className="glass rounded-2xl p-6">
-                  <p className="text-sm text-[hsl(var(--muted-foreground))] mb-1 font-medium tracking-wide uppercase">Engagement</p>
-                  <p className="text-4xl font-black text-emerald-500">{analytics.engagement_score || 0}</p>
-                  <p className="text-xs text-[hsl(var(--muted-foreground))] mt-2">Interaction score</p>
+
+                {/* Engagement */}
+                <div className="glass rounded-2xl p-3 sm:p-5 border border-[hsl(var(--border)/0.6)] bg-[hsl(var(--card))] shadow-sm space-y-1 sm:space-y-2 min-w-0">
+                  <div className="flex items-center justify-between gap-1 min-w-0">
+                    <span className="text-[9px] sm:text-xs font-bold text-[hsl(var(--muted-foreground))] uppercase tracking-wider truncate">Engagement</span>
+                    <BarChart3 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-500 shrink-0" />
+                  </div>
+                  <p className="text-xl sm:text-4xl font-black text-emerald-500 tracking-tight">{analytics.engagement_score || 0}</p>
+                  <p className="text-[10px] sm:text-xs text-[hsl(var(--muted-foreground))] font-medium truncate hidden sm:block">Interaction score</p>
                 </div>
-                <div className="glass rounded-2xl p-6">
-                  <p className="text-sm text-[hsl(var(--muted-foreground))] mb-1 font-medium tracking-wide uppercase">Activity</p>
-                  <p className="text-4xl font-black text-amber-500">{analytics.activity_score || 0}</p>
-                  <p className="text-xs text-[hsl(var(--muted-foreground))] mt-2">Event & Resource score</p>
+
+                {/* Activity */}
+                <div className="glass rounded-2xl p-3 sm:p-5 border border-[hsl(var(--border)/0.6)] bg-[hsl(var(--card))] shadow-sm space-y-1 sm:space-y-2 min-w-0">
+                  <div className="flex items-center justify-between gap-1 min-w-0">
+                    <span className="text-[9px] sm:text-xs font-bold text-[hsl(var(--muted-foreground))] uppercase tracking-wider truncate">Activity</span>
+                    <Zap className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-500 shrink-0" />
+                  </div>
+                  <p className="text-xl sm:text-4xl font-black text-amber-500 tracking-tight">{analytics.activity_score || 0}</p>
+                  <p className="text-[10px] sm:text-xs text-[hsl(var(--muted-foreground))] font-medium truncate hidden sm:block">Events & Resources</p>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="glass rounded-2xl p-6">
-                  <h3 className="text-lg font-semibold mb-4">Application Funnel</h3>
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-[hsl(var(--muted-foreground))]">Total Applications</span>
-                      <span className="font-bold">{analytics.applications.total}</span>
+              {/* Lower Section: Application Funnel & Role Distribution */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+                {/* Application Funnel */}
+                <div className="glass rounded-3xl p-5 sm:p-6 border border-[hsl(var(--border)/0.6)] bg-[hsl(var(--card))] shadow-sm space-y-4">
+                  <h3 className="text-base font-extrabold text-[hsl(var(--foreground))]">Application Funnel</h3>
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between p-2.5 rounded-xl bg-[hsl(var(--muted)/0.3)] border border-[hsl(var(--border)/0.4)]">
+                      <span className="text-xs font-bold text-[hsl(var(--muted-foreground))]">Total Applications</span>
+                      <span className="text-sm font-black text-[hsl(var(--foreground))]">{analytics.applications.total}</span>
                     </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-[hsl(var(--muted-foreground))]">Approved</span>
-                      <span className="font-bold text-green-500">{analytics.applications.approved}</span>
+                    <div className="flex items-center justify-between p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
+                      <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">Approved</span>
+                      <span className="text-sm font-black text-emerald-600 dark:text-emerald-400">{analytics.applications.approved}</span>
                     </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-[hsl(var(--muted-foreground))]">Pending</span>
-                      <span className="font-bold text-amber-500">{analytics.applications.pending}</span>
+                    <div className="flex items-center justify-between p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20">
+                      <span className="text-xs font-bold text-amber-600 dark:text-amber-400">Pending</span>
+                      <span className="text-sm font-black text-amber-600 dark:text-amber-400">{analytics.applications.pending}</span>
                     </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-[hsl(var(--muted-foreground))]">Rejected</span>
-                      <span className="font-bold text-red-500">{analytics.applications.rejected}</span>
+                    <div className="flex items-center justify-between p-2.5 rounded-xl bg-red-500/10 border border-red-500/20">
+                      <span className="text-xs font-bold text-red-600 dark:text-red-400">Rejected</span>
+                      <span className="text-sm font-black text-red-600 dark:text-red-400">{analytics.applications.rejected}</span>
                     </div>
                   </div>
                 </div>
-                <div className="glass rounded-2xl p-6">
-                  <h3 className="text-lg font-semibold mb-4">Role Distribution</h3>
-                  <div className="space-y-4">
+
+                {/* Role Distribution */}
+                <div className="glass rounded-3xl p-5 sm:p-6 border border-[hsl(var(--border)/0.6)] bg-[hsl(var(--card))] shadow-sm space-y-4">
+                  <h3 className="text-base font-extrabold text-[hsl(var(--foreground))]">Role Distribution</h3>
+                  <div className="space-y-2.5">
                     {Object.entries(analytics.roles).map(([role, count]: any) => (
-                      <div key={role} className="flex items-center justify-between">
-                        <span className="text-sm capitalize text-[hsl(var(--muted-foreground))]">{role.replace('_', ' ')}</span>
-                        <span className="font-bold">{count}</span>
+                      <div key={role} className="flex items-center justify-between p-2.5 rounded-xl bg-[hsl(var(--muted)/0.3)] border border-[hsl(var(--border)/0.4)]">
+                        <span className="text-xs font-bold capitalize text-[hsl(var(--foreground))]">{role.replace('_', ' ')}</span>
+                        <span className="text-sm font-black text-[hsl(var(--foreground))]">{count}</span>
                       </div>
                     ))}
                   </div>

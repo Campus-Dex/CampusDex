@@ -46,7 +46,7 @@ export default async function CommunitiesLayout({ children }: { children: React.
   const profile = await getSessionProfile()
 
   return (
-    <div className="flex h-[calc(100vh-8rem)] bg-[hsl(var(--background)/0.3)] border border-[hsl(var(--border)/0.5)] rounded-[2rem] overflow-hidden shadow-sm relative">
+    <div className="flex h-[calc(100vh-6.5rem)] w-full overflow-hidden relative">
       <CommunitiesPane 
         myCommunities={myCommunities} 
         availableCommunities={availableCommunities} 
