@@ -17,7 +17,7 @@ const checkApiLimit = createRateLimiter(API_RATE_LIMIT)
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
 
-  // Rate-limit API routes before doing any session/database work, so
+  // Fast path 1: Rate-limit API routes before doing any session/database work, so
   // abusive traffic is rejected as cheaply as possible.
   if (pathname.startsWith('/api/')) {
     const ip = getClientIp(request)
@@ -34,16 +34,14 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  // `updateSession` calls supabase.auth.getUser(), which is an HTTPS round trip
-  // to the Auth server — not a cookie read. Link prefetches would each pay for
-  // one, and the sidebar plus the GVAC tab rail prefetch a dozen links on
-  // mount, so a single page view could trigger a dozen auth calls for pages
-  // the user never opens.
-  //
-  // Prefetches don't need it: they only warm the router cache, cookie rotation
-  // can wait for the real navigation, and the prefetched payload is still
-  // rendered by page guards and RLS. Skipping is a latency win, not a hole.
-  if (request.headers.get('Next-Router-Prefetch') === '1') {
+  // Fast path 2: Link prefetches warming router cache return immediately (0ms latency).
+  const isPrefetch = 
+    request.headers.get('Next-Router-Prefetch') === '1' ||
+    request.headers.get('purpose') === 'prefetch' ||
+    request.headers.get('sec-purpose') === 'prefetch' ||
+    request.headers.get('x-middleware-prefetch') === '1'
+
+  if (isPrefetch) {
     const response = NextResponse.next({ request })
     applySecurityHeaders(response.headers)
     return response
@@ -56,6 +54,6 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|html)$).*)',
+    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|html)$).*)',
   ],
 }

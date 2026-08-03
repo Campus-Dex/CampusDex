@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   compress: true,
+  reactStrictMode: true,
   typescript: {
     ignoreBuildErrors: true,
   },
@@ -18,6 +19,10 @@ const nextConfig: NextConfig = {
       'chart.js',
       'react-chartjs-2',
       'zustand',
+      '@radix-ui/react-icons',
+      '@radix-ui/react-dialog',
+      '@radix-ui/react-dropdown-menu',
+      '@radix-ui/react-tabs',
     ],
   },
   serverExternalPackages: ['@napi-rs/canvas'],
@@ -30,6 +35,19 @@ const nextConfig: NextConfig = {
         hostname: 'ik.imagekit.io',
       },
     ],
+  },
+  async headers() {
+    return [
+      {
+        source: '/:path*\\.(svg|png|jpg|jpeg|gif|webp|avif|ico|woff2|woff|ttf)',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable',
+          },
+        ],
+      },
+    ]
   },
   env: {
     NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY: process.env.IMAGEKIT_PUBLIC_KEY,
