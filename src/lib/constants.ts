@@ -1,15 +1,35 @@
-// XP rewards for various actions
+// XP and Campus Coins (CC) rewards for various actions
 export const XP_REWARDS = {
+  // Core Point Actions
+  JOIN_CLUB: 10,
+  ATTEND_CLUB_MEETING: 5,
+  ATTEND_EVENT: 10,
+  SUBMIT_EVENT_FEEDBACK: 5,
+  SOCIAL_MEDIA_PROMOTION: 15,
+  COMPETITION_PARTICIPATE: 15,
+  VOLUNTEER_EVENT: 15,
+  CO_ORGANIZER: 20,
+  ORGANIZE_EVENT_LEAD: 25,
+  
+  // Competition Results
+  WIN_3RD_PRIZE: 20,
+  WIN_2ND_PRIZE: 25,
+  WIN_1ST_PRIZE: 30,
+
+  // Milestone Bonuses
+  BONUS_VOLUNTEER_5: 20,
+  BONUS_VOLUNTEER_10: 40,
+  BONUS_LEAD_ORGANIZER_3: 30,
+
+  // Legacy fallback compatibility
   CREATE_POST: 10,
   RECEIVE_LIKE: 2,
   COMMENT: 5,
   RECEIVE_COMMENT: 3,
-  JOIN_CLUB: 20,
-  ATTEND_EVENT: 30,
   CREATE_EVENT: 25,
   FIRST_POST: 50,
   PROFILE_COMPLETE: 40,
-  VOLUNTEER_COMPLETE: 25,
+  VOLUNTEER_COMPLETE: 15,
   CERTIFICATE_VERIFIED: 30,
   EVENT_REGISTER: 5,
   MENTORSHIP_COMPLETE: 40,
@@ -17,9 +37,34 @@ export const XP_REWARDS = {
   ALUMNI_STORY: 20,
 } as const
 
-// Level thresholds - XP needed to reach each level
+export const PENALTIES = {
+  REGISTERED_ABSENT: -5,
+  VOLUNTEER_NO_SHOW: -10,
+  ORGANIZER_NO_SHOW: -20,
+} as const
+
+// Rescaled 50-Level XP Thresholds (Matching actual 4-year campus activity)
 export const LEVEL_THRESHOLDS = [
-  0, 150, 300, 500, 750, 1050, 1450, 1900, 2450, 3100, 3800, 4600, 5500, 6550, 7700, 8950, 10350, 11850, 13500, 15300, 17250, 19350, 21600, 24000, 26550, 29250, 32150, 35200, 38450, 41850, 45450, 49200, 53150, 57300, 61650, 66200, 70950, 75900, 81100, 86500, 92100, 97950, 104000, 110300, 116800, 123550, 130550, 137800, 145250, 152950
+  // Explorer (Levels 1-5)
+  0, 40, 90, 160, 250,
+  // Contributor (Levels 6-10)
+  340, 450, 580, 730, 900,
+  // Achiever (Levels 11-15)
+  1080, 1280, 1500, 1740, 2000,
+  // Leader (Levels 16-20)
+  2260, 2560, 2880, 3220, 3600,
+  // Champion (Levels 21-25)
+  3950, 4340, 4760, 5210, 5700,
+  // Ambassador (Levels 26-30)
+  6140, 6620, 7140, 7700, 8300,
+  // Visionary (Levels 31-35)
+  8860, 9460, 10090, 10760, 11500,
+  // Elite (Levels 36-40)
+  12180, 12900, 13660, 14460, 15300,
+  // Legend (Levels 41-45)
+  16080, 16910, 17790, 18720, 19700,
+  // Sovereign (Levels 46-50)
+  20600, 21550, 22550, 23600, 24700
 ] as const
 
 export const MAX_LEVEL = LEVEL_THRESHOLDS.length
@@ -33,7 +78,7 @@ export function getLevelFromXP(xp: number): number {
 
 export function getXPForNextLevel(currentLevel: number): number {
   if (currentLevel >= MAX_LEVEL) return LEVEL_THRESHOLDS[MAX_LEVEL - 1]
-  return LEVEL_THRESHOLDS[currentLevel] // next level index is currentLevel (0-indexed)
+  return LEVEL_THRESHOLDS[currentLevel]
 }
 
 export function getXPProgress(xp: number, level: number): number {
@@ -58,7 +103,6 @@ const STAGES = [
 
 const NUMERALS = ['I', 'II', 'III', 'IV', 'V']
 
-// Returns the formatted stage and roman numeral for a given level
 export function getStageTitle(level: number): string {
   const safeLevel = Math.max(1, Math.min(50, level))
   const stageIndex = Math.floor((safeLevel - 1) / 5)
@@ -66,7 +110,52 @@ export function getStageTitle(level: number): string {
   return `${STAGES[stageIndex]} ${NUMERALS[subLevelIndex]}`
 }
 
+// Campus Coins (CC) Store Catalog
+export interface StoreItem {
+  id: string
+  name: string
+  category: string
+  ccCost: number
+  tier: number
+  description: string
+  image: string
+  stock: number
+}
 
+export const REDEMPTION_CATALOG: StoreItem[] = [
+  // Tier 1 - Starter
+  { id: 't1-stickers', name: 'Event Sticker Pack', category: 'Starter', ccCost: 15, tier: 1, description: 'Cool vinyl stickers for laptop & notebooks', image: '🎨', stock: 100 },
+  { id: 't1-keychain', name: 'Keychain / Badge Pin', category: 'Starter', ccCost: 25, tier: 1, description: 'Branded metal badge pin or acrylic keychain', image: '🔑', stock: 100 },
+  { id: 't1-bookmark', name: 'Bookmark Set', category: 'Starter', ccCost: 25, tier: 1, description: 'Set of 3 premium inspirational bookmarks', image: '🔖', stock: 100 },
+  
+  // Tier 2 - Everyday
+  { id: 't2-canteen', name: 'Canteen Voucher (₹100)', category: 'Everyday', ccCost: 90, tier: 2, description: 'Redeemable for snacks at campus canteen', image: '🍔', stock: 50 },
+  { id: 't2-notebook', name: 'Notebook / Diary', category: 'Everyday', ccCost: 90, tier: 2, description: 'Hardcover branded college journal', image: '📓', stock: 50 },
+  { id: 't2-mug', name: 'Branded Coffee Mug', category: 'Everyday', ccCost: 110, tier: 2, description: 'Ceramic mug with CampusDex artwork', image: '☕', stock: 40 },
+
+  // Special Perk
+  { id: 't-priority-pass', name: 'Priority Event Pass', category: 'Perk', ccCost: 200, tier: 3, description: 'Skip-the-line check-in & guaranteed front row seating', image: '🎫', stock: 30 },
+
+  // Tier 3 - Popular
+  { id: 't3-totebag', name: 'Campus Tote Bag', category: 'Popular', ccCost: 150, tier: 3, description: 'Eco-friendly canvas tote bag', image: '🛍️', stock: 40 },
+  { id: 't3-waterbottle', name: 'Stainless Water Bottle', category: 'Popular', ccCost: 180, tier: 3, description: 'Insulated 750ml stainless steel bottle', image: '🧴', stock: 30 },
+  { id: 't3-tshirt', name: 'Club / Event T-Shirt', category: 'Popular', ccCost: 220, tier: 3, description: 'High-quality cotton branded tee', image: '👕', stock: 30 },
+
+  // Tier 4 - Premium
+  { id: 't4-pendrive-32', name: 'Pendrive (32GB USB 3.0)', category: 'Premium', ccCost: 300, tier: 4, description: 'Fast USB 3.0 flash drive for docs & media', image: '💾', stock: 20 },
+  { id: 't4-pendrive-64', name: 'Pendrive (64GB USB 3.0)', category: 'Premium', ccCost: 400, tier: 4, description: 'High-capacity flash storage', image: '💾', stock: 15 },
+  { id: 't4-backpack', name: 'Campus Backpack', category: 'Premium', ccCost: 550, tier: 4, description: 'Padded laptop compartment backpack', image: '🎒', stock: 10 },
+
+  // Tier 5 - Elite
+  { id: 't5-earphones', name: 'Wireless Earphones', category: 'Elite', ccCost: 650, tier: 5, description: 'TWS Bluetooth earbuds with charging case', image: '🎧', stock: 8 },
+  { id: 't5-powerbank', name: 'Power Bank (10,000 mAh)', category: 'Elite', ccCost: 700, tier: 5, description: 'Dual port fast-charging battery bank', image: '🔋', stock: 8 },
+  { id: 't5-hoodie', name: 'Campus Hoodie / Jacket', category: 'Elite', ccCost: 750, tier: 5, description: 'Premium fleece embroidered hoodie', image: '🧥', stock: 5 },
+
+  // Tier 6 - Flagship
+  { id: 't6-speaker', name: 'Bluetooth Speaker', category: 'Flagship', ccCost: 1000, tier: 6, description: 'Portable wireless stereo speaker', image: '🔊', stock: 3 },
+  { id: 't6-giftcard', name: 'Amazon Gift Card (₹500)', category: 'Flagship', ccCost: 1000, tier: 6, description: 'Digital Amazon shopping voucher', image: '💳', stock: 5 },
+  { id: 't6-smartwatch', name: 'Budget Smartwatch', category: 'Flagship', ccCost: 1200, tier: 6, description: 'Fitness tracker with heart-rate & display', image: '⌚', stock: 2 },
+]
 
 // Post categories
 export const POST_CATEGORIES = [
@@ -135,7 +224,6 @@ export const CERTIFICATE_PLATFORMS = [
   { value: 'internship', label: 'Internship', icon: '💼' },
   { value: 'other', label: 'Other', icon: '📄' },
 ] as const
-
 
 // Broadcast message types
 export const BROADCAST_MESSAGE_TYPES = [

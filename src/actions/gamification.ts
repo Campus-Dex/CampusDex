@@ -40,6 +40,37 @@ export async function awardCC(userId: string, amount: number, reason: string) {
   })
 }
 
+/**
+ * Dual-ledger credit helper:
+ * Performs 1:1 dual credit (XP for permanent level rank + CC for spendable wallet).
+ */
+export async function awardDualGamificationPoints(
+  userId: string, 
+  amount: number, 
+  reason: string, 
+  sourceType: string, 
+  sourceId?: string
+) {
+  if (amount <= 0) return
+  await Promise.all([
+    awardXP(userId, amount, reason, sourceType, sourceId),
+    awardCC(userId, amount, reason),
+  ])
+}
+
+/**
+ * Apply penalty helper:
+ * Deducts spendable Campus Coins (CC) ONLY without touching permanent lifetime XP.
+ */
+export async function applyPenalty(
+  userId: string,
+  deductionAmount: number,
+  reason: string
+) {
+  const penaltyCC = Math.abs(deductionAmount) * -1
+  await awardCC(userId, penaltyCC, `Penalty: ${reason}`)
+}
+
 export async function fetchXPHistory(userId: string) {
   const supabase = await createClient()
   const { data, error } = await supabase
