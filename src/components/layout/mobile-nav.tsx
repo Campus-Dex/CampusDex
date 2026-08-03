@@ -24,7 +24,7 @@ export function MobileNav() {
   )
 
   return (
-    <nav className="lg:hidden fixed inset-x-0 bottom-5 mx-auto z-50 max-w-[360px] w-[calc(100%-2rem)] bg-[hsl(var(--card))/0.85] dark:bg-[hsl(var(--card))/0.75] backdrop-blur-2xl backdrop-saturate-150 border border-[hsl(var(--border)/0.5)] rounded-full shadow-[0_12px_36px_rgba(0,0,0,0.18)] px-1.5 py-1.5 transition-all">
+    <nav className="lg:hidden fixed inset-x-0 bottom-5 mx-auto z-50 max-w-[360px] w-[calc(100%-2rem)] bg-[hsl(var(--card))/0.95] dark:bg-[hsl(var(--card))/0.92] backdrop-blur-md border border-[hsl(var(--border)/0.6)] rounded-full shadow-[0_12px_36px_rgba(0,0,0,0.18)] px-1.5 py-1.5 transition-all">
       <div className="flex items-center justify-between w-full">
         {primaryNavItems.map((item, index) => {
           const isActive = index === activeIndex
