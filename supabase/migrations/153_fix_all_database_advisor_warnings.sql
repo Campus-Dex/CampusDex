@@ -4,7 +4,7 @@
 -- 3. Revoke EXECUTE on internal/trigger SECURITY DEFINER functions from anon/PUBLIC roles
 -- 4. Drop broad storage bucket listing SELECT policies
 -- 5. Automatically create covering indexes on all unindexed foreign keys in public and app schemas
--- 6. Configure SECURITY INVOKER on safe helper functions and restrict anon access
+-- 6. Configure SECURITY INVOKER on safe helper functions and restrict anon access on RPCs
 
 -- 1. Security Definer Views
 ALTER VIEW IF EXISTS public.leaderboard_department SET (security_invoker = true);
@@ -87,7 +87,7 @@ BEGIN
     END LOOP;
 END $$;
 
--- 6. Helper functions security hardening
+-- 6. Helper functions security hardening (SECURITY INVOKER)
 ALTER FUNCTION public.is_channel_member(uuid, uuid) SECURITY INVOKER;
 ALTER FUNCTION public.is_channel_moderator(uuid, uuid) SECURITY INVOKER;
 ALTER FUNCTION public.is_community_admin(uuid, uuid) SECURITY INVOKER;
@@ -101,3 +101,20 @@ ALTER FUNCTION public.resolve_institution(text) SECURITY INVOKER;
 ALTER FUNCTION public.resolve_organization(text) SECURITY INVOKER;
 
 REVOKE EXECUTE ON FUNCTION public.rls_auto_enable() FROM PUBLIC, anon, authenticated;
+
+-- 7. Revoke EXECUTE from PUBLIC and anon on SECURITY DEFINER RPCs (grant to authenticated only)
+REVOKE EXECUTE ON FUNCTION public.broadcast_notification(text, text, text, text) FROM PUBLIC, anon;
+REVOKE EXECUTE ON FUNCTION public.create_notification(uuid, text, text, text, text) FROM PUBLIC, anon;
+REVOKE EXECUTE ON FUNCTION public.sa_create_institution(uuid, text, text, text, text) FROM PUBLIC, anon;
+REVOKE EXECUTE ON FUNCTION public.sa_create_organization(text, text, text, text) FROM PUBLIC, anon;
+REVOKE EXECUTE ON FUNCTION public.sa_list_institutions(uuid) FROM PUBLIC, anon;
+REVOKE EXECUTE ON FUNCTION public.sa_list_organizations() FROM PUBLIC, anon;
+REVOKE EXECUTE ON FUNCTION public.sa_platform_stats() FROM PUBLIC, anon;
+
+GRANT EXECUTE ON FUNCTION public.broadcast_notification(text, text, text, text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.create_notification(uuid, text, text, text, text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.sa_create_institution(uuid, text, text, text, text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.sa_create_organization(text, text, text, text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.sa_list_institutions(uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.sa_list_organizations() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.sa_platform_stats() TO authenticated;
