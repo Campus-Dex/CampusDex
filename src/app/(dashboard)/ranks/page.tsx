@@ -14,7 +14,7 @@ export default async function RanksPage() {
 
   if (!profile) redirect('/portal')
 
-  const currentLevel = profile.level || getLevelFromXP(profile.xp_points || 0)
+  const currentLevel = getLevelFromXP(profile.xp_points || 0)
 
   return (
     <div className="space-y-6">

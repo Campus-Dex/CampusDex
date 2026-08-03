@@ -6,7 +6,7 @@ import { fetchUserStats, fetchUserBadges, updateProfile, uploadAvatar } from '@/
 import { getGamificationProfile } from '@/actions/gamification'
 import { getPortfolio, updatePortfolio, getPortfolioSlug } from '@/actions/portfolio'
 import { getInitials } from '@/lib/utils'
-import { getXPProgress, getXPForNextLevel, getStageTitle, DEPARTMENTS, COLLEGE_DEPARTMENTS_COURSES, resolveCollegeKey, getShortDepartment } from '@/lib/constants'
+import { getLevelFromXP, getXPProgress, getXPForNextLevel, getStageTitle, DEPARTMENTS, COLLEGE_DEPARTMENTS_COURSES, resolveCollegeKey, getShortDepartment } from '@/lib/constants'
 import { fetchUserActivity } from '@/actions/profile'
 import { XPBar } from '@/components/gamification/xp-bar'
 import { LevelIndicator } from '@/components/gamification/level-indicator'
@@ -240,7 +240,7 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
 
   const xpPoints = profile.xp_points || 0
   const reputation = profile.reputation || 0
-  const level = profile.level || 1
+  const level = getLevelFromXP(xpPoints)
   
   const xpProgress = getXPProgress(xpPoints, level)
   const nextLevelXP = getXPForNextLevel(level)
