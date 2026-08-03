@@ -5,7 +5,7 @@ import { getLeaderboard, Timeframe } from '@/actions/leaderboard'
 import { getInitials, cn } from '@/lib/utils'
 import { ArrowLeft, Loader2, Flame } from 'lucide-react'
 import { VerifiedBadge } from '@/components/ui/verified-badge'
-import { getStageTitle } from '@/lib/constants'
+import { getLevelFromXP, getStageTitle } from '@/lib/constants'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import type { Profile } from '@/types/database'
@@ -66,8 +66,8 @@ function AllLeaderboardPageContent() {
       ) : (
         <div className="space-y-2.5 max-w-2xl mx-auto">
           {profiles.map((profile, i) => {
-            const currentLevel = profile.level || 1
             const xpPoints = profile.xp_points || 0
+            const currentLevel = getLevelFromXP(xpPoints)
             const rank = i + 1
             const isBlue = i % 2 === 0
             return (

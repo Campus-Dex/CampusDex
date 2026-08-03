@@ -6,7 +6,7 @@ import { getInitials, cn } from '@/lib/utils'
 import { Trophy, Crown, Flame, SlidersHorizontal, Users, Shield, X, Check } from 'lucide-react'
 import { VerifiedBadge } from '@/components/ui/verified-badge'
 import { LevelIndicator } from '@/components/gamification/level-indicator'
-import { getStageTitle, getXPProgress, getXPForNextLevel } from '@/lib/constants'
+import { getLevelFromXP, getStageTitle, getXPProgress, getXPForNextLevel } from '@/lib/constants'
 import Link from 'next/link'
 import type { Profile } from '@/types/database'
 import { getClubLeaderboard } from '@/actions/leaderboard'
@@ -313,7 +313,7 @@ export default function LeaderboardPage() {
                       {profiles[1].full_name}
                     </p>
                     <span className="px-2 py-0.5 mt-1 inline-block rounded-full bg-blue-50 dark:bg-blue-950/30 text-blue-500 dark:text-blue-400 text-[9px] font-bold uppercase tracking-wider">
-                      {getStageTitle(profiles[1].level || 1)}
+                      {getStageTitle(getLevelFromXP(profiles[1].xp_points || 0))}
                     </span>
                   </div>
                   
@@ -362,7 +362,7 @@ export default function LeaderboardPage() {
                       {profiles[0].full_name}
                     </p>
                     <span className="px-2 py-0.5 mt-1 inline-block rounded-full bg-amber-50 dark:bg-amber-950/30 text-amber-500 dark:text-amber-400 text-[9px] font-bold uppercase tracking-wider">
-                      {getStageTitle(profiles[0].level || 1)}
+                      {getStageTitle(getLevelFromXP(profiles[0].xp_points || 0))}
                     </span>
                   </div>
                   
@@ -405,7 +405,7 @@ export default function LeaderboardPage() {
                       {profiles[2].full_name}
                     </p>
                     <span className="px-2 py-0.5 mt-1 inline-block rounded-full bg-orange-50 dark:bg-orange-950/30 text-orange-500 dark:text-orange-400 text-[9px] font-bold uppercase tracking-wider">
-                      {getStageTitle(profiles[2].level || 1)}
+                      {getStageTitle(getLevelFromXP(profiles[2].xp_points || 0))}
                     </span>
                   </div>
                   
@@ -422,8 +422,8 @@ export default function LeaderboardPage() {
           {/* Rankings as alternating blue/white pills */}
           <div className="space-y-2.5 animate-fade-in mt-1.5 max-w-2xl mx-auto">
             {rest.map((profile, i) => {
-              const currentLevel = profile.level || 1
               const xpPoints = profile.xp_points || 0
+              const currentLevel = getLevelFromXP(xpPoints)
               const rank = top3.length >= 3 ? i + 4 : i + 1
               const isBlue = i % 2 === 0
               return (
