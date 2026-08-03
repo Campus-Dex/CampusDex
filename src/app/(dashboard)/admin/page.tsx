@@ -55,6 +55,7 @@ export default function AdminPage() {
   const [events, setEvents] = useState<any[]>([])
   const [search, setSearch] = useState('')
   const [loading, setLoading] = useState(true)
+  const [isSearching, setIsSearching] = useState(false)
   const [assigningClubLeaderToUserId, setAssigningClubLeaderToUserId] = useState<string | null>(null)
   const [callerRole, setCallerRole] = useState<string | null>(null)
 
@@ -84,9 +85,21 @@ export default function AdminPage() {
       }
       setLoading(false)
     }
-    const timer = setTimeout(load, 300)
+    load()
+  }, [activeTab])
+
+  // Handle user search in background without unmounting the list or flashing skeleton
+  useEffect(() => {
+    if (activeTab !== 'users') return
+    async function performSearch() {
+      setIsSearching(true)
+      const r = await fetchAllUsers(search || undefined)
+      setUsers(r.users || [])
+      setIsSearching(false)
+    }
+    const timer = setTimeout(performSearch, 250)
     return () => clearTimeout(timer)
-  }, [activeTab, search])
+  }, [search])
 
   // Fetch the caller's role once on mount
   useEffect(() => {
@@ -237,9 +250,12 @@ export default function AdminPage() {
                 <input
                   value={search}
                   onChange={e => setSearch(e.target.value)}
-                  placeholder="Search users..."
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[hsl(var(--muted))] border border-transparent text-sm focus:outline-none focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] transition-all"
+                  placeholder="Search users by name, roll no, department, email..."
+                  className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-[hsl(var(--muted))] border border-transparent text-sm focus:outline-none focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] transition-all"
                 />
+                {isSearching && (
+                  <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-blue-500 animate-spin" />
+                )}
               </div>
 
               <div className="glass rounded-2xl overflow-hidden">

@@ -59,16 +59,13 @@ export async function fetchAllUsers(search?: string) {
 
   if (search) {
     const s = sanitizeFilterValue(search)
-    query = query.or(`full_name.ilike.%${s}%,roll_no.ilike.%${s}%,department.ilike.%${s}%`)
+    query = query.or(`full_name.ilike.%${s}%,roll_no.ilike.%${s}%,username.ilike.%${s}%,department.ilike.%${s}%,email.ilike.%${s}%`)
   }
 
   const { data, error } = await query
   if (error) return { error: error.message, users: [] }
   
-  // Hide superadmin users from the user list completely
-  const filteredUsers = (data || []).filter((u: any) => !isSuperAdmin(u.role))
-  
-  return { users: filteredUsers }
+  return { users: data || [] }
 }
 
 export async function updateUserRole(userId: string, role: string) {

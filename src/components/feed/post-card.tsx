@@ -277,7 +277,7 @@ export function PostCard({ post, onLikeToggle, onDelete, style, userRole, curren
             )
           })()
         ) : (
-          <Link href={`/profile/${post.profiles?.username || post.profiles?.roll_no}`} className="flex items-center gap-3 group">
+          <Link href={`/profile/${post.profiles?.username || post.profiles?.roll_no || post.profiles?.id}`} className="flex items-center gap-3 group">
             <div className="w-10 h-10 rounded-full gradient-primary flex items-center justify-center text-white text-sm font-semibold flex-shrink-0 ring-2 ring-transparent group-hover:ring-blue-500/30 transition-all">
               {post.profiles?.avatar_url ? (
                 <img src={post.profiles.avatar_url} alt="" className="w-full h-full rounded-full object-cover" />
@@ -328,7 +328,7 @@ export function PostCard({ post, onLikeToggle, onDelete, style, userRole, curren
 
       {/* Media */}
       {post.media_urls && post.media_urls.length > 0 && (
-        <div className="mb-4 rounded-xl overflow-hidden bg-black/20 border border-[hsl(var(--border)/0.5)]">
+        <div className="mb-4 rounded-xl overflow-hidden bg-black/20 border border-[hsl(var(--border)/0.5)] min-h-[200px] flex items-center justify-center">
           {post.media_urls[0].toLowerCase().endsWith('.pdf') ? (
             <div className="relative w-full h-[600px] sm:h-[800px]">
               <object 
@@ -345,7 +345,7 @@ export function PostCard({ post, onLikeToggle, onDelete, style, userRole, curren
               </object>
             </div>
           ) : (
-            <img src={post.media_urls[0]} alt="" className="w-full object-contain max-h-[600px] bg-black/40" />
+            <img src={post.media_urls[0]} alt="" loading="lazy" decoding="async" className="w-full object-contain max-h-[600px] bg-black/40" />
           )}
         </div>
       )}

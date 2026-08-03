@@ -25,6 +25,8 @@ export function EventCard({ event, index }: EventCardProps) {
         <img 
           src={event.banner_url || '/default-event-banner.png'} 
           alt="" 
+          loading="lazy"
+          decoding="async"
           className="w-full h-full object-cover" 
         />
         

@@ -11,10 +11,19 @@ const nextConfig: NextConfig = {
     },
     // Tree-shake large barrel-import packages so routes only ship the
     // icons/helpers they actually use — smaller chunks, faster nav.
-    optimizePackageImports: ['lucide-react', 'framer-motion', 'date-fns'],
+    optimizePackageImports: [
+      'lucide-react',
+      'framer-motion',
+      'date-fns',
+      'chart.js',
+      'react-chartjs-2',
+      'zustand',
+    ],
   },
   serverExternalPackages: ['@napi-rs/canvas'],
   images: {
+    formats: ['image/avif', 'image/webp'],
+    minimumCacheTTL: 31536000,
     remotePatterns: [
       {
         protocol: 'https',

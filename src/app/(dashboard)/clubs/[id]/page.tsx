@@ -264,21 +264,6 @@ export default function ClubDetailPage() {
       <div className="animate-fade-in space-y-3">
         <h2 className="text-sm font-semibold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">Leadership Team</h2>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-          {club.profiles && (
-            <div className="flex items-center gap-3 py-1">
-              <div className="w-12 h-12 rounded-full gradient-primary flex items-center justify-center shrink-0 border-2 border-[hsl(var(--border)/0.5)] overflow-hidden text-white text-sm font-bold">
-                {club.profiles.avatar_url ? <img src={club.profiles.avatar_url} alt="" className="w-full h-full object-cover" /> : getInitials(club.profiles.full_name)}
-              </div>
-              <div className="min-w-0">
-                <div className="text-sm font-bold flex items-center gap-1.5">
-                  <span className="text-[hsl(var(--foreground))] whitespace-nowrap">{club.profiles.full_name}</span>
-                  {club.profiles.is_verified && <VerifiedBadge type={club.profiles.verification_type} iconClassName="w-3.5 h-3.5 shrink-0" />}
-                </div>
-                <p className="text-xs text-amber-500 font-bold whitespace-nowrap">President</p>
-              </div>
-            </div>
-          )}
-
           {facultyCoordinator && (
             <div className="flex items-center gap-3 py-1">
               <div className="w-12 h-12 rounded-full bg-slate-800 flex items-center justify-center shrink-0 border-2 border-[hsl(var(--border)/0.5)] overflow-hidden text-white text-sm font-bold">
@@ -290,6 +275,21 @@ export default function ClubDetailPage() {
                   {facultyCoordinator.is_verified && <VerifiedBadge type={facultyCoordinator.verification_type} iconClassName="w-3.5 h-3.5 shrink-0" />}
                 </div>
                 <p className="text-xs text-blue-400 font-bold whitespace-nowrap">Faculty Coordinator</p>
+              </div>
+            </div>
+          )}
+
+          {club.profiles && (
+            <div className="flex items-center gap-3 py-1">
+              <div className="w-12 h-12 rounded-full gradient-primary flex items-center justify-center shrink-0 border-2 border-[hsl(var(--border)/0.5)] overflow-hidden text-white text-sm font-bold">
+                {club.profiles.avatar_url ? <img src={club.profiles.avatar_url} alt="" className="w-full h-full object-cover" /> : getInitials(club.profiles.full_name)}
+              </div>
+              <div className="min-w-0">
+                <div className="text-sm font-bold flex items-center gap-1.5">
+                  <span className="text-[hsl(var(--foreground))] whitespace-nowrap">{club.profiles.full_name}</span>
+                  {club.profiles.is_verified && <VerifiedBadge type={club.profiles.verification_type} iconClassName="w-3.5 h-3.5 shrink-0" />}
+                </div>
+                <p className="text-xs text-amber-500 font-bold whitespace-nowrap">President</p>
               </div>
             </div>
           )}
@@ -454,7 +454,7 @@ export default function ClubDetailPage() {
                 {members.map((m: any, index: number) => (
                   <Link
                     key={m.id}
-                    href={`/profile/${m.profiles?.username || m.profiles?.roll_no}`}
+                    href={`/profile/${m.profiles?.username || m.profiles?.roll_no || m.profiles?.id}`}
                     className="flex items-center gap-2.5 py-1.5 px-2.5 rounded-xl hover:bg-[hsl(var(--muted)/0.4)] transition-colors group"
                   >
                     {/* Serial Number */}

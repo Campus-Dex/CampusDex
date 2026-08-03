@@ -285,7 +285,7 @@ export default function LeaderboardPage() {
               {/* 2nd Place */}
               {profiles[1] && (
                 <Link
-                  href={`/profile/${profiles[1].username || profiles[1].roll_no}`}
+                  href={`/profile/${profiles[1].username || profiles[1].roll_no || profiles[1].id}`}
                   className="flex flex-col items-center text-center justify-end relative py-2 transition-all duration-300 hover:-translate-y-2 hover:scale-105 cursor-pointer"
                 >
                   {/* Blue Ribbon Medal Icon */}
@@ -328,7 +328,7 @@ export default function LeaderboardPage() {
               {/* 1st Place */}
               {profiles[0] && (
                 <Link
-                  href={`/profile/${profiles[0].username || profiles[0].roll_no}`}
+                  href={`/profile/${profiles[0].username || profiles[0].roll_no || profiles[0].id}`}
                   className="flex flex-col items-center text-center justify-end relative py-2 z-10 transition-all duration-300 hover:-translate-y-2 hover:scale-105 cursor-pointer"
                 >
                   <div className="relative mb-2">
@@ -377,7 +377,7 @@ export default function LeaderboardPage() {
               {/* 3rd Place */}
               {profiles[2] && (
                 <Link
-                  href={`/profile/${profiles[2].username || profiles[2].roll_no}`}
+                  href={`/profile/${profiles[2].username || profiles[2].roll_no || profiles[2].id}`}
                   className="flex flex-col items-center text-center justify-end relative py-2 transition-all duration-300 hover:-translate-y-2 hover:scale-105 cursor-pointer"
                 >
                   {/* Orange/Bronze Ribbon Medal Icon */}
@@ -429,7 +429,7 @@ export default function LeaderboardPage() {
               return (
                 <Link
                   key={profile.id}
-                  href={`/profile/${profile.username || profile.roll_no}`}
+                  href={`/profile/${profile.username || profile.roll_no || profile.id}`}
                   className={cn(
                     "flex items-center justify-between p-3.5 rounded-2xl transition-all duration-150 shadow-sm border card-hover hover:-translate-y-0.5",
                     profile.id === currentUserId

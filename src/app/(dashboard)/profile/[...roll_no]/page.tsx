@@ -14,11 +14,11 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
   const rawRollNo = Array.isArray(roll_no) ? roll_no.join('/') : roll_no
   const ident = sanitizeFilterValue(rawRollNo)
 
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('*')
-    .or(`roll_no.eq."${ident}",username.eq."${ident}"`)
-    .single()
+  const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(ident)
+
+  const { data: profile } = isUuid
+    ? await supabase.from('profiles').select('*').or(`id.eq."${ident}",username.eq."${ident}",roll_no.eq."${ident}"`).maybeSingle()
+    : await supabase.from('profiles').select('*').or(`roll_no.eq."${ident}",username.eq."${ident}"`).maybeSingle()
 
   if (!profile) notFound()
 

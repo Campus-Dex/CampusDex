@@ -5,6 +5,7 @@ import { getSessionUser } from '@/lib/auth'
 import { createClient as createServiceClient } from '@supabase/supabase-js'
 import { revalidatePath } from 'next/cache'
 import { logActivity } from './activity-logs'
+import { isAdmin } from '@/lib/roles'
 
 // --- Admin Store Management ---
 
@@ -260,7 +261,7 @@ export async function searchStudents(query: string) {
   if (!user) return { error: 'Not authenticated', students: [] }
 
   const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
-  if (profile?.role !== 'admin') return { error: 'Unauthorized', students: [] }
+  if (!isAdmin(profile?.role)) return { error: 'Unauthorized', students: [] }
 
   if (!query || query.trim().length < 2) return { students: [] }
 
@@ -271,8 +272,8 @@ export async function searchStudents(query: string) {
 
   const { data, error } = await adminClient
     .from('profiles')
-    .select('id, full_name, roll_no, avatar_url, wallets(balance)')
-    .or(`full_name.ilike.%${query}%,roll_no.ilike.%${query}%`)
+    .select('id, full_name, roll_no, username, avatar_url, wallets(balance)')
+    .or(`full_name.ilike.%${query}%,roll_no.ilike.%${query}%,username.ilike.%${query}%`)
     .neq('id', user.id)
     .limit(10)
 

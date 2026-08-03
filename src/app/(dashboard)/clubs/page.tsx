@@ -34,8 +34,13 @@ export default function ClubsPage() {
       setUserRole(role)
       setLoading(false)
     }
-    const timer = setTimeout(load, 300)
-    return () => clearTimeout(timer)
+
+    if (!search) {
+      load()
+    } else {
+      const timer = setTimeout(load, 300)
+      return () => clearTimeout(timer)
+    }
   }, [search])
 
   const filteredClubs = clubs.filter(club => {

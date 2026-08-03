@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { getSessionUser } from '@/lib/auth'
 import { revalidatePath } from 'next/cache'
 import { sanitizeFilterValue } from '@/lib/sanitize'
+import { isAdmin } from '@/lib/roles'
 
 export async function globalSearch(query: string) {
   const supabase = await createClient()
@@ -17,13 +18,14 @@ export async function globalSearch(query: string) {
     .order('created_at', { ascending: false })
     .limit(5)
 
-  // Search users
+  // Search users (excluding admin and superadmin profiles)
   const { data: users } = await supabase
     .from('profiles')
     .select('*')
-    .neq('role', 'superadmin')
     .or(`full_name.ilike.%${q}%,roll_no.ilike.%${q}%,username.ilike.%${q}%`)
-    .limit(5)
+    .limit(20)
+
+  const nonAdminUsers = (users || []).filter((u: any) => !isAdmin(u.role)).slice(0, 5)
 
   // Search clubs
   const { data: clubs } = await supabase
@@ -34,7 +36,7 @@ export async function globalSearch(query: string) {
 
   return {
     posts: posts || [],
-    users: users || [],
+    users: nonAdminUsers,
     clubs: clubs || []
   }
 }
@@ -102,9 +104,8 @@ export async function searchUsersForMentions(query: string) {
   
   let queryBuilder = supabase
     .from('profiles')
-    .select('id, full_name, username, avatar_url, roll_no')
-    .neq('role', 'superadmin')
-    .limit(8)
+    .select('id, full_name, username, avatar_url, roll_no, role')
+    .limit(20)
 
   if (query.trim()) {
     const q = sanitizeFilterValue(query)
@@ -114,5 +115,6 @@ export async function searchUsersForMentions(query: string) {
   const { data: users, error } = await queryBuilder
 
   if (error) return { error: error.message, users: [] }
-  return { users: users || [] }
+  const nonAdminUsers = (users || []).filter((u: any) => !isAdmin(u.role)).slice(0, 8)
+  return { users: nonAdminUsers }
 }

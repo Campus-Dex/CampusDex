@@ -73,7 +73,7 @@ function AllLeaderboardPageContent() {
             return (
               <Link
                 key={profile.id}
-                href={`/profile/${profile.username || profile.roll_no}`}
+                href={`/profile/${profile.username || profile.roll_no || profile.id}`}
                 className={cn(
                   "flex items-center justify-between p-3.5 rounded-2xl transition-all duration-150 shadow-sm border card-hover hover:-translate-y-0.5",
                   profile.id === currentUserId
