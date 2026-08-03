@@ -4,6 +4,7 @@
 -- 3. Revoke EXECUTE on internal/trigger SECURITY DEFINER functions from anon/PUBLIC roles
 -- 4. Drop broad storage bucket listing SELECT policies
 -- 5. Automatically create covering indexes on all unindexed foreign keys in public and app schemas
+-- 6. Configure SECURITY INVOKER on safe helper functions and restrict anon access
 
 -- 1. Security Definer Views
 ALTER VIEW IF EXISTS public.leaderboard_department SET (security_invoker = true);
@@ -85,3 +86,18 @@ BEGIN
         END;
     END LOOP;
 END $$;
+
+-- 6. Helper functions security hardening
+ALTER FUNCTION public.is_channel_member(uuid, uuid) SECURITY INVOKER;
+ALTER FUNCTION public.is_channel_moderator(uuid, uuid) SECURITY INVOKER;
+ALTER FUNCTION public.is_community_admin(uuid, uuid) SECURITY INVOKER;
+ALTER FUNCTION public.is_community_member(uuid, uuid) SECURITY INVOKER;
+ALTER FUNCTION public.is_gvac_admin() SECURITY INVOKER;
+ALTER FUNCTION public.is_gvac_allocated(uuid) SECURITY INVOKER;
+ALTER FUNCTION public.is_gvac_coordinator(uuid) SECURITY INVOKER;
+ALTER FUNCTION public.is_legacy_superadmin() SECURITY INVOKER;
+ALTER FUNCTION public.has_role(text) SECURITY INVOKER;
+ALTER FUNCTION public.resolve_institution(text) SECURITY INVOKER;
+ALTER FUNCTION public.resolve_organization(text) SECURITY INVOKER;
+
+REVOKE EXECUTE ON FUNCTION public.rls_auto_enable() FROM PUBLIC, anon, authenticated;
