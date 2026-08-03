@@ -329,27 +329,6 @@ export function SettingsView({ userRole }: { userRole: string | null }) {
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {profile.role !== 'admin' && profile.role !== 'superadmin' && profile.role !== 'faculty' && (
-                    <div className="col-span-2 sm:col-span-1">
-                      <label className="block text-xs font-semibold mb-1.5 text-[hsl(var(--muted-foreground))]">Course</label>
-                      <div className="relative">
-                        <select 
-                          name="course" 
-                          value={selectedCourse}
-                          onChange={(e) => setSelectedCourse(e.target.value)}
-                          required
-                          className="w-full px-3 py-2 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm appearance-none font-medium text-[hsl(var(--foreground))]"
-                        >
-                          <option value="" className="bg-[hsl(var(--card))]">Select Course...</option>
-                          {availableCourses.map((c: string) => (
-                            <option key={c} value={c} className="bg-[hsl(var(--card))]">{c}</option>
-                          ))}
-                        </select>
-                        <span className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-[hsl(var(--muted-foreground))] text-[10px]">▼</span>
-                      </div>
-                    </div>
-                  )}
-
                   {/* Hidden Domain Input (legacy compatibility) */}
                   <input type="hidden" name="domain" value={profile.domain || ''} />
 
@@ -378,6 +357,27 @@ export function SettingsView({ userRole }: { userRole: string | null }) {
                       </div>
                     )}
                   </div>
+
+                  {profile.role !== 'admin' && profile.role !== 'superadmin' && profile.role !== 'faculty' && (
+                    <div className="col-span-2 sm:col-span-1">
+                      <label className="block text-xs font-semibold mb-1.5 text-[hsl(var(--muted-foreground))]">Course</label>
+                      <div className="relative">
+                        <select 
+                          name="course" 
+                          value={selectedCourse}
+                          onChange={(e) => setSelectedCourse(e.target.value)}
+                          required
+                          className="w-full px-3 py-2 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm appearance-none font-medium text-[hsl(var(--foreground))]"
+                        >
+                          <option value="" className="bg-[hsl(var(--card))]">Select Course...</option>
+                          {availableCourses.map((c: string) => (
+                            <option key={c} value={c} className="bg-[hsl(var(--card))]">{c}</option>
+                          ))}
+                        </select>
+                        <span className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-[hsl(var(--muted-foreground))] text-[10px]">▼</span>
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 {profile.role !== 'admin' && profile.role !== 'superadmin' && profile.role !== 'faculty' && (

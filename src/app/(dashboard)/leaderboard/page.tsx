@@ -116,20 +116,6 @@ export default function LeaderboardPage() {
                 </select>
               </div>
 
-              {/* Course Filter */}
-              <div className="space-y-1">
-                <label className="text-[10px] font-bold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">Course</label>
-                <select
-                  value={tempFilters.course || ''}
-                  onChange={(e) => setTempFilters({ ...tempFilters, course: e.target.value || undefined })}
-                  className="w-full bg-[hsl(var(--muted)/0.3)] border border-[hsl(var(--border)/0.5)] rounded-xl py-1.5 px-2.5 text-xs font-semibold outline-none focus:border-blue-500 transition-all text-[hsl(var(--foreground))]"
-                >
-                  <option value="" className="bg-[hsl(var(--card))]">All Courses</option>
-                  <option value="B.Tech" className="bg-[hsl(var(--card))]">B.Tech</option>
-                  <option value="B.Pharma" className="bg-[hsl(var(--card))]">B.Pharma</option>
-                </select>
-              </div>
-
               {/* Department Filter */}
               <div className="space-y-1">
                 <label className="text-[10px] font-bold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">Department</label>
@@ -145,6 +131,20 @@ export default function LeaderboardPage() {
                   <option value="BBA" className="bg-[hsl(var(--card))]">BBA</option>
                   <option value="Management" className="bg-[hsl(var(--card))]">Management</option>
                   <option value="Finance" className="bg-[hsl(var(--card))]">Finance</option>
+                </select>
+              </div>
+
+              {/* Course Filter */}
+              <div className="space-y-1">
+                <label className="text-[10px] font-bold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">Course</label>
+                <select
+                  value={tempFilters.course || ''}
+                  onChange={(e) => setTempFilters({ ...tempFilters, course: e.target.value || undefined })}
+                  className="w-full bg-[hsl(var(--muted)/0.3)] border border-[hsl(var(--border)/0.5)] rounded-xl py-1.5 px-2.5 text-xs font-semibold outline-none focus:border-blue-500 transition-all text-[hsl(var(--foreground))]"
+                >
+                  <option value="" className="bg-[hsl(var(--card))]">All Courses</option>
+                  <option value="B.Tech" className="bg-[hsl(var(--card))]">B.Tech</option>
+                  <option value="B.Pharma" className="bg-[hsl(var(--card))]">B.Pharma</option>
                 </select>
               </div>
 
