@@ -20,7 +20,7 @@ export function Topbar({ user, setMobileMenuOpen }: TopbarProps) {
 
   return (
     <header className="sticky top-0 z-30 h-[var(--topbar-height)] flex items-center justify-center px-4 pointer-events-none">
-      <div className="flex items-center justify-between h-12 w-full max-w-2xl bg-card/60 backdrop-blur-md rounded-full border border-[hsl(var(--border)/0.6)] shadow-sm pointer-events-auto px-2 relative transition-all duration-300 focus-within:shadow-md focus-within:border-[hsl(var(--primary)/0.4)] focus-within:ring-4 focus-within:ring-[hsl(var(--primary)/0.1)]">
+      <div className="flex items-center justify-between h-12 w-full max-w-2xl bg-card rounded-full border border-[hsl(var(--border)/0.6)] shadow-sm pointer-events-auto px-2 relative transition-all duration-300 focus-within:shadow-md focus-within:border-[hsl(var(--primary)/0.4)] focus-within:ring-4 focus-within:ring-[hsl(var(--primary)/0.1)]">
         {/* Left section: Menu & Desktop Search */}
         <div className="flex items-center h-full z-10">
           <button
