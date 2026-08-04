@@ -133,21 +133,23 @@ export function OrgPortal({
       <div className="w-full max-w-[480px] sm:max-w-[500px] flex flex-col items-center gap-3.5 sm:gap-4 relative z-10">
 
         {/* Org header (OUTSIDE the authentication form card) */}
-        <div className="w-full flex flex-col items-center text-center">
-          <div className="flex flex-col items-center gap-1.5">
-            {org.logoUrl ? (
-              /* eslint-disable-next-line @next/next/no-img-element */
-              <img src={org.logoUrl} alt={org.name} className="h-16 w-auto max-w-[320px] object-contain" />
-            ) : (
-              <div className="w-14 h-14 rounded-2xl bg-white border border-gray-200 flex items-center justify-center shadow-sm">
-                <Building2 className="w-7 h-7 text-blue-500" />
-              </div>
-            )}
-            <h1 className={`text-2xl font-black tracking-tight ${isGateway ? 'text-white drop-shadow-md' : 'text-slate-900'}`}>
-              {org.name}
-            </h1>
+        {!isGateway && (
+          <div className="w-full flex flex-col items-center text-center">
+            <div className="flex flex-col items-center gap-1.5">
+              {org.logoUrl ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img src={org.logoUrl} alt={org.name} className="h-16 w-auto max-w-[320px] object-contain" />
+              ) : (
+                <div className="w-14 h-14 rounded-2xl bg-white border border-gray-200 flex items-center justify-center shadow-sm">
+                  <Building2 className="w-7 h-7 text-blue-500" />
+                </div>
+              )}
+              <h1 className="text-2xl font-black tracking-tight text-slate-900">
+                {org.name}
+              </h1>
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Authentication Card (Separated from the logo header) */}
         <div className={`w-full space-y-3.5 p-6 sm:p-8 rounded-3xl ${
