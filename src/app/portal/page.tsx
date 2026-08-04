@@ -225,7 +225,7 @@ export default function PortalPage() {
       </div>
 
       {/* Center Institution Selector Card */}
-      <div className="w-full max-w-[460px] mx-auto my-4 sm:my-6 z-10 px-1 sm:px-0">
+      <div className="w-full max-w-[460px] mx-auto mt-8 mb-4 sm:mt-10 sm:mb-6 z-10 px-1 sm:px-0">
         <div className="relative bg-white rounded-2xl sm:rounded-[28px] border border-blue-100/80 shadow-[0_20px_50px_rgba(37,99,235,0.07)] p-5 sm:p-8">
           
           {/* Top Overlapping Blue Circular Badge */}
