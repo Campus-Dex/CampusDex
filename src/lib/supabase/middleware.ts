@@ -49,7 +49,18 @@ export async function updateSession(request: NextRequest) {
             request,
           })
           cookiesToSet.forEach(({ name, value, options }) =>
-            supabaseResponse.cookies.set(name, value, options)
+            supabaseResponse.cookies.set(name, value, {
+              ...options,
+              // iOS standalone PWA (Add-to-Home-Screen) uses a separate cookie
+              // jar that treats cookies without an explicit maxAge/expires as
+              // session cookies — wiped the moment the user swipes the app away.
+              // Setting maxAge to 400 days (the browser-enforced ceiling) makes
+              // the refresh-token cookie survive app restarts.
+              maxAge: options?.maxAge ?? 60 * 60 * 24 * 400, // 400 days
+              sameSite: options?.sameSite ?? 'lax',
+              secure: options?.secure ?? process.env.NODE_ENV === 'production',
+              path: options?.path ?? '/',
+            })
           )
         },
       },

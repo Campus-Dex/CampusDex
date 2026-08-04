@@ -16,7 +16,14 @@ export async function createClient() {
         setAll(cookiesToSet) {
           try {
             cookiesToSet.forEach(({ name, value, options }) =>
-              cookieStore.set(name, value, options)
+              cookieStore.set(name, value, {
+                ...options,
+                // iOS PWA: force persistent cookies (see middleware.ts comment)
+                maxAge: options?.maxAge ?? 60 * 60 * 24 * 400,
+                sameSite: (options?.sameSite as 'lax' | 'strict' | 'none') ?? 'lax',
+                secure: options?.secure ?? process.env.NODE_ENV === 'production',
+                path: options?.path ?? '/',
+              })
             )
           } catch {
             // The `set` method was called from a Server Component.
