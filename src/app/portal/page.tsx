@@ -113,13 +113,13 @@ export default function PortalPage() {
       onKeyDown={handleKeyDown}
     >
       {/* Desktop Background Illustration Image */}
-      <div className="hidden lg:block absolute inset-0 pointer-events-none z-0">
+      <div className="hidden lg:block absolute inset-0 pointer-events-none z-0 overflow-hidden">
         <Image
           src="/portal-bg.png"
           alt="Campus Illustration Background"
           fill
           priority
-          className="object-cover object-bottom"
+          className="object-cover object-bottom translate-y-[22%]"
         />
       </div>
 
