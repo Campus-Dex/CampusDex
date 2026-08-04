@@ -130,7 +130,7 @@ export function OrgPortal({
       )}
 
       {/* Main Column Wrapper */}
-      <div className="w-full max-w-[480px] sm:max-w-[500px] flex flex-col items-center gap-3.5 sm:gap-4 relative z-10">
+      <div className="w-full flex flex-col items-center gap-3.5 sm:gap-4 relative z-10">
 
         {/* Org header (OUTSIDE the authentication form card) */}
         <div className="w-full flex flex-col items-center text-center">
@@ -138,13 +138,13 @@ export function OrgPortal({
             <div className="w-full flex items-center justify-center py-2 px-4 mb-2">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img 
-                src="/gateway-logo.png" 
+                src="/gateway-logo-transparent.png" 
                 alt="Gateway Education Logo" 
-                className="w-full max-w-[360px] h-auto object-contain select-none" 
+                className="w-[90vw] max-w-[1200px] h-auto object-contain select-none" 
               />
             </div>
           ) : (
-            <div className="flex flex-col items-center gap-1.5">
+            <div className="flex flex-col items-center gap-1.5 w-full max-w-[480px] sm:max-w-[500px]">
               {org.logoUrl ? (
                 /* eslint-disable-next-line @next/next/no-img-element */
                 <img src={org.logoUrl} alt={org.name} className="h-16 w-auto max-w-[320px] object-contain" />
@@ -161,7 +161,7 @@ export function OrgPortal({
         </div>
 
         {/* Authentication Card (Separated from the logo header) */}
-        <div className={`w-full space-y-3.5 p-6 sm:p-8 rounded-3xl ${
+        <div className={`w-full max-w-[480px] sm:max-w-[500px] space-y-3.5 p-6 sm:p-8 rounded-3xl ${
           isGateway
             ? 'bg-white/95 backdrop-blur-md shadow-2xl border border-white/50'
             : 'bg-white border border-gray-200 shadow-xl'
