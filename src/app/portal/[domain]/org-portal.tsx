@@ -133,7 +133,9 @@ export function OrgPortal({
       <div className="w-full flex flex-col items-center gap-3.5 sm:gap-4 relative z-10">
 
         {/* Org header (OUTSIDE the authentication form card) */}
-        <div className="w-full flex flex-col items-center text-center -mt-6 sm:-mt-10">
+        <div className={`w-full flex flex-col items-center text-center mb-4 sm:mb-8 transition-all duration-300 ${
+          tab === 'signup' ? 'mt-2 sm:mt-6' : '-mt-16 sm:-mt-28'
+        }`}>
           {isGateway ? (
             <div className="w-full flex items-center justify-center px-4 mb-2">
               {/* eslint-disable-next-line @next/next/no-img-element */}
