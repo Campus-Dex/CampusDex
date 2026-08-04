@@ -129,21 +129,18 @@ export function OrgPortal({
         <div className="absolute inset-0 pointer-events-none z-0 bg-[#FAFBFD]" />
       )}
 
-      <div className={`w-full max-w-[500px] space-y-3.5 relative z-10 p-6 sm:p-8 rounded-3xl ${
-        isGateway
-          ? 'bg-white/95 backdrop-blur-md shadow-2xl border border-white/50'
-          : 'bg-white border border-gray-200 shadow-xl'
-      }`}>
+      {/* Main Column Wrapper */}
+      <div className="w-full max-w-[480px] sm:max-w-[500px] flex flex-col items-center gap-3.5 sm:gap-4 relative z-10">
 
-        {/* Org header */}
-        <div className="flex flex-col items-center text-center gap-1">
-          {org.slug === 'ge' || org.name.toLowerCase().includes('gateway') ? (
-            <div className="py-0.5 w-full flex items-center justify-center">
+        {/* Org header (OUTSIDE the authentication form card) */}
+        <div className="w-full flex flex-col items-center text-center">
+          {isGateway ? (
+            <div className="w-full flex items-center justify-center p-3 sm:p-4 rounded-3xl bg-white/95 backdrop-blur-md shadow-2xl border border-white/60">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img 
                 src="/gateway-logo.png" 
                 alt="Gateway Education Logo" 
-                className="w-full max-w-[540px] sm:max-w-[580px] h-auto object-contain select-none" 
+                className="w-full max-w-[440px] h-auto object-contain select-none" 
               />
             </div>
           ) : (
@@ -156,10 +153,17 @@ export function OrgPortal({
                   <Building2 className="w-7 h-7 text-blue-500" />
                 </div>
               )}
-              <h1 className="text-2xl font-black tracking-tight">{org.name}</h1>
+              <h1 className="text-2xl font-black tracking-tight text-slate-900">{org.name}</h1>
             </div>
           )}
         </div>
+
+        {/* Authentication Card (Separated from the logo header) */}
+        <div className={`w-full space-y-3.5 p-6 sm:p-8 rounded-3xl ${
+          isGateway
+            ? 'bg-white/95 backdrop-blur-md shadow-2xl border border-white/50'
+            : 'bg-white border border-gray-200 shadow-xl'
+        }`}>
 
         {error && <div className="bg-rose-50 border border-rose-200 rounded-xl px-4 py-2.5 text-xs text-rose-600 font-semibold">{error}</div>}
         {success && (
@@ -250,9 +254,11 @@ export function OrgPortal({
             )}
           </>
         )}
+        </div>
 
+        {/* Footer Navigation Link */}
         <div className="text-center pt-1">
-          <a href="/portal" onClick={handleGoRoot('/portal')} className="inline-flex items-center gap-1.5 text-xs font-bold text-gray-400 hover:text-gray-700 cursor-pointer">
+          <a href="/portal" onClick={handleGoRoot('/portal')} className={`inline-flex items-center gap-1.5 text-xs font-bold ${isGateway ? 'text-white/80 hover:text-white drop-shadow-sm' : 'text-gray-400 hover:text-gray-700'} cursor-pointer`}>
             <ArrowLeft size={13} /> Change campus
           </a>
         </div>
