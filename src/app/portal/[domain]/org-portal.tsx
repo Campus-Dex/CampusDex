@@ -133,14 +133,14 @@ export function OrgPortal({
       <div className="w-full flex flex-col items-center gap-3.5 sm:gap-4 relative z-10">
 
         {/* Org header (OUTSIDE the authentication form card) */}
-        <div className="w-full flex flex-col items-center text-center">
+        <div className="w-full flex flex-col items-center text-center -mt-6 sm:-mt-10">
           {isGateway ? (
-            <div className="w-full flex items-center justify-center py-2 px-4 mb-2">
+            <div className="w-full flex items-center justify-center px-4 mb-2">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img 
                 src="/gateway-logo-transparent.png" 
                 alt="Gateway Education Logo" 
-                className="w-[90vw] max-w-[1200px] h-auto object-contain select-none" 
+                className="w-[90vw] max-w-[1000px] h-auto object-contain select-none" 
               />
             </div>
           ) : (
