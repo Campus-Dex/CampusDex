@@ -2,14 +2,13 @@
 
 import React, { useState, useEffect, useRef } from 'react'
 import Image from 'next/image'
-import { Search, Loader2, ArrowRight, MapPin } from 'lucide-react'
+import { Search, ArrowRight, MapPin } from 'lucide-react'
 import { getAvailableInstitutions } from '@/actions/tenancy-resolver'
 import { FALLBACK_INSTITUTIONS, type MinimalInstitution } from '@/lib/tenancy-fallback'
 
 export default function PortalPage() {
   const [search, setSearch] = useState('')
-  const [institutions, setInstitutions] = useState<MinimalInstitution[]>([])
-  const [loading, setLoading] = useState(true)
+  const [institutions, setInstitutions] = useState<MinimalInstitution[]>(FALLBACK_INSTITUTIONS)
   const [selectedIndex, setSelectedIndex] = useState<number>(0)
 
   const inputRef = useRef<HTMLInputElement>(null)
@@ -17,20 +16,15 @@ export default function PortalPage() {
 
   useEffect(() => {
     let isMounted = true
-    setLoading(true)
 
     getAvailableInstitutions()
       .then(data => {
-        if (isMounted) {
-          setInstitutions(data.length > 0 ? data : FALLBACK_INSTITUTIONS)
-          setLoading(false)
+        if (isMounted && data.length > 0) {
+          setInstitutions(data)
         }
       })
       .catch(() => {
-        if (isMounted) {
-          setInstitutions(FALLBACK_INSTITUTIONS)
-          setLoading(false)
-        }
+        // Keep fallback institutions
       })
 
     return () => {
@@ -182,13 +176,8 @@ export default function PortalPage() {
               />
             </div>
 
-            {/* Loading / Results State */}
-            {loading ? (
-              <div className="py-4 flex items-center justify-center gap-2 text-sm sm:text-base text-[#64748B]">
-                <Loader2 className="w-5 h-5 animate-spin text-[#2563EB]" />
-                <span>Loading institutions...</span>
-              </div>
-            ) : s === '' ? null : filtered.length === 0 ? (
+            {/* Results State */}
+            {s === '' ? null : filtered.length === 0 ? (
               /* No Results State */
               <div className="py-5 px-2 text-center space-y-1 text-xs sm:text-sm text-[#64748B]">
                 <div>No institution found matching &ldquo;{search}&rdquo;</div>
