@@ -114,8 +114,8 @@ export default function PortalPage() {
       className="min-h-screen bg-gradient-to-b from-[#F0F4FF] via-[#F6F9FF] to-[#EBF2FE] text-[#0F172A] flex flex-col justify-center sm:justify-between items-center p-4 sm:p-6 md:p-8 antialiased font-sans select-none relative overflow-x-hidden py-8 sm:py-10"
       onKeyDown={handleKeyDown}
     >
-      {/* Desktop Background Illustration Image */}
-      <div className="hidden lg:block absolute inset-0 pointer-events-none z-0">
+      {/* Desktop Background Illustration Image (Anchored at bottom) */}
+      <div className="hidden lg:block absolute inset-x-0 bottom-0 top-auto h-[60%] lg:h-[70%] max-h-[750px] pointer-events-none z-0">
         <Image
           src="/portal-bg.png"
           alt="Campus Illustration Background"
