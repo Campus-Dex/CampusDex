@@ -70,43 +70,5 @@ export const FALLBACK_INSTITUTIONS: TenantInstitution[] = [
     organizationId: 'org-dcrust-002',
     orgName: 'DCRUST University',
     orgSlug: 'dcrust'
-  },
-  {
-    id: 'inst-iitd-003',
-    name: 'Indian Institute of Technology Delhi (IIT Delhi)',
-    code: 'IITD',
-    slug: 'iitd',
-    logoUrl: 'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=200&q=80',
-    coverImage: 'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1200&q=80',
-    primaryColor: '#dc2626',
-    secondaryColor: '#b91c1c',
-    website: 'https://home.iitd.ac.in',
-    email: 'info@iitd.ac.in',
-    phone: '+91-11-26597135',
-    city: 'New Delhi',
-    state: 'Delhi',
-    verified: true,
-    organizationId: 'org-iitd-003',
-    orgName: 'IIT Delhi',
-    orgSlug: 'iitd'
-  },
-  {
-    id: 'inst-demo-004',
-    name: 'Demo University',
-    code: 'DEMO',
-    slug: 'demo',
-    logoUrl: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=200&q=80',
-    coverImage: 'https://images.unsplash.com/photo-1592280771190-3e2e4d571952?auto=format&fit=crop&w=1200&q=80',
-    primaryColor: '#7c3aed',
-    secondaryColor: '#6d28d9',
-    website: 'https://demo.campusdex.com',
-    email: 'demo@campusdex.com',
-    phone: '+1-800-CAMPUS',
-    city: 'Online',
-    state: 'Global',
-    verified: true,
-    organizationId: 'org-demo-004',
-    orgName: 'Demo University',
-    orgSlug: 'demo'
   }
 ]

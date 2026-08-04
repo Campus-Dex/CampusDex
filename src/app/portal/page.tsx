@@ -228,7 +228,7 @@ export default function PortalPage() {
               /* No Results State */
               <div className="py-5 px-2 text-center space-y-1 text-xs sm:text-sm text-[#64748B]">
                 <div>No institution found matching &ldquo;{search}&rdquo;</div>
-                <div className="text-[11px] sm:text-xs text-[#94A3B8]">Try searching by name, slug (e.g. ge, dcrust, iitd), or city.</div>
+                <div className="text-[11px] sm:text-xs text-[#94A3B8]">Try searching by name, slug (e.g. ge, dcrust), or city.</div>
               </div>
             ) : (
               /* Filtered Institution Results List */

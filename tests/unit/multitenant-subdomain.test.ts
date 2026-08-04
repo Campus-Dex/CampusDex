@@ -3,7 +3,7 @@ import { FALLBACK_INSTITUTIONS, type TenantInstitution } from '@/lib/tenancy-fal
 
 describe('Multi-Tenant Wildcard Subdomain Core Architecture', () => {
   it('should include core pre-seeded institution fallback records', () => {
-    expect(FALLBACK_INSTITUTIONS.length).toBeGreaterThanOrEqual(4)
+    expect(FALLBACK_INSTITUTIONS.length).toBeGreaterThanOrEqual(2)
     
     const ge = FALLBACK_INSTITUTIONS.find((i: TenantInstitution) => i.slug === 'ge')
     expect(ge).toBeDefined()
@@ -14,14 +14,6 @@ describe('Multi-Tenant Wildcard Subdomain Core Architecture', () => {
     const dcrust = FALLBACK_INSTITUTIONS.find((i: TenantInstitution) => i.slug === 'dcrust')
     expect(dcrust).toBeDefined()
     expect(dcrust?.primaryColor).toBe('#059669')
-
-    const iitd = FALLBACK_INSTITUTIONS.find((i: TenantInstitution) => i.slug === 'iitd')
-    expect(iitd).toBeDefined()
-    expect(iitd?.primaryColor).toBe('#dc2626')
-
-    const demo = FALLBACK_INSTITUTIONS.find((i: TenantInstitution) => i.slug === 'demo')
-    expect(demo).toBeDefined()
-    expect(demo?.primaryColor).toBe('#7c3aed')
   })
 
   it('should parse subdomains accurately from Host headers', () => {
