@@ -224,22 +224,22 @@ export default function PortalPage() {
       </div>
 
       {/* Center Institution Selector Card */}
-      <div className="w-full max-w-[460px] mx-auto mt-12 sm:mt-14 mb-6 z-10 px-1 sm:px-0">
-        <div className="relative bg-white rounded-[28px] sm:rounded-[32px] border border-blue-100/80 shadow-[0_20px_50px_rgba(37,99,235,0.07)] p-6 sm:p-8">
+      <div className="w-full max-w-[560px] sm:max-w-[580px] mx-auto mt-12 sm:mt-14 mb-6 z-10 px-2 sm:px-0">
+        <div className="relative bg-white rounded-[28px] sm:rounded-[36px] border border-blue-100/80 shadow-[0_20px_60px_rgba(37,99,235,0.08)] p-7 sm:p-10">
           
           {/* Top Overlapping Blue Circular Badge */}
-          <div className="w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-gradient-to-b from-[#2563EB] to-[#1D4ED8] text-white flex items-center justify-center shadow-lg shadow-blue-500/30 ring-4 ring-white absolute -top-6 sm:-top-7 left-1/2 -translate-x-1/2">
-            <svg className="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-b from-[#2563EB] to-[#1D4ED8] text-white flex items-center justify-center shadow-lg shadow-blue-500/30 ring-4 ring-white absolute -top-7 sm:-top-8 left-1/2 -translate-x-1/2">
+            <svg className="w-7 h-7 sm:w-8 sm:h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M2 22h20 M4 18h16 M3 10l9-7 9 7 M5 10v8 M9 10v8 M15 10v8 M19 10v8" />
             </svg>
           </div>
 
           {/* Card Title & Subtitle */}
-          <div className="text-center mt-3 mb-6">
-            <h2 className="text-xl sm:text-[22px] font-bold text-[#0B1736] tracking-tight">
+          <div className="text-center mt-4 mb-6 sm:mb-8">
+            <h2 className="text-2xl sm:text-[26px] font-bold text-[#0B1736] tracking-tight">
               Select your institution
             </h2>
-            <p className="text-xs sm:text-sm text-[#64748B] mt-1">
+            <p className="text-sm sm:text-base text-[#64748B] mt-1.5">
               Search for your college or university to continue
             </p>
           </div>
@@ -248,8 +248,8 @@ export default function PortalPage() {
           <div className="space-y-4">
             {/* Search Input Box */}
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-[#64748B]">
-                <Search className="w-5 h-5" />
+              <div className="absolute inset-y-0 left-0 pl-4.5 flex items-center pointer-events-none text-[#64748B]">
+                <Search className="w-5 h-5 sm:w-6 sm:h-6" />
               </div>
               <input
                 ref={inputRef}
@@ -258,19 +258,19 @@ export default function PortalPage() {
                 onChange={e => setSearch(e.target.value)}
                 autoFocus
                 placeholder="Type at least 3 characters to search..."
-                className="w-full pl-11 pr-4 py-3.5 bg-[#F8FAFC] border border-[#CBD5E1] rounded-2xl text-xs sm:text-sm text-[#0B1736] placeholder:text-[#94A3B8] focus:outline-none focus:bg-white focus:border-[#2563EB] focus:ring-4 focus:ring-[#2563EB]/10 transition-all"
+                className="w-full pl-12 pr-4 py-4 bg-[#F8FAFC] border border-[#CBD5E1] rounded-2xl text-sm sm:text-base text-[#0B1736] placeholder:text-[#94A3B8] focus:outline-none focus:bg-white focus:border-[#2563EB] focus:ring-4 focus:ring-[#2563EB]/10 transition-all shadow-inner-xs"
               />
             </div>
 
             {/* Default State: Under 3 Characters */}
             {loading ? (
-              <div className="py-4 flex items-center justify-center gap-2 text-xs sm:text-sm text-[#64748B]">
-                <Loader2 className="w-4 h-4 animate-spin text-[#2563EB]" />
+              <div className="py-4 flex items-center justify-center gap-2 text-sm sm:text-base text-[#64748B]">
+                <Loader2 className="w-5 h-5 animate-spin text-[#2563EB]" />
                 <span>Loading institutions...</span>
               </div>
             ) : !isSearchActive ? (
-              <div className="flex items-center gap-2 pt-0.5 text-xs sm:text-sm text-[#64748B]">
-                <div className="w-4 h-4 rounded-full bg-[#2563EB] text-white flex items-center justify-center shrink-0 font-bold text-[10px]">
+              <div className="flex items-center gap-2.5 pt-1 text-sm sm:text-base text-[#64748B]">
+                <div className="w-4.5 h-4.5 rounded-full bg-[#2563EB] text-white flex items-center justify-center shrink-0 font-bold text-xs">
                   i
                 </div>
                 <span>Please enter 3 or more characters</span>
