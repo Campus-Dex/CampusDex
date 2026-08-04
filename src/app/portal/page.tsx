@@ -109,7 +109,7 @@ export default function PortalPage() {
 
   return (
     <div
-      className="min-h-screen bg-gradient-to-b from-[#F0F4FF] via-[#F6F9FF] to-[#EBF2FE] lg:bg-none lg:bg-white text-[#0F172A] flex flex-col justify-center items-center p-4 sm:p-6 md:p-8 antialiased font-sans select-none relative overflow-x-hidden py-8 sm:py-12"
+      className="min-h-screen bg-[#FAFBFD] text-[#0F172A] flex flex-col justify-center items-center p-4 sm:p-6 md:p-8 antialiased font-sans select-none relative overflow-x-hidden py-8 sm:py-12"
       onKeyDown={handleKeyDown}
     >
       {/* Desktop Background Illustration Image */}
