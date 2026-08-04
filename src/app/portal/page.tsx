@@ -38,11 +38,9 @@ export default function PortalPage() {
     }
   }, [])
 
-  const isSearchActive = search.trim().length >= 3
-
-  const filtered = isSearchActive
+  const s = search.toLowerCase().trim()
+  const filtered = s
     ? institutions.filter(inst => {
-        const s = search.toLowerCase().trim()
         return (
           inst.name.toLowerCase().includes(s) ||
           inst.slug.toLowerCase().includes(s) ||
@@ -51,14 +49,14 @@ export default function PortalPage() {
           (inst.state && inst.state.toLowerCase().includes(s))
         )
       })
-    : []
+    : institutions
 
   useEffect(() => {
     setSelectedIndex(0)
   }, [search])
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (!isSearchActive || filtered.length === 0) return
+    if (filtered.length === 0) return
 
     if (e.key === 'ArrowDown') {
       e.preventDefault()
@@ -114,8 +112,8 @@ export default function PortalPage() {
       className="min-h-screen bg-gradient-to-b from-[#F0F4FF] via-[#F6F9FF] to-[#EBF2FE] text-[#0F172A] flex flex-col justify-center sm:justify-between items-center p-4 sm:p-6 md:p-8 antialiased font-sans select-none relative overflow-x-hidden py-8 sm:py-10"
       onKeyDown={handleKeyDown}
     >
-      {/* Desktop Background Illustration Image (Anchored at bottom) */}
-      <div className="hidden lg:block absolute inset-x-0 bottom-0 top-auto h-[60%] lg:h-[70%] max-h-[750px] pointer-events-none z-0">
+      {/* Desktop Background Illustration Image */}
+      <div className="hidden lg:block absolute inset-0 pointer-events-none z-0">
         <Image
           src="/portal-bg.png"
           alt="Campus Illustration Background"
@@ -215,23 +213,16 @@ export default function PortalPage() {
                 value={search}
                 onChange={e => setSearch(e.target.value)}
                 autoFocus
-                placeholder="Type at least 3 characters to search..."
+                placeholder="Search for your college or university..."
                 className="w-full pl-12 pr-4 py-4 bg-[#F8FAFC] border border-[#CBD5E1] rounded-2xl text-sm sm:text-base text-[#0B1736] placeholder:text-[#94A3B8] focus:outline-none focus:bg-white focus:border-[#2563EB] focus:ring-4 focus:ring-[#2563EB]/10 transition-all shadow-inner-xs"
               />
             </div>
 
-            {/* Default State: Under 3 Characters */}
+            {/* Loading / Results State */}
             {loading ? (
               <div className="py-4 flex items-center justify-center gap-2 text-sm sm:text-base text-[#64748B]">
                 <Loader2 className="w-5 h-5 animate-spin text-[#2563EB]" />
                 <span>Loading institutions...</span>
-              </div>
-            ) : !isSearchActive ? (
-              <div className="flex items-center gap-2.5 pt-1 text-sm sm:text-base text-[#64748B]">
-                <div className="w-4.5 h-4.5 rounded-full bg-[#2563EB] text-white flex items-center justify-center shrink-0 font-bold text-xs">
-                  i
-                </div>
-                <span>Please enter 3 or more characters</span>
               </div>
             ) : filtered.length === 0 ? (
               /* No Results State */
@@ -299,6 +290,53 @@ export default function PortalPage() {
         </div>
       </div>
 
+      {/* Bottom Feature Cards Row (Hidden on mobile) */}
+      <div className="hidden sm:flex w-full max-w-2xl mx-auto flex-row items-center justify-center gap-8 sm:gap-10 z-10 mb-4 px-2">
+        
+        {/* Feature 1: Secure & Trusted */}
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-full bg-[#E0EDFF] text-[#2563EB] flex items-center justify-center shrink-0">
+            <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+          </div>
+          <div>
+            <div className="text-xs font-bold text-[#0B1736]">Secure & Trusted</div>
+            <div className="text-[11px] text-[#64748B]">Your data is safe with us</div>
+          </div>
+        </div>
+
+        {/* Feature 2: Campus Community */}
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-full bg-[#E0EDFF] text-[#2563EB] flex items-center justify-center shrink-0">
+            <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+            </svg>
+          </div>
+          <div>
+            <div className="text-xs font-bold text-[#0B1736]">Campus Community</div>
+            <div className="text-[11px] text-[#64748B]">Connect. Engage. Grow.</div>
+          </div>
+        </div>
+
+        {/* Feature 3: All in One Place */}
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-full bg-[#E0EDFF] text-[#2563EB] flex items-center justify-center shrink-0">
+            <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+            </svg>
+          </div>
+          <div>
+            <div className="text-xs font-bold text-[#0B1736]">All in One Place</div>
+            <div className="text-[11px] text-[#64748B]">Events, Clubs & More</div>
+          </div>
+        </div>
+
+      </div>
     </div>
   )
 }
