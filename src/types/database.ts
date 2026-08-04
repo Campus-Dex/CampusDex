@@ -56,6 +56,7 @@ export interface Event {
   category?: string
   is_team_event?: boolean
   is_faculty_only?: boolean
+  checkin_only?: boolean
   clubs?: Club | null
   created_at: string
 }

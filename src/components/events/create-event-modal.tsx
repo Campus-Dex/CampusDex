@@ -20,6 +20,7 @@ export function CreateEventModal({ clubs }: CreateEventModalProps) {
   const [selectedClubId, setSelectedClubId] = useState('')
   const [isClubOnly, setIsClubOnly] = useState(false)
   const [isFacultyOnly, setIsFacultyOnly] = useState(false)
+  const [isCheckinOnly, setIsCheckinOnly] = useState(false)
   const router = useRouter()
 
   useEffect(() => {
@@ -292,6 +293,20 @@ export function CreateEventModal({ clubs }: CreateEventModalProps) {
               />
               <label htmlFor="require_daily_attendance" className="text-sm font-medium text-[hsl(var(--foreground))] select-none cursor-pointer">
                 Require Daily Attendance (Check-in/out)
+              </label>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <input
+                type="checkbox"
+                id="modal_checkin_only"
+                name="checkin_only"
+                checked={isCheckinOnly}
+                onChange={(e) => setIsCheckinOnly(e.target.checked)}
+                className="w-4 h-4 rounded border-[hsl(var(--border))] text-emerald-500 focus:ring-emerald-500/20 bg-[hsl(var(--muted))]"
+              />
+              <label htmlFor="modal_checkin_only" className="text-sm font-medium text-[hsl(var(--foreground))] select-none cursor-pointer">
+                Check-in Only (No Check-out Required)
               </label>
             </div>
 

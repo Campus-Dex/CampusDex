@@ -408,6 +408,7 @@ export async function createEvent(formData: FormData) {
   const is_team_event = formData.get('is_team_event') === 'on' || formData.get('is_team_event') === 'true'
   const is_club_only = formData.get('is_club_only') === 'on' || formData.get('is_club_only') === 'true'
   const is_faculty_only = formData.get('is_faculty_only') === 'on' || formData.get('is_faculty_only') === 'true'
+  const checkin_only = formData.get('checkin_only') === 'on' || formData.get('checkin_only') === 'true'
   const require_daily_attendance = formData.get('require_daily_attendance') === 'on'
   const faculty_coordinators_str = formData.get('faculty_coordinators') as string
   const faculty_coordinators = faculty_coordinators_str 
@@ -449,7 +450,7 @@ export async function createEvent(formData: FormData) {
       title, description, location, start_date, end_date,
       club_id, organizer_id: user.id, max_attendees,
       organizer_name, banner_url, banner_file_id,
-      is_team_event, min_team_size, max_team_size, is_club_only, is_faculty_only,
+      is_team_event, min_team_size, max_team_size, is_club_only, is_faculty_only, checkin_only,
       require_daily_attendance, faculty_coordinators, student_coordinators,
       faculty_coordinators_emails, student_coordinators_emails, category
     } as any)
@@ -774,27 +775,8 @@ export async function updateVolunteerAccess(volunteerId: string, canScan: boolea
 }
 
 
-export async function checkInAttendee(eventId: string, targetUserId: string) {
+export async function awardAttendanceXP(eventId: string, targetUserId: string) {
   const supabase = await createClient()
-  
-  const { error } = await (supabase.from('event_attendees') as any)
-    .insert({ event_id: eventId, user_id: targetUserId })
-
-  if (error) {
-    if (error.code === '23505') return { error: 'User is already checked in' }
-    return { error: error.message }
-  }
-
-  // Notify user
-  await supabase.rpc('create_notification', {
-    p_user_id: targetUserId,
-    p_type: 'announcement',
-    p_title: 'Checked In! ✅',
-    p_message: `You have successfully checked in. Thanks for attending!`,
-    p_link: `/events/${eventId}`
-  })
-
-  // --- Gamification: Event Streaks ---
   const { data: profile } = await supabase.from('profiles').select('event_streak, last_event_date').eq('id', targetUserId).single()
   
   let newStreak = 1
@@ -823,15 +805,42 @@ export async function checkInAttendee(eventId: string, targetUserId: string) {
     })
     .eq('id', targetUserId)
 
-  // Base event checkin reward
-  await awardXP(targetUserId, 30, 'Attended an event', 'event', eventId)
+  // Base event attendance reward
+  await awardXP(targetUserId, 30, 'Attended an event (Present)', 'event', eventId)
   await awardCC(targetUserId, 30, 'Event Attendance Reward')
 
   if (bonusXp > 0) {
     await awardXP(targetUserId, bonusXp, `Event Streak x${newStreak}!`, 'event', eventId)
     await awardCC(targetUserId, bonusXp, `Event Streak x${newStreak}!`)
   }
-  // -----------------------------------
+}
+
+export async function checkInAttendee(eventId: string, targetUserId: string) {
+  const supabase = await createClient()
+  
+  const { data: event } = await supabase.from('events').select('checkin_only').eq('id', eventId).single()
+  const isCheckinOnly = !!event?.checkin_only
+
+  const { error } = await (supabase.from('event_attendees') as any)
+    .insert({ event_id: eventId, user_id: targetUserId })
+
+  if (error) {
+    if (error.code !== '23505') return { error: error.message }
+  }
+
+  // Notify user
+  await supabase.rpc('create_notification', {
+    p_user_id: targetUserId,
+    p_type: 'announcement',
+    p_title: 'Checked In! ✅',
+    p_message: `You have successfully checked in. Thanks for attending!`,
+    p_link: `/events/${eventId}`
+  })
+
+  // Award XP if checkin_only is true; otherwise XP is awarded on check-out/completion
+  if (isCheckinOnly) {
+    await awardAttendanceXP(eventId, targetUserId)
+  }
 
   return { success: true }
 }
@@ -1098,8 +1107,137 @@ export async function markDailyCheckOut(eventId: string, targetUserId: string, d
   return { success: true, check_out_time: now }
 }
 
+export async function processVolunteerScan(eventId: string, targetUserId: string, mode: 'in' | 'out' = 'in') {
+  const supabase = await createClient()
+  const now = new Date().toISOString()
+
+  const { data: volunteer } = await supabase
+    .from('event_volunteers')
+    .select('*')
+    .eq('event_id', eventId)
+    .eq('user_id', targetUserId)
+    .eq('status', 'approved')
+    .maybeSingle()
+
+  if (!volunteer) {
+    return { error: 'User is not an approved volunteer for this event.' }
+  }
+
+  const { data: event } = await supabase.from('events').select('checkin_only').eq('id', eventId).single()
+  const isCheckinOnly = !!event?.checkin_only
+  const vol = volunteer as any
+
+  if (mode === 'in') {
+    if (vol.check_in_time) {
+      return { error: 'Volunteer is already checked in!' }
+    }
+
+    const { error } = await (supabase.from('event_volunteers') as any)
+      .update({ check_in_time: now })
+      .eq('id', vol.id)
+
+    if (error) return { error: error.message }
+
+    if (isCheckinOnly) {
+      await awardXP(targetUserId, 50, 'Volunteered at event', 'event', eventId)
+      await awardCC(targetUserId, 50, 'Volunteer Reward')
+    }
+
+    return { status: 'checked_in', time: now }
+  } else {
+    // mode === 'out'
+    if (!vol.check_in_time) {
+      return { error: 'Volunteer must check in before checking out!' }
+    }
+    if (vol.check_out_time) {
+      return { error: 'Volunteer is already checked out!' }
+    }
+
+    const { error } = await (supabase.from('event_volunteers') as any)
+      .update({ check_out_time: now })
+      .eq('id', vol.id)
+
+    if (error) return { error: error.message }
+
+    if (!isCheckinOnly) {
+      await awardXP(targetUserId, 50, 'Volunteered at event', 'event', eventId)
+      await awardCC(targetUserId, 50, 'Volunteer Reward')
+    }
+
+    return { status: 'checked_out', time: now }
+  }
+}
+
+export async function markVolunteerCheckIn(volunteerId: string) {
+  const supabase = await createClient()
+  const now = new Date().toISOString()
+
+  const { data: vol } = await supabase
+    .from('event_volunteers')
+    .select('*, events(checkin_only)')
+    .eq('id', volunteerId)
+    .single()
+
+  if (!vol) return { error: 'Volunteer record not found' }
+
+  const { error } = await (supabase.from('event_volunteers') as any)
+    .update({ check_in_time: now })
+    .eq('id', volunteerId)
+
+  if (error) return { error: error.message }
+
+  if ((vol as any).events?.checkin_only) {
+    await awardXP(vol.user_id, 50, 'Volunteered at event', 'event', vol.event_id)
+    await awardCC(vol.user_id, 50, 'Volunteer Reward')
+  }
+
+  return { success: true, time: now }
+}
+
+export async function markVolunteerCheckOut(volunteerId: string) {
+  const supabase = await createClient()
+  const now = new Date().toISOString()
+
+  const { data: vol } = await supabase
+    .from('event_volunteers')
+    .select('*, events(checkin_only)')
+    .eq('id', volunteerId)
+    .single()
+
+  if (!vol) return { error: 'Volunteer record not found' }
+
+  const { error } = await (supabase.from('event_volunteers') as any)
+    .update({ check_out_time: now })
+    .eq('id', volunteerId)
+
+  if (error) return { error: error.message }
+
+  if (!(vol as any).events?.checkin_only) {
+    await awardXP(vol.user_id, 50, 'Volunteered at event', 'event', vol.event_id)
+    await awardCC(vol.user_id, 50, 'Volunteer Reward')
+  }
+
+  return { success: true, time: now }
+}
+
 export async function processSmartScan(eventId: string, targetUserId: string, date: string, mode: 'in' | 'out' = 'in') {
   const supabase = await createClient()
+
+  // First check if target is an approved volunteer scanning
+  const { data: volunteer } = await supabase
+    .from('event_volunteers')
+    .select('id')
+    .eq('event_id', eventId)
+    .eq('user_id', targetUserId)
+    .eq('status', 'approved')
+    .maybeSingle()
+
+  if (volunteer) {
+    return processVolunteerScan(eventId, targetUserId, mode)
+  }
+
+  const { data: event } = await supabase.from('events').select('checkin_only').eq('id', eventId).single()
+  const isCheckinOnly = !!event?.checkin_only
 
   if (mode === 'in') {
     // Base check-in handles one-time event attendee registration, gamification, and notifications
@@ -1126,6 +1264,14 @@ export async function processSmartScan(eventId: string, targetUserId: string, da
         check_in_time: now
       })
       if (error) return { error: error.message }
+
+      // Also upsert into event_attendees
+      await (supabase.from('event_attendees') as any).upsert({ 
+        event_id: eventId, 
+        user_id: targetUserId,
+        check_in_time: now
+      }, { onConflict: 'event_id, user_id' })
+
       return { status: 'checked_in', time: now }
     } else {
       return { error: 'Already checked in for today!' }
@@ -1139,6 +1285,16 @@ export async function processSmartScan(eventId: string, targetUserId: string, da
         check_out_time: now
       }).eq('id', existingLog.id)
       if (error) return { error: error.message }
+
+      // Update check_out_time on event_attendees
+      await (supabase.from('event_attendees') as any).update({ 
+        check_out_time: now
+      }).eq('event_id', eventId).eq('user_id', targetUserId)
+
+      if (!isCheckinOnly) {
+        await awardAttendanceXP(eventId, targetUserId)
+      }
+
       return { status: 'checked_out', time: now }
     } else {
       return { error: 'Already checked out for today!' }

@@ -2,12 +2,13 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { useParams, useRouter } from 'next/navigation'
-import { fetchEvent, fetchEventVolunteers, processVolunteer, fetchEventAttendees, checkInAttendee, fetchEventTeamsWithMembers, fetchAllEventRegistrations, fetchEventWinners, markEventWinner, removeEventWinner, publishEventFeedback, fetchDailyAttendanceLogs, fetchAllDailyAttendanceLogs, markDailyCheckIn, markDailyCheckOut, updateEventCategory, updateVolunteerAccess, updateEventBanner, processSmartScan, deleteEvent, fetchEventSchedule, upsertScheduleDay, deleteScheduleDay, updateEventTiming, grantFacultyAccess, grantCoordinatorAccess, updateEventDetails } from '@/actions/events'
+import { fetchEvent, fetchEventVolunteers, processVolunteer, fetchEventAttendees, checkInAttendee, fetchEventTeamsWithMembers, fetchAllEventRegistrations, fetchEventWinners, markEventWinner, removeEventWinner, publishEventFeedback, fetchDailyAttendanceLogs, fetchAllDailyAttendanceLogs, markDailyCheckIn, markDailyCheckOut, updateEventCategory, updateVolunteerAccess, updateEventBanner, processSmartScan, deleteEvent, fetchEventSchedule, upsertScheduleDay, deleteScheduleDay, updateEventTiming, grantFacultyAccess, grantCoordinatorAccess, updateEventDetails, markVolunteerCheckIn, markVolunteerCheckOut } from '@/actions/events'
 import { fetchEventCertificates, issueCertificate, resetEventCertificates } from '@/actions/certificates'
 import { sendEventBroadcast, getEventBroadcasts } from '@/actions/communications'
 import { getEventReport } from '@/actions/ai'
 import { getInitials } from '@/lib/utils'
-import { Shield, ClipboardCheck, HandHeart, Check, X, Award, Settings, ChevronLeft, ArrowLeft, QrCode, Users, ChevronDown, ChevronUp, Download, Loader2, Trophy, Megaphone, Send, Sparkles, ImagePlus, Printer, FileText, LogOut, Calendar, Plus, Trash2, Star, MessageSquare } from 'lucide-react'
+import { Shield, ClipboardCheck, HandHeart, Check, X, Award, Settings, ChevronLeft, ArrowLeft, QrCode, Users, ChevronDown, ChevronUp, Download, Loader2, Trophy, Megaphone, Send, Sparkles, ImagePlus, Printer, FileText, LogOut, Calendar, Plus, Trash2, Star, MessageSquare, LogIn } from 'lucide-react'
+import * as XLSX from 'xlsx'
 import dynamic from 'next/dynamic'
 // Code-split the QR scanner (camera + decoding libs) — only mounts when
 // an organizer opens the scanner tab, so keep it off the initial bundle.
@@ -303,6 +304,26 @@ export default function ManageEventPage() {
     }
   }
 
+  async function handleVolunteerCheckIn(volId: string) {
+    const res = await markVolunteerCheckIn(volId)
+    if (res.error) {
+      toast.error(res.error)
+    } else {
+      toast.success('Volunteer checked in! ✅')
+      fetchEventVolunteers(eventId).then(r => setVolunteers(r.volunteers || []))
+    }
+  }
+
+  async function handleVolunteerCheckOut(volId: string) {
+    const res = await markVolunteerCheckOut(volId)
+    if (res.error) {
+      toast.error(res.error)
+    } else {
+      toast.success('Volunteer checked out! 👋')
+      fetchEventVolunteers(eventId).then(r => setVolunteers(r.volunteers || []))
+    }
+  }
+
 
   async function handleScan(text: string) {
     try {
@@ -391,6 +412,7 @@ export default function ManageEventPage() {
     const max_attendees = rawMax && parseInt(rawMax) > 0 ? parseInt(rawMax) : null
     const category = formData.get('category') as string || 'competitive'
     const is_club_only = formData.get('is_club_only') === 'on'
+    const checkin_only = formData.get('checkin_only') === 'on'
     const require_daily_attendance = formData.get('require_daily_attendance') === 'on'
     const is_team_event = formData.get('is_team_event') === 'on'
     const min_team_size = parseInt(formData.get('min_team_size') as string) || 1
@@ -402,6 +424,7 @@ export default function ManageEventPage() {
       max_attendees,
       category,
       is_club_only,
+      checkin_only,
       require_daily_attendance,
       is_team_event,
       min_team_size,
@@ -532,10 +555,21 @@ export default function ManageEventPage() {
     const desc = isVolunteer ? `Awarded for dedicated volunteer service at ${event.title}.` : `Awarded for actively participating in ${event.title}.`
     
     let targets = []
+    const isCheckinOnly = !!event?.checkin_only
     if (isVolunteer) {
-      targets = volunteers.filter(v => v.status === 'approved' && !certificates.some(c => c.user_id === v.user_id))
+      targets = volunteers.filter(v => 
+        v.status === 'approved' && 
+        (isCheckinOnly ? !!v.check_in_time : (!!v.check_in_time && !!v.check_out_time)) && 
+        !certificates.some(c => c.user_id === v.user_id)
+      )
     } else {
-      targets = checkedInList.filter(a => !certificates.some(c => c.user_id === a.user_id))
+      targets = checkedInList.filter(a => {
+        const log = dailyLogs.find(l => l.user_id === a.user_id)
+        const checkIn = a.check_in_time || log?.check_in_time
+        const checkOut = a.check_out_time || log?.check_out_time
+        const isPresent = isCheckinOnly ? !!checkIn : (!!checkIn && !!checkOut)
+        return isPresent && !certificates.some(c => c.user_id === a.user_id)
+      })
     }
 
     if (targets.length === 0) {
@@ -605,14 +639,15 @@ export default function ManageEventPage() {
   async function handleExportCSV() {
     setExporting(true)
     try {
-      const [{ registrations, attendees }, logsRes, schedRes] = await Promise.all([
+      const [{ registrations, attendees }, logsRes, schedRes, volsRes] = await Promise.all([
         fetchAllEventRegistrations(eventId),
         fetchAllDailyAttendanceLogs(eventId),
-        fetchEventSchedule(eventId)
+        fetchEventSchedule(eventId),
+        fetchEventVolunteers(eventId)
       ])
       
-      const attendedUserIds = new Set((attendees || []).map((a: any) => a.user_id))
       const attendeesMap = new Map((attendees || []).map((a: any) => [a.user_id, a]))
+      const vols = volsRes.volunteers || []
       
       // Group daily attendance logs by user_id
       const dailyLogsMap = new Map<string, any[]>()
@@ -623,7 +658,10 @@ export default function ManageEventPage() {
         dailyLogsMap.set(log.user_id, userLogs)
       })
       
-      const baseHeaders = [
+      const isCheckinOnly = !!event?.checkin_only
+
+      // --- Sheet 1: Participants ---
+      const baseParticipantHeaders = [
         'Name', 
         'Roll No', 
         'Email', 
@@ -632,24 +670,23 @@ export default function ManageEventPage() {
         'Course', 
         'Semester', 
         'Registered At', 
-        'Attended (Overall)',
+        'Attendance Status',
         'Check-In Time',
         'Check-Out Time'
       ]
-      let headers = event.is_team_event ? [...baseHeaders, 'Team Name', 'Team Code'] : baseHeaders
+      let participantHeaders = event.is_team_event ? [...baseParticipantHeaders, 'Team Name', 'Team Code'] : baseParticipantHeaders
 
       let scheduleDates: string[] = []
       if (event?.require_daily_attendance) {
         scheduleDates = (schedRes.schedule || []).map((s: any) => s.date).sort()
         scheduleDates.forEach((date, i) => {
-          headers.push(`Day ${i + 1} Check-In (${date})`, `Day ${i + 1} Check-Out (${date})`)
+          participantHeaders.push(`Day ${i + 1} Check-In (${date})`, `Day ${i + 1} Check-Out (${date})`)
         })
       }
       
-      const rows = registrations.map((reg: any) => {
+      const participantRows = registrations.map((reg: any) => {
         const p = reg.profiles || {}
         const t = reg.event_teams || {}
-        const isAttended = attendedUserIds.has(reg.user_id) ? 'Yes' : 'No'
         const attendeeInfo = attendeesMap.get(reg.user_id)
         const userLogs = dailyLogsMap.get(reg.user_id) || []
 
@@ -672,6 +709,12 @@ export default function ManageEventPage() {
         } else if (attendeeInfo?.check_in_time) {
           checkInTimeStr = new Date(attendeeInfo.check_in_time).toLocaleString()
         }
+
+        const isPresent = isCheckinOnly 
+          ? (checkInTimeStr !== 'N/A')
+          : (checkInTimeStr !== 'N/A' && checkOutTimeStr !== 'N/A')
+
+        const attendanceStatus = isPresent ? 'Present' : 'Absent'
         
         const baseRow = [
           p.full_name || 'N/A',
@@ -682,7 +725,7 @@ export default function ManageEventPage() {
           p.course || 'N/A',
           p.semester || 'N/A',
           new Date(reg.registered_at).toLocaleString(),
-          isAttended,
+          attendanceStatus,
           checkInTimeStr,
           checkOutTimeStr
         ]
@@ -698,21 +741,62 @@ export default function ManageEventPage() {
           })
         }
 
-        return row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')
+        return row
       })
-      
-      const csvContent = [headers.join(','), ...rows].join('\n')
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
-      const url = URL.createObjectURL(blob)
-      const link = document.createElement('a')
-      link.setAttribute('href', url)
-      link.setAttribute('download', `${event.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_participants.csv`)
-      document.body.appendChild(link)
-      link.click()
-      document.body.removeChild(link)
-      toast.success('Export successful!')
+
+      // --- Sheet 2: Volunteers ---
+      const volunteerHeaders = [
+        'Name',
+        'Roll No',
+        'Email',
+        'Phone',
+        'Department',
+        'Course',
+        'Role',
+        'Status',
+        'Attendance Status',
+        'Check-In Time',
+        'Check-Out Time'
+      ]
+
+      const volunteerRows = vols.map((v: any) => {
+        const p = v.profiles || {}
+        const checkInStr = v.check_in_time ? new Date(v.check_in_time).toLocaleString() : 'N/A'
+        const checkOutStr = v.check_out_time ? new Date(v.check_out_time).toLocaleString() : 'N/A'
+        
+        const isPresent = isCheckinOnly
+          ? !!v.check_in_time
+          : (!!v.check_in_time && !!v.check_out_time)
+
+        const attendanceStatus = isPresent ? 'Present' : 'Absent'
+
+        return [
+          p.full_name || 'N/A',
+          p.roll_no || 'N/A',
+          p.email || 'N/A',
+          p.phone || 'N/A',
+          p.department || 'N/A',
+          p.course || 'N/A',
+          v.role || 'volunteer',
+          (v.status || 'pending').toUpperCase(),
+          attendanceStatus,
+          checkInStr,
+          checkOutStr
+        ]
+      })
+
+      const wb = XLSX.utils.book_new()
+      const wsParticipants = XLSX.utils.aoa_to_sheet([participantHeaders, ...participantRows])
+      const wsVolunteers = XLSX.utils.aoa_to_sheet([volunteerHeaders, ...volunteerRows])
+
+      XLSX.utils.book_append_sheet(wb, wsParticipants, 'Participants')
+      XLSX.utils.book_append_sheet(wb, wsVolunteers, 'Volunteers')
+
+      XLSX.writeFile(wb, `${event.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_report.xlsx`)
+      toast.success('Spreadsheet exported with Participants & Volunteers sheets!')
     } catch (e) {
-      toast.error('Failed to export CSV')
+      console.error(e)
+      toast.error('Failed to export spreadsheet')
     } finally {
       setExporting(false)
     }
@@ -1495,7 +1579,17 @@ export default function ManageEventPage() {
                           defaultChecked={!!event.require_daily_attendance}
                           className="w-4 h-4 rounded border-[hsl(var(--border))] text-blue-600 focus:ring-blue-500 cursor-pointer"
                         />
-                        <span className="text-xs font-semibold text-[hsl(var(--foreground))]">Require Daily Attendance Check-ins</span>
+                        <span className="text-xs font-semibold text-[hsl(var(--foreground))]">Require Daily Attendance (Multi-day check-in/out)</span>
+                      </label>
+
+                      <label className="flex items-center gap-3 cursor-pointer select-none">
+                        <input
+                          type="checkbox"
+                          name="checkin_only"
+                          defaultChecked={!!event.checkin_only}
+                          className="w-4 h-4 rounded border-[hsl(var(--border))] text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+                        />
+                        <span className="text-xs font-semibold text-[hsl(var(--foreground))]">Check-in Only (No check-out required for Present status)</span>
                       </label>
 
                       <label className="flex items-center gap-3 cursor-pointer select-none">
@@ -1869,45 +1963,92 @@ export default function ManageEventPage() {
             {loadingVols ? <div className="animate-pulse space-y-3"><div className="h-16 bg-[hsl(var(--muted))] rounded-xl" /></div> : studentVolunteers.length === 0 ? <p className="text-[hsl(var(--muted-foreground))] text-sm">No student applications yet.</p> : (
               <div className="space-y-3">
                 {studentVolunteers.map(v => (
-                  <div key={v.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 p-4 rounded-xl bg-[hsl(var(--muted)/0.5)]">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full gradient-accent flex items-center justify-center text-white font-bold shrink-0">{getInitials(v.profiles?.full_name)}</div>
-                      <div className="min-w-0">
-                        <p className="font-semibold text-sm flex items-center gap-2 flex-wrap">
-                          {v.profiles?.full_name}
-                          {v.role === 'coordinator' && (
-                            <span className="text-[10px] font-bold bg-blue-500/10 text-blue-600 dark:text-blue-400 px-2.5 py-0.5 rounded-full">Coordinator</span>
-                          )}
-                        </p>
-                        <p className="text-xs text-[hsl(var(--muted-foreground))] mt-0.5">{v.profiles?.department || 'Student'}</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto pt-3 sm:pt-0 border-t border-[hsl(var(--border)/0.3)] sm:border-t-0">
-                      {v.status === 'pending' ? (
-                        <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
-                          <button onClick={() => handleProcessVolunteer(v.id, 'approved')} className="p-2 rounded-lg bg-green-500/10 text-green-500 hover:bg-green-500/20 cursor-pointer transition-colors"><Check className="w-4 h-4" /></button>
-                          <button onClick={() => handleProcessVolunteer(v.id, 'rejected')} className="p-2 rounded-lg bg-red-500/10 text-red-500 hover:bg-red-500/20 cursor-pointer transition-colors"><X className="w-4 h-4" /></button>
+                    <div className="flex flex-col gap-3 p-4 rounded-xl bg-[hsl(var(--muted)/0.5)] border border-[hsl(var(--border)/0.5)]">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 rounded-full gradient-accent flex items-center justify-center text-white font-bold shrink-0">{getInitials(v.profiles?.full_name)}</div>
+                          <div className="min-w-0">
+                            <p className="font-semibold text-sm flex items-center gap-2 flex-wrap">
+                              {v.profiles?.full_name}
+                              {v.role === 'coordinator' && (
+                                <span className="text-[10px] font-bold bg-blue-500/10 text-blue-600 dark:text-blue-400 px-2.5 py-0.5 rounded-full">Coordinator</span>
+                              )}
+                              {v.status === 'approved' && (
+                                <span className={`text-[10px] font-extrabold px-2.5 py-0.5 rounded-full ${
+                                  (event.checkin_only ? !!v.check_in_time : (!!v.check_in_time && !!v.check_out_time))
+                                    ? 'bg-emerald-500/10 text-emerald-600 border border-emerald-500/20'
+                                    : 'bg-amber-500/10 text-amber-600 border border-amber-500/20'
+                                }`}>
+                                  {(event.checkin_only ? !!v.check_in_time : (!!v.check_in_time && !!v.check_out_time)) ? 'PRESENT' : 'ABSENT'}
+                                </span>
+                              )}
+                            </p>
+                            <p className="text-xs text-[hsl(var(--muted-foreground))] mt-0.5">{v.profiles?.department || 'Student'}</p>
+                          </div>
                         </div>
-                      ) : (
-                        <div className="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto">
-                          {v.status === 'approved' && (
-                            <label className="flex items-center gap-2 cursor-pointer bg-[hsl(var(--background))] px-3 py-1.5 rounded-lg border border-[hsl(var(--border)/0.5)] select-none">
-                              <span className="text-xs font-medium text-[hsl(var(--muted-foreground))]">Scanner Access</span>
-                              <input 
-                                type="checkbox" 
-                                checked={!!v.can_scan}
-                                onChange={() => handleToggleScannerAccess(v.id, !!v.can_scan)}
-                                className="w-3.5 h-3.5 rounded border-[hsl(var(--border))] text-blue-500 focus:ring-blue-500/20 bg-[hsl(var(--muted))] cursor-pointer"
-                              />
-                            </label>
+                        <div className="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto pt-3 sm:pt-0 border-t border-[hsl(var(--border)/0.3)] sm:border-t-0">
+                          {v.status === 'pending' ? (
+                            <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+                              <button onClick={() => handleProcessVolunteer(v.id, 'approved')} className="p-2 rounded-lg bg-green-500/10 text-green-500 hover:bg-green-500/20 cursor-pointer transition-colors" title="Approve"><Check className="w-4 h-4" /></button>
+                              <button onClick={() => handleProcessVolunteer(v.id, 'rejected')} className="p-2 rounded-lg bg-red-500/10 text-red-500 hover:bg-red-500/20 cursor-pointer transition-colors" title="Reject"><X className="w-4 h-4" /></button>
+                            </div>
+                          ) : (
+                            <div className="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto flex-wrap">
+                              {v.status === 'approved' && (
+                                <>
+                                  <label className="flex items-center gap-2 cursor-pointer bg-[hsl(var(--background))] px-3 py-1.5 rounded-lg border border-[hsl(var(--border)/0.5)] select-none">
+                                    <span className="text-xs font-medium text-[hsl(var(--muted-foreground))]">Scanner Access</span>
+                                    <input 
+                                      type="checkbox" 
+                                      checked={!!v.can_scan}
+                                      onChange={() => handleToggleScannerAccess(v.id, !!v.can_scan)}
+                                      className="w-3.5 h-3.5 rounded border-[hsl(var(--border))] text-blue-500 focus:ring-blue-500/20 bg-[hsl(var(--muted))] cursor-pointer"
+                                    />
+                                  </label>
+                                  
+                                  {!v.check_in_time && (
+                                    <button
+                                      onClick={() => handleVolunteerCheckIn(v.id)}
+                                      className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold transition-all shadow-sm cursor-pointer"
+                                    >
+                                      <LogIn className="w-3.5 h-3.5" /> Check In
+                                    </button>
+                                  )}
+                                  {v.check_in_time && !v.check_out_time && !event.checkin_only && (
+                                    <button
+                                      onClick={() => handleVolunteerCheckOut(v.id)}
+                                      className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-600 hover:bg-amber-500 text-white rounded-lg text-xs font-bold transition-all shadow-sm cursor-pointer"
+                                    >
+                                      <LogOut className="w-3.5 h-3.5" /> Check Out
+                                    </button>
+                                  )}
+                                </>
+                              )}
+                              <span className={`text-xs font-bold px-3 py-1 rounded-full ${v.status === 'approved' ? 'bg-green-500/10 text-green-600 dark:text-green-400' : 'bg-red-500/10 text-red-600 dark:text-red-400'}`}>
+                                {v.status.toUpperCase()}
+                              </span>
+                            </div>
                           )}
-                          <span className={`text-xs font-bold px-3 py-1 rounded-full ${v.status === 'approved' ? 'bg-green-500/10 text-green-600 dark:text-green-400' : 'bg-red-500/10 text-red-600 dark:text-red-400'}`}>
-                            {v.status.toUpperCase()}
-                          </span>
+                        </div>
+                      </div>
+
+                      {v.status === 'approved' && (v.check_in_time || v.check_out_time) && (
+                        <div className="flex gap-2 w-full pt-2 border-t border-[hsl(var(--border)/0.3)] text-xs">
+                          {v.check_in_time && (
+                            <div className="flex-1 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-lg px-3 py-1.5 font-semibold flex flex-col items-center border border-emerald-500/20">
+                              <span className="text-[9px] uppercase tracking-wider opacity-80 mb-0.5">Check-In</span>
+                              <span>{new Date(v.check_in_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                            </div>
+                          )}
+                          {v.check_out_time && (
+                            <div className="flex-1 bg-amber-500/10 text-amber-600 dark:text-amber-400 rounded-lg px-3 py-1.5 font-semibold flex flex-col items-center border border-amber-500/20">
+                              <span className="text-[9px] uppercase tracking-wider opacity-80 mb-0.5">Check-Out</span>
+                              <span>{new Date(v.check_out_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                            </div>
+                          )}
                         </div>
                       )}
                     </div>
-                  </div>
                 ))}
               </div>
             )}
