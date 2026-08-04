@@ -110,12 +110,12 @@ export default function PortalPage() {
 
   return (
     <div
-      className="min-h-screen bg-gradient-to-b from-[#F0F5FF] via-[#F5F8FF] to-[#EBF2FE] text-[#0B1736] flex flex-col justify-between items-center p-4 sm:p-6 md:p-8 antialiased font-sans select-none relative overflow-hidden"
+      className="min-h-screen bg-gradient-to-b from-[#F0F5FF] via-[#F5F8FF] to-[#EBF2FE] text-[#0B1736] flex flex-col justify-between items-center p-4 sm:p-6 md:p-8 antialiased font-sans select-none relative overflow-x-hidden"
       onKeyDown={handleKeyDown}
     >
       {/* Soft Ambient Radial Blur Orbs */}
-      <div className="absolute top-24 left-1/4 w-72 h-72 bg-blue-300/30 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute top-1/2 right-16 w-80 h-80 bg-blue-200/40 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-12 left-1/4 w-48 sm:w-72 h-48 sm:h-72 bg-blue-300/30 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-1/2 right-8 sm:right-16 w-56 sm:w-80 h-56 sm:h-80 bg-blue-200/40 rounded-full blur-3xl pointer-events-none" />
 
       {/* Background Soft Curved Wave Lines */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
@@ -135,8 +135,8 @@ export default function PortalPage() {
         </svg>
       </div>
 
-      {/* Top Left Dot Matrix (4x4 blue dots) */}
-      <div className="absolute top-8 left-8 sm:top-10 sm:left-12 pointer-events-none z-0">
+      {/* Top Left Dot Matrix (4x4 blue dots) - Hidden on Mobile to prevent logo collision */}
+      <div className="hidden md:block absolute top-8 left-8 sm:top-10 sm:left-12 pointer-events-none z-0">
         <div className="grid grid-cols-4 gap-2.5 opacity-60">
           {[...Array(16)].map((_, i) => (
             <div key={i} className="w-1.5 h-1.5 rounded-full bg-[#3B82F6]" />
@@ -144,8 +144,8 @@ export default function PortalPage() {
         </div>
       </div>
 
-      {/* Top Right Hexagonal Graduation Cap Badge */}
-      <div className="absolute top-8 right-8 sm:top-10 sm:right-12 pointer-events-none z-0">
+      {/* Top Right Hexagonal Graduation Cap Badge - Hidden on Mobile to prevent logo collision */}
+      <div className="hidden md:flex absolute top-8 right-8 sm:top-10 sm:right-12 pointer-events-none z-0">
         <div className="relative w-14 h-16 flex items-center justify-center">
           <svg viewBox="0 0 100 115" className="w-full h-full drop-shadow-sm">
             <path
@@ -161,37 +161,26 @@ export default function PortalPage() {
         </div>
       </div>
 
-      {/* Background Architectural Vector Illustrations */}
+      {/* Background Architectural Vector Illustrations (Hidden on mobile) */}
       {/* Left Campus Building Illustration */}
       <div className="absolute bottom-0 left-0 w-[440px] h-[360px] pointer-events-none hidden xl:block opacity-35 text-[#3B82F6] z-0">
         <svg viewBox="0 0 450 360" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" className="w-full h-full">
-          {/* Main Tower */}
           <path d="M90 350 V 140 L 130 90 L 170 140 V 350" />
           <path d="M130 90 V 60 L 130 50" />
           <circle cx="130" cy="75" r="3" fill="currentColor" />
           <circle cx="130" cy="165" r="14" />
           <path d="M130 155 V 175 M 120 165 H 140" />
           <path d="M110 200 H 150 V 230 H 110 Z M 110 250 H 150 V 280 H 110 Z" />
-
-          {/* Left Wing & Pillars */}
           <path d="M10 350 H 90 V 200 H 10 Z" />
           <path d="M25 220 H 40 V 260 H 25 Z M 55 220 H 70 V 260 H 55 Z" />
           <path d="M25 280 H 40 V 320 H 25 Z M 55 280 H 70 V 320 H 55 Z" />
-
-          {/* Right Main Portico */}
           <path d="M170 200 H 380 V 350 H 170 Z" />
           <path d="M170 200 L 275 140 L 380 200" />
           <circle cx="275" cy="175" r="8" />
-
-          {/* Pillars */}
           <path d="M200 230 V 350 M 230 230 V 350 M 260 230 V 350 M 290 230 V 350 M 320 230 V 350 M 350 230 V 350" />
           <path d="M185 230 H 365" />
           <path d="M170 350 H 420" />
-          
-          {/* Steps */}
           <path d="M210 320 H 340 M 195 330 H 355 M 180 340 H 370" />
-
-          {/* Trees */}
           <path d="M30 350 Q 20 310 35 290 Q 50 310 40 350" fill="none" />
           <path d="M410 350 Q 395 320 410 300 Q 425 320 415 350" fill="none" />
         </svg>
@@ -200,75 +189,68 @@ export default function PortalPage() {
       {/* Right Modern Campus Building Illustration */}
       <div className="absolute bottom-0 right-0 w-[420px] h-[360px] pointer-events-none hidden xl:block opacity-35 text-[#3B82F6] z-0">
         <svg viewBox="0 0 420 360" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" className="w-full h-full">
-          {/* Modern Building Layout */}
           <path d="M40 350 V 160 H 380 V 350 Z" />
           <path d="M40 160 L 210 110 L 380 160" />
-
-          {/* Grid Windows */}
           <path d="M70 190 H 120 V 240 H 70 Z M 150 190 H 200 V 240 H 150 Z M 230 190 H 280 V 240 H 230 Z M 310 190 H 360 V 240 H 310 Z" />
           <path d="M70 260 H 120 V 310 H 70 Z M 150 260 H 200 V 310 H 150 Z M 230 260 H 280 V 310 H 230 Z M 310 260 H 360 V 310 H 310 Z" />
-
-          {/* Window Panes */}
           <path d="M95 190 V 240 M 70 215 H 120 M 175 190 V 240 M 150 215 H 200 M 255 190 V 240 M 230 215 H 280 M 335 190 V 240 M 310 215 H 360" />
           <path d="M95 260 V 310 M 70 285 H 120 M 175 260 V 310 M 150 285 H 200 M 255 260 V 310 M 230 285 H 280 M 335 260 V 310 M 310 285 H 360" />
-
           <path d="M20 350 H 400" />
           <path d="M360 350 Q 350 320 365 300 Q 380 320 370 350" />
         </svg>
       </div>
 
       {/* Top Header Section */}
-      <div className="w-full max-w-lg mx-auto flex flex-col items-center text-center mt-6 sm:mt-10 z-10">
+      <div className="w-full max-w-lg mx-auto flex flex-col items-center text-center mt-3 sm:mt-8 z-10 px-2">
         {/* CampusDex Logo */}
         <a
           href="/"
           onClick={handleReturnHome}
-          className="flex items-center justify-center text-5xl sm:text-6xl font-black tracking-tight cursor-pointer hover:opacity-95 transition-opacity mb-3"
+          className="flex items-center justify-center text-4xl sm:text-5xl md:text-6xl font-black tracking-tight cursor-pointer hover:opacity-95 transition-opacity mb-2 sm:mb-3"
         >
           <span className="text-[#0B1736]">Campus</span>
           <span className="text-[#2563EB]">Dex</span>
         </a>
 
         {/* Welcome Heading */}
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0B1736] tracking-tight">
+        <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-[#0B1736] tracking-tight">
           Welcome to CampusDex
         </h1>
 
         {/* Subtitle */}
-        <p className="text-sm sm:text-[15px] text-[#64748B] max-w-sm mt-1.5 leading-snug">
+        <p className="text-xs sm:text-sm md:text-[15px] text-[#64748B] max-w-xs sm:max-w-sm mt-1 sm:mt-1.5 leading-snug px-1">
           Discover your campus community, events,<br className="hidden sm:inline" />
           and clubs – all in one place.
         </p>
       </div>
 
       {/* Center Institution Selector Card */}
-      <div className="w-full max-w-[460px] mx-auto my-6 sm:my-8 z-10">
-        <div className="relative bg-white rounded-[28px] border border-blue-100/80 shadow-[0_20px_50px_rgba(37,99,235,0.07)] p-6 sm:p-8">
+      <div className="w-full max-w-[460px] mx-auto my-6 sm:my-8 z-10 px-1 sm:px-0">
+        <div className="relative bg-white rounded-2xl sm:rounded-[28px] border border-blue-100/80 shadow-[0_20px_50px_rgba(37,99,235,0.07)] p-5 sm:p-8">
           
           {/* Top Overlapping Blue Circular Badge */}
-          <div className="w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-gradient-to-b from-[#2563EB] to-[#1D4ED8] text-white flex items-center justify-center shadow-lg shadow-blue-500/30 ring-4 ring-white absolute -top-6 sm:-top-7 left-1/2 -translate-x-1/2">
-            {/* Greek Temple / Columns Landmark Icon */}
-            <svg className="w-6 h-6 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gradient-to-b from-[#2563EB] to-[#1D4ED8] text-white flex items-center justify-center shadow-lg shadow-blue-500/30 ring-4 ring-white absolute -top-6 sm:-top-7 left-1/2 -translate-x-1/2">
+            <svg className="w-5 h-5 sm:w-7 sm:h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M2 22h20 M4 18h16 M3 10l9-7 9 7 M5 10v8 M9 10v8 M15 10v8 M19 10v8" />
             </svg>
           </div>
 
           {/* Card Title & Subtitle */}
-          <div className="text-center mt-2 sm:mt-3 mb-6">
-            <h2 className="text-xl sm:text-[22px] font-bold text-[#0B1736] tracking-tight">
+          <div className="text-center mt-2 sm:mt-3 mb-5 sm:mb-6">
+            <h2 className="text-lg sm:text-[22px] font-bold text-[#0B1736] tracking-tight">
               Select your institution
             </h2>
-            <p className="text-xs sm:text-sm text-[#64748B] mt-1">
+            <p className="text-xs sm:text-sm text-[#64748B] mt-0.5 sm:mt-1">
               Search for your college or university to continue
             </p>
           </div>
 
           {/* Search Box & Status */}
-          <div className="space-y-4">
+          <div className="space-y-3.5 sm:space-y-4">
             {/* Search Input Box */}
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-[#64748B]">
-                <Search className="w-5 h-5" />
+              <div className="absolute inset-y-0 left-0 pl-3.5 sm:pl-4 flex items-center pointer-events-none text-[#64748B]">
+                <Search className="w-4 h-4 sm:w-5 sm:h-5" />
               </div>
               <input
                 ref={inputRef}
@@ -277,18 +259,18 @@ export default function PortalPage() {
                 onChange={e => setSearch(e.target.value)}
                 autoFocus
                 placeholder="Type at least 3 characters to search..."
-                className="w-full pl-11 pr-4 py-3 bg-[#F8FAFC] border border-[#CBD5E1] rounded-2xl text-sm text-[#0B1736] placeholder:text-[#94A3B8] focus:outline-none focus:bg-white focus:border-[#2563EB] focus:ring-4 focus:ring-[#2563EB]/10 transition-all"
+                className="w-full pl-10 sm:pl-11 pr-4 py-2.5 sm:py-3 bg-[#F8FAFC] border border-[#CBD5E1] rounded-xl sm:rounded-2xl text-xs sm:text-sm text-[#0B1736] placeholder:text-[#94A3B8] focus:outline-none focus:bg-white focus:border-[#2563EB] focus:ring-4 focus:ring-[#2563EB]/10 transition-all"
               />
             </div>
 
-            {/* Default State: Under 3 Characters (Exact copy of photocopy) */}
+            {/* Default State: Under 3 Characters */}
             {loading ? (
-              <div className="py-4 flex items-center justify-center gap-2 text-sm text-[#64748B]">
+              <div className="py-4 flex items-center justify-center gap-2 text-xs sm:text-sm text-[#64748B]">
                 <Loader2 className="w-4 h-4 animate-spin text-[#2563EB]" />
                 <span>Loading institutions...</span>
               </div>
             ) : !isSearchActive ? (
-              <div className="flex items-center gap-2.5 pt-1 text-xs sm:text-sm text-[#64748B]">
+              <div className="flex items-center gap-2 pt-0.5 text-xs sm:text-sm text-[#64748B]">
                 <div className="w-4 h-4 rounded-full bg-[#2563EB] text-white flex items-center justify-center shrink-0 font-bold text-[10px]">
                   i
                 </div>
@@ -296,9 +278,9 @@ export default function PortalPage() {
               </div>
             ) : filtered.length === 0 ? (
               /* No Results State */
-              <div className="py-6 px-2 text-center space-y-1 text-sm text-[#64748B]">
+              <div className="py-5 px-2 text-center space-y-1 text-xs sm:text-sm text-[#64748B]">
                 <div>No institution found matching &ldquo;{search}&rdquo;</div>
-                <div className="text-xs text-[#94A3B8]">Try searching by name, slug (e.g. ge, dcrust, iitd), or city.</div>
+                <div className="text-[11px] sm:text-xs text-[#94A3B8]">Try searching by name, slug (e.g. ge, dcrust, iitd), or city.</div>
               </div>
             ) : (
               /* Filtered Institution Results List */
@@ -316,9 +298,9 @@ export default function PortalPage() {
                           : 'bg-white border-[#E2E8F0] hover:border-[#93C5FD] hover:bg-[#F8FAFC] text-[#0B1736]'
                       }`}
                     >
-                      <div className="flex items-center gap-3 min-w-0 pr-2">
+                      <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 pr-2">
                         <div
-                          className={`w-9 h-9 rounded-lg flex items-center justify-center font-extrabold text-xs shrink-0 ${
+                          className={`w-8 h-8 sm:w-9 sm:h-9 rounded-lg flex items-center justify-center font-extrabold text-xs shrink-0 ${
                             isSelected
                               ? 'bg-white/20 text-white'
                               : 'bg-[#F1F5F9] text-[#2563EB] border border-[#E2E8F0]'
@@ -327,12 +309,12 @@ export default function PortalPage() {
                           {inst.code || inst.slug.toUpperCase().slice(0, 3)}
                         </div>
                         <div className="min-w-0">
-                          <div className="text-sm font-bold truncate">
+                          <div className="text-xs sm:text-sm font-bold truncate">
                             {inst.name}
                           </div>
                           {inst.city && (
-                            <div className={`text-xs flex items-center gap-1 ${isSelected ? 'text-blue-100' : 'text-[#64748B]'}`}>
-                              <MapPin className="w-3 h-3" />
+                            <div className={`text-[11px] sm:text-xs flex items-center gap-1 ${isSelected ? 'text-blue-100' : 'text-[#64748B]'}`}>
+                              <MapPin className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
                               <span>{inst.city}{inst.state ? `, ${inst.state}` : ''}</span>
                             </div>
                           )}
@@ -349,7 +331,7 @@ export default function PortalPage() {
         </div>
 
         {/* Return to Homepage Link */}
-        <div className="text-center mt-5">
+        <div className="text-center mt-4 sm:mt-5">
           <a
             href="/"
             onClick={handleReturnHome}
@@ -361,12 +343,12 @@ export default function PortalPage() {
       </div>
 
       {/* Bottom Feature Cards Row */}
-      <div className="w-full max-w-2xl mx-auto flex flex-col sm:flex-row items-center justify-center gap-6 sm:gap-10 z-10 mb-4 text-center sm:text-left">
+      <div className="w-full max-w-2xl mx-auto flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-10 z-10 mb-2 sm:mb-4 px-2">
         
         {/* Feature 1: Secure & Trusted */}
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-[#E0EDFF] text-[#2563EB] flex items-center justify-center shrink-0">
-            <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <div className="flex items-center gap-3 bg-white/50 sm:bg-transparent backdrop-blur-xs sm:backdrop-blur-none p-2.5 sm:p-0 rounded-xl sm:rounded-none border border-blue-100/50 sm:border-none shadow-xs sm:shadow-none max-w-xs mx-auto w-full sm:w-auto">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#E0EDFF] text-[#2563EB] flex items-center justify-center shrink-0">
+            <svg className="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
               <path d="m9 12 2 2 4-4" />
             </svg>
@@ -378,9 +360,9 @@ export default function PortalPage() {
         </div>
 
         {/* Feature 2: Campus Community */}
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-[#E0EDFF] text-[#2563EB] flex items-center justify-center shrink-0">
-            <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <div className="flex items-center gap-3 bg-white/50 sm:bg-transparent backdrop-blur-xs sm:backdrop-blur-none p-2.5 sm:p-0 rounded-xl sm:rounded-none border border-blue-100/50 sm:border-none shadow-xs sm:shadow-none max-w-xs mx-auto w-full sm:w-auto">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#E0EDFF] text-[#2563EB] flex items-center justify-center shrink-0">
+            <svg className="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
               <circle cx="9" cy="7" r="4" />
               <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
@@ -394,9 +376,9 @@ export default function PortalPage() {
         </div>
 
         {/* Feature 3: All in One Place */}
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-[#E0EDFF] text-[#2563EB] flex items-center justify-center shrink-0">
-            <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <div className="flex items-center gap-3 bg-white/50 sm:bg-transparent backdrop-blur-xs sm:backdrop-blur-none p-2.5 sm:p-0 rounded-xl sm:rounded-none border border-blue-100/50 sm:border-none shadow-xs sm:shadow-none max-w-xs mx-auto w-full sm:w-auto">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#E0EDFF] text-[#2563EB] flex items-center justify-center shrink-0">
+            <svg className="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
             </svg>
           </div>
