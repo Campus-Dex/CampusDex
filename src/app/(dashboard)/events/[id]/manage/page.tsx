@@ -1963,7 +1963,7 @@ export default function ManageEventPage() {
             {loadingVols ? <div className="animate-pulse space-y-3"><div className="h-16 bg-[hsl(var(--muted))] rounded-xl" /></div> : studentVolunteers.length === 0 ? <p className="text-[hsl(var(--muted-foreground))] text-sm">No student applications yet.</p> : (
               <div className="space-y-3">
                 {studentVolunteers.map(v => (
-                    <div className="flex flex-col gap-3 p-4 rounded-xl bg-[hsl(var(--muted)/0.5)] border border-[hsl(var(--border)/0.5)]">
+                    <div key={v.id} className="flex flex-col gap-3 p-4 rounded-xl bg-[hsl(var(--muted)/0.5)] border border-[hsl(var(--border)/0.5)]">
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
                         <div className="flex items-center gap-3">
                           <div className="w-10 h-10 rounded-full gradient-accent flex items-center justify-center text-white font-bold shrink-0">{getInitials(v.profiles?.full_name)}</div>
