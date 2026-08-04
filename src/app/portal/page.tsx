@@ -1,138 +1,211 @@
 'use client'
 
-import { useState } from 'react'
-import { useRouter } from 'next/navigation'
+import React, { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
-import { ArrowRight, Globe, ArrowLeft, Loader2, Lock, ShieldCheck } from 'lucide-react'
-import { resolvePortalDomain, portalSignIn } from '@/actions/portal'
+import { ChevronUp, Building2, CheckCircle2, ArrowRight, ExternalLink, Loader2, Globe, MapPin } from 'lucide-react'
+import Image from 'next/image'
+import { getAvailableInstitutions } from '@/actions/tenancy-resolver'
+import { FALLBACK_INSTITUTIONS, type MinimalInstitution } from '@/lib/tenancy-fallback'
 
-export default function PortalDomainPage() {
-  const router = useRouter()
-  const [domain, setDomain] = useState('')
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+export default function PortalPage() {
+  const [search, setSearch] = useState('')
+  const [institutions, setInstitutions] = useState<MinimalInstitution[]>([])
+  const [loading, setLoading] = useState(true)
+  const [selectedIndex, setSelectedIndex] = useState<number>(0)
 
-  // Hidden super-admin sign-in (revealed when an email is entered above).
-  const [superEmail, setSuperEmail] = useState<string | null>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
+  const listRef = useRef<HTMLDivElement>(null)
 
-  async function handleContinue(e: React.FormEvent) {
-    e.preventDefault()
-    setError(null)
-    if (!domain.trim()) return setError('Enter your college domain.')
-
+  useEffect(() => {
+    let isMounted = true
     setLoading(true)
-    const res = await resolvePortalDomain(domain)
-    setLoading(false)
 
-    if (res.kind === 'error') return setError(res.error)
-    if (res.kind === 'super_admin') return setSuperEmail(res.email)
-    router.push(`/portal/${encodeURIComponent(res.orgKey)}?as=${res.role}`)
+    getAvailableInstitutions()
+      .then(data => {
+        if (isMounted) {
+          setInstitutions(data.length > 0 ? data : FALLBACK_INSTITUTIONS)
+          setLoading(false)
+        }
+      })
+      .catch(() => {
+        if (isMounted) {
+          setInstitutions(FALLBACK_INSTITUTIONS)
+          setLoading(false)
+        }
+      })
+
+    return () => {
+      isMounted = false
+    }
+  }, [])
+
+  // Filter logic: requires 3 or more characters to search
+  const isSearchActive = search.trim().length >= 3
+
+  const filtered = isSearchActive
+    ? institutions.filter(inst => {
+        const s = search.toLowerCase().trim()
+        return (
+          inst.name.toLowerCase().includes(s) ||
+          inst.slug.toLowerCase().includes(s) ||
+          inst.code.toLowerCase().includes(s) ||
+          (inst.city && inst.city.toLowerCase().includes(s)) ||
+          (inst.state && inst.state.toLowerCase().includes(s))
+        )
+      })
+    : []
+
+  // Keyboard navigation
+  useEffect(() => {
+    setSelectedIndex(0)
+  }, [search])
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (!isSearchActive || filtered.length === 0) return
+
+    if (e.key === 'ArrowDown') {
+      e.preventDefault()
+      setSelectedIndex(prev => (prev + 1) % filtered.length)
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault()
+      setSelectedIndex(prev => (prev - 1 + filtered.length) % filtered.length)
+    } else if (e.key === 'Enter') {
+      e.preventDefault()
+      if (filtered[selectedIndex]) {
+        selectInstitution(filtered[selectedIndex])
+      }
+    }
   }
 
-  async function handleSuperSignIn(e: React.FormEvent<HTMLFormElement>) {
+  // Redirect to institution subdomain on selection
+  const selectInstitution = (institution: MinimalInstitution) => {
+    const host = window.location.host
+    const protocol = window.location.protocol
+    let targetUrl = ''
+
+    if (host.includes('localhost') || host.includes('127.0.0.1')) {
+      const port = window.location.port ? `:${window.location.port}` : ''
+      targetUrl = `${protocol}//${institution.slug}.localhost${port}`
+    } else {
+      const domainParts = host.split('.')
+      const baseDomain = domainParts.length >= 2 ? domainParts.slice(-2).join('.') : host
+      targetUrl = `${protocol}//${institution.slug}.${baseDomain}`
+    }
+
+    window.location.href = targetUrl
+  }
+
+  const handleReturnHome = (e: React.MouseEvent) => {
     e.preventDefault()
-    setLoading(true); setError(null)
-    const res = await portalSignIn(new FormData(e.currentTarget))
-    if (res?.error) { setError(res.error); setLoading(false) }
+    const host = window.location.host
+    const protocol = window.location.protocol
+    let rootUrl = ''
+
+    if (host.includes('localhost') || host.includes('127.0.0.1')) {
+      const port = window.location.port ? `:${window.location.port}` : ''
+      rootUrl = `${protocol}//localhost${port}/`
+    } else {
+      const parts = host.split('.')
+      const baseDomain = parts.length >= 2 ? parts.slice(-2).join('.') : host
+      rootUrl = `${protocol}//${baseDomain}/`
+    }
+
+    window.location.href = rootUrl
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#f8f8fc] text-gray-900 px-6 py-12">
-      <div className="w-full max-w-lg space-y-8">
-        <div className="text-center space-y-2">
-          <span className="text-2xl font-extrabold tracking-tight">
-            Campus<span className="text-blue-500">Dex</span>
-          </span>
-          <h1 className="text-3xl font-black tracking-tight pt-2">Enter your campus</h1>
-          <p className="text-sm text-gray-500 sm:whitespace-nowrap">
-            Enter your college domain to access your campus.
-          </p>
-        </div>
+    <div
+      className="min-h-screen bg-white text-gray-900 flex flex-col items-center justify-center p-4 antialiased font-sans select-none"
+      onKeyDown={handleKeyDown}
+    >
+      <div className="w-full max-w-[480px] flex flex-col items-center space-y-6">
+        
+        {/* Brand Logo Header */}
+        <a href="/" onClick={handleReturnHome} className="flex items-center gap-1 text-6xl sm:text-7xl font-black tracking-tight cursor-pointer my-3">
+          <span className="text-gray-900">Campus</span>
+          <span className="text-blue-600">Dex</span>
+        </a>
 
-        {superEmail ? (
-          /* ---- Hidden platform (super-admin) sign-in ---- */
-          <form onSubmit={handleSuperSignIn} className="space-y-4">
-            <div className="flex items-center gap-2 rounded-xl bg-gray-900 text-white px-4 py-3 text-sm font-semibold">
-              <ShieldCheck size={16} className="text-amber-400" /> Platform sign-in
-            </div>
-            <input type="hidden" name="email" value={superEmail} />
-            <input type="hidden" name="role" value="super_admin" />
-            <div className="space-y-1.5 text-left">
-              <label className="block text-[10px] font-black uppercase tracking-[0.25em] text-gray-400">Email</label>
-              <div className="w-full px-4 py-3 rounded-xl bg-gray-100 border border-gray-200 text-sm font-medium text-gray-600">
-                {superEmail}
-              </div>
-            </div>
-            <div className="space-y-1.5 text-left">
-              <label className="block text-[10px] font-black uppercase tracking-[0.25em] text-gray-400">Password</label>
-              <div className="relative">
-                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                <input
-                  name="password"
-                  type="password"
-                  required
-                  autoFocus
-                  placeholder="Your password"
-                  className="w-full pl-10 pr-4 py-3 rounded-xl bg-white border border-gray-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                />
-              </div>
-            </div>
-            {error && <div className="bg-rose-50 border border-rose-200 rounded-xl px-4 py-3 text-xs text-rose-600 font-semibold">{error}</div>}
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full flex items-center justify-center gap-2 bg-gray-900 hover:bg-gray-800 disabled:opacity-50 text-white font-black text-sm py-3.5 rounded-2xl transition-all"
-            >
-              {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <>Sign in <ArrowRight size={16} /></>}
-            </button>
-            <button
-              type="button"
-              onClick={() => { setSuperEmail(null); setError(null) }}
-              className="w-full text-xs font-bold text-gray-400 hover:text-gray-700"
-            >
-              ← Use a campus domain instead
-            </button>
-          </form>
-        ) : (
-          /* ---- Domain entry ---- */
-          <form onSubmit={handleContinue} className="space-y-4">
-            <div className="space-y-1.5">
-              <label className="block text-[10px] font-black uppercase tracking-[0.25em] text-gray-600">
-                Portal Domain
-              </label>
-              <div className="relative">
-                <Globe className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                <input
-                  value={domain}
-                  onChange={(e) => { setDomain(e.target.value); setError(null) }}
-                  placeholder="student.gateway.edu.in"
-                  autoFocus
-                  className="w-full pl-10 pr-4 py-3 rounded-xl bg-white border border-gray-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                />
-              </div>
+        {/* Institution Selector Box (Squarish Design) */}
+        <div className="w-full bg-white border border-gray-300 rounded-none shadow-sm overflow-hidden">
+          
+          {/* Box Header Bar */}
+          <div className="px-4 py-2.5 bg-gray-50 border-b border-gray-200 text-sm font-medium text-gray-500 flex items-center justify-between">
+            <span>Select your institution</span>
+            <ChevronUp size={14} className="text-gray-400" />
+          </div>
+
+          {/* Search Box & List */}
+          <div className="p-4 space-y-3">
+            {/* Input Box (Squarish) */}
+            <div className="relative">
+              <input
+                ref={inputRef}
+                type="text"
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+                autoFocus
+                className="w-full px-3 py-2 border border-gray-300 rounded-none text-sm font-medium text-gray-900 bg-white focus:outline-none focus:border-gray-500 shadow-sm placeholder:text-gray-400"
+              />
             </div>
 
-            {error && (
-              <div className="bg-rose-50 border border-rose-200 rounded-xl px-4 py-3 text-xs text-rose-600 font-semibold">
-                {error}
+            {/* Content / Status */}
+            {loading ? (
+              <div className="py-4 flex items-center gap-2 text-sm text-gray-500 font-medium">
+                <Loader2 className="w-4 h-4 animate-spin text-blue-600" />
+                <span>Loading institutions...</span>
+              </div>
+            ) : !isSearchActive ? (
+              /* Message when under 3 characters */
+              <div className="py-3 px-1 text-sm text-gray-600 font-medium">
+                Please enter 3 or more characters
+              </div>
+            ) : filtered.length === 0 ? (
+              /* No matches found */
+              <div className="py-4 px-1 text-sm text-gray-600 font-medium space-y-1">
+                <div>No institution found matching &ldquo;{search}&rdquo;</div>
+                <div className="text-xs text-gray-400">Try searching by slug (e.g. ge, dcrust, iitd, demo) or city.</div>
+              </div>
+            ) : (
+              /* Filtered Institution Results List */
+              <div ref={listRef} className="space-y-1.5 pt-1 max-h-[280px] overflow-y-auto">
+                {filtered.map((inst, index) => {
+                  const isSelected = index === selectedIndex
+                  return (
+                    <button
+                      key={inst.id}
+                      onClick={() => selectInstitution(inst)}
+                      onMouseEnter={() => setSelectedIndex(index)}
+                      className={`w-full flex items-center justify-between p-3 rounded-none border text-left transition-colors ${
+                        isSelected
+                          ? 'bg-blue-600 text-white border-blue-600'
+                          : 'bg-white border-gray-200 hover:border-blue-400 text-gray-900'
+                      }`}
+                    >
+                      <div className="text-sm font-bold truncate">
+                        {inst.name}
+                      </div>
+
+                      <ExternalLink size={15} className={`shrink-0 ${isSelected ? 'text-white' : 'text-gray-400'}`} />
+                    </button>
+                  )
+                })}
               </div>
             )}
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="group w-full flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-black text-sm py-3.5 rounded-2xl transition-all shadow-lg shadow-blue-500/20"
-            >
-              {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <>Continue <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" /></>}
-            </button>
-          </form>
-        )}
-
-        <div className="text-center">
-          <Link href="/" className="inline-flex items-center gap-2 text-xs font-bold text-gray-600 hover:text-gray-700">
-            <ArrowLeft size={13} /> Back to homepage
-          </Link>
+          </div>
         </div>
+
+        {/* Footer Link */}
+        <div className="text-center">
+          <a
+            href="/"
+            onClick={handleReturnHome}
+            className="text-xs font-semibold text-gray-500 hover:text-gray-800 transition-colors cursor-pointer"
+          >
+            ← Return to homepage
+          </a>
+        </div>
+
       </div>
     </div>
   )

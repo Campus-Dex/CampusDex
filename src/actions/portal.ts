@@ -88,31 +88,60 @@ function normalizeDomain(input: string): string {
     .replace(/\/.*$/, '')
 }
 
+import { getInstitutionBySlug } from './tenancy-resolver'
+
 /** Resolve an organization (by domain or slug) with its active colleges. */
 export async function resolveOrganization(domainOrSlug: string): Promise<ResolvedOrg | null> {
   const clean = normalizeDomain(domainOrSlug)
   if (!clean) return null
 
-  const supabase = await createClient()
-  const { data, error } = await supabase.rpc('resolve_organization', { p_domain: clean })
-  if (error) return null
+  try {
+    const supabase = await createClient()
+    const { data, error } = await supabase.rpc('resolve_organization', { p_domain: clean })
 
-  const row = Array.isArray(data) ? data[0] : data
-  if (!row) return null
-
-  return {
-    id: row.id,
-    name: row.name,
-    slug: row.slug,
-    domain: row.domain ?? null,
-    logoUrl: row.logo_url ?? null,
-    institutions: (row.institutions || []).map((i: any) => ({
-      id: i.id,
-      name: i.name,
-      code: i.code,
-      logoUrl: i.logo_url ?? null,
-    })),
+    if (!error && data) {
+      const row = Array.isArray(data) ? data[0] : data
+      if (row && row.id) {
+        return {
+          id: row.id,
+          name: row.name,
+          slug: row.slug,
+          domain: row.domain ?? null,
+          logoUrl: row.logo_url ?? null,
+          institutions: (row.institutions || []).map((i: any) => ({
+            id: i.id,
+            name: i.name,
+            code: i.code,
+            logoUrl: i.logo_url ?? null,
+          })),
+        }
+      }
+    }
+  } catch (e) {
+    console.warn('resolve_organization RPC failed, attempting institution fallback:', e)
   }
+
+  // Fallback: Check direct institution lookup (e.g., ge, dcrust, iitd, demo)
+  const inst = await getInstitutionBySlug(clean)
+  if (inst) {
+    return {
+      id: inst.organizationId || inst.id,
+      name: inst.orgName || inst.name,
+      slug: inst.orgSlug || inst.slug,
+      domain: `${inst.slug}.campusdex.com`,
+      logoUrl: inst.logoUrl,
+      institutions: [
+        {
+          id: inst.id,
+          name: inst.name,
+          code: inst.code,
+          logoUrl: inst.logoUrl,
+        },
+      ],
+    }
+  }
+
+  return null
 }
 
 export type PortalRole = 'student' | 'faculty' | 'org'
@@ -210,39 +239,67 @@ export async function portalSignIn(formData: FormData) {
   }
 
   const targetInstitutionId = formData.get('institutionId') ? String(formData.get('institutionId')) : null
-  const targetOrganizationId = formData.get('organizationId') ? String(formData.get('organizationId')) : null
-  const targetRole = formData.get('role') ? String(formData.get('role')) : null
 
-  // 1. If targetInstitutionId is provided, the user must belong to that institution.
-  if (targetInstitutionId && userRow.institution_id !== targetInstitutionId) {
-    await supabase.auth.signOut()
-    return { error: 'This account is not registered under this college.' }
-  }
+  if (targetInstitutionId && userRow.role !== 'super_admin') {
+    if (!userRow.institution_id) {
+      // Auto-associate user with this institution upon first portal sign-in
+      await db
+        .from('users')
+        .update({ institution_id: targetInstitutionId })
+        .eq('id', user.id)
+    } else if (userRow.institution_id !== targetInstitutionId) {
+      // Check if user belongs to the same parent organization
+      const { data: targetInst } = await db
+        .from('institutions')
+        .select('organization_id')
+        .eq('id', targetInstitutionId)
+        .maybeSingle()
 
-  // 2. If targetOrganizationId is provided, the user must belong to that organization.
-  if (targetOrganizationId && userRow.organization_id !== targetOrganizationId) {
-    await supabase.auth.signOut()
-    return { error: 'This account is not registered under this campus organization.' }
-  }
-
-  // 3. If targetRole is provided:
-  //    - If targetRole is 'super_admin', the user must be a super_admin.
-  //    - If targetRole is 'student' or 'faculty', the user's role must match targetRole.
-  //    - If targetRole is 'org', the user's role must be 'organization_admin'.
-  if (targetRole) {
-    const isRoleMatch = 
-      (targetRole === 'super_admin' && userRow.role === 'super_admin') ||
-      (targetRole === 'student' && userRow.role === 'student') ||
-      (targetRole === 'faculty' && userRow.role === 'faculty') ||
-      (targetRole === 'org' && userRow.role === 'organization_admin')
-
-    if (!isRoleMatch) {
-      await supabase.auth.signOut()
-      return { error: `This account does not have permissions to access the ${targetRole} portal.` }
+      if (targetInst && userRow.organization_id && targetInst.organization_id === userRow.organization_id) {
+        // User belongs to the same organization! Update institution_id to the target college
+        await db
+          .from('users')
+          .update({ institution_id: targetInstitutionId })
+          .eq('id', user.id)
+      }
     }
   }
 
+  // Unified role-based redirection
+  const isAdmin = ['super_admin', 'organization_admin', 'institution_admin'].includes(userRow.role)
+  if (isAdmin) {
+    redirect('/admin')
+  }
+
   redirect('/feed')
+}
+
+async function getRootLandingUrl(): Promise<string> {
+  try {
+    const headersList = await headers()
+    const host = headersList.get('host') || 'campusdex.com'
+    const proto = headersList.get('x-forwarded-proto') || 'https'
+    
+    if (host.includes('localhost') || host.includes('127.0.0.1')) {
+      const port = host.split(':')[1] ? `:${host.split(':')[1]}` : ''
+      return `${proto}://localhost${port}/`
+    }
+
+    const cleanHost = host.replace(/^www\./, '')
+    const parts = cleanHost.split('.')
+    const baseDomain = parts.length >= 2 ? parts.slice(-2).join('.') : cleanHost
+    return `${proto}://${baseDomain}/`
+  } catch {
+    return 'https://campusdex.com/'
+  }
+}
+
+/** Unified Sign Out action for all users and admins */
+export async function portalSignOut() {
+  const supabase = await createClient()
+  await supabase.auth.signOut()
+  const target = await getRootLandingUrl()
+  redirect(target)
 }
 
 /** A short, unique-ish username for the legacy profiles trigger (which has no fallback). */
@@ -266,27 +323,20 @@ export async function portalSignUp(formData: FormData) {
   const confirm = String(formData.get('confirmPassword') || '')
   const fullName = String(formData.get('fullName') || '')
   const username = String(formData.get('username') || '').trim().toLowerCase()
-  const rawRole = String(formData.get('role') || '')
+  const rawRole = String(formData.get('role') || 'student')
   const institutionId = String(formData.get('institutionId') || '')
-  const rollNo = String(formData.get('rollNo') || '').trim()
-  const employeeId = String(formData.get('employeeId') || '').trim()
-  const batch = String(formData.get('batch') || '').trim()
-  const department = String(formData.get('department') || '').trim()
   const mobileNumber = String(formData.get('mobileNumber') || '').trim()
   const collegeName = String(formData.get('collegeName') || '').trim()
   const domain = String(formData.get('domain') || '').trim()
-  const course = String(formData.get('course') || '').trim()
 
-  // Only self-registerable roles are permitted through the portal.
-  const role = rawRole === 'faculty' ? 'faculty' : rawRole === 'student' ? 'student' : null
-  if (!role) return { error: 'Invalid role selection.' }
+  const role = rawRole === 'faculty' ? 'faculty' : 'student'
   if (!institutionId) return { error: 'Missing college context. Start again from your college domain.' }
   if (!fullName) return { error: 'Please enter your full name.' }
   if (!username) return { error: 'Please enter a username.' }
   if (!/^[a-z0-9_.]+$/.test(username)) {
     return { error: 'Username can only contain lowercase letters, numbers, underscores, and periods.' }
   }
-  if (role === 'student' && !batch) return { error: 'Please enter your batch.' }
+  if (!email) return { error: 'Please enter your email address.' }
   if (password.length < 6) return { error: 'Password must be at least 6 characters.' }
   if (password !== confirm) return { error: 'Passwords do not match.' }
   if (mobileNumber && !/^\d{10}$/.test(mobileNumber)) {
@@ -320,13 +370,13 @@ export async function portalSignUp(formData: FormData) {
         role,
         institution_id: institutionId,
         // Legacy profiles trigger fields (kept in sync during coexistence).
-        roll_no: role === 'student' ? rollNo || undefined : employeeId || undefined,
-        batch: role === 'student' ? batch || undefined : undefined,
-        department: department || undefined,
+        roll_no: undefined,
+        batch: undefined,
+        department: undefined,
         mobile_number: mobileNumber || undefined,
         college: collegeName || undefined,
         domain: domain || undefined,
-        course: course || undefined,
+        course: undefined,
       },
     },
   })

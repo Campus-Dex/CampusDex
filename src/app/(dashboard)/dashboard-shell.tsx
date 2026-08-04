@@ -7,6 +7,7 @@ import type { Profile } from '@/types/database'
 import { useState } from 'react'
 import { cn } from '@/lib/utils'
 import { SessionProvider } from '@/providers/session-provider'
+import { ProfileCompletionModal } from '@/components/profile/profile-completion-modal'
 
 interface DashboardShellProps {
   profile: Profile | null
@@ -22,6 +23,7 @@ export function DashboardShell({ profile, children }: DashboardShellProps) {
     // from memory instead of each calling supabase.auth.getUser() on mount.
     <SessionProvider profile={profile}>
       <div className="min-h-screen">
+        <ProfileCompletionModal profile={profile} />
         <Sidebar user={profile} mobileOpen={mobileMenuOpen} setMobileOpen={setMobileMenuOpen} collapsed={sidebarCollapsed} setCollapsed={setSidebarCollapsed} />
         <div className={cn(
           "transition-all duration-300",

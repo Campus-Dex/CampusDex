@@ -120,10 +120,31 @@ export async function signInWithGoogle() {
   }
 }
 
+async function getRootLandingUrl(): Promise<string> {
+  try {
+    const headersList = await headers()
+    const host = headersList.get('host') || 'campusdex.com'
+    const proto = headersList.get('x-forwarded-proto') || 'https'
+    
+    if (host.includes('localhost') || host.includes('127.0.0.1')) {
+      const port = host.split(':')[1] ? `:${host.split(':')[1]}` : ''
+      return `${proto}://localhost${port}/`
+    }
+
+    const cleanHost = host.replace(/^www\./, '')
+    const parts = cleanHost.split('.')
+    const baseDomain = parts.length >= 2 ? parts.slice(-2).join('.') : cleanHost
+    return `${proto}://${baseDomain}/`
+  } catch {
+    return 'https://campusdex.com/'
+  }
+}
+
 export async function signOut() {
   const supabase = await createClient()
   await supabase.auth.signOut()
-  redirect('/')
+  const target = await getRootLandingUrl()
+  redirect(target)
 }
 
 export async function changePassword(formData: FormData) {
