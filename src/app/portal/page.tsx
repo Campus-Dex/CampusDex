@@ -110,7 +110,7 @@ export default function PortalPage() {
 
   return (
     <div
-      className="min-h-screen bg-gradient-to-b from-[#F0F5FF] via-[#F5F8FF] to-[#EBF2FE] text-[#0B1736] flex flex-col justify-between items-center p-4 sm:p-6 md:p-8 antialiased font-sans select-none relative overflow-x-hidden"
+      className="min-h-screen bg-gradient-to-b from-[#F0F5FF] via-[#F5F8FF] to-[#EBF2FE] text-[#0B1736] flex flex-col justify-center sm:justify-between items-center p-4 sm:p-6 md:p-8 antialiased font-sans select-none relative overflow-x-hidden py-6 sm:py-8"
       onKeyDown={handleKeyDown}
     >
       {/* Soft Ambient Radial Blur Orbs */}
@@ -201,7 +201,7 @@ export default function PortalPage() {
       </div>
 
       {/* Top Header Section */}
-      <div className="w-full max-w-lg mx-auto flex flex-col items-center text-center mt-3 sm:mt-8 z-10 px-2">
+      <div className="w-full max-w-lg mx-auto flex flex-col items-center text-center mt-0 sm:mt-4 z-10 px-2">
         {/* CampusDex Logo */}
         <a
           href="/"
@@ -225,7 +225,7 @@ export default function PortalPage() {
       </div>
 
       {/* Center Institution Selector Card */}
-      <div className="w-full max-w-[460px] mx-auto my-6 sm:my-8 z-10 px-1 sm:px-0">
+      <div className="w-full max-w-[460px] mx-auto my-4 sm:my-6 z-10 px-1 sm:px-0">
         <div className="relative bg-white rounded-2xl sm:rounded-[28px] border border-blue-100/80 shadow-[0_20px_50px_rgba(37,99,235,0.07)] p-5 sm:p-8">
           
           {/* Top Overlapping Blue Circular Badge */}
