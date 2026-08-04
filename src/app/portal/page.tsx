@@ -157,15 +157,7 @@ export default function PortalPage() {
       <div className="w-full flex flex-col items-center justify-center my-auto z-10">
         {/* Top Header Section */}
         <div className="w-full max-w-3xl mx-auto flex flex-col items-center text-center px-2">
-          {/* CampusDex Logo (Super enlarged) */}
-          <a
-            href="/"
-            onClick={handleReturnHome}
-            className="flex items-center justify-center text-6xl sm:text-7xl md:text-8xl lg:text-[110px] font-black tracking-tighter leading-none cursor-pointer hover:opacity-95 transition-opacity mb-3 sm:mb-4"
-          >
-            <span className="text-[#0B1736]">Campus</span>
-            <span className="text-[#2563EB]">Dex</span>
-          </a>
+
 
           {/* Welcome Heading */}
           <h1 className="text-2xl sm:text-3xl md:text-[34px] font-extrabold text-[#0B1736] tracking-tight">
