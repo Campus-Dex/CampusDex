@@ -159,8 +159,8 @@ export default function PortalPage() {
         <div className="w-full max-w-3xl mx-auto flex flex-col items-center text-center px-2">
 
 
-          {/* Welcome Heading (Blue DEX accent) */}
-          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-[52px] font-black text-[#0B1736] tracking-tight leading-snug mb-2 sm:mb-3">
+          {/* Welcome Heading (Mobile font size enlarged 2x with blue DEX accent) */}
+          <h1 className="text-5xl sm:text-6xl md:text-6xl lg:text-[56px] font-black text-[#0B1736] tracking-tight leading-tight mb-2 sm:mb-3">
             Welcome to Campus<span className="text-[#2563EB]">Dex</span>
           </h1>
 
