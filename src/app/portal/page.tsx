@@ -299,53 +299,6 @@ export default function PortalPage() {
         </div>
       </div>
 
-      {/* Bottom Feature Cards Row (Hidden on mobile) */}
-      <div className="hidden sm:flex w-full max-w-2xl mx-auto flex-row items-center justify-center gap-8 sm:gap-10 z-10 mb-4 px-2">
-        
-        {/* Feature 1: Secure & Trusted */}
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-[#E0EDFF] text-[#2563EB] flex items-center justify-center shrink-0">
-            <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-              <path d="m9 12 2 2 4-4" />
-            </svg>
-          </div>
-          <div>
-            <div className="text-xs font-bold text-[#0B1736]">Secure & Trusted</div>
-            <div className="text-[11px] text-[#64748B]">Your data is safe with us</div>
-          </div>
-        </div>
-
-        {/* Feature 2: Campus Community */}
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-[#E0EDFF] text-[#2563EB] flex items-center justify-center shrink-0">
-            <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-              <circle cx="9" cy="7" r="4" />
-              <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-              <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-            </svg>
-          </div>
-          <div>
-            <div className="text-xs font-bold text-[#0B1736]">Campus Community</div>
-            <div className="text-[11px] text-[#64748B]">Connect. Engage. Grow.</div>
-          </div>
-        </div>
-
-        {/* Feature 3: All in One Place */}
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-[#E0EDFF] text-[#2563EB] flex items-center justify-center shrink-0">
-            <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
-            </svg>
-          </div>
-          <div>
-            <div className="text-xs font-bold text-[#0B1736]">All in One Place</div>
-            <div className="text-[11px] text-[#64748B]">Events, Clubs & More</div>
-          </div>
-        </div>
-
-      </div>
     </div>
   )
 }
