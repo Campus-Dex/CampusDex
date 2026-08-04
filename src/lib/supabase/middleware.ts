@@ -15,29 +15,24 @@ export async function updateSession(request: NextRequest) {
   const isProtected = protectedPaths.some(path => request.nextUrl.pathname.startsWith(path))
   const isAuthPage = request.nextUrl.pathname.startsWith('/portal')
 
-  // Fast path 1: Unauthenticated user accessing protected route -> redirect immediately (0ms latency)
+  // Fast path 1: Unauthenticated user (no auth cookies) accessing protected route -> redirect immediately
   if (!hasAuthCookie && isProtected) {
     const url = request.nextUrl.clone()
     url.pathname = '/portal'
     return NextResponse.redirect(url)
   }
 
-  // Fast path 2: Unauthenticated user accessing auth page -> pass through immediately (0ms latency)
-  if (!hasAuthCookie && isAuthPage) {
+  // Fast path 2: Unauthenticated user (no auth cookies) accessing auth or public pages -> pass through
+  if (!hasAuthCookie) {
     return NextResponse.next({ request })
   }
 
+  // User has auth cookies: Create response and Supabase client to verify and refresh the session in middleware.
+  // Next.js Server Components cannot modify cookies on GET requests, so middleware MUST call getUser() to refresh session cookies.
   let supabaseResponse = NextResponse.next({
     request,
   })
 
-  // Fast path 3: Authenticated user accessing protected route -> pass through to Server Layout.
-  // DashboardLayout calls getSessionUser() securely in the Server Component.
-  if (!isAuthPage) {
-    return supabaseResponse
-  }
-
-  // Only when an authenticated user attempts to open /portal do we verify session to redirect to /feed
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -47,7 +42,7 @@ export async function updateSession(request: NextRequest) {
           return request.cookies.getAll()
         },
         setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value, options }) =>
+          cookiesToSet.forEach(({ name, value }) =>
             request.cookies.set(name, value)
           )
           supabaseResponse = NextResponse.next({
@@ -61,14 +56,29 @@ export async function updateSession(request: NextRequest) {
     }
   )
 
+  // This call validates the session JWT and refreshes expired tokens, triggering setAll() to update persistent cookies.
   const {
     data: { user },
   } = await supabase.auth.getUser()
 
+  if (!user && isProtected) {
+    const url = request.nextUrl.clone()
+    url.pathname = '/portal'
+    const redirectResponse = NextResponse.redirect(url)
+    supabaseResponse.cookies.getAll().forEach(cookie => {
+      redirectResponse.cookies.set(cookie.name, cookie.value)
+    })
+    return redirectResponse
+  }
+
   if (user && isAuthPage) {
     const url = request.nextUrl.clone()
     url.pathname = '/feed'
-    return NextResponse.redirect(url)
+    const redirectResponse = NextResponse.redirect(url)
+    supabaseResponse.cookies.getAll().forEach(cookie => {
+      redirectResponse.cookies.set(cookie.name, cookie.value)
+    })
+    return redirectResponse
   }
 
   return supabaseResponse
