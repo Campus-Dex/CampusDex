@@ -140,7 +140,7 @@ export function OrgPortal({
               <img 
                 src="/gateway-logo.png" 
                 alt="Gateway Education Logo" 
-                className="w-full max-w-[440px] h-auto object-contain select-none filter drop-shadow-[0_2px_12px_rgba(255,255,255,0.9)]" 
+                className="w-full max-w-[440px] h-auto object-contain select-none" 
               />
             </div>
           ) : (
