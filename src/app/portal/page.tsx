@@ -127,31 +127,7 @@ export default function PortalPage() {
       <div className="lg:hidden absolute top-12 left-1/4 w-64 sm:w-80 h-64 sm:h-80 bg-blue-300/30 rounded-full blur-3xl pointer-events-none" />
       <div className="lg:hidden absolute top-1/2 right-12 w-72 sm:w-96 h-72 sm:h-96 bg-blue-200/40 rounded-full blur-3xl pointer-events-none" />
 
-      {/* Top Left Dot Matrix (4x4 blue dots) */}
-      <div className="hidden md:block absolute top-8 left-8 sm:top-10 sm:left-12 pointer-events-none z-10">
-        <div className="grid grid-cols-4 gap-2.5 opacity-60">
-          {[...Array(16)].map((_, i) => (
-            <div key={i} className="w-1.5 h-1.5 rounded-full bg-[#3B82F6]" />
-          ))}
-        </div>
-      </div>
 
-      {/* Top Right Hexagonal Graduation Cap Badge */}
-      <div className="hidden md:flex absolute top-8 right-8 sm:top-10 sm:right-12 pointer-events-none z-10">
-        <div className="relative w-14 h-16 flex items-center justify-center">
-          <svg viewBox="0 0 100 115" className="w-full h-full drop-shadow-sm">
-            <path
-              d="M50 0 L93.3 25 V75 L50 100 L6.7 75 V25 Z"
-              fill="#FFFFFF"
-              stroke="#BFDBFE"
-              strokeWidth="3"
-            />
-          </svg>
-          <svg className="w-7 h-7 text-[#2563EB] absolute inset-0 m-auto" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z" />
-          </svg>
-        </div>
-      </div>
 
       {/* Main Content Wrapper (Centered Vertically & Horizontally) */}
       <div className="w-full flex flex-col items-center justify-center my-auto z-10">
