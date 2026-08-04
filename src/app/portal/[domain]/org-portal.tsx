@@ -122,8 +122,6 @@ export function OrgPortal({
             priority
             className="object-cover object-center"
           />
-          {/* Subtle overlay to guarantee clean text contrast */}
-          <div className="absolute inset-0 bg-slate-950/35 backdrop-blur-[2px]" />
         </div>
       ) : (
         <div className="absolute inset-0 pointer-events-none z-0 bg-[#FAFBFD]" />
