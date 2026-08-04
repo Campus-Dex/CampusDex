@@ -49,7 +49,7 @@ export default function PortalPage() {
           (inst.state && inst.state.toLowerCase().includes(s))
         )
       })
-    : institutions
+    : []
 
   useEffect(() => {
     setSelectedIndex(0)
@@ -224,7 +224,7 @@ export default function PortalPage() {
                 <Loader2 className="w-5 h-5 animate-spin text-[#2563EB]" />
                 <span>Loading institutions...</span>
               </div>
-            ) : filtered.length === 0 ? (
+            ) : s === '' ? null : filtered.length === 0 ? (
               /* No Results State */
               <div className="py-5 px-2 text-center space-y-1 text-xs sm:text-sm text-[#64748B]">
                 <div>No institution found matching &ldquo;{search}&rdquo;</div>
