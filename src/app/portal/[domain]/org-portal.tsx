@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
 import {
   Mail, Lock, User, Eye, EyeOff, ArrowRight, ArrowLeft, Building2,
   Phone, Loader2, CheckCircle2, ChevronRight
@@ -107,9 +108,32 @@ export function OrgPortal({
     window.location.href = rootUrl
   }
 
+  const isGateway = org.slug === 'ge' || org.slug === 'gateway' || org.name.toLowerCase().includes('gateway')
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-white text-gray-900 px-6 py-6">
-      <div className="w-full max-w-[500px] space-y-3.5">
+    <div className="min-h-screen relative flex items-center justify-center bg-[#FAFBFD] text-gray-900 px-4 sm:px-6 py-8 select-none overflow-x-hidden">
+      {/* Background Image for Gateway Education */}
+      {isGateway ? (
+        <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
+          <Image
+            src="/ge-portal-bg.png"
+            alt="Gateway Education Campus Background"
+            fill
+            priority
+            className="object-cover object-center"
+          />
+          {/* Subtle overlay to guarantee clean text contrast */}
+          <div className="absolute inset-0 bg-slate-950/35 backdrop-blur-[2px]" />
+        </div>
+      ) : (
+        <div className="absolute inset-0 pointer-events-none z-0 bg-[#FAFBFD]" />
+      )}
+
+      <div className={`w-full max-w-[500px] space-y-3.5 relative z-10 p-6 sm:p-8 rounded-3xl ${
+        isGateway
+          ? 'bg-white/95 backdrop-blur-md shadow-2xl border border-white/50'
+          : 'bg-white border border-gray-200 shadow-xl'
+      }`}>
 
         {/* Org header */}
         <div className="flex flex-col items-center text-center gap-1">
