@@ -109,7 +109,7 @@ export default function PortalPage() {
 
   return (
     <div
-      className="min-h-screen bg-gradient-to-b from-[#F0F4FF] via-[#F6F9FF] to-[#EBF2FE] text-[#0F172A] flex flex-col justify-center sm:justify-between items-center p-4 sm:p-6 md:p-8 antialiased font-sans select-none relative overflow-x-hidden py-8 sm:py-10"
+      className="min-h-screen bg-gradient-to-b from-[#F0F4FF] via-[#F6F9FF] to-[#EBF2FE] text-[#0F172A] flex flex-col justify-center items-center p-4 sm:p-6 md:p-8 antialiased font-sans select-none relative overflow-x-hidden py-8 sm:py-12"
       onKeyDown={handleKeyDown}
     >
       {/* Desktop Background Illustration Image */}
@@ -153,34 +153,34 @@ export default function PortalPage() {
         </div>
       </div>
 
+      {/* Main Content Wrapper (Centered Vertically & Horizontally) */}
+      <div className="w-full flex flex-col items-center justify-center my-auto z-10">
+        {/* Top Header Section */}
+        <div className="w-full max-w-3xl mx-auto flex flex-col items-center text-center px-2">
+          {/* CampusDex Logo (Super enlarged) */}
+          <a
+            href="/"
+            onClick={handleReturnHome}
+            className="flex items-center justify-center text-6xl sm:text-7xl md:text-8xl lg:text-[110px] font-black tracking-tighter leading-none cursor-pointer hover:opacity-95 transition-opacity mb-3 sm:mb-4"
+          >
+            <span className="text-[#0B1736]">Campus</span>
+            <span className="text-[#2563EB]">Dex</span>
+          </a>
 
+          {/* Welcome Heading */}
+          <h1 className="text-2xl sm:text-3xl md:text-[34px] font-extrabold text-[#0B1736] tracking-tight">
+            Welcome to CampusDex
+          </h1>
 
-      {/* Top Header Section */}
-      <div className="w-full max-w-3xl mx-auto flex flex-col items-center text-center pt-6 sm:pt-10 mt-2 sm:mt-4 z-10 px-2">
-        {/* CampusDex Logo (Super enlarged) */}
-        <a
-          href="/"
-          onClick={handleReturnHome}
-          className="flex items-center justify-center text-6xl sm:text-7xl md:text-8xl lg:text-[110px] font-black tracking-tighter leading-none cursor-pointer hover:opacity-95 transition-opacity mb-3 sm:mb-4"
-        >
-          <span className="text-[#0B1736]">Campus</span>
-          <span className="text-[#2563EB]">Dex</span>
-        </a>
+          {/* Subtitle */}
+          <p className="text-xs sm:text-sm md:text-[15px] text-[#64748B] max-w-xs sm:max-w-sm mt-1.5 leading-relaxed px-1">
+            Discover your campus community, events,<br className="hidden sm:inline" />
+            and clubs – all in one place.
+          </p>
+        </div>
 
-        {/* Welcome Heading */}
-        <h1 className="text-2xl sm:text-3xl md:text-[34px] font-extrabold text-[#0B1736] tracking-tight">
-          Welcome to CampusDex
-        </h1>
-
-        {/* Subtitle */}
-        <p className="text-xs sm:text-sm md:text-[15px] text-[#64748B] max-w-xs sm:max-w-sm mt-1.5 leading-relaxed px-1">
-          Discover your campus community, events,<br className="hidden sm:inline" />
-          and clubs – all in one place.
-        </p>
-      </div>
-
-      {/* Center Institution Selector Card */}
-      <div className="w-full max-w-[560px] sm:max-w-[580px] mx-auto mt-12 sm:mt-14 mb-6 z-10 px-2 sm:px-0">
+        {/* Center Institution Selector Card */}
+        <div className="w-full max-w-[560px] sm:max-w-[580px] mx-auto mt-10 sm:mt-12 px-2 sm:px-0">
         <div className="relative bg-white rounded-[28px] sm:rounded-[36px] border border-blue-100/80 shadow-[0_20px_60px_rgba(37,99,235,0.08)] p-7 sm:p-10">
           
           {/* Top Overlapping Blue Circular Badge */}
@@ -289,8 +289,7 @@ export default function PortalPage() {
           </a>
         </div>
       </div>
-
-
     </div>
-  )
+  </div>
+)
 }
