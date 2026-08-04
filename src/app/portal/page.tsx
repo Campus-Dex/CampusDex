@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useEffect, useRef } from 'react'
+import Image from 'next/image'
 import { Search, Loader2, ArrowRight, MapPin } from 'lucide-react'
 import { getAvailableInstitutions } from '@/actions/tenancy-resolver'
 import { FALLBACK_INSTITUTIONS, type MinimalInstitution } from '@/lib/tenancy-fallback'
@@ -113,30 +114,23 @@ export default function PortalPage() {
       className="min-h-screen bg-gradient-to-b from-[#F0F4FF] via-[#F6F9FF] to-[#EBF2FE] text-[#0F172A] flex flex-col justify-center sm:justify-between items-center p-4 sm:p-6 md:p-8 antialiased font-sans select-none relative overflow-x-hidden py-8 sm:py-10"
       onKeyDown={handleKeyDown}
     >
-      {/* Soft Ambient Blur Orbs */}
-      <div className="absolute top-12 left-1/4 w-64 sm:w-80 h-64 sm:h-80 bg-blue-300/30 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute top-1/2 right-12 w-72 sm:w-96 h-72 sm:h-96 bg-blue-200/40 rounded-full blur-3xl pointer-events-none" />
-
-      {/* Background Soft Curved Wave Lines */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <svg className="w-full h-full opacity-40" viewBox="0 0 1440 900" fill="none">
-          <path d="M-100 400 C 300 250, 800 650, 1540 300 L 1540 900 L -100 900 Z" fill="url(#wave-grad-1)" />
-          <path d="M-100 500 C 400 350, 900 700, 1540 450 L 1540 900 L -100 900 Z" fill="url(#wave-grad-2)" />
-          <defs>
-            <linearGradient id="wave-grad-1" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#2563EB" stopOpacity="0.04" />
-              <stop offset="100%" stopColor="#3B82F6" stopOpacity="0.08" />
-            </linearGradient>
-            <linearGradient id="wave-grad-2" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.6" />
-              <stop offset="100%" stopColor="#DBEAFE" stopOpacity="0.3" />
-            </linearGradient>
-          </defs>
-        </svg>
+      {/* Desktop Background Illustration Image */}
+      <div className="hidden lg:block absolute inset-0 pointer-events-none z-0">
+        <Image
+          src="/portal-bg.png"
+          alt="Campus Illustration Background"
+          fill
+          priority
+          className="object-cover object-bottom"
+        />
       </div>
 
+      {/* Soft Ambient Blur Orbs (Mobile View) */}
+      <div className="lg:hidden absolute top-12 left-1/4 w-64 sm:w-80 h-64 sm:h-80 bg-blue-300/30 rounded-full blur-3xl pointer-events-none" />
+      <div className="lg:hidden absolute top-1/2 right-12 w-72 sm:w-96 h-72 sm:h-96 bg-blue-200/40 rounded-full blur-3xl pointer-events-none" />
+
       {/* Top Left Dot Matrix (4x4 blue dots) */}
-      <div className="hidden md:block absolute top-8 left-8 sm:top-10 sm:left-12 pointer-events-none z-0">
+      <div className="hidden md:block absolute top-8 left-8 sm:top-10 sm:left-12 pointer-events-none z-10">
         <div className="grid grid-cols-4 gap-2.5 opacity-60">
           {[...Array(16)].map((_, i) => (
             <div key={i} className="w-1.5 h-1.5 rounded-full bg-[#3B82F6]" />
@@ -145,7 +139,7 @@ export default function PortalPage() {
       </div>
 
       {/* Top Right Hexagonal Graduation Cap Badge */}
-      <div className="hidden md:flex absolute top-8 right-8 sm:top-10 sm:right-12 pointer-events-none z-0">
+      <div className="hidden md:flex absolute top-8 right-8 sm:top-10 sm:right-12 pointer-events-none z-10">
         <div className="relative w-14 h-16 flex items-center justify-center">
           <svg viewBox="0 0 100 115" className="w-full h-full drop-shadow-sm">
             <path
@@ -161,43 +155,7 @@ export default function PortalPage() {
         </div>
       </div>
 
-      {/* Left Campus Building Illustration */}
-      <div className="absolute bottom-0 left-0 w-[440px] h-[360px] pointer-events-none hidden xl:block opacity-35 text-[#3B82F6] z-0">
-        <svg viewBox="0 0 450 360" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" className="w-full h-full">
-          <path d="M90 350 V 140 L 130 90 L 170 140 V 350" />
-          <path d="M130 90 V 60 L 130 50" />
-          <circle cx="130" cy="75" r="3" fill="currentColor" />
-          <circle cx="130" cy="165" r="14" />
-          <path d="M130 155 V 175 M 120 165 H 140" />
-          <path d="M110 200 H 150 V 230 H 110 Z M 110 250 H 150 V 280 H 110 Z" />
-          <path d="M10 350 H 90 V 200 H 10 Z" />
-          <path d="M25 220 H 40 V 260 H 25 Z M 55 220 H 70 V 260 H 55 Z" />
-          <path d="M25 280 H 40 V 320 H 25 Z M 55 280 H 70 V 320 H 55 Z" />
-          <path d="M170 200 H 380 V 350 H 170 Z" />
-          <path d="M170 200 L 275 140 L 380 200" />
-          <circle cx="275" cy="175" r="8" />
-          <path d="M200 230 V 350 M 230 230 V 350 M 260 230 V 350 M 290 230 V 350 M 320 230 V 350 M 350 230 V 350" />
-          <path d="M185 230 H 365" />
-          <path d="M170 350 H 420" />
-          <path d="M210 320 H 340 M 195 330 H 355 M 180 340 H 370" />
-          <path d="M30 350 Q 20 310 35 290 Q 50 310 40 350" fill="none" />
-          <path d="M410 350 Q 395 320 410 300 Q 425 320 415 350" fill="none" />
-        </svg>
-      </div>
 
-      {/* Right Modern Campus Building Illustration */}
-      <div className="absolute bottom-0 right-0 w-[420px] h-[360px] pointer-events-none hidden xl:block opacity-35 text-[#3B82F6] z-0">
-        <svg viewBox="0 0 420 360" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" className="w-full h-full">
-          <path d="M40 350 V 160 H 380 V 350 Z" />
-          <path d="M40 160 L 210 110 L 380 160" />
-          <path d="M70 190 H 120 V 240 H 70 Z M 150 190 H 200 V 240 H 150 Z M 230 190 H 280 V 240 H 230 Z M 310 190 H 360 V 240 H 310 Z" />
-          <path d="M70 260 H 120 V 310 H 70 Z M 150 260 H 200 V 310 H 150 Z M 230 260 H 280 V 310 H 230 Z M 310 260 H 360 V 310 H 310 Z" />
-          <path d="M95 190 V 240 M 70 215 H 120 M 175 190 V 240 M 150 215 H 200 M 255 190 V 240 M 230 215 H 280 M 335 190 V 240 M 310 215 H 360" />
-          <path d="M95 260 V 310 M 70 285 H 120 M 175 260 V 310 M 150 285 H 200 M 255 260 V 310 M 230 285 H 280 M 335 260 V 310 M 310 285 H 360" />
-          <path d="M20 350 H 400" />
-          <path d="M360 350 Q 350 320 365 300 Q 380 320 370 350" />
-        </svg>
-      </div>
 
       {/* Top Header Section */}
       <div className="w-full max-w-3xl mx-auto flex flex-col items-center text-center pt-6 sm:pt-10 mt-2 sm:mt-4 z-10 px-2">
