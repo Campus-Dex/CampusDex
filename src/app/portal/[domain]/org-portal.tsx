@@ -133,8 +133,17 @@ export function OrgPortal({
       <div className="w-full max-w-[480px] sm:max-w-[500px] flex flex-col items-center gap-3.5 sm:gap-4 relative z-10">
 
         {/* Org header (OUTSIDE the authentication form card) */}
-        {!isGateway && (
-          <div className="w-full flex flex-col items-center text-center">
+        <div className="w-full flex flex-col items-center text-center">
+          {isGateway ? (
+            <div className="w-full flex items-center justify-center py-2 px-4 mb-2">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img 
+                src="/gateway-logo.png" 
+                alt="Gateway Education Logo" 
+                className="w-full max-w-[360px] h-auto object-contain select-none" 
+              />
+            </div>
+          ) : (
             <div className="flex flex-col items-center gap-1.5">
               {org.logoUrl ? (
                 /* eslint-disable-next-line @next/next/no-img-element */
@@ -148,8 +157,8 @@ export function OrgPortal({
                 {org.name}
               </h1>
             </div>
-          </div>
-        )}
+          )}
+        </div>
 
         {/* Authentication Card (Separated from the logo header) */}
         <div className={`w-full space-y-3.5 p-6 sm:p-8 rounded-3xl ${
