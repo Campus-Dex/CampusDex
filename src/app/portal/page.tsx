@@ -201,24 +201,24 @@ export default function PortalPage() {
       </div>
 
       {/* Top Header Section */}
-      <div className="w-full max-w-lg mx-auto flex flex-col items-center text-center mt-0 sm:mt-4 z-10 px-2">
+      <div className="w-full max-w-xl mx-auto flex flex-col items-center text-center mt-0 sm:mt-4 z-10 px-2">
         {/* CampusDex Logo */}
         <a
           href="/"
           onClick={handleReturnHome}
-          className="flex items-center justify-center text-4xl sm:text-5xl md:text-6xl font-black tracking-tight cursor-pointer hover:opacity-95 transition-opacity mb-2 sm:mb-3"
+          className="flex items-center justify-center text-5xl sm:text-6xl md:text-7xl font-black tracking-tight cursor-pointer hover:opacity-95 transition-opacity mb-2 sm:mb-3"
         >
           <span className="text-[#0B1736]">Campus</span>
           <span className="text-[#2563EB]">Dex</span>
         </a>
 
         {/* Welcome Heading */}
-        <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-[#0B1736] tracking-tight">
+        <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-[#0B1736] tracking-tight">
           Welcome to CampusDex
         </h1>
 
         {/* Subtitle */}
-        <p className="text-xs sm:text-sm md:text-[15px] text-[#64748B] max-w-xs sm:max-w-sm mt-1 sm:mt-1.5 leading-snug px-1">
+        <p className="text-sm sm:text-base text-[#64748B] max-w-sm sm:max-w-md mt-1.5 leading-snug px-1">
           Discover your campus community, events,<br className="hidden sm:inline" />
           and clubs – all in one place.
         </p>
