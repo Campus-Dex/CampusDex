@@ -200,7 +200,7 @@ export default function PortalPage() {
       </div>
 
       {/* Top Header Section */}
-      <div className="w-full max-w-xl mx-auto flex flex-col items-center text-center mt-8 sm:mt-12 md:mt-16 pt-4 z-10 px-2">
+      <div className="w-full max-w-xl mx-auto flex flex-col items-center text-center pt-6 sm:pt-10 mt-2 sm:mt-4 z-10 px-2">
         {/* CampusDex Logo */}
         <a
           href="/"
