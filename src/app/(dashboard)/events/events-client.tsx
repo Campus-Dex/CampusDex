@@ -13,7 +13,7 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { CardGridSkeleton } from '@/components/ui/skeleton'
 import { isAdmin, isClubLeader } from '@/lib/roles'
 
-const filters = [
+const baseFilters = [
   { value: 'all', label: 'All' },
   { value: 'club-organized', label: 'Club Organized' },
   { value: 'past', label: 'Past' },
@@ -31,6 +31,11 @@ export function EventsClient({ initialEvents, userRole }: EventsClientProps) {
   const [filter, setFilter] = useState('all')
   const [loading, setLoading] = useState(false)
 
+  const isFacultyOrAdmin = userRole === 'faculty' || isAdmin(userRole)
+  const filters = isFacultyOrAdmin
+    ? [...baseFilters.slice(0, 1), { value: 'faculty-only', label: '🎓 Faculty Only' }, ...baseFilters.slice(1)]
+    : baseFilters
+
   useEffect(() => {
     // Only fetch client-side if the filter changes from the server default ('all')
     if (filter === 'all') {
@@ -47,7 +52,7 @@ export function EventsClient({ initialEvents, userRole }: EventsClientProps) {
     load()
   }, [filter, initialEvents])
 
-  const headerAction = (isAdmin(userRole) || isClubLeader(userRole)) && (
+  const headerAction = (isAdmin(userRole) || isClubLeader(userRole) || userRole === 'faculty') && (
     <Link
       href="/events/create"
       className="flex items-center gap-1.5 px-3 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-xl text-xs sm:text-sm font-bold transition-colors shadow-lg shadow-blue-500/20 whitespace-nowrap"

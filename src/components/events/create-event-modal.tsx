@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { createEvent } from '@/actions/events'
-import { Plus, X, CalendarDays, AlignLeft, MapPin, Loader2, Users, Image as ImageIcon, User, ChevronDown } from 'lucide-react'
+import { Plus, X, CalendarDays, AlignLeft, MapPin, Loader2, Users, Image as ImageIcon, User, ChevronDown, GraduationCap } from 'lucide-react'
 import { toast } from 'sonner'
 import { useRouter } from 'next/navigation'
 import { Modal } from '@/components/ui/modal'
@@ -19,6 +19,7 @@ export function CreateEventModal({ clubs }: CreateEventModalProps) {
   const [isTeamEvent, setIsTeamEvent] = useState(false)
   const [selectedClubId, setSelectedClubId] = useState('')
   const [isClubOnly, setIsClubOnly] = useState(false)
+  const [isFacultyOnly, setIsFacultyOnly] = useState(false)
   const router = useRouter()
 
   useEffect(() => {
@@ -294,17 +295,31 @@ export function CreateEventModal({ clubs }: CreateEventModalProps) {
               </label>
             </div>
 
+            <div className="flex items-center gap-3">
+              <input
+                type="checkbox"
+                id="modal_is_faculty_only"
+                name="is_faculty_only"
+                checked={isFacultyOnly}
+                onChange={(e) => setIsFacultyOnly(e.target.checked)}
+                className="w-4 h-4 rounded border-[hsl(var(--border))] text-purple-600 focus:ring-purple-500/20 bg-[hsl(var(--muted))]"
+              />
+              <label htmlFor="modal_is_faculty_only" className="text-sm font-medium text-[hsl(var(--foreground))] select-none cursor-pointer flex items-center gap-1.5">
+                <GraduationCap className="w-4 h-4 text-purple-500" /> Faculty Only Event
+              </label>
+            </div>
+
             {selectedClubId && (
               <div className="flex items-center gap-3">
                 <input
                   type="checkbox"
-                  id="is_club_only"
+                  id="modal_is_club_only"
                   name="is_club_only"
                   checked={isClubOnly}
                   onChange={(e) => setIsClubOnly(e.target.checked)}
                   className="w-4 h-4 rounded border-[hsl(var(--border))] text-blue-500 focus:ring-blue-500/20 bg-[hsl(var(--muted))]"
                 />
-                <label htmlFor="is_club_only" className="text-sm font-medium text-[hsl(var(--foreground))] select-none cursor-pointer">
+                <label htmlFor="modal_is_club_only" className="text-sm font-medium text-[hsl(var(--foreground))] select-none cursor-pointer">
                   Club Members Only
                 </label>
               </div>

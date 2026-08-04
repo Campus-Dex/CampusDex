@@ -13,14 +13,28 @@ export async function fetchEvents(filter?: string) {
   const supabase = await createClient()
   const user = await getSessionUser()
 
+  let isFacultyOrAdmin = false
+  if (user) {
+    const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
+    const role = profile?.role
+    isFacultyOrAdmin = role === 'faculty' || role === 'admin' || role === 'superadmin'
+  }
+
   let query = supabase
     .from('events')
     .select('*, profiles!events_organizer_id_fkey(*), clubs(*)')
     .order('start_date', { ascending: true })
 
+  // Non-faculty users should only see non-faculty events
+  if (!isFacultyOrAdmin) {
+    query = query.eq('is_faculty_only', false)
+  }
+
   const now = new Date().toISOString()
 
-  if (filter === 'upcoming' || filter === 'all' || !filter) {
+  if (filter === 'faculty-only' && isFacultyOrAdmin) {
+    query = query.gte('end_date', now).eq('is_faculty_only', true)
+  } else if (filter === 'upcoming' || filter === 'all' || !filter) {
     query = query.gte('end_date', now)
   } else if (filter === 'club-organized') {
     query = query.gte('end_date', now).not('club_id', 'is', null)
@@ -67,6 +81,18 @@ export async function fetchEvent(eventId: string) {
     .single()
 
   if (error) return { error: error.message }
+
+  if (event?.is_faculty_only) {
+    let isFacultyOrAdmin = false
+    if (user) {
+      const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
+      const role = profile?.role
+      isFacultyOrAdmin = role === 'faculty' || role === 'admin' || role === 'superadmin'
+    }
+    if (!isFacultyOrAdmin && event.organizer_id !== user?.id) {
+      return { error: 'This event is restricted to faculty members only.' }
+    }
+  }
 
   let isRegistered = false
   let isBookmarked = false
@@ -365,8 +391,8 @@ export async function createEvent(formData: FormData) {
   if (!user) return { error: 'Not authenticated' }
 
   const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
-  if (!isAdmin(profile?.role) && !isClubLeader(profile?.role)) {
-    return { error: 'Only admins and club leaders can create events' }
+  if (!isAdmin(profile?.role) && !isClubLeader(profile?.role) && profile?.role !== 'faculty') {
+    return { error: 'Only admins, faculty members, and club leaders can create events' }
   }
 
   const title = formData.get('title') as string
@@ -379,8 +405,9 @@ export async function createEvent(formData: FormData) {
   const organizer_name = formData.get('organizer_name') as string || null
   const banner = formData.get('banner') as File | null
   
-  const is_team_event = formData.get('is_team_event') === 'on'
-  const is_club_only = formData.get('is_club_only') === 'on'
+  const is_team_event = formData.get('is_team_event') === 'on' || formData.get('is_team_event') === 'true'
+  const is_club_only = formData.get('is_club_only') === 'on' || formData.get('is_club_only') === 'true'
+  const is_faculty_only = formData.get('is_faculty_only') === 'on' || formData.get('is_faculty_only') === 'true'
   const require_daily_attendance = formData.get('require_daily_attendance') === 'on'
   const faculty_coordinators_str = formData.get('faculty_coordinators') as string
   const faculty_coordinators = faculty_coordinators_str 
@@ -422,7 +449,7 @@ export async function createEvent(formData: FormData) {
       title, description, location, start_date, end_date,
       club_id, organizer_id: user.id, max_attendees,
       organizer_name, banner_url, banner_file_id,
-      is_team_event, min_team_size, max_team_size, is_club_only,
+      is_team_event, min_team_size, max_team_size, is_club_only, is_faculty_only,
       require_daily_attendance, faculty_coordinators, student_coordinators,
       faculty_coordinators_emails, student_coordinators_emails, category
     } as any)

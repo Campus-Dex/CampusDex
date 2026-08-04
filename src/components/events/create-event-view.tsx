@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { createEvent } from '@/actions/events'
-import { Plus, X, CalendarDays, AlignLeft, MapPin, Loader2, Users, Image as ImageIcon, User, ChevronDown, ArrowLeft } from 'lucide-react'
+import { Plus, X, CalendarDays, AlignLeft, MapPin, Loader2, Users, Image as ImageIcon, User, ChevronDown, ArrowLeft, GraduationCap } from 'lucide-react'
 import { toast } from 'sonner'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -17,6 +17,7 @@ export function CreateEventView({ clubs }: CreateEventViewProps) {
   const [isTeamEvent, setIsTeamEvent] = useState(false)
   const [selectedClubId, setSelectedClubId] = useState('')
   const [isClubOnly, setIsClubOnly] = useState(false)
+  const [isFacultyOnly, setIsFacultyOnly] = useState(false)
   const router = useRouter()
 
   async function handleSubmit(formData: FormData) {
@@ -288,6 +289,20 @@ export function CreateEventView({ clubs }: CreateEventViewProps) {
               />
               <label htmlFor="require_daily_attendance" className="text-sm font-medium text-[hsl(var(--foreground))] select-none cursor-pointer">
                 Require Daily Attendance (Check-in/out)
+              </label>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <input
+                type="checkbox"
+                id="is_faculty_only"
+                name="is_faculty_only"
+                checked={isFacultyOnly}
+                onChange={(e) => setIsFacultyOnly(e.target.checked)}
+                className="w-4 h-4 rounded border-[hsl(var(--border))] text-purple-600 focus:ring-purple-500/20 bg-[hsl(var(--muted))]"
+              />
+              <label htmlFor="is_faculty_only" className="text-sm font-medium text-[hsl(var(--foreground))] select-none cursor-pointer flex items-center gap-1.5">
+                <GraduationCap className="w-4 h-4 text-purple-500" /> Faculty Only Event
               </label>
             </div>
 

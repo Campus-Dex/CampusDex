@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { format } from 'date-fns'
-import { MapPin, Calendar, Users, ArrowRight, Trophy, Check } from 'lucide-react'
+import { MapPin, Calendar, Users, ArrowRight, Trophy, Check, GraduationCap } from 'lucide-react'
 import type { EventWithOrganizer } from '@/types/database'
 
 interface EventCardProps {
@@ -31,7 +31,12 @@ export function EventCard({ event, index }: EventCardProps) {
         />
         
         {/* Banner Badges */}
-        <div className="absolute top-3 right-3 flex gap-1.5 z-10">
+        <div className="absolute top-3 right-3 flex gap-1.5 z-10 flex-wrap justify-end">
+          {event.is_faculty_only && (
+            <span className="px-2 py-0.5 rounded-full bg-purple-600/90 text-white text-[9.5px] font-extrabold backdrop-blur-md border border-purple-400/30 flex items-center gap-1 shadow-sm">
+              <GraduationCap className="w-3 h-3" /> Faculty Only
+            </span>
+          )}
           {isPast && (
             <span className="px-2 py-0.5 rounded-full bg-black/60 text-white text-[9.5px] font-bold backdrop-blur-md border border-white/10 flex items-center gap-1 shadow-sm">
               <Check className="w-3 h-3 text-emerald-400" /> Completed
