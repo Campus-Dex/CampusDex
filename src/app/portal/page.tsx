@@ -164,11 +164,7 @@ export default function PortalPage() {
             Welcome to Campus<span className="text-[#2563EB]">Dex</span>
           </h1>
 
-          {/* Subtitle */}
-          <p className="text-xs sm:text-sm md:text-[15px] text-[#64748B] max-w-xs sm:max-w-sm mt-1.5 leading-relaxed px-1">
-            Discover your campus community, events,<br className="hidden sm:inline" />
-            and clubs – all in one place.
-          </p>
+
         </div>
 
         {/* Center Institution Selector Card */}
