@@ -9,8 +9,7 @@ export async function updateSession(request: NextRequest, tenantSlug: string | n
 
   const protectedPaths = [
     '/feed', '/profile', '/clubs', '/events', '/leaderboard',
-    '/admin', '/wallet', '/settings', '/academic', '/gvac',
-    '/portfolio', '/communities', '/placement', '/ranks', '/volunteers'
+    '/admin', '/wallet', '/settings', '/gvac', '/communities', '/ranks', '/volunteers'
   ]
   const isProtected = protectedPaths.some(path => request.nextUrl.pathname.startsWith(path))
   const isAuthPage = request.nextUrl.pathname.startsWith('/portal')

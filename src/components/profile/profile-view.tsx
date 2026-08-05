@@ -8,7 +8,6 @@ import { getPortfolio, updatePortfolio, getPortfolioSlug } from '@/actions/portf
 import { getInitials } from '@/lib/utils'
 import { getLevelFromXP, getXPProgress, getXPForNextLevel, getStageTitle, DEPARTMENTS, COLLEGE_DEPARTMENTS_COURSES, resolveCollegeKey, getShortDepartment } from '@/lib/constants'
 import { fetchUserActivity } from '@/actions/profile'
-import { XPBar } from '@/components/gamification/xp-bar'
 import { LevelIndicator } from '@/components/gamification/level-indicator'
 import { StreakWidget } from '@/components/gamification/streak-widget'
 import {

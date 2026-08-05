@@ -1,7 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
-import { getSessionUser } from '@/lib/auth'
+import { getSessionUser, getSessionRole } from '@/lib/auth'
 import { createClient as createAdminClient } from '@supabase/supabase-js'
 import { XP_REWARDS } from '@/lib/constants'
 import { sanitizeFilterValue } from '@/lib/sanitize'
@@ -15,8 +15,7 @@ export async function fetchEvents(filter?: string) {
 
   let isFacultyOrAdmin = false
   if (user) {
-    const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
-    const role = profile?.role
+    const role = await getSessionRole()
     isFacultyOrAdmin = role === 'faculty' || role === 'admin' || role === 'superadmin'
   }
 

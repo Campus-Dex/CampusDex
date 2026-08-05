@@ -1,14 +1,15 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { getSessionRole } from '@/lib/auth'
 import { createClient as createAdminClient } from '@supabase/supabase-js'
 
 async function getClientForCertificates(eventId: string, userId: string) {
   const supabase = await createClient()
   
   // 1. Check if admin
-  const { data: profile } = await supabase.from('profiles').select('role').eq('id', userId).single()
-  if (profile?.role === 'admin' || profile?.role === 'superadmin') {
+  const role = await getSessionRole()
+  if (role === 'admin' || role === 'superadmin') {
     return supabase
   }
 

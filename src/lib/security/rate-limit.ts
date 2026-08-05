@@ -81,5 +81,5 @@ export function getClientIp(request: NextRequest): string {
 // ─── Route-group budgets ────────────────────────────────────────────
 // AI routes call the paid Gemini API and are the most abusable, so they
 // get a much smaller budget than ordinary API routes.
-export const AI_RATE_LIMIT: RateLimitConfig = { limit: 10, windowMs: 60_000 }
-export const API_RATE_LIMIT: RateLimitConfig = { limit: 60, windowMs: 60_000 }
+export const AI_RATE_LIMIT: RateLimitConfig = { limit: 30, windowMs: 60_000 }
+export const API_RATE_LIMIT: RateLimitConfig = { limit: 300, windowMs: 60_000 }

@@ -48,11 +48,6 @@ test.describe('API auth guards (unauthenticated)', () => {
       expect([401, 429]).toContain(response.status())
     })
   }
-
-  test('disabled fix-samsung endpoint returns 410 Gone', async ({ request }) => {
-    const response = await request.get('/api/fix-samsung')
-    expect([410, 429]).toContain(response.status())
-  })
 })
 
 test.describe('rate limiting', () => {

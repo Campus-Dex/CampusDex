@@ -1,7 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
-import { getSessionUser } from '@/lib/auth'
+import { getSessionUser, getSessionProfile } from '@/lib/auth'
 import { POSTS_PER_PAGE, XP_REWARDS } from '@/lib/constants'
 import { canCreateContent } from '@/lib/roles'
 
@@ -13,8 +13,8 @@ export async function createPost(formData: FormData) {
   const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated' }
 
-  // Check role
-  const { data: profile } = await supabase.from('profiles').select('role, full_name').eq('id', user.id).single()
+  // Check role using memoized session profile
+  const profile = await getSessionProfile()
   if (!profile || !canCreateContent(profile.role)) {
     return { error: 'You do not have permission to post.' }
   }

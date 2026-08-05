@@ -1,7 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
-import { getSessionUser } from '@/lib/auth'
+import { getSessionUser, getSessionRole } from '@/lib/auth'
 import { revalidatePath, updateTag, unstable_cache } from 'next/cache'
 import { isAdmin } from '@/lib/roles'
 import { createBrowserClient } from '@supabase/ssr'
@@ -24,11 +24,10 @@ export interface EventBanner {
 }
 
 async function verifyAdmin() {
-  const supabase = await createClient()
   const user = await getSessionUser()
   if (!user) return false
-  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
-  return isAdmin(profile?.role)
+  const role = await getSessionRole()
+  return isAdmin(role)
 }
 
 function getStaticClient() {

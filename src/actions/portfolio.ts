@@ -15,25 +15,15 @@ export async function getPortfolio(userId?: string) {
     targetUserId = user.id
   }
 
-  // Fetch all portfolio data in parallel
+  // Fetch portfolio data in parallel
   const [
     { data: profile },
-    { data: certificates },
-    { data: skills },
     { data: clubs },
     { data: events },
     { data: volunteerHistory },
     { data: badges },
   ] = await Promise.all([
     supabase.from('profiles').select('*').eq('id', targetUserId).single(),
-    supabase.from('certificates_external')
-      .select('id, title, issuer, platform, issue_date, verification_status')
-      .eq('user_id', targetUserId)
-      .eq('verification_status', 'verified')
-      .order('issue_date', { ascending: false }),
-    supabase.from('certificate_skills')
-      .select('skill_name, proficiency_level')
-      .eq('user_id', targetUserId),
     supabase.from('club_members')
       .select('role, joined_at, clubs(id, name, logo_url, category)')
       .eq('user_id', targetUserId),
@@ -46,38 +36,22 @@ export async function getPortfolio(userId?: string) {
       .select('status, hours_logged, performance_rating, events(title, start_date)')
       .eq('volunteer_id', targetUserId)
       .eq('status', 'completed'),
-
     supabase.from('user_badges')
       .select('earned_at, badges(name, description, icon_url)')
       .eq('user_id', targetUserId)
       .order('earned_at', { ascending: false }),
   ])
 
-  // Deduplicate skills
-  const skillMap = new Map<string, string>()
-  skills?.forEach((s: any) => {
-    const existing = skillMap.get(s.skill_name)
-    const levels = ['beginner', 'intermediate', 'advanced', 'expert']
-    if (!existing || levels.indexOf(s.proficiency_level) > levels.indexOf(existing)) {
-      skillMap.set(s.skill_name, s.proficiency_level)
-    }
-  })
-
-  // Also merge profile skills
-  profile?.skills?.forEach((skill: string) => {
-    if (!skillMap.has(skill)) {
-      skillMap.set(skill, 'intermediate')
-    }
-  })
+  // Merge profile skills
+  const skillsList = (profile?.skills || []).map((skill: string) => ({ name: skill, level: 'intermediate' }))
 
   return {
     profile,
-    certificates: certificates || [],
-    skills: Array.from(skillMap.entries()).map(([name, level]) => ({ name, level })),
+    certificates: [],
+    skills: skillsList,
     clubs: clubs || [],
     events: events || [],
     volunteerHistory: volunteerHistory || [],
-
     badges: badges || [],
   }
 }

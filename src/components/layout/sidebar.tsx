@@ -47,8 +47,6 @@ const mainNavItems = [
   // One entry for the whole module — `/gvac` resolves to the caller's role
   // home, and the sections live in a tab rail inside the page.
   { href: '/gvac', label: 'GVAC', icon: GraduationCap },
-  // { href: '/alumni', label: 'Alumni Network', icon: GraduationCap },
-  // { href: '/placement', label: 'Placement Hub', icon: Briefcase },
   { href: '/settings', label: 'Settings', icon: Settings },
 ]
 
@@ -269,11 +267,6 @@ export function Sidebar({ user, mobileOpen, setMobileOpen, collapsed, setCollaps
               <NavLink key={item.href} {...item} isActive={isActive(item.href)} collapsed={isCollapsed}
                 onClick={() => setMobileOpen?.(false)} />
             ))}
-            {/* TEMPORARILY DISABLED: Academic Admin Features
-            <NavLink href="/admin/academic" label="Academic Admin" icon={BookOpen}
-              isActive={isActive('/admin/academic')} collapsed={collapsed}
-              onClick={() => setMobileOpen?.(false)} />
-            */}
           </>
         )}
       </nav>

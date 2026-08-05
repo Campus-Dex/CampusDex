@@ -1,7 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
-import { getSessionUser } from '@/lib/auth'
+import { getSessionUser, getSessionRole } from '@/lib/auth'
 import { createClient as createServiceClient } from '@supabase/supabase-js'
 import { revalidatePath } from 'next/cache'
 import { logActivity } from './activity-logs'
@@ -14,8 +14,8 @@ export async function createReward(formData: FormData) {
   const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated' }
 
-  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
-  if (profile?.role !== 'admin') return { error: 'Unauthorized' }
+  const role = await getSessionRole()
+  if (!isAdmin(role)) return { error: 'Unauthorized' }
 
   const title = formData.get('title') as string
   const description = formData.get('description') as string
@@ -51,8 +51,8 @@ export async function deleteReward(rewardId: string) {
   const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated' }
 
-  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
-  if (profile?.role !== 'admin') return { error: 'Unauthorized' }
+  const role = await getSessionRole()
+  if (!isAdmin(role)) return { error: 'Unauthorized' }
 
   // Set is_active to false instead of hard deleting so redemptions still have a reference
   const { error } = await supabase.from('rewards').update({ is_active: false }).eq('id', rewardId)
@@ -66,8 +66,8 @@ export async function updateReward(rewardId: string, formData: FormData) {
   const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated' }
 
-  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
-  if (profile?.role !== 'admin') return { error: 'Unauthorized' }
+  const role = await getSessionRole()
+  if (!isAdmin(role)) return { error: 'Unauthorized' }
 
   const title = formData.get('title') as string
   const description = formData.get('description') as string

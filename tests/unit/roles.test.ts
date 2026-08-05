@@ -45,7 +45,7 @@ describe('role predicates', () => {
     expect(canCreateContent(PROFILE_ROLES.FACULTY)).toBe(true)
     expect(canCreateContent(PROFILE_ROLES.ADMIN)).toBe(true)
     expect(canCreateContent(PROFILE_ROLES.STUDENT)).toBe(false)
-    expect(canCreateContent(PROFILE_ROLES.ALUMNI)).toBe(false)
+    expect(canCreateContent('alumni')).toBe(false)
   })
 
   it('only superadmin can manage admins', () => {

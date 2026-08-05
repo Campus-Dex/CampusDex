@@ -1,27 +1,24 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
-import { getSessionUser } from '@/lib/auth'
+import { getSessionUser, getSessionRole } from '@/lib/auth'
 // Aliased: several functions here use a local `const isAdmin = await verifyAdmin()`.
 import { isAdmin as isAdminRole, isSuperAdmin, canManageAdmins } from '@/lib/roles'
 import { sanitizeFilterValue } from '@/lib/sanitize'
 import { logActivity } from './activity-logs'
 
 async function verifyAdmin() {
-  const supabase = await createClient() as any
   const user = await getSessionUser()
   if (!user) return false
-  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
-  return isAdminRole(profile?.role)
+  const role = await getSessionRole()
+  return isAdminRole(role)
 }
 
 // Returns the caller's actual role (needed to distinguish admin vs superadmin)
 async function getCallerRole(): Promise<string | null> {
-  const supabase = await createClient() as any
   const user = await getSessionUser()
   if (!user) return null
-  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
-  return profile?.role || null
+  return getSessionRole()
 }
 
 export async function getDashboardStats() {

@@ -22,7 +22,6 @@ export const PROFILE_ROLES = {
   ADMIN: 'admin',
   FACULTY: 'faculty',
   CLUB_LEADER: 'club_leader',
-  ALUMNI: 'alumni',
   STUDENT: 'student',
   USER: 'user',
 } as const
@@ -74,7 +73,7 @@ export function getRoleLabel(role?: string | null): string {
     case PROFILE_ROLES.ADMIN: return 'Administrator'
     case PROFILE_ROLES.FACULTY: return 'Faculty'
     case PROFILE_ROLES.CLUB_LEADER: return 'Club Leader'
-    case PROFILE_ROLES.ALUMNI: return 'Alumni'
+    case 'alumni': return 'Alumni'
     default: return 'Student'
   }
 }
