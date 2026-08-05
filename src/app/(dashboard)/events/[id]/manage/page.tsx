@@ -1836,20 +1836,26 @@ export default function ManageEventPage() {
             <div>
               <h3 className="text-lg font-bold mb-4 flex items-center gap-2"><QrCode className="w-5 h-5 text-blue-400" /> Scan Tickets</h3>
               
-              <div className="flex items-center justify-center mb-6 bg-[hsl(var(--muted)/0.5)] p-1.5 rounded-xl border border-[hsl(var(--border)/0.5)] w-full max-w-sm mx-auto relative overflow-hidden">
-                <button
-                  onClick={() => setScannerMode('in')}
-                  className={`flex-1 flex items-center justify-center gap-2 py-2 px-4 rounded-lg text-sm font-bold transition-all relative z-10 ${scannerMode === 'in' ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/20' : 'text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]'}`}
-                >
-                  <ClipboardCheck className="w-4 h-4" /> Check In
-                </button>
-                <button
-                  onClick={() => setScannerMode('out')}
-                  className={`flex-1 flex items-center justify-center gap-2 py-2 px-4 rounded-lg text-sm font-bold transition-all relative z-10 ${scannerMode === 'out' ? 'bg-amber-500 text-white shadow-md shadow-amber-500/20' : 'text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]'}`}
-                >
-                  <LogOut className="w-4 h-4" /> Check Out
-                </button>
-              </div>
+              {event?.checkin_only ? (
+                <div className="mb-6 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-center font-bold text-xs flex items-center justify-center gap-2">
+                  <ClipboardCheck className="w-4 h-4 text-emerald-500" /> Check-In Only Event — Scanning marks attendee as Present
+                </div>
+              ) : (
+                <div className="flex items-center justify-center mb-6 bg-[hsl(var(--muted)/0.5)] p-1.5 rounded-xl border border-[hsl(var(--border)/0.5)] w-full max-w-sm mx-auto relative overflow-hidden">
+                  <button
+                    onClick={() => setScannerMode('in')}
+                    className={`flex-1 flex items-center justify-center gap-2 py-2 px-4 rounded-lg text-sm font-bold transition-all relative z-10 ${scannerMode === 'in' ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/20' : 'text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]'}`}
+                  >
+                    <ClipboardCheck className="w-4 h-4" /> Check In
+                  </button>
+                  <button
+                    onClick={() => setScannerMode('out')}
+                    className={`flex-1 flex items-center justify-center gap-2 py-2 px-4 rounded-lg text-sm font-bold transition-all relative z-10 ${scannerMode === 'out' ? 'bg-amber-500 text-white shadow-md shadow-amber-500/20' : 'text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]'}`}
+                  >
+                    <LogOut className="w-4 h-4" /> Check Out
+                  </button>
+                </div>
+              )}
 
               <div className={`relative rounded-2xl overflow-hidden border-2 shadow-xl transition-colors duration-300 ${scannerMode === 'in' ? 'border-emerald-500/30 shadow-emerald-500/10' : 'border-amber-500/30 shadow-amber-500/10'}`}>
                 <Scanner 
@@ -1894,7 +1900,11 @@ export default function ManageEventPage() {
                   </div>
                 </Scanner>
               </div>
-              <p className="text-xs text-[hsl(var(--muted-foreground))] mt-4 text-center">Point the camera at a student's CampusDex Ticket QR code to check them {scannerMode}.</p>
+              <p className="text-xs text-[hsl(var(--muted-foreground))] mt-4 text-center">
+                {event?.checkin_only
+                  ? "Point the camera at a student's CampusDex Ticket QR code to check them in and mark as Present."
+                  : `Point the camera at a student's CampusDex Ticket QR code to check them ${scannerMode}.`}
+              </p>
             </div>
             <div>
               <h3 className="text-lg font-bold mb-4 flex items-center gap-2"><ClipboardCheck className="w-5 h-5 text-emerald-400" /> Recent Check-ins ({checkedInList.length})</h3>
@@ -1934,17 +1944,17 @@ export default function ManageEventPage() {
                       </div>
                     </div>
 
-                    {log && (
+                    {(log || a.check_in_time) && (
                       <div className="flex gap-2 w-full mt-1">
-                        {log.check_in_time && (
-                          <div className="flex-1 bg-emerald-500/10 text-emerald-500 rounded-lg px-3 py-1.5 text-xs font-semibold flex flex-col items-center border border-emerald-500/20">
-                            <span className="text-[9px] uppercase tracking-wider opacity-80 mb-0.5">In</span>
-                            <span>{new Date(log.check_in_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-                          </div>
-                        )}
-                        {log.check_out_time && (
-                          <div className="flex-1 bg-amber-500/10 text-amber-500 rounded-lg px-3 py-1.5 text-xs font-semibold flex flex-col items-center border border-amber-500/20">
-                            <span className="text-[9px] uppercase tracking-wider opacity-80 mb-0.5">Out</span>
+                        <div className="flex-1 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-lg px-3 py-1.5 text-xs font-semibold flex items-center justify-between border border-emerald-500/20">
+                          <span className="text-[10px] uppercase tracking-wider font-extrabold flex items-center gap-1">
+                            <Check className="w-3 h-3 text-emerald-500" /> {event?.checkin_only ? 'PRESENT' : 'IN'}
+                          </span>
+                          <span>{new Date(log?.check_in_time || a.check_in_time || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                        </div>
+                        {!event?.checkin_only && log?.check_out_time && (
+                          <div className="flex-1 bg-amber-500/10 text-amber-600 dark:text-amber-400 rounded-lg px-3 py-1.5 text-xs font-semibold flex items-center justify-between border border-amber-500/20">
+                            <span className="text-[10px] uppercase tracking-wider font-extrabold opacity-80">OUT</span>
                             <span>{new Date(log.check_out_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                           </div>
                         )}

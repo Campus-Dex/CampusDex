@@ -1075,22 +1075,40 @@ export async function markDailyCheckIn(eventId: string, targetUserId: string, da
 
   const now = new Date().toISOString()
   
+  const { data: event } = await supabase.from('events').select('checkin_only').eq('id', eventId).single()
+  const isCheckinOnly = !!event?.checkin_only
+
+  const logData: any = {
+    event_id: eventId,
+    user_id: targetUserId,
+    date: date,
+    check_in_time: now
+  }
+  if (isCheckinOnly) {
+    logData.check_out_time = now
+  }
+
   const { error } = await supabase
     .from('event_daily_attendance')
-    .upsert({
-      event_id: eventId,
-      user_id: targetUserId,
-      date: date,
-      check_in_time: now
-    }, { onConflict: 'event_id, user_id, date' })
+    .upsert(logData, { onConflict: 'event_id, user_id, date' })
 
   if (error) return { error: error.message }
   
   // Create a base check-in record in event_attendees as well for overall metrics
-  await (supabase.from('event_attendees') as any).upsert({ 
+  const attendeeData: any = { 
     event_id: eventId, 
-    user_id: targetUserId 
-  }, { onConflict: 'event_id, user_id' })
+    user_id: targetUserId,
+    check_in_time: now
+  }
+  if (isCheckinOnly) {
+    attendeeData.check_out_time = now
+  }
+
+  await (supabase.from('event_attendees') as any).upsert(attendeeData, { onConflict: 'event_id, user_id' })
+
+  if (isCheckinOnly) {
+    await awardAttendanceXP(eventId, targetUserId)
+  }
 
   return { success: true, check_in_time: now }
 }
@@ -1250,7 +1268,13 @@ export async function processSmartScan(eventId: string, targetUserId: string, da
   const { data: event } = await supabase.from('events').select('checkin_only').eq('id', eventId).single()
   const isCheckinOnly = !!event?.checkin_only
 
-  if (mode === 'in') {
+  if (isCheckinOnly && mode === 'out') {
+    return { error: 'Check-out is not required for Check-In Only events.' }
+  }
+
+  const effectiveMode = isCheckinOnly ? 'in' : mode
+
+  if (effectiveMode === 'in') {
     // Base check-in handles one-time event attendee registration, gamification, and notifications
     await checkInAttendee(eventId, targetUserId)
   }
@@ -1266,22 +1290,32 @@ export async function processSmartScan(eventId: string, targetUserId: string, da
     .eq('date', date)
     .maybeSingle()
 
-  if (mode === 'in') {
+  if (effectiveMode === 'in') {
     if (!existingLog) {
-      const { error } = await supabase.from('event_daily_attendance').insert({
+      const logData: any = {
         event_id: eventId,
         user_id: targetUserId,
         date: date,
         check_in_time: now
-      })
+      }
+      if (isCheckinOnly) {
+        logData.check_out_time = now
+      }
+
+      const { error } = await supabase.from('event_daily_attendance').insert(logData)
       if (error) return { error: error.message }
 
       // Also upsert into event_attendees
-      await (supabase.from('event_attendees') as any).upsert({ 
+      const attendeeData: any = { 
         event_id: eventId, 
         user_id: targetUserId,
         check_in_time: now
-      }, { onConflict: 'event_id, user_id' })
+      }
+      if (isCheckinOnly) {
+        attendeeData.check_out_time = now
+      }
+
+      await (supabase.from('event_attendees') as any).upsert(attendeeData, { onConflict: 'event_id, user_id' })
 
       return { status: 'checked_in', time: now }
     } else {
