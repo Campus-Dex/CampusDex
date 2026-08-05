@@ -23,7 +23,7 @@ export async function fetchEvents(filter?: string) {
   let query = supabase
     .from('events')
     .select('*, profiles!events_organizer_id_fkey(*), clubs(*)')
-    .order('start_date', { ascending: true })
+    .order('created_at', { ascending: false })
 
   // Non-faculty users should only see non-faculty events
   if (!isFacultyOrAdmin) {
@@ -67,7 +67,28 @@ export async function fetchEvents(filter?: string) {
   const { data, error } = await query
 
   if (error) return { error: error.message, events: [] }
-  return { events: data || [] }
+
+  const nowMs = Date.now()
+  const sortedEvents = (data || []).sort((a: any, b: any) => {
+    const aStart = new Date(a.start_date).getTime()
+    const aEnd = new Date(a.end_date).getTime()
+    const bStart = new Date(b.start_date).getTime()
+    const bEnd = new Date(b.end_date).getTime()
+
+    const aOngoing = aStart <= nowMs && aEnd >= nowMs
+    const bOngoing = bStart <= nowMs && bEnd >= nowMs
+
+    // 1. Ongoing events always come first
+    if (aOngoing && !bOngoing) return -1
+    if (!aOngoing && bOngoing) return 1
+
+    // 2. Then order by created_at descending (most recently listed first)
+    const aCreated = new Date(a.created_at || a.start_date).getTime()
+    const bCreated = new Date(b.created_at || b.start_date).getTime()
+    return bCreated - aCreated
+  })
+
+  return { events: sortedEvents }
 }
 
 export async function fetchEvent(eventId: string) {
