@@ -10,37 +10,41 @@ export async function signUp(formData: FormData) {
   const headersList = await headers()
   const origin = headersList.get('origin')
 
-  const email = formData.get('email') as string
+  const email = (formData.get('email') as string || '').trim()
   const password = formData.get('password') as string
   const username = ((formData.get('username') as string) || '').trim().toLowerCase()
-  const fullName = formData.get('fullName') as string
-  const mobileNumber = formData.get('mobileNumber') as string
-  const rollNo = formData.get('rollNo') as string
-  const department = formData.get('department') as string
+  const fullName = (formData.get('fullName') as string || '').trim()
+  const mobileNumber = (formData.get('mobileNumber') as string || '').trim()
+  const rollNo = (formData.get('rollNo') as string || '').trim()
+  const department = (formData.get('department') as string || '').trim()
 
   // Validate mobile number to be exactly 10 digits
-  if (!/^\d{10}$/.test(mobileNumber)) {
+  if (mobileNumber && !/^\d{10}$/.test(mobileNumber)) {
     return { error: 'Mobile number must be exactly 10 digits.' }
   }
 
-  const { data: existingRollNo } = await supabase
-    .from('profiles')
-    .select('id')
-    .eq('roll_no', rollNo)
-    .single()
+  if (rollNo) {
+    const { data: existingRollNo } = await supabase
+      .from('profiles')
+      .select('id')
+      .eq('roll_no', rollNo)
+      .maybeSingle()
 
-  if (existingRollNo) {
-    return { error: 'This Roll Number is already registered with another account.' }
+    if (existingRollNo) {
+      return { error: 'This Roll Number is already registered with another account.' }
+    }
   }
 
-  const { data: existingUsername } = await supabase
-    .from('profiles')
-    .select('id')
-    .eq('username', username)
-    .single()
+  if (username) {
+    const { data: existingUsername } = await supabase
+      .from('profiles')
+      .select('id')
+      .eq('username', username)
+      .maybeSingle()
 
-  if (existingUsername) {
-    return { error: 'This username is already taken. Please choose another one.' }
+    if (existingUsername) {
+      return { error: 'This username is already taken. Please choose another one.' }
+    }
   }
 
   const { data, error } = await supabase.auth.signUp({
@@ -48,11 +52,11 @@ export async function signUp(formData: FormData) {
     password,
     options: {
       data: {
-        username: username,
+        username: username || undefined,
         full_name: fullName,
-        roll_no: rollNo,
-        mobile_number: mobileNumber,
-        department: department,
+        roll_no: rollNo || undefined,
+        mobile_number: mobileNumber || undefined,
+        department: department || undefined,
       },
       emailRedirectTo: `${origin}/callback`,
     },
