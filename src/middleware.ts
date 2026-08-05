@@ -94,7 +94,7 @@ export async function middleware(request: NextRequest) {
   }
 
   // Validate session ONCE per page request
-  const { response: sessionResponse, user } = await updateSession(request)
+  const { response: sessionResponse, user } = await updateSession(request, tenantSlug)
 
   // Handle subdomain root rewrite: ge.campusdex.com/ -> /portal/ge or /feed
   if (tenantSlug && tenantSlug !== 'admin' && pathname === '/') {

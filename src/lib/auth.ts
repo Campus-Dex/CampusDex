@@ -1,6 +1,7 @@
 import { cache } from 'react'
 import { createClient } from '@/lib/supabase/server'
 import type { Profile } from '@/types/database'
+import type { User } from '@supabase/supabase-js'
 
 /**
  * Request-scoped session accessors. **Server-only.**
@@ -19,15 +20,37 @@ import type { Profile } from '@/types/database'
  * render shares a single result. Concurrent callers share the same in-flight
  * promise rather than racing duplicate requests.
  *
- * Nothing is weakened: the JWT is still verified against Supabase once per
- * request, and RLS remains the real authority on every query.
+ * `getClaims()` verifies the JWT locally (WebCrypto against a cached JWKS —
+ * this project uses asymmetric ES256 signing keys) instead of calling the
+ * Auth server, so the one round trip per request above is now usually zero.
+ * This is what lets a burst of concurrent page loads (e.g. everyone opening
+ * an event page at once) scale without piling up outbound calls to Supabase
+ * Auth. It falls back to a real getUser() network call automatically if the
+ * project ever moves back to a symmetric secret.
+ *
+ * Nothing is weakened: the JWT signature is still verified every request, and
+ * RLS remains the real authority on every query.
  */
 
-/** The verified auth user, or null when signed out. One round trip per request. */
-export const getSessionUser = cache(async () => {
+/** The verified auth user, or null when signed out. Usually zero round trips. */
+export const getSessionUser = cache(async (): Promise<User | null> => {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  return user
+  const { data } = await supabase.auth.getClaims()
+  if (!data?.claims) return null
+  const c = data.claims
+  // ponytail: only carries the User fields this codebase actually reads
+  // (id/email/phone/role/aud/app_metadata/user_metadata, verified via repo-wide
+  // grep). If a caller ever needs a full field like identities/created_at,
+  // that caller needs supabase.auth.getUser() instead, not a change here.
+  return {
+    id: c.sub,
+    email: c.email,
+    phone: c.phone,
+    role: c.role,
+    aud: c.aud,
+    app_metadata: c.app_metadata ?? {},
+    user_metadata: c.user_metadata ?? {},
+  } as unknown as User
 })
 
 /**
