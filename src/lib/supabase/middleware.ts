@@ -19,16 +19,15 @@ export async function updateSession(request: NextRequest) {
   if (!hasAuthCookie && isProtected) {
     const url = request.nextUrl.clone()
     url.pathname = '/portal'
-    return NextResponse.redirect(url)
+    return { response: NextResponse.redirect(url), user: null }
   }
 
   // Fast path 2: Unauthenticated user (no auth cookies) accessing auth or public pages -> pass through
   if (!hasAuthCookie) {
-    return NextResponse.next({ request })
+    return { response: NextResponse.next({ request }), user: null }
   }
 
   // User has auth cookies: Create response and Supabase client to verify and refresh the session in middleware.
-  // Next.js Server Components cannot modify cookies on GET requests, so middleware MUST call getUser() to refresh session cookies.
   let supabaseResponse = NextResponse.next({
     request,
   })
@@ -51,11 +50,6 @@ export async function updateSession(request: NextRequest) {
           cookiesToSet.forEach(({ name, value, options }) =>
             supabaseResponse.cookies.set(name, value, {
               ...options,
-              // iOS standalone PWA (Add-to-Home-Screen) uses a separate cookie
-              // jar that treats cookies without an explicit maxAge/expires as
-              // session cookies — wiped the moment the user swipes the app away.
-              // Setting maxAge to 400 days (the browser-enforced ceiling) makes
-              // the refresh-token cookie survive app restarts.
               maxAge: options?.maxAge ?? 60 * 60 * 24 * 400, // 400 days
               sameSite: options?.sameSite ?? 'lax',
               secure: options?.secure ?? process.env.NODE_ENV === 'production',
@@ -67,10 +61,18 @@ export async function updateSession(request: NextRequest) {
     }
   )
 
-  // This call validates the session JWT and refreshes expired tokens, triggering setAll() to update persistent cookies.
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  // Safety timeout (2000ms ceiling) to guarantee Edge Middleware never exceeds Vercel timeout budget
+  let user: any = null
+  try {
+    const getUserPromise = supabase.auth.getUser()
+    const timeoutPromise = new Promise<{ data: { user: null } }>((resolve) =>
+      setTimeout(() => resolve({ data: { user: null } }), 2000)
+    )
+    const res = await Promise.race([getUserPromise, timeoutPromise])
+    user = res?.data?.user || null
+  } catch (e) {
+    user = null
+  }
 
   if (!user && isProtected) {
     const url = request.nextUrl.clone()
@@ -79,7 +81,7 @@ export async function updateSession(request: NextRequest) {
     supabaseResponse.cookies.getAll().forEach(cookie => {
       redirectResponse.cookies.set(cookie.name, cookie.value)
     })
-    return redirectResponse
+    return { response: redirectResponse, user: null }
   }
 
   if (user && isAuthPage) {
@@ -89,8 +91,8 @@ export async function updateSession(request: NextRequest) {
     supabaseResponse.cookies.getAll().forEach(cookie => {
       redirectResponse.cookies.set(cookie.name, cookie.value)
     })
-    return redirectResponse
+    return { response: redirectResponse, user }
   }
 
-  return supabaseResponse
+  return { response: supabaseResponse, user }
 }

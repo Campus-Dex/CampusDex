@@ -49,7 +49,13 @@ export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
   const tenantSlug = getSubdomain(request)
 
-  // Fast path 1: Rate-limit API routes
+  // Clone headers & inject tenant context
+  const requestHeaders = new Headers(request.headers)
+  if (tenantSlug) {
+    requestHeaders.set('x-tenant-slug', tenantSlug)
+  }
+
+  // Fast path 1: API routes (rate limit & return immediately without session validation overhead)
   if (pathname.startsWith('/api/')) {
     const ip = getClientIp(request)
     const isAiRoute = pathname.startsWith('/api/ai/')
@@ -63,6 +69,12 @@ export async function middleware(request: NextRequest) {
       applySecurityHeaders(response.headers)
       return response
     }
+
+    const response = NextResponse.next({
+      request: { headers: requestHeaders }
+    })
+    applySecurityHeaders(response.headers)
+    return response
   }
 
   // Fast path 2: Link prefetches warming router cache return immediately
@@ -73,79 +85,33 @@ export async function middleware(request: NextRequest) {
     request.headers.get('x-middleware-prefetch') === '1'
 
   if (isPrefetch) {
-    const response = NextResponse.next({ request })
+    const response = NextResponse.next({
+      request: { headers: requestHeaders }
+    })
     if (tenantSlug) response.headers.set('x-tenant-slug', tenantSlug)
     applySecurityHeaders(response.headers)
     return response
   }
 
-  // Clone headers & inject tenant context
-  const requestHeaders = new Headers(request.headers)
-  if (tenantSlug) {
-    requestHeaders.set('x-tenant-slug', tenantSlug)
-  }
+  // Validate session ONCE per page request
+  const { response: sessionResponse, user } = await updateSession(request)
 
-  // Handle subdomain root rewrite: ge.campusdex.com/ -> /portal/ge
-  // IMPORTANT: check auth FIRST — if the user is already signed in, send them
-  // to /feed instead of showing the login portal.  Without this, iOS PWA
-  // (which always opens the start_url "/") would show the login page even
-  // when the user has a valid session.
+  // Handle subdomain root rewrite: ge.campusdex.com/ -> /portal/ge or /feed
   if (tenantSlug && tenantSlug !== 'admin' && pathname === '/') {
-    // Quick cookie check — do they have an auth cookie at all?
-    const allCookies = request.cookies.getAll()
-    const hasAuthCookie = allCookies.some(
-      c => c.name.startsWith('sb-') || c.name.includes('auth') || c.name.includes('token')
-    )
-
-    if (hasAuthCookie) {
-      // They have cookies — run full session validation
-      const sessionResponse = await updateSession(request)
-
-      // If updateSession redirected (e.g. to /feed because user && isAuthPage),
-      // honour that redirect.  updateSession won't trigger that redirect here
-      // because pathname is "/" not "/portal", so we check manually.
-      const { createServerClient } = await import('@supabase/ssr')
-      let tempResponse = NextResponse.next({ request })
-      const supabase = createServerClient(
-        process.env.NEXT_PUBLIC_SUPABASE_URL!,
-        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-        {
-          cookies: {
-            getAll() { return request.cookies.getAll() },
-            setAll(cookiesToSet) {
-              cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
-              tempResponse = NextResponse.next({ request })
-              cookiesToSet.forEach(({ name, value, options }) =>
-                tempResponse.cookies.set(name, value, {
-                  ...options,
-                  maxAge: options?.maxAge ?? 60 * 60 * 24 * 400,
-                  sameSite: options?.sameSite ?? 'lax',
-                  secure: options?.secure ?? process.env.NODE_ENV === 'production',
-                  path: options?.path ?? '/',
-                })
-              )
-            },
-          },
-        }
-      )
-      const { data: { user } } = await supabase.auth.getUser()
-
-      if (user) {
-        // User is authenticated — redirect to /feed
-        const url = request.nextUrl.clone()
-        url.pathname = '/feed'
-        const redirectResponse = NextResponse.redirect(url)
-        // Carry over refreshed cookies
-        sessionResponse.cookies.getAll().forEach(cookie => {
-          redirectResponse.cookies.set(cookie.name, cookie.value)
-        })
-        redirectResponse.headers.set('x-tenant-slug', tenantSlug)
-        applySecurityHeaders(redirectResponse.headers)
-        return redirectResponse
-      }
+    if (user) {
+      // User is authenticated — redirect to /feed
+      const url = request.nextUrl.clone()
+      url.pathname = '/feed'
+      const redirectResponse = NextResponse.redirect(url)
+      sessionResponse.cookies.getAll().forEach(cookie => {
+        redirectResponse.cookies.set(cookie.name, cookie.value)
+      })
+      redirectResponse.headers.set('x-tenant-slug', tenantSlug)
+      applySecurityHeaders(redirectResponse.headers)
+      return redirectResponse
     }
 
-    // Not authenticated — rewrite to /portal/slug as before
+    // Not authenticated — rewrite to /portal/slug
     const url = request.nextUrl.clone()
     url.pathname = `/portal/${encodeURIComponent(tenantSlug)}`
     const rewriteResponse = NextResponse.rewrite(url, {
@@ -156,17 +122,15 @@ export async function middleware(request: NextRequest) {
     return rewriteResponse
   }
 
-  // Update session and return response with tenant headers
-  const response = await updateSession(request)
   if (tenantSlug) {
-    response.headers.set('x-tenant-slug', tenantSlug)
+    sessionResponse.headers.set('x-tenant-slug', tenantSlug)
   }
-  applySecurityHeaders(response.headers)
-  return response
+  applySecurityHeaders(sessionResponse.headers)
+  return sessionResponse
 }
 
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|html)$).*)',
+    '/((?!_next/static|_next/image|favicon.ico|manifest.json|sw.js|site.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico|woff|woff2|ttf|css|js)$).*)',
   ],
 }
