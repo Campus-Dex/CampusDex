@@ -3,8 +3,9 @@
 -- ----------------------------------------------------------------------------
 -- 1. Updates app.users check constraint (chk_institution_scope) to allow
 --    unassigned/pending users (organization_id IS NULL AND institution_id IS NULL).
--- 2. Hardens app.handle_new_app_user() with email domain tenant resolution,
---    default institution fallback, and ON CONFLICT (id) DO UPDATE idempotency.
+-- 2. Hardens app.handle_new_app_user() to safely parse institution_id metadata
+--    (handling UUIDs, string codes like 'inst-ge-001' / 'GE', email domain resolution,
+--    and default active institution fallback without throwing 22P02 invalid UUID syntax errors).
 -- 3. Hardens public.handle_new_user() with NULLIF for empty usernames/roll_nos,
 --    automatic unique fallback generation, and ON CONFLICT (id) DO UPDATE.
 -- 4. Hardens public.create_wallet_for_new_user() with ON CONFLICT DO NOTHING.
@@ -22,33 +23,47 @@ ALTER TABLE app.users ADD CONSTRAINT chk_institution_scope CHECK (
 CREATE OR REPLACE FUNCTION app.handle_new_app_user()
 RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = app, public AS $$
 DECLARE
-  meta     jsonb := COALESCE(NEW.raw_user_meta_data, '{}'::jsonb);
-  v_inst   uuid  := NULLIF(meta->>'institution_id','')::uuid;
-  v_org    uuid  := NULL;
-  v_role   app.system_role := COALESCE((meta->>'role')::app.system_role, 'student');
-  v_domain text;
+  meta          jsonb := COALESCE(NEW.raw_user_meta_data, '{}'::jsonb);
+  v_raw_inst_id text  := NULLIF(TRIM(meta->>'institution_id'), '');
+  v_inst        uuid  := NULL;
+  v_org         uuid  := NULL;
+  v_role        app.system_role := COALESCE((meta->>'role')::app.system_role, 'student');
+  v_domain      text;
 BEGIN
   IF v_role NOT IN ('faculty','student') THEN v_role := 'student'; END IF;
 
-  -- Attempt 1: Explicit institution_id from signup metadata
-  IF v_inst IS NOT NULL THEN
-    SELECT organization_id INTO v_org FROM app.institutions WHERE id = v_inst;
+  -- 1. Attempt lookup by institution_id string (UUID or code/slug)
+  IF v_raw_inst_id IS NOT NULL THEN
+    -- Check if it matches UUID pattern
+    IF v_raw_inst_id ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN
+      SELECT id, organization_id INTO v_inst, v_org
+      FROM app.institutions WHERE id = v_raw_inst_id::uuid;
+    END IF;
+
+    -- If not found by UUID, try lookup by institution code or slug
+    IF v_inst IS NULL THEN
+      SELECT i.id, i.organization_id INTO v_inst, v_org
+      FROM app.institutions i
+      WHERE lower(i.code) = lower(v_raw_inst_id)
+         OR lower(i.code) = lower(replace(v_raw_inst_id, 'inst-', ''))
+      LIMIT 1;
+    END IF;
   END IF;
 
-  -- Attempt 2: Resolve institution from user's email domain if institution_id is missing
+  -- 2. If no institution found, try resolving via user's email domain
   IF v_inst IS NULL AND NEW.email IS NOT NULL THEN
     v_domain := split_part(NEW.email, '@', 2);
     IF v_domain IS NOT NULL AND v_domain <> '' THEN
       SELECT i.id, i.organization_id INTO v_inst, v_org
       FROM app.institutions i
       JOIN app.organizations o ON o.id = i.organization_id
-      WHERE (lower(i.domain) = lower(v_domain) OR lower(i.code) = lower(v_domain))
+      WHERE (lower(o.domain) = lower(v_domain) OR lower(i.code) = lower(v_domain))
         AND i.status = 'active'
       LIMIT 1;
     END IF;
   END IF;
 
-  -- Attempt 3: Fallback to default active institution if unassigned
+  -- 3. Fallback to default active institution if unassigned
   IF v_inst IS NULL THEN
     SELECT i.id, i.organization_id INTO v_inst, v_org
     FROM app.institutions i

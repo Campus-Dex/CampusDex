@@ -34,7 +34,7 @@ export interface MinimalInstitution {
 // Default fallback institutions to guarantee immediate UX responsiveness
 export const FALLBACK_INSTITUTIONS: TenantInstitution[] = [
   {
-    id: 'inst-ge-001',
+    id: 'e3b57ee2-ee31-4bec-b8e9-73192c44cc06',
     name: 'Gateway Education',
     code: 'GE',
     slug: 'ge',
@@ -48,12 +48,12 @@ export const FALLBACK_INSTITUTIONS: TenantInstitution[] = [
     city: 'Sonipat',
     state: 'Haryana',
     verified: true,
-    organizationId: 'org-ge-001',
+    organizationId: 'f3501e9a-caaa-46e4-8f14-80242c2e7a54',
     orgName: 'Gateway Education Group',
     orgSlug: 'ge'
   },
   {
-    id: 'inst-dcrust-002',
+    id: '7002407a-3a87-4cb0-a2d4-37e7e28f7c82',
     name: 'Deenbandhu Chhotu Ram University (DCRUST)',
     code: 'DCRUST',
     slug: 'dcrust',
@@ -67,7 +67,7 @@ export const FALLBACK_INSTITUTIONS: TenantInstitution[] = [
     city: 'Murthal',
     state: 'Haryana',
     verified: true,
-    organizationId: 'org-dcrust-002',
+    organizationId: 'f3501e9a-caaa-46e4-8f14-80242c2e7a54',
     orgName: 'DCRUST University',
     orgSlug: 'dcrust'
   }
