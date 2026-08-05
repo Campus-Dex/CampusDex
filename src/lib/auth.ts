@@ -35,22 +35,8 @@ import type { User } from '@supabase/supabase-js'
 /** The verified auth user, or null when signed out. Usually zero round trips. */
 export const getSessionUser = cache(async (): Promise<User | null> => {
   const supabase = await createClient()
-  const { data } = await supabase.auth.getClaims()
-  if (!data?.claims) return null
-  const c = data.claims
-  // ponytail: only carries the User fields this codebase actually reads
-  // (id/email/phone/role/aud/app_metadata/user_metadata, verified via repo-wide
-  // grep). If a caller ever needs a full field like identities/created_at,
-  // that caller needs supabase.auth.getUser() instead, not a change here.
-  return {
-    id: c.sub,
-    email: c.email,
-    phone: c.phone,
-    role: c.role,
-    aud: c.aud,
-    app_metadata: c.app_metadata ?? {},
-    user_metadata: c.user_metadata ?? {},
-  } as unknown as User
+  const { data } = await supabase.auth.getSession()
+  return data?.session?.user ?? null
 })
 
 /**
