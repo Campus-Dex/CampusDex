@@ -2,8 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { useInView } from 'react-intersection-observer'
-import { fetchPosts, fetchPostById } from '@/actions/posts'
-import { createClient } from '@/lib/supabase/client'
+import { fetchPosts } from '@/actions/posts'
 import { useSessionUserId } from '@/providers/session-provider'
 import dynamic from 'next/dynamic'
 import { PostCard } from '@/components/feed/post-card'
@@ -81,34 +80,22 @@ export function FeedClient({ initialPosts, initialUserRole }: FeedClientProps) {
     }
   }, [inView, hasMore, loadingMore, posts, loadPosts, loading])
 
-  // REALTIME POSTS SUBSCRIPTION
+  // Polling for new posts, not a realtime channel: this is the main
+  // scrolling surface, and a channel per viewer would burn through
+  // Supabase free tier's 200 concurrent Realtime connection cap fast.
   useEffect(() => {
-    const supabase = createClient()
-    const channel = supabase.channel('public:posts')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'posts' }, async (payload) => {
-        if (payload.eventType === 'INSERT') {
-          const { post } = await fetchPostById(payload.new.id)
-          if (post) {
-            setPosts(prev => {
-              if (prev.some(p => p.id === post.id)) return prev;
-              return [post as PostWithAuthor, ...prev]
-            })
-          }
-        } else if (payload.eventType === 'DELETE') {
-          setPosts(prev => prev.filter(p => p.id !== payload.old.id))
-        } else if (payload.eventType === 'UPDATE') {
-          const { post } = await fetchPostById(payload.new.id)
-          if (post) {
-            setPosts(prev => prev.map(p => p.id === payload.new.id ? { ...p, ...post } as PostWithAuthor : p))
-          }
-        }
+    const interval = setInterval(async () => {
+      const result = await fetchPosts(undefined, activeCategory)
+      if (!result.posts) return
+      setPosts(prev => {
+        const newOnes = (result.posts as PostWithAuthor[]).filter(p => !prev.some(existing => existing.id === p.id))
+        if (newOnes.length === 0) return prev
+        return [...newOnes, ...prev]
       })
-      .subscribe()
+    }, 30_000)
 
-    return () => {
-      supabase.removeChannel(channel)
-    }
-  }, [])
+    return () => clearInterval(interval)
+  }, [activeCategory])
 
   const handlePostCreated = (newPost: PostWithAuthor) => {
     setPosts(prev => {

@@ -51,8 +51,7 @@ export default function EventDetailPage() {
 
   useEffect(() => {
     let active = true
-    let channel: any
-    let supabaseClient: any
+    let announcementInterval: ReturnType<typeof setInterval> | undefined
 
     async function load() {
       const result = await fetchEvent(eventId)
@@ -68,63 +67,23 @@ export default function EventDetailPage() {
       if (!active) return
       setWinners(winnersRes.winners || [])
 
-      getEventAnnouncements(eventId).then(data => {
+      const loadAnnouncements = () => getEventAnnouncements(eventId).then(data => {
         if (active) setAnnouncements(data)
       }).catch(() => {})
-      
+      loadAnnouncements()
+      // Polling, not a realtime channel: Supabase free tier caps concurrent
+      // Realtime connections at 200, and this page is open on every
+      // attendee's phone during check-in — one channel per viewer blows
+      // through that ceiling almost instantly.
+      announcementInterval = setInterval(loadAnnouncements, 30_000)
+
       fetchEventSchedule(eventId).then(r => {
         if (active) setSchedule(r.schedule || [])
       }).catch(() => {})
-      
+
       const { createClient } = await import('@/lib/supabase/client')
       if (!active) return
       const supabase = createClient()
-      supabaseClient = supabase
-
-      const channelName = `event-announcements-${eventId}`
-      
-      // Clean up any existing channel with this name from cache to prevent the "after subscribe" error
-      const existingChannel = supabase.getChannels().find((c: any) => c.name === channelName || c.topic === `realtime:${channelName}`)
-      if (existingChannel) {
-        try {
-          supabase.removeChannel(existingChannel)
-        } catch (err) {
-          console.error('Failed to remove cached channel:', err)
-        }
-      }
-
-      channel = supabase
-        .channel(channelName)
-        .on(
-          'postgres_changes',
-          {
-            event: '*',
-            schema: 'public',
-            table: 'broadcast_messages',
-          },
-          (payload) => {
-            const msg = payload.new as any
-            if (msg.target_type === 'event_participants' && msg.target_id === eventId && msg.status === 'sent') {
-              if (payload.eventType === 'INSERT') {
-                setAnnouncements((prev) => {
-                  if (prev.some((m) => m.id === msg.id)) return prev
-                  return [msg, ...prev]
-                })
-              } else if (payload.eventType === 'UPDATE') {
-                setAnnouncements((prev) => {
-                  const idx = prev.findIndex((m) => m.id === msg.id)
-                  if (idx !== -1) {
-                    const copy = [...prev]
-                    copy[idx] = msg
-                    return copy
-                  }
-                  return [msg, ...prev]
-                })
-              }
-            }
-          }
-        )
-        .subscribe()
 
       // Identity comes from the session context, so this effect no longer
       // waits on an auth round trip before it can query volunteer state.
@@ -157,19 +116,7 @@ export default function EventDetailPage() {
 
     return () => {
       active = false
-      if (channel && supabaseClient) {
-        supabaseClient.removeChannel(channel)
-      } else if (supabaseClient) {
-        const channelName = `event-announcements-${eventId}`
-        const existingChannel = supabaseClient.getChannels().find((c: any) => c.name === channelName)
-        if (existingChannel) {
-          try {
-            supabaseClient.removeChannel(existingChannel)
-          } catch (err) {
-            console.error('Failed to cleanup channel by name:', err)
-          }
-        }
-      }
+      if (announcementInterval) clearInterval(announcementInterval)
     }
   }, [eventId, router, sessionUserId])
 

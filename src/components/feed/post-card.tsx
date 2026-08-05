@@ -12,7 +12,6 @@ import { toast } from 'sonner'
 import Link from 'next/link'
 import type { PostWithAuthor } from '@/types/database'
 import { VerifiedBadge } from '@/components/ui/verified-badge'
-import { createClient } from '@/lib/supabase/client'
 
 interface PostWithStatus extends PostWithAuthor {
   user_has_saved?: boolean
@@ -44,36 +43,11 @@ function PollWidget({ postId, options, votes, currentUserId }: PollWidgetProps) 
   const userVote = currentUserId ? localVotes.find((v: any) => v.user_id === currentUserId) : null
   const userVotedIndex = userVote ? userVote.option_index : null
 
-  // Realtime subscription for votes
-  useEffect(() => {
-    const supabase = createClient()
-    const channel = supabase.channel(`poll_votes:${postId}`)
-      .on('postgres_changes', {
-        event: '*',
-        schema: 'public',
-        table: 'poll_votes',
-        filter: `post_id=eq.${postId}`
-      }, (payload) => {
-        if (payload.eventType === 'INSERT') {
-          const newVote = payload.new as any
-          setLocalVotes(prev => {
-            if (prev.some(v => v.user_id === newVote.user_id)) return prev
-            return [...prev, newVote]
-          })
-        } else if (payload.eventType === 'DELETE') {
-          const oldVote = payload.old as any
-          setLocalVotes(prev => prev.filter(v => v.id !== oldVote.id && v.user_id !== oldVote.user_id))
-        } else if (payload.eventType === 'UPDATE') {
-          const newVote = payload.new as any
-          setLocalVotes(prev => prev.map(v => v.user_id === newVote.user_id ? newVote : v))
-        }
-      })
-      .subscribe()
-
-    return () => {
-      supabase.removeChannel(channel)
-    }
-  }, [postId])
+  // No realtime channel here on purpose: one per poll post rendered would
+  // multiply fast on a busy feed and burn through Supabase free tier's
+  // 200 concurrent Realtime connection cap. The current user's own vote
+  // updates optimistically below; other voters' counts refresh next time
+  // the post reloads.
 
   async function handleVote(idx: number) {
     if (!currentUserId) {

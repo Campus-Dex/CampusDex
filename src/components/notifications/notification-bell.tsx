@@ -4,7 +4,6 @@ import { useState, useEffect } from 'react'
 import { Bell, Heart, MessageSquare, Info, Check, AlertCircle, Smartphone } from 'lucide-react'
 import { fetchNotifications, markAsRead, markAllAsRead } from '@/actions/notifications'
 import { savePushSubscription } from '@/actions/push'
-import { createClient } from '@/lib/supabase/client'
 import { useSessionUserId } from '@/providers/session-provider'
 import { formatRelativeTime } from '@/lib/utils'
 import Link from 'next/link'
@@ -24,38 +23,30 @@ export function NotificationBell() {
       setPushPermission(Notification.permission)
     }
   }, [])
-  const supabase = createClient()
 
-  useEffect(() => {
-    async function load() {
-      const res = await fetchNotifications()
-      if (res.notifications) {
-        setNotifications(res.notifications as DbNotification[])
-      }
-    }
-    load()
-  }, [])
-
+  // Polling, not a realtime channel: this bell mounts on every dashboard
+  // page for every logged-in user, so a channel per user would burn
+  // through Supabase free tier's 200 concurrent Realtime connection cap
+  // almost immediately at scale.
   useEffect(() => {
     if (!userId) return
 
-    // Subscribe to realtime notifications
-    const channel = supabase.channel('realtime_notifications')
-      .on('postgres_changes', { 
-        event: 'INSERT', 
-        schema: 'public', 
-        table: 'notifications',
-        filter: `user_id=eq.${userId}`
-      }, (payload) => {
-        const newNotif = payload.new as DbNotification
-        setNotifications(prev => [newNotif, ...prev])
-        toast(newNotif.title, { description: newNotif.message })
-      })
-      .subscribe()
+    let latestId: string | undefined
 
-    return () => {
-      supabase.removeChannel(channel)
+    async function load(isFirstLoad: boolean) {
+      const res = await fetchNotifications()
+      if (!res.notifications) return
+      const list = res.notifications as DbNotification[]
+      if (!isFirstLoad && list[0] && list[0].id !== latestId) {
+        toast(list[0].title, { description: list[0].message })
+      }
+      latestId = list[0]?.id
+      setNotifications(list)
     }
+
+    load(true)
+    const interval = setInterval(() => load(false), 25_000)
+    return () => clearInterval(interval)
   }, [userId])
 
   const unreadCount = notifications.filter(n => !n.is_read).length
