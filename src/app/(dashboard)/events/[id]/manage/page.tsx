@@ -8,7 +8,6 @@ import { sendEventBroadcast, getEventBroadcasts } from '@/actions/communications
 import { getEventReport } from '@/actions/ai'
 import { getInitials } from '@/lib/utils'
 import { Shield, ClipboardCheck, HandHeart, Check, X, Award, Settings, ChevronLeft, ArrowLeft, QrCode, Users, ChevronDown, ChevronUp, Download, Loader2, Trophy, Megaphone, Send, Sparkles, ImagePlus, Printer, FileText, LogOut, Calendar, Plus, Trash2, Star, MessageSquare, LogIn } from 'lucide-react'
-import * as XLSX from 'xlsx'
 import dynamic from 'next/dynamic'
 // Code-split the QR scanner (camera + decoding libs) — only mounts when
 // an organizer opens the scanner tab, so keep it off the initial bundle.
@@ -785,15 +784,29 @@ export default function ManageEventPage() {
         ]
       })
 
-      const wb = XLSX.utils.book_new()
-      const wsParticipants = XLSX.utils.aoa_to_sheet([participantHeaders, ...participantRows])
-      const wsVolunteers = XLSX.utils.aoa_to_sheet([volunteerHeaders, ...volunteerRows])
+      const sanitizeCell = (val: string) => `"${String(val ?? '').replace(/"/g, '""')}"`
+      
+      const csvLines = [
+        '=== PARTICIPANTS ===',
+        participantHeaders.map(sanitizeCell).join(','),
+        ...participantRows.map(row => row.map(sanitizeCell).join(',')),
+        '',
+        '=== VOLUNTEERS ===',
+        volunteerHeaders.map(sanitizeCell).join(','),
+        ...volunteerRows.map(row => row.map(sanitizeCell).join(','))
+      ].join('\n')
 
-      XLSX.utils.book_append_sheet(wb, wsParticipants, 'Participants')
-      XLSX.utils.book_append_sheet(wb, wsVolunteers, 'Volunteers')
+      const blob = new Blob([csvLines], { type: 'text/csv;charset=utf-8;' })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `${event.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_report.csv`
+      document.body.appendChild(a)
+      a.click()
+      document.body.removeChild(a)
+      URL.revokeObjectURL(url)
 
-      XLSX.writeFile(wb, `${event.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_report.xlsx`)
-      toast.success('Spreadsheet exported with Participants & Volunteers sheets!')
+      toast.success('Report exported successfully!')
     } catch (e) {
       console.error(e)
       toast.error('Failed to export spreadsheet')
