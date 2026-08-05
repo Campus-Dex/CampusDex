@@ -82,12 +82,8 @@ export async function updateSession(request: NextRequest, tenantSlug: string | n
   // stays as a guard against the symmetric-secret fallback path.
   let user: any = null
   try {
-    const getClaimsPromise = supabase.auth.getClaims()
-    const timeoutPromise = new Promise<{ data: null }>((resolve) =>
-      setTimeout(() => resolve({ data: null }), 2000)
-    )
-    const res = await Promise.race([getClaimsPromise, timeoutPromise])
-    user = res?.data?.claims || null
+    const { data: { session } } = await supabase.auth.getSession()
+    user = session?.user || null
   } catch (e) {
     user = null
   }
