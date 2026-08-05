@@ -392,9 +392,6 @@ export async function portalSignUp(formData: FormData) {
   if (data.session) redirect('/feed')
 
   return {
-    success:
-      role === 'faculty'
-        ? 'Account created. Your institution admin will review and approve your faculty access.'
-        : 'Account created. Your institution admin will approve your account shortly.',
+    success: 'Account created successfully! You can now sign in to your account.'
   }
 }

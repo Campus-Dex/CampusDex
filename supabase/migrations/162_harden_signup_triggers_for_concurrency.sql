@@ -126,13 +126,14 @@ BEGIN
   VALUES (
     NEW.id, v_org, v_inst, v_role,
     COALESCE(NULLIF(meta->>'full_name', ''), split_part(NEW.email, '@', 1)),
-    NEW.email, 'pending'
+    NEW.email, 'active'
   )
   ON CONFLICT (id) DO UPDATE SET
     email = EXCLUDED.email,
     full_name = COALESCE(NULLIF(EXCLUDED.full_name, ''), app.users.full_name),
     organization_id = COALESCE(app.users.organization_id, EXCLUDED.organization_id),
     institution_id = COALESCE(app.users.institution_id, EXCLUDED.institution_id),
+    status = 'active',
     updated_at = now();
 
   RETURN NEW;
