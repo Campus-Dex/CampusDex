@@ -400,6 +400,17 @@ export async function createEvent(formData: FormData) {
   const location = formData.get('location') as string
   const start_date = formData.get('start_date') as string
   const end_date = formData.get('end_date') as string
+
+  if (start_date && end_date) {
+    const start = new Date(start_date)
+    const end = new Date(end_date)
+    if (end < start) {
+      return { error: 'Event end date must be after start date.' }
+    }
+    if (end.getTime() < Date.now() - 5 * 60 * 1000) {
+      return { error: 'Event end date cannot be in the past.' }
+    }
+  }
   const club_id = formData.get('club_id') as string || null
   const max_attendees = parseInt(formData.get('max_attendees') as string) || null
   const organizer_name = formData.get('organizer_name') as string || null
