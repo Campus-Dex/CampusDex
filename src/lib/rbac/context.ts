@@ -14,6 +14,7 @@
 import 'server-only'
 import { cache } from 'react'
 import { createClient } from '@/lib/supabase/server'
+import { getSessionUser } from '@/lib/auth'
 import {
   ROLE_PERMISSIONS,
   FACULTY_DESIGNATION_PERMISSIONS,
@@ -78,12 +79,10 @@ function computeSystemPermissions(
  * Wrapped in React `cache` so multiple guards in one request share one query.
  */
 export const getSessionContext = cache(async (): Promise<SessionContext | null> => {
-  const supabase = await createClient()
-
-  const {
-    data: { user: authUser },
-  } = await supabase.auth.getUser()
+  const authUser = await getSessionUser()
   if (!authUser) return null
+
+  const supabase = await createClient()
 
   // The multi-tenant model lives in the `app` schema.
   const db = supabase.schema('app')

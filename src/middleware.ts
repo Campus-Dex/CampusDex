@@ -45,7 +45,7 @@ function getSubdomain(request: NextRequest): string | null {
   return null
 }
 
-export async function proxy(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
   const tenantSlug = getSubdomain(request)
 
