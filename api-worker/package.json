@@ -1,0 +1,26 @@
+{
+  "name": "campus-api",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@google/generative-ai": "^0.24.1",
+    "@imagekit/nodejs": "^7.9.1",
+    "@resvg/resvg-wasm": "^2.6.2",
+    "@supabase/ssr": "^0.10.3",
+    "@supabase/supabase-js": "^2.107.0",
+    "date-fns": "^4.4.0",
+    "docx": "^9.7.1",
+    "image-size": "^2.0.2",
+    "satori": "^0.29.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20260804.1",
+    "typescript": "^5",
+    "wrangler": "^4.119.0"
+  }
+}

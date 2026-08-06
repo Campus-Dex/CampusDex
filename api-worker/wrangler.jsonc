@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "campus-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-08-06",
+  "compatibility_flags": ["nodejs_compat", "nodejs_compat_populate_process_env"],
+  // Cloudflare only allows a wildcard at the end of a path, so /api/* takes
+  // every API route — the main app has none left.
+  "routes": [
+    { "pattern": "campusdex.com/api/*", "zone_name": "campusdex.com" },
+    { "pattern": "www.campusdex.com/api/*", "zone_name": "campusdex.com" },
+    { "pattern": "*.campusdex.com/api/*", "zone_name": "campusdex.com" }
+  ]
+}

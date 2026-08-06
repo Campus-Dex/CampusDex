@@ -16,24 +16,22 @@
     "test:load": "k6 run tests/load/load.js",
     "test:load:smoke": "k6 run tests/load/smoke.js",
     "lighthouse": "npx --yes @lhci/cli autorun",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
   },
   "dependencies": {
     "@fontsource/nunito": "^5.2.7",
-    "@google/generative-ai": "^0.24.1",
     "@imagekit/nodejs": "^7.9.1",
-    "@napi-rs/canvas": "^1.0.1",
     "@supabase/ssr": "^0.10.3",
     "@supabase/supabase-js": "^2.107.0",
     "@tanstack/react-query": "^5.101.0",
-    "@vercel/analytics": "^2.0.1",
-    "@vercel/speed-insights": "^2.0.0",
     "@yudiel/react-qr-scanner": "^2.6.0",
     "chart.js": "^4.5.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "date-fns": "^4.4.0",
-    "docx": "^9.7.1",
     "framer-motion": "^12.40.0",
     "lucide-react": "^1.23.0",
     "next": "^16.2.12",
@@ -51,6 +49,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.12.1",
+    "@opennextjs/cloudflare": "^1.20.2",
     "@playwright/test": "^1.61.1",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
@@ -62,7 +61,8 @@
     "eslint-config-next": "16.2.7",
     "tailwindcss": "^4",
     "typescript": "^5",
-    "vitest": "^4.1.10"
+    "vitest": "^4.1.10",
+    "wrangler": "^4.119.0"
   },
   "overrides": {
     "postcss": "^8.5.18",

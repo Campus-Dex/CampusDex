@@ -61,14 +61,19 @@ export function CommunitiesPane({
         <Link 
           href="/communities" 
           title="All Communities"
-          className={cn(
-            "w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-200 shadow-sm relative group cursor-pointer",
-            isRoot ? "bg-blue-600 text-white rounded-xl shadow-blue-500/30" : "bg-[hsl(var(--card))] text-[hsl(var(--foreground))] hover:bg-blue-600 hover:text-white hover:rounded-xl"
-          )}
+          className="relative group shrink-0"
         >
-          <MessageSquare className="w-5 h-5" />
           {/* Active Left Indicator Bar */}
-          {isRoot && <div className="absolute -left-1 top-2 bottom-2 w-1.5 bg-blue-600 rounded-r-full" />}
+          {isRoot && <div className="absolute -left-[10px] top-2 bottom-2 w-1.5 bg-[hsl(var(--foreground))] rounded-r-full" />}
+          
+          <div className={cn(
+            "w-11 h-11 flex items-center justify-center transition-all duration-200 shadow-sm cursor-pointer",
+            isRoot 
+              ? "bg-blue-600 text-white rounded-xl shadow-blue-500/30" 
+              : "bg-[hsl(var(--card))] text-[hsl(var(--foreground))] hover:bg-blue-600 hover:text-white rounded-2xl hover:rounded-xl"
+          )}>
+            <MessageSquare className="w-5 h-5" />
+          </div>
         </Link>
 
         <div className="w-8 h-[1px] bg-[hsl(var(--border)/0.6)] my-1" />
@@ -84,7 +89,7 @@ export function CommunitiesPane({
                 title={c.name}
                 className="relative group shrink-0"
               >
-                {isActive && <div className="absolute -left-3 top-2 bottom-2 w-1.5 bg-blue-500 rounded-r-full" />}
+                {isActive && <div className="absolute -left-[10px] top-2 bottom-2 w-1.5 bg-[hsl(var(--foreground))] rounded-r-full" />}
                 <div className={cn(
                   "w-11 h-11 rounded-2xl flex items-center justify-center overflow-hidden transition-all duration-200 shadow-sm font-black text-sm",
                   isActive 

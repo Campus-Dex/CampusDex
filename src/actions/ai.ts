@@ -1,8 +1,44 @@
 'use server'
 
+import { headers } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
 import { getSessionUser } from '@/lib/auth'
-import { extractSkillsFromCertificate } from '@/lib/ai'
+
+/**
+ * Skill extraction runs in the separate `campus-api` Worker so the Gemini SDK
+ * stays out of this app's bundle. Same-origin path, dispatched by Cloudflare.
+ */
+async function extractSkillsFromCertificate(
+  title: string,
+  issuer: string,
+  platform: string
+): Promise<string[]> {
+  const headerList = await headers()
+  const host = headerList.get('host')
+  const proto = headerList.get('x-forwarded-proto') ?? 'https'
+  const origin = process.env.NEXT_PUBLIC_MAIN_APP_ORIGIN || (host ? `${proto}://${host}` : '')
+
+  try {
+    const res = await fetch(`${origin}/api/ai/extract-skills`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        // Forward the caller's session so the Worker can authenticate them.
+        cookie: headerList.get('cookie') ?? '',
+      },
+      body: JSON.stringify({ title, issuer, platform }),
+    })
+    if (!res.ok) {
+      console.error('Skill extraction request failed:', res.status)
+      return []
+    }
+    const data = await res.json() as { skills?: string[] }
+    return data.skills ?? []
+  } catch (error) {
+    console.error('Skill extraction error:', error)
+    return []
+  }
+}
 
 // ─── AI Chat Sessions ───────────────────────────────────────────────
 

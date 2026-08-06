@@ -25,7 +25,6 @@ const nextConfig: NextConfig = {
       '@radix-ui/react-tabs',
     ],
   },
-  serverExternalPackages: ['@napi-rs/canvas'],
   images: {
     formats: ['image/avif', 'image/webp'],
     minimumCacheTTL: 31536000,

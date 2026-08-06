@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "campus-os",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-08-06",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "routes": [
+    { "pattern": "campusdex.com/*", "zone_name": "campusdex.com" },
+    { "pattern": "www.campusdex.com/*", "zone_name": "campusdex.com" },
+    { "pattern": "*.campusdex.com/*", "zone_name": "campusdex.com" }
+  ]
+}
