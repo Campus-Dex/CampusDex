@@ -191,3 +191,4 @@ Migrations: `100_multitenant_core`, `101_clubs_events`, `102_backfill_legacy`,
 The RBAC surface is stable throughout — feature work imports from `@/lib/rbac`
 and never re-implements authorization.
 ```
+new upate or something
