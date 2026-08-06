@@ -113,10 +113,12 @@ Mirror production with zero shared state:
    same migrations (`supabase db push` or run `supabase/migrations/*` in
    order). Seed a few test users/events. Never reuse the production
    database or its keys.
-2. **Vercel**: use the Preview environment (or a second project). Set all
-   variables from `.env.example` in *Preview* scope, pointing at the
-   staging Supabase project and separate ImageKit folder/account, staging
-   VAPID pair, and (ideally) a separate Gemini key with a spending cap.
+2. **Cloudflare**: enable non-production branch builds on both Workers
+   (Settings → Build → Branch control) so pushes to non-`main` branches get
+   a preview deployment. Set staging variables/secrets (Settings → Variables
+   & Secrets) pointing at the staging Supabase project and separate
+   ImageKit folder/account, staging VAPID pair, and (ideally) a separate
+   Gemini key with a spending cap.
 3. Every PR then gets a preview URL wired to staging data — that URL is the
    target for k6, ZAP, Lighthouse, and manual device testing.
 

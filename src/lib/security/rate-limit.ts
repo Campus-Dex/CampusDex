@@ -4,8 +4,8 @@ import { type NextRequest } from 'next/server'
 // Fixed-window counter, keyed per client (usually per IP + route group).
 //
 // LIMITATION (intentional, documented): the counter lives in this
-// process's memory. On serverless/edge platforms (e.g. Vercel) each
-// isolate keeps its own counters, so the real global limit is
+// process's memory. On serverless/edge platforms (e.g. Cloudflare Workers)
+// each isolate keeps its own counters, so the real global limit is
 // (limit × number of warm instances). That still stops the common
 // abuse cases (single-source floods, runaway client loops, brute-force
 // bursts) without adding infrastructure. If/when stronger guarantees
@@ -68,7 +68,7 @@ export function createRateLimiter(config: RateLimitConfig) {
 }
 
 /**
- * Best-effort client IP. Behind Vercel/most proxies the real client IP is
+ * Best-effort client IP. Behind Cloudflare/most proxies the real client IP is
  * the first entry of x-forwarded-for. Falls back to a shared 'unknown'
  * bucket (fine for local dev; all local traffic shares one counter).
  */

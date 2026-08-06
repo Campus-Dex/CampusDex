@@ -42,9 +42,6 @@ yarn-error.log*
 .env*
 .dev.vars
 
-# vercel
-.vercel
-
 # typescript
 *.tsbuildinfo
 next-env.d.ts

@@ -41,9 +41,10 @@ server actions, `src/lib`) — never in `'use client'` components.
 
 **Rules:**
 
-1. Secrets live in `.env.local` (dev) and Vercel env vars (deploys) — never
-   in code. `.env.example` documents every variable and which are
-   client-safe.
+1. Secrets live in `.env.local` (dev) and Cloudflare Worker variables/secrets
+   (Settings → Variables & Secrets, set separately on both the `campus-os`
+   and `campus-api` Workers) — never in code. `.env.example` documents every
+   variable and which are client-safe.
 2. `NEXT_PUBLIC_*` is **bundled into browser JS**. Only the Supabase URL +
    anon key, ImageKit public key/endpoint, and the VAPID *public* key may
    carry that prefix. Adding a `NEXT_PUBLIC_` secret is an instant leak.
@@ -57,7 +58,7 @@ log, screenshot or commit; otherwise on team changes and periodically:
 
 | Key | Where to rotate | After rotating |
 |---|---|---|
-| Supabase anon + service role | Dashboard → Settings → API | Update Vercel + `.env.local`; redeploy |
+| Supabase anon + service role | Dashboard → Settings → API | Update Cloudflare vars (both Workers) + `.env.local`; redeploy |
 | Gemini | Google AI Studio → API keys (delete + create) | Same; set a spending cap while there |
 | ImageKit key pair | ImageKit dashboard → Developer options | Same |
 | VAPID pair | `npx web-push generate-vapid-keys` | Same; **existing push subscriptions break** — users must re-subscribe |
