@@ -113,7 +113,7 @@ export default function PortalPage() {
           alt="Campus Illustration Background"
           fill
           priority
-          className="object-cover object-bottom translate-y-[6%]"
+          className="object-cover object-bottom translate-y-[0%]"
         />
       </div>
 
