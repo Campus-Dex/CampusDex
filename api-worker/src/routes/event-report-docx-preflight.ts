@@ -24,16 +24,27 @@ export async function handleEventReportDocxPreflight(request: Request): Promise<
       .from('profiles')
       .select('role, full_name, department')
       .eq('id', user.id)
-      .single()
+      .maybeSingle()
 
-    const { data: event } = await supabase
+    const { data: event, error: eventError } = await supabase
       .from('events')
-      .select('*, profiles!events_organizer_id_fkey(full_name, department), clubs(name)')
+      .select('*, clubs(name)')
       .eq('id', eventId)
-      .single()
+      .maybeSingle()
 
-    if (!event) {
+    if (eventError || !event) {
       return withCookies(Response.json({ error: 'Event not found' }, { status: 404 }), outgoing)
+    }
+
+    // Fetch organizer profile separately to avoid PostgREST relationship naming ambiguity
+    let organizerProfile: { full_name?: string; department?: string } | null = null
+    if (event.organizer_id) {
+      const { data: orgData } = await supabase
+        .from('profiles')
+        .select('full_name, department')
+        .eq('id', event.organizer_id)
+        .maybeSingle()
+      organizerProfile = orgData
     }
 
     const { data: volunteer } = await supabase
@@ -55,21 +66,33 @@ export async function handleEventReportDocxPreflight(request: Request): Promise<
       return withCookies(Response.json({ error: 'Not authorized' }, { status: 403 }), outgoing)
     }
 
-    // ── Gather all available data ──
-    const [
-      { count: registrationCount },
-      { data: attendees },
-      { data: winners },
-      { data: schedule },
-    ] = await Promise.all([
-      supabase.from('event_registrations').select('*', { count: 'exact', head: true }).eq('event_id', eventId),
-      supabase.from('event_attendees').select('*, profiles(full_name, department)').eq('event_id', eventId),
-      supabase.from('event_winners').select('*, profiles(full_name, roll_no), event_teams(name)').eq('event_id', eventId).order('placement', { ascending: true }),
-      supabase.from('event_schedule').select('*').eq('event_id', eventId).order('date', { ascending: true }),
-    ])
+    // ── Gather all available data with individual try/catch blocks ──
+    let registrationCount = 0
+    let attendees: any[] = []
+    let winners: any[] = []
+    let schedule: any[] = []
+
+    try {
+      const { count } = await supabase.from('event_registrations').select('*', { count: 'exact', head: true }).eq('event_id', eventId)
+      registrationCount = count || 0
+    } catch {}
+
+    try {
+      const { data } = await supabase.from('event_attendees').select('*, profiles(full_name, department)').eq('event_id', eventId)
+      attendees = data || []
+    } catch {}
+
+    try {
+      const { data } = await supabase.from('event_winners').select('*, profiles(full_name, roll_no), event_teams(name)').eq('event_id', eventId).order('placement', { ascending: true })
+      winners = data || []
+    } catch {}
+
+    try {
+      const { data } = await supabase.from('event_schedule').select('*').eq('event_id', eventId).order('date', { ascending: true })
+      schedule = data || []
+    } catch {}
 
     // ── Derive fields ──
-    const organizerProfile = event.profiles as any
     const club = event.clubs as any
 
     const organizingDepartment = club?.name
@@ -146,7 +169,6 @@ export async function handleEventReportDocxPreflight(request: Request): Promise<
     const isCompetitive = !event.category || event.category === 'competitive'
 
     // ── Build response ──
-    // Empty string = missing, non-empty = auto-filled
     const autoFilled = {
       eventName: event.title || '',
       organizingDepartment,
@@ -154,19 +176,18 @@ export async function handleEventReportDocxPreflight(request: Request): Promise<
       activityCoCoordinator,
       dateAndTime,
       targetAudience,
-      expectedOutcome: '', // always ask
+      expectedOutcome: '',
       chiefGuest,
-      judgesDetail: '', // always ask
+      judgesDetail: '',
       totalParticipants,
       resultsWinners,
-      assessmentCriteria: '', // always ask (AI will generate if user skips)
-      rulesAndRegulations: '', // always ask (AI will generate if user skips)
-      glimpses: '', // always ask
-      billsDetails: '', // always ask
-      itemsReceivedIssued: '', // always ask
+      assessmentCriteria: '',
+      rulesAndRegulations: '',
+      glimpses: '',
+      billsDetails: '',
+      itemsReceivedIssued: '',
     }
 
-    // Determine which fields need user input
     const missingFields: string[] = []
     if (!autoFilled.expectedOutcome) missingFields.push('expectedOutcome')
     if (!autoFilled.chiefGuest) missingFields.push('chiefGuest')
