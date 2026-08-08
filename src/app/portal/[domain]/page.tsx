@@ -4,6 +4,8 @@ import { OrgPortal, type PortalRole } from './org-portal'
 import { TenantNotFound } from '@/components/tenant/tenant-not-found'
 import { TenantBrandingProvider } from '@/components/tenant/tenant-branding-provider'
 
+export const revalidate = 60
+
 export default async function OrgPortalPage({
   params,
   searchParams,
