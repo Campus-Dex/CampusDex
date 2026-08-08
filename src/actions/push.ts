@@ -60,15 +60,14 @@ export async function sendPushNotificationToUsers(
 
   const supabase = await createClient()
 
-  let query = supabase.from('push_subscriptions').select('endpoint, auth, p256dh')
-  if (userIds && userIds.length > 0) {
-    query = query.in('user_id', userIds)
-  }
-
-  const { data: subscriptions, error } = await query
+  // Use SECURITY DEFINER RPC function to bypass RLS restrictions when querying target subscriptions
+  const targetIds = userIds && userIds.length > 0 ? userIds : null
+  const { data: subscriptions, error } = await supabase.rpc('get_push_subscriptions', {
+    p_user_ids: targetIds,
+  })
 
   if (error || !subscriptions || subscriptions.length === 0) {
-    if (error) console.error('Failed to fetch targeted subscriptions:', error)
+    if (error) console.error('Failed to fetch targeted push subscriptions via RPC:', error)
     return
   }
 
@@ -89,6 +88,7 @@ export async function sendPushNotificationToUsers(
     }
     return webpush.sendNotification(pushSubscription, payload).catch(async (err: any) => {
       console.error('Error sending push to endpoint:', sub.endpoint, err)
+      // Clean up expired subscriptions (HTTP 410 Gone / HTTP 404 Not Found)
       if (err.statusCode === 410 || err.statusCode === 404) {
         await supabase.from('push_subscriptions').delete().eq('endpoint', sub.endpoint)
       }
