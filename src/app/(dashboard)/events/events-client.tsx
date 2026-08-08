@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { fetchEvents } from '@/actions/events'
 import { EventCard } from '@/components/events/event-card'
 import { EventFeed } from '@/components/events/event-feed'
@@ -30,6 +30,9 @@ export function EventsClient({ initialEvents, userRole }: EventsClientProps) {
   const [events, setEvents] = useState<EventWithOrganizer[]>(initialEvents)
   const [filter, setFilter] = useState('all')
   const [loading, setLoading] = useState(false)
+  const filterCache = useRef<Record<string, EventWithOrganizer[]>>({
+    all: initialEvents,
+  })
 
   const isFacultyOrAdmin = userRole === 'faculty' || isAdmin(userRole)
   const filters = isFacultyOrAdmin
@@ -37,20 +40,22 @@ export function EventsClient({ initialEvents, userRole }: EventsClientProps) {
     : baseFilters
 
   useEffect(() => {
-    // Only fetch client-side if the filter changes from the server default ('all')
-    if (filter === 'all') {
-      setEvents(initialEvents)
+    // Instant response: use cached filter results if available
+    if (filterCache.current[filter]) {
+      setEvents(filterCache.current[filter])
       return
     }
 
     async function load() {
       setLoading(true)
       const result = await fetchEvents(filter)
-      setEvents((result.events || []) as EventWithOrganizer[])
+      const fetchedEvents = (result.events || []) as EventWithOrganizer[]
+      filterCache.current[filter] = fetchedEvents
+      setEvents(fetchedEvents)
       setLoading(false)
     }
     load()
-  }, [filter, initialEvents])
+  }, [filter])
 
   const headerAction = (isAdmin(userRole) || isClubLeader(userRole) || userRole === 'faculty') && (
     <Link

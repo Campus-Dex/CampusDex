@@ -21,7 +21,7 @@ export async function fetchEvents(filter?: string) {
 
   let query = supabase
     .from('events')
-    .select('*, profiles!events_organizer_id_fkey(*), clubs(*)')
+    .select('*, profiles:organizer_id(id, full_name, avatar_url, department, role), clubs(id, name, logo_url, slug)')
     .order('created_at', { ascending: false })
 
   // Non-faculty users should only see non-faculty events
