@@ -41,11 +41,26 @@ export async function savePushSubscription(subscription: any) {
 }
 
 export async function broadcastNativePushNotification(title: string, body: string, url: string = '/') {
+  return sendPushNotificationToUsers(null, title, body, url)
+}
+
+export async function sendPushNotificationToUsers(
+  userIds: string[] | null | undefined,
+  title: string,
+  body: string,
+  url: string = '/'
+) {
   const supabase = await createClient()
-  const { data: subscriptions, error } = await supabase.from('push_subscriptions').select('endpoint, auth, p256dh')
-  
-  if (error || !subscriptions) {
-    console.error('Failed to fetch subscriptions:', error)
+
+  let query = supabase.from('push_subscriptions').select('endpoint, auth, p256dh')
+  if (userIds && userIds.length > 0) {
+    query = query.in('user_id', userIds)
+  }
+
+  const { data: subscriptions, error } = await query
+
+  if (error || !subscriptions || subscriptions.length === 0) {
+    if (error) console.error('Failed to fetch targeted subscriptions:', error)
     return
   }
 
@@ -53,7 +68,7 @@ export async function broadcastNativePushNotification(title: string, body: strin
     title,
     body,
     url,
-    icon: '/icon-512x512.png'
+    icon: '/icon-512x512.png',
   })
 
   const sendPromises = subscriptions.map((sub: any) => {
@@ -61,8 +76,8 @@ export async function broadcastNativePushNotification(title: string, body: strin
       endpoint: sub.endpoint,
       keys: {
         auth: sub.auth,
-        p256dh: sub.p256dh
-      }
+        p256dh: sub.p256dh,
+      },
     }
     return webpush.sendNotification(pushSubscription, payload).catch(async (error: any) => {
       console.error('Error sending push to endpoint:', sub.endpoint, error)

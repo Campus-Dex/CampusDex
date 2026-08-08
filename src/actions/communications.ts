@@ -30,12 +30,43 @@ export async function createBroadcast(data: {
 export async function sendBroadcastNow(broadcastId: string) {
   const supabase = await createClient()
 
-  const { data, error } = await supabase.rpc('send_broadcast', {
+  // 1. Fetch broadcast details
+  const { data: broadcast } = await supabase
+    .from('broadcast_messages')
+    .select('*')
+    .eq('id', broadcastId)
+    .maybeSingle()
+
+  // 2. Insert in-app notifications
+  const { data: recipientCount, error } = await supabase.rpc('send_broadcast', {
     broadcast_id_param: broadcastId,
   })
 
   if (error) throw error
-  return data as number // returns recipient count
+
+  // 3. Dispatch WebPush Push Notifications to target user devices!
+  if (broadcast) {
+    const { data: receipts } = await supabase
+      .from('broadcast_receipts')
+      .select('user_id')
+      .eq('broadcast_id', broadcastId)
+
+    const recipientUserIds = receipts?.map(r => r.user_id).filter(Boolean) || []
+
+    const link = broadcast.target_type === 'event_participants' && broadcast.target_id
+      ? `/events/${broadcast.target_id}`
+      : '/notifications'
+
+    const { sendPushNotificationToUsers } = await import('./push')
+    await sendPushNotificationToUsers(
+      recipientUserIds.length > 0 ? recipientUserIds : null,
+      broadcast.title,
+      broadcast.content,
+      link
+    ).catch(err => console.error('Push notification dispatch error:', err))
+  }
+
+  return recipientCount as number // returns recipient count
 }
 
 export async function getBroadcastHistory() {
