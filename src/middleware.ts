@@ -47,6 +47,15 @@ function getSubdomain(request: NextRequest): string | null {
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
+  const host = request.headers.get('x-forwarded-host') || request.headers.get('host') || ''
+  const hostname = host.split(':')[0].toLowerCase()
+
+  // 301 Permanent Redirect legacy domain campusdex.dev -> campusdex.com for Google Search indexing
+  if (hostname === 'campusdex.dev' || hostname === 'www.campusdex.dev') {
+    const targetUrl = new URL(request.nextUrl.pathname + request.nextUrl.search, 'https://campusdex.com')
+    return NextResponse.redirect(targetUrl, 301)
+  }
+
   const tenantSlug = getSubdomain(request)
 
   // Clone headers & inject tenant context
