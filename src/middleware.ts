@@ -50,8 +50,13 @@ export async function proxy(request: NextRequest) {
   const host = request.headers.get('x-forwarded-host') || request.headers.get('host') || ''
   const hostname = host.split(':')[0].toLowerCase()
 
-  // 301 Permanent Redirect legacy domain campusdex.dev -> campusdex.com for Google Search indexing
-  if (hostname === 'campusdex.dev' || hostname === 'www.campusdex.dev') {
+  // 301 Permanent Redirect legacy domains (campusdex.dev, campusdex.vercel.app) -> campusdex.com for Google Search indexing
+  if (
+    hostname === 'campusdex.dev' ||
+    hostname === 'www.campusdex.dev' ||
+    hostname === 'campusdex.vercel.app' ||
+    hostname.endsWith('.vercel.app')
+  ) {
     const targetUrl = new URL(request.nextUrl.pathname + request.nextUrl.search, 'https://campusdex.com')
     return NextResponse.redirect(targetUrl, 301)
   }
