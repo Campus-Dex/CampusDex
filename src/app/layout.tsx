@@ -25,8 +25,11 @@ export const viewport: Viewport = {
 }
 
 export const metadata: Metadata = {
-  title: "CampusDex — Student Engagement Platform",
-  description: "The modern campus operating system. Connect, collaborate, and grow with your campus community through clubs, events, and gamified achievements.",
+  title: {
+    default: "CampusDex",
+    template: "%s | CampusDex",
+  },
+  description: "Connect, collaborate, and grow with your campus community through clubs, events, and gamified achievements.",
   keywords: ["campus", "student", "engagement", "clubs", "events", "social"],
   manifest: "/manifest.json",
   appleWebApp: {
