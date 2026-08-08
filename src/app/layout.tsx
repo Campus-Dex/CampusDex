@@ -59,8 +59,47 @@ export default function RootLayout({
 }: {
   children: React.ReactNode
 }) {
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Organization',
+        '@id': 'https://campusdex.com/#organization',
+        'name': 'CampusDex',
+        'url': 'https://campusdex.com',
+        'logo': 'https://campusdex.com/icon-512x512.png',
+        'sameAs': [
+          'https://linkedin.com/company/campusdex',
+          'https://github.com/Campus-Dex',
+        ],
+        'description': 'CampusDex is a modern campus engagement and networking platform connecting students, clubs, and universities in one unified ecosystem.',
+      },
+      {
+        '@type': 'WebApplication',
+        '@id': 'https://campusdex.com/#webapp',
+        'name': 'CampusDex',
+        'url': 'https://campusdex.com',
+        'applicationCategory': 'EducationalApplication',
+        'operatingSystem': 'All',
+        'description': 'CampusDex connects students, campus clubs, and academic institutions with event discovery, community channels, gamified achievements, and digital campus credentials.',
+        'featureList': [
+          'Community Building & Student Clubs',
+          'Event Discovery & QR Attendance',
+          'Gamified Rewards & Campus Coins',
+          'Multi-Tenant Campus Portals',
+        ],
+      },
+    ],
+  }
+
   return (
     <html lang="en" suppressHydrationWarning className={inter.variable}>
+      <head>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+      </head>
       <body className="min-h-screen antialiased">
         <ThemeProvider>
           <QueryProvider>
