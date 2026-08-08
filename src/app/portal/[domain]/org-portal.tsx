@@ -132,8 +132,9 @@ export function OrgPortal({
         <div className="hidden sm:flex absolute top-12 md:top-16 left-1/2 -translate-x-1/2 z-20 w-full items-center justify-center px-4 pointer-events-none">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img 
-            src="/gateway-logo-transparent.png" 
+            src="/gateway-logo-transparent.webp" 
             alt="Gateway Education Logo" 
+            onError={(e) => { e.currentTarget.src = '/gateway-logo-transparent.png' }}
             className="w-[85vw] max-w-[1300px] md:max-w-[1450px] h-auto max-h-[125px] md:max-h-[155px] object-contain select-none drop-shadow-[0_4px_16px_rgba(0,0,0,0.25)]" 
           />
         </div>
