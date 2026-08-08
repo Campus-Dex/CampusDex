@@ -22,10 +22,10 @@ function Field({ label, icon: Icon, type = 'text', name, placeholder, required, 
   const [show, setShow] = useState(false)
   const isPw = type === 'password'
   return (
-    <div className="space-y-1.5 text-left">
-      <label className="block text-[10px] font-black uppercase tracking-[0.25em] text-gray-400">{label}</label>
+    <div className="space-y-1 text-left">
+      <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-gray-400">{label}</label>
       <div className="relative rounded-xl border border-gray-200 focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500 transition-all">
-        {Icon && <Icon size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />}
+        {Icon && <Icon size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />}
         <input
           type={isPw ? (show ? 'text' : 'password') : type}
           name={name}
@@ -34,12 +34,12 @@ function Field({ label, icon: Icon, type = 'text', name, placeholder, required, 
           onInput={(e) => {
             if (name === 'username') e.currentTarget.value = e.currentTarget.value.toLowerCase()
           }}
-          className="w-full pl-10 pr-10 py-3 bg-white text-gray-900 text-sm rounded-xl placeholder-gray-400 focus:outline-none font-medium"
+          className="w-full pl-9 pr-9 py-2 bg-white text-gray-900 text-xs sm:text-sm rounded-xl placeholder-gray-400 focus:outline-none font-medium"
           {...rest}
         />
         {isPw && (
-          <button type="button" onClick={() => setShow(s => !s)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400">
-            {show ? <EyeOff size={15} /> : <Eye size={15} />}
+          <button type="button" onClick={() => setShow(s => !s)} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
+            {show ? <EyeOff size={14} /> : <Eye size={14} />}
           </button>
         )}
       </div>
@@ -52,9 +52,9 @@ function SubmitButton({ loading, label }: { loading: boolean; label: string }) {
     <button
       type="submit"
       disabled={loading}
-      className="group w-full flex items-center justify-center gap-2 disabled:opacity-50 text-white font-black text-sm py-3.5 rounded-2xl transition-all shadow-lg bg-blue-600 hover:bg-blue-500 shadow-blue-500/20 mt-1"
+      className="group w-full flex items-center justify-center gap-2 disabled:opacity-50 text-white font-black text-xs sm:text-sm py-2.5 sm:py-3 rounded-2xl transition-all shadow-lg bg-blue-600 hover:bg-blue-500 shadow-blue-500/20 mt-1"
     >
-      {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <>{label} <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" /></>}
+      {loading ? <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 animate-spin" /> : <>{label} <ArrowRight size={15} className="group-hover:translate-x-1 transition-transform" /></>}
     </button>
   )
 }
@@ -111,7 +111,7 @@ export function OrgPortal({
   const isGateway = org.slug === 'ge' || org.slug === 'gateway' || org.name.toLowerCase().includes('gateway')
 
   return (
-    <div className="min-h-screen relative flex items-center justify-center bg-[#FAFBFD] text-gray-900 px-4 sm:px-6 py-8 select-none overflow-x-hidden">
+    <div className="h-screen h-[100dvh] max-h-screen relative flex flex-col justify-center items-center bg-[#FAFBFD] text-gray-900 px-4 py-3 sm:py-5 select-none overflow-hidden">
       {/* Background Image for Gateway Education */}
       {isGateway ? (
         <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
@@ -127,74 +127,87 @@ export function OrgPortal({
         <div className="absolute inset-0 pointer-events-none z-0 bg-[#FAFBFD]" />
       )}
 
-      {/* Main Column Wrapper */}
-      <div className="w-full flex flex-col items-center gap-3.5 sm:gap-4 relative z-10">
+      {/* Gateway Education Logo (Desktop View: floating in the sky) */}
+      {isGateway && (
+        <div className="hidden sm:flex absolute top-12 md:top-16 left-1/2 -translate-x-1/2 z-20 w-full items-center justify-center px-4 pointer-events-none">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img 
+            src="/gateway-logo-transparent.png" 
+            alt="Gateway Education Logo" 
+            className="w-[85vw] max-w-[1300px] md:max-w-[1450px] h-auto max-h-[125px] md:max-h-[155px] object-contain select-none drop-shadow-[0_4px_16px_rgba(0,0,0,0.25)]" 
+          />
+        </div>
+      )}
 
-        {/* Org header (OUTSIDE the authentication form card) */}
-        <div className={`w-full flex flex-col items-center text-center mb-4 sm:mb-8 transition-all duration-300 ${
-          tab === 'signup' ? 'mt-2 sm:mt-6' : '-mt-16 sm:-mt-28'
-        }`}>
-          {isGateway ? (
-            <div className="w-full flex items-center justify-center px-4 mb-2">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img 
-                src="/gateway-logo-transparent.png" 
-                alt="Gateway Education Logo" 
-                className="w-[90vw] max-w-[1000px] h-auto object-contain select-none" 
-              />
-            </div>
-          ) : (
-            <div className="flex flex-col items-center gap-1.5 w-full max-w-[480px] sm:max-w-[500px]">
+      {/* Main Column Wrapper (Form Box centered in middle of screen) */}
+      <div className="w-full max-w-[480px] sm:max-w-[520px] my-auto flex flex-col items-center gap-2 sm:gap-3 relative z-10">
+
+        {/* Gateway Education Logo (Mobile View: placed directly above form box) */}
+        {isGateway && (
+          <div className="sm:hidden w-full flex items-center justify-center px-2 -mt-24 mb-6 shrink-0">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img 
+              src="/gateway-logo-transparent.png" 
+              alt="Gateway Education Logo" 
+              className="w-[90vw] max-w-[380px] h-auto max-h-[58px] object-contain select-none drop-shadow-md" 
+            />
+          </div>
+        )}
+
+        {/* Non-Gateway Org Header */}
+        {!isGateway && (
+          <div className="w-full flex flex-col items-center text-center shrink-0">
+            <div className="flex flex-col items-center gap-1 w-full max-w-[480px]">
               {org.logoUrl ? (
                 /* eslint-disable-next-line @next/next/no-img-element */
-                <img src={org.logoUrl} alt={org.name} className="h-16 w-auto max-w-[320px] object-contain" />
+                <img src={org.logoUrl} alt={org.name} className="h-12 sm:h-14 w-auto max-w-[280px] object-contain" />
               ) : (
-                <div className="w-14 h-14 rounded-2xl bg-white border border-gray-200 flex items-center justify-center shadow-sm">
-                  <Building2 className="w-7 h-7 text-blue-500" />
+                <div className="w-12 h-12 rounded-2xl bg-white border border-gray-200 flex items-center justify-center shadow-sm">
+                  <Building2 className="w-6 h-6 text-blue-500" />
                 </div>
               )}
-              <h1 className="text-2xl font-black tracking-tight text-slate-900">
+              <h1 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900">
                 {org.name}
               </h1>
             </div>
-          )}
-        </div>
+          </div>
+        )}
 
         {/* Authentication Card (Separated from the logo header) */}
-        <div className={`w-full max-w-[480px] sm:max-w-[500px] space-y-3.5 p-6 sm:p-8 rounded-3xl ${
+        <div className={`w-full space-y-2.5 p-4 sm:p-6 rounded-3xl ${
           isGateway
             ? 'bg-white/95 backdrop-blur-md shadow-2xl border border-white/50'
             : 'bg-white border border-gray-200 shadow-xl'
         }`}>
 
-        {error && <div className="bg-rose-50 border border-rose-200 rounded-xl px-4 py-2.5 text-xs text-rose-600 font-semibold">{error}</div>}
+        {error && <div className="bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 text-xs text-rose-600 font-semibold">{error}</div>}
         {success && (
-          <div className="bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-2.5 text-xs text-emerald-600 font-semibold flex items-start gap-2">
+          <div className="bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 text-xs text-emerald-600 font-semibold flex items-start gap-2">
             <CheckCircle2 size={15} className="shrink-0 mt-0.5" /> <span>{success}</span>
           </div>
         )}
 
         {!college && sortedInstitutions.length > 1 ? (
           /* ---- College picker if multiple institutions exist ---- */
-          <div className="space-y-2.5">
+          <div className="space-y-2">
             <p className="text-center text-xs font-semibold text-gray-500 uppercase tracking-wider">Choose your college</p>
             {sortedInstitutions.map((inst) => (
               <button
                 key={inst.id}
                 onClick={() => { setCollege(inst); setError(null); setSuccess(null) }}
-                className="w-full flex items-center gap-3 rounded-2xl border border-gray-200 bg-white p-3.5 text-left hover:border-blue-400 hover:bg-blue-50/40 transition-all shadow-sm"
+                className="w-full flex items-center gap-3 rounded-2xl border border-gray-200 bg-white p-3 text-left hover:border-blue-400 hover:bg-blue-50/40 transition-all shadow-sm"
               >
-                <div className="hidden sm:flex w-10 h-10 rounded-xl bg-gray-100 items-center justify-center overflow-hidden shrink-0">
+                <div className="hidden sm:flex w-9 h-9 rounded-xl bg-gray-100 items-center justify-center overflow-hidden shrink-0">
                   {inst.logoUrl
                     // eslint-disable-next-line @next/next/no-img-element
                     ? <img src={inst.logoUrl} alt="" className="w-full h-full object-cover" />
-                    : <Building2 className="w-5 h-5 text-gray-400" />}
+                    : <Building2 className="w-4 h-4 text-gray-400" />}
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="font-bold text-[12px] sm:text-sm leading-tight sm:leading-snug">{inst.name}</div>
                   <div className="text-[11px] sm:text-xs text-gray-400">{inst.code}</div>
                 </div>
-                <ChevronRight size={16} className="text-gray-300 shrink-0" />
+                <ChevronRight size={15} className="text-gray-300 shrink-0" />
               </button>
             ))}
           </div>
@@ -207,7 +220,7 @@ export function OrgPortal({
                   key={t}
                   type="button"
                   onClick={() => { setTab(t); setError(null); setSuccess(null) }}
-                  className={`flex-1 py-2 text-xs font-bold rounded-xl transition-all ${
+                  className={`flex-1 py-1.5 sm:py-2 text-xs font-bold rounded-xl transition-all ${
                     tab === t ? 'bg-white shadow-sm border border-gray-200 text-gray-900' : 'text-gray-500 hover:text-gray-700'
                   }`}
                 >
@@ -218,7 +231,7 @@ export function OrgPortal({
 
             {tab === 'signin' ? (
               /* Single Unified Sign In Form */
-              <form onSubmit={onSignIn} className="space-y-2.5">
+              <form onSubmit={onSignIn} className="space-y-2 sm:space-y-2.5">
                 {college && <input type="hidden" name="institutionId" value={college.id} />}
                 <Field label="Email Address" icon={Mail} type="email" name="email" placeholder="you@college.edu" required />
                 <Field label="Password" icon={Lock} type="password" name="password" placeholder="Your password" required />
@@ -226,7 +239,7 @@ export function OrgPortal({
               </form>
             ) : (
               /* Simplified Common Registration Form (Common Fields Only) */
-              <form onSubmit={onSignUp} className="space-y-2.5">
+              <form onSubmit={onSignUp} className="space-y-2">
                 {college && (
                   <>
                     <input type="hidden" name="institutionId" value={college.id} />
@@ -234,12 +247,20 @@ export function OrgPortal({
                   </>
                 )}
 
-                <Field label="Full Name" icon={User} name="fullName" placeholder="Enter your full name" required />
-                <Field label="Username" icon={User} name="username" placeholder="Enter a username" required />
-                <Field label="Email Address" icon={Mail} type="email" name="email" placeholder="you@college.edu" required />
-                <Field label="Mobile Number" icon={Phone} type="tel" name="mobileNumber" placeholder="10-digit mobile number" pattern="\d{10}" maxLength={10} required />
-                <Field label="Password" icon={Lock} type="password" name="password" placeholder="Create a password" required />
-                <Field label="Confirm Password" icon={Lock} type="password" name="confirmPassword" placeholder="Repeat password" required />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <Field label="Full Name" icon={User} name="fullName" placeholder="Enter your full name" required />
+                  <Field label="Username" icon={User} name="username" placeholder="Enter a username" required />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <Field label="Email Address" icon={Mail} type="email" name="email" placeholder="you@college.edu" required />
+                  <Field label="Mobile Number" icon={Phone} type="tel" name="mobileNumber" placeholder="10-digit mobile number" pattern="\d{10}" maxLength={10} required />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <Field label="Password" icon={Lock} type="password" name="password" placeholder="Create a password" required />
+                  <Field label="Confirm Password" icon={Lock} type="password" name="confirmPassword" placeholder="Repeat password" required />
+                </div>
 
                 <SubmitButton loading={loading} label="Create Account" />
               </form>
@@ -249,7 +270,7 @@ export function OrgPortal({
               <button
                 type="button"
                 onClick={() => { setCollege(null); setError(null); setSuccess(null) }}
-                className="w-full inline-flex items-center justify-center gap-1.5 text-xs font-bold text-gray-400 hover:text-gray-700"
+                className="w-full inline-flex items-center justify-center gap-1.5 text-xs font-bold text-gray-400 hover:text-gray-700 pt-1"
               >
                 <ArrowLeft size={13} /> Choose a different college
               </button>
@@ -259,7 +280,7 @@ export function OrgPortal({
         </div>
 
         {/* Footer Navigation Link */}
-        <div className="text-center pt-1">
+        <div className="text-center pt-0.5">
           <a href="/portal" onClick={handleGoRoot('/portal')} className={`inline-flex items-center gap-1.5 text-xs font-bold ${isGateway ? 'text-white/80 hover:text-white drop-shadow-sm' : 'text-gray-400 hover:text-gray-700'} cursor-pointer`}>
             <ArrowLeft size={13} /> Change campus
           </a>
