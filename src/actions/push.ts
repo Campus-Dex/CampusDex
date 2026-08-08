@@ -4,19 +4,22 @@ import { createClient } from '@/lib/supabase/server'
 import { getSessionUser } from '@/lib/auth'
 import webpush from 'web-push'
 
-// Configure web-push with VAPID keys only if they exist
-try {
-  if (process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY) {
-    webpush.setVapidDetails(
-      process.env.VAPID_SUBJECT || 'mailto:admin@campusdex.com',
-      process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY,
-      process.env.VAPID_PRIVATE_KEY
-    )
-  } else {
-    console.warn('VAPID keys are missing. Push notifications will not work.')
+function ensureVapidConfig() {
+  const publicKey = (process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || '').trim()
+  const privateKey = (process.env.VAPID_PRIVATE_KEY || '').trim()
+  const subject = (process.env.VAPID_SUBJECT || 'mailto:admin@campusdex.com').trim()
+
+  if (publicKey && privateKey) {
+    try {
+      webpush.setVapidDetails(subject, publicKey, privateKey)
+      return true
+    } catch (e) {
+      console.error('Failed to set VAPID details:', e)
+      return false
+    }
   }
-} catch (e) {
-  console.error('Failed to initialize web-push:', e)
+  console.warn('VAPID keys missing. Public:', !!publicKey, 'Private:', !!privateKey)
+  return false
 }
 
 export async function savePushSubscription(subscription: any) {
@@ -50,6 +53,11 @@ export async function sendPushNotificationToUsers(
   body: string,
   url: string = '/'
 ) {
+  if (!ensureVapidConfig()) {
+    console.error('Cannot send push notification: VAPID details could not be configured.')
+    return
+  }
+
   const supabase = await createClient()
 
   let query = supabase.from('push_subscriptions').select('endpoint, auth, p256dh')
@@ -79,10 +87,9 @@ export async function sendPushNotificationToUsers(
         p256dh: sub.p256dh,
       },
     }
-    return webpush.sendNotification(pushSubscription, payload).catch(async (error: any) => {
-      console.error('Error sending push to endpoint:', sub.endpoint, error)
-      // Delete expired subscriptions
-      if (error.statusCode === 410 || error.statusCode === 404) {
+    return webpush.sendNotification(pushSubscription, payload).catch(async (err: any) => {
+      console.error('Error sending push to endpoint:', sub.endpoint, err)
+      if (err.statusCode === 410 || err.statusCode === 404) {
         await supabase.from('push_subscriptions').delete().eq('endpoint', sub.endpoint)
       }
     })
