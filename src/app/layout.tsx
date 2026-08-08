@@ -25,12 +25,27 @@ export const viewport: Viewport = {
 }
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://campusdex.com'),
   title: {
     default: "CampusDex",
     template: "%s | CampusDex",
   },
   description: "Connect, collaborate, and grow with your campus community through clubs, events, and gamified achievements.",
-  keywords: ["campus", "student", "engagement", "clubs", "events", "social"],
+  keywords: ["campus", "student", "engagement", "clubs", "events", "social", "campusdex"],
+  alternates: {
+    canonical: './',
+  },
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || "google22566c497e43de34",
+  },
+  openGraph: {
+    title: "CampusDex",
+    description: "Connect, collaborate, and grow with your campus community through clubs, events, and gamified achievements.",
+    url: "https://campusdex.com",
+    siteName: "CampusDex",
+    locale: "en_US",
+    type: "website",
+  },
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
