@@ -45,7 +45,7 @@ function getSubdomain(request: NextRequest): string | null {
   return null
 }
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
   const tenantSlug = getSubdomain(request)
 
@@ -128,6 +128,8 @@ export async function middleware(request: NextRequest) {
   applySecurityHeaders(sessionResponse.headers)
   return sessionResponse
 }
+
+export const middleware = proxy
 
 export const config = {
   matcher: [
