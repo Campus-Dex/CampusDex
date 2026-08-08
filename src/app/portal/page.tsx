@@ -109,7 +109,7 @@ export default function PortalPage() {
       {/* Desktop Background Illustration Image */}
       <div className="hidden lg:block absolute inset-0 pointer-events-none z-0 overflow-hidden">
         <Image
-          src="/portal-bg.png"
+          src="/portal-bg.webp"
           alt="Campus Illustration Background"
           fill
           priority

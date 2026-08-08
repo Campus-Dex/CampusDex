@@ -224,7 +224,7 @@ export function LandingView() {
                 className="relative w-[calc(100%+40px)] -mx-5 sm:w-[calc(100%+64px)] sm:-mx-8 md:w-full md:mx-auto md:max-w-lg aspect-[1.05] scale-[1.75] sm:scale-[1.6] md:scale-[1.4] xl:hidden origin-center"
               >
                 <Image
-                  src="/hero-section-mobile-1.png"
+                  src="/hero-section-mobile-1.webp"
                   alt="Campusdex hero illustration"
                   fill
                   // Hidden at xl+, so request a near-zero variant there
@@ -243,7 +243,7 @@ export function LandingView() {
                 className="relative hidden xl:block xl:w-[120%] 2xl:w-[136%] aspect-[1.7] xl:-translate-x-10 2xl:-translate-x-20 xl:scale-[1.32] 2xl:scale-[1.46] origin-center"
               >
                 <Image
-                  src="/hero-section-3.png"
+                  src="/hero-section-3.webp"
                   alt="Campusdex hero illustration"
                   fill
                   // Hidden below xl, so its preload costs ~nothing on mobile
@@ -416,7 +416,7 @@ export function LandingView() {
           <div className="hidden lg:flex absolute right-0 bottom-0 lg:top-1/2 lg:-translate-y-1/2 w-full lg:w-[50%] h-[350px] lg:h-[420px] justify-end z-0 opacity-100 lg:opacity-100 pointer-events-none scale-[1.5] origin-bottom-right lg:origin-right translate-x-32 sm:translate-x-48 lg:translate-x-64 transition-all duration-500">
             <Reveal delay={0.2} className="w-full h-full relative">
               <Image
-                src="/community-students-2.png"
+                src="/community-students-2.webp"
                 alt="Community illustration"
                 fill
                 // Desktop-only illustration; skip real bytes below lg
@@ -432,7 +432,7 @@ export function LandingView() {
           <div className="lg:hidden absolute right-0 -bottom-4 w-[66%] sm:w-[58%] md:w-[54%] h-[290px] sm:h-[340px] md:h-[380px] flex justify-end z-0 opacity-90 pointer-events-none scale-[1.05] origin-bottom-right translate-x-8 translate-y-10 sm:translate-x-10 md:translate-x-14 transition-all duration-500">
             <Reveal delay={0.2} className="w-full h-full relative">
               <Image
-                src="/community-mobile-updated.png"
+                src="/community-mobile-updated.webp"
                 alt="Community mobile illustration"
                 fill
                 // Mobile-only illustration; skip real bytes at lg and up
@@ -488,7 +488,7 @@ export function LandingView() {
                   {/* Main Get Started Illustration */}
                   <div className="absolute inset-0 z-10 scale-[1.5] sm:scale-[1.05] pointer-events-none translate-y-24 sm:translate-y-88 translate-x-12 sm:translate-x-0">
                     <Image
-                      src="/get-started-illustration.png"
+                      src="/get-started-illustration.webp"
                       alt="Getting started illustration"
                       fill
                       sizes="(min-width: 1024px) 50vw, 100vw"

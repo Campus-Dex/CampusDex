@@ -915,7 +915,7 @@ function StudentWalletView() {
           <div className="p-6 relative text-white animate-fade-in">
             {/* Background Image - transparent container, letting the image render its own rounded card and shadow */}
             <img
-              src="/wallet-card-bg.png"
+              src="/wallet-card-bg.webp"
               alt=""
               className="absolute inset-0 w-full h-full object-fill pointer-events-none select-none z-0"
             />

@@ -116,7 +116,7 @@ export function OrgPortal({
       {isGateway ? (
         <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
           <Image
-            src="/ge-portal-bg.png"
+            src="/ge-portal-bg.webp"
             alt="Gateway Education Campus Background"
             fill
             priority
@@ -145,10 +145,11 @@ export function OrgPortal({
         {/* Gateway Education Logo (Mobile View: placed directly above form box) */}
         {isGateway && (
           <div className="sm:hidden w-full flex items-center justify-center px-2 -mt-24 mb-6 shrink-0">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img 
-              src="/gateway-logo-transparent.png" 
+            <Image 
+              src="/gateway-logo-transparent.webp" 
               alt="Gateway Education Logo" 
+              width={380}
+              height={58}
               className="w-[90vw] max-w-[380px] h-auto max-h-[58px] object-contain select-none drop-shadow-md" 
             />
           </div>
