@@ -42,7 +42,7 @@ server actions, `src/lib`) — never in `'use client'` components.
 **Rules:**
 
 1. Secrets live in `.env.local` (dev) and Cloudflare Worker variables/secrets
-   (Settings → Variables & Secrets, set separately on both the `campus-os`
+   (Settings → Variables & Secrets, set separately on both the `campusdex`
    and `campus-api` Workers) — never in code. `.env.example` documents every
    variable and which are client-safe.
 2. `NEXT_PUBLIC_*` is **bundled into browser JS**. Only the Supabase URL +

@@ -32,7 +32,7 @@ To learn more about Next.js, take a look at the following resources:
 
 The stack is GitHub + Cloudflare + Supabase + ImageKit. Pushing to `main`
 triggers a Cloudflare Workers Build, which builds and deploys both Workers
-(`campus-os` for the app, `campus-api` for `/api/*`) to campusdex.com — see
+(`campusdex` for the app, `campus-api` for `/api/*`) to campusdex.com — see
 `SECURITY.md` for env var management and `TESTING.md` for the staging flow.
 
 To deploy manually instead:
