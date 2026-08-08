@@ -32,6 +32,8 @@ export const metadata: Metadata = {
   },
   description: "Connect, collaborate, and grow with your campus community through clubs, events, and gamified achievements.",
   keywords: ["campus", "student", "engagement", "clubs", "events", "social", "campusdex"],
+  authors: [{ name: "Harshit Kumar", url: "https://www.linkedin.com/in/harshitkumar-ai" }],
+  creator: "Harshit Kumar",
   alternates: {
     canonical: './',
   },
@@ -68,11 +70,30 @@ export default function RootLayout({
         'name': 'CampusDex',
         'url': 'https://campusdex.com',
         'logo': 'https://campusdex.com/icon-512x512.png',
+        'founder': {
+          '@type': 'Person',
+          '@id': 'https://www.linkedin.com/in/harshitkumar-ai/#person',
+          'name': 'Harshit Kumar',
+          'url': 'https://www.linkedin.com/in/harshitkumar-ai',
+          'jobTitle': 'Founder',
+        },
         'sameAs': [
-          'https://linkedin.com/company/campusdex',
+          'https://www.linkedin.com/company/campusdex',
+          'https://www.linkedin.com/in/harshitkumar-ai',
           'https://github.com/Campus-Dex',
         ],
         'description': 'CampusDex is a modern campus engagement and networking platform connecting students, clubs, and universities in one unified ecosystem.',
+      },
+      {
+        '@type': 'Person',
+        '@id': 'https://www.linkedin.com/in/harshitkumar-ai/#person',
+        'name': 'Harshit Kumar',
+        'jobTitle': 'Founder',
+        'url': 'https://www.linkedin.com/in/harshitkumar-ai',
+        'sameAs': ['https://www.linkedin.com/in/harshitkumar-ai'],
+        'worksFor': {
+          '@id': 'https://campusdex.com/#organization',
+        },
       },
       {
         '@type': 'WebApplication',
