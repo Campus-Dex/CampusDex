@@ -63,6 +63,27 @@ export async function proxy(request: NextRequest) {
 
   const tenantSlug = getSubdomain(request)
 
+  // Enforce Subdomain Access: Direct access to /portal/[slug] on main domain (e.g. campusdex.com/portal/ge)
+  // MUST redirect directly to the campus subdomain (e.g. ge.campusdex.com)
+  if (!tenantSlug && pathname.startsWith('/portal/')) {
+    const pathParts = pathname.split('/').filter(Boolean)
+    const targetSlug = pathParts[1]
+    if (targetSlug && targetSlug !== 'admin') {
+      const port = request.nextUrl.port ? `:${request.nextUrl.port}` : ''
+      const protocol = request.nextUrl.protocol
+
+      let newHost = `${targetSlug}.campusdex.com`
+      if (hostname.endsWith('localhost') || hostname.endsWith('127.0.0.1')) {
+        newHost = `${targetSlug}.${hostname}`
+      }
+
+      const redirectUrl = `${protocol}//${newHost}${port}/`
+      const redirectResponse = NextResponse.redirect(redirectUrl, 301)
+      applySecurityHeaders(redirectResponse.headers)
+      return redirectResponse
+    }
+  }
+
   // Clone headers & inject tenant context
   const requestHeaders = new Headers(request.headers)
   if (tenantSlug) {

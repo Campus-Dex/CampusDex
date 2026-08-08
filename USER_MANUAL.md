@@ -28,7 +28,7 @@ Welcome to **CampusDex**, the modern, multi-tenant campus operating platform. Ca
 
 ## 🌐 Platform Overview & Architecture
 
-CampusDex is built as a **multi-tenant campus platform**. Each university or campus institution gets a dedicated tenant portal accessible via subdomains (e.g., `https://ge.campusdex.com` or `https://campusdex.com/portal/ge`).
+CampusDex is built as a **multi-tenant campus platform**. Each university or campus institution gets a dedicated, isolated tenant portal accessible strictly via its official subdomain (e.g., `https://ge.campusdex.com`). Direct path bypass URLs (such as `campusdex.com/portal/ge`) automatically issue an HTTP 301 Permanent Redirect to the official subdomain (`https://ge.campusdex.com`).
 
 * **Frontend**: Next.js 16 App Router + React 19 + Tailwind CSS + Framer Motion.
 * **Backend & Database**: Supabase PostgreSQL with real-time subscriptions and Row Level Security (RLS).
@@ -54,7 +54,7 @@ CampusDex operates on strict role-based access control (RBAC):
 ## 🚀 Student Guide: Getting Started
 
 ### 1. Account & Subdomain Access
-* **Accessing Your Campus**: Navigate to your institution's custom subdomain (e.g., `https://ge.campusdex.com`) or search for your campus on `https://campusdex.com/portal`.
+* **Accessing Your Campus**: Navigate directly to your institution's custom subdomain (e.g., `https://ge.campusdex.com`) or search for your campus on `https://campusdex.com/portal` (which redirects you to your official subdomain).
 * **Login & Authentication**: Sign up or log in using your college email address. Your profile automatically links to your campus tenant.
 
 ### 2. Campus Feed & Discussions (`/feed`)
