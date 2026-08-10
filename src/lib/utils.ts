@@ -34,3 +34,9 @@ export function getInitials(name: string): string {
     .toUpperCase()
     .substring(0, 2)
 }
+
+export function capitalizeFirstLetter(str?: string | null): string {
+  if (!str) return ''
+  return str.charAt(0).toUpperCase() + str.slice(1)
+}
+

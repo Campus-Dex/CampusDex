@@ -133,6 +133,51 @@ export async function fetchPosts(cursor?: string, category?: string) {
   return { posts: posts || [], userRole }
 }
 
+export async function fetchUserPosts(userId: string) {
+  try {
+    const supabase = await createClient()
+    const user = await getSessionUser()
+
+    const { data: posts, error } = await supabase
+      .from('posts')
+      .select('*, profiles(*), clubs(name, logo_url), poll_votes(*)')
+      .eq('author_id', userId)
+      .order('created_at', { ascending: false })
+
+    if (error) {
+      console.error('fetchUserPosts error:', error)
+      return { error: error.message, posts: [] }
+    }
+
+    if (!posts || posts.length === 0) {
+      return { posts: [] }
+    }
+
+    if (user) {
+      const postIds = posts.map((p: any) => p.id)
+      const [{ data: likes }, { data: saves }] = await Promise.all([
+        supabase.from('post_likes').select('post_id').eq('user_id', user.id).in('post_id', postIds),
+        supabase.from('saved_posts').select('post_id').eq('user_id', user.id).in('post_id', postIds),
+      ])
+
+      const likedPostIds = new Set((likes as any[] || []).map((l: any) => l.post_id))
+      const savedPostIds = new Set((saves as any[] || []).map((s: any) => s.post_id))
+
+      const postsWithStatus = posts.map((p: any) => ({
+        ...p,
+        user_has_liked: likedPostIds.has(p.id),
+        user_has_saved: savedPostIds.has(p.id)
+      }))
+      return { posts: JSON.parse(JSON.stringify(postsWithStatus)) }
+    }
+
+    return { posts: JSON.parse(JSON.stringify(posts)) }
+  } catch (err: any) {
+    console.error('fetchUserPosts exception:', err)
+    return { error: err?.message || 'Failed to fetch posts', posts: [] }
+  }
+}
+
 export async function fetchPostById(id: string) {
   const supabase = await createClient()
   const user = await getSessionUser()

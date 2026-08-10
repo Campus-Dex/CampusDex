@@ -20,14 +20,14 @@ export function EventCard({ event, index }: EventCardProps) {
       className="glass rounded-2xl overflow-hidden card-hover animate-fade-in block group border border-[hsl(var(--border)/0.5)] shadow-md"
       style={{ opacity: 0, animationDelay: `${index * 0.05}s` }}
     >
-      {/* Banner */}
-      <div className={`aspect-[2.2/1] relative ${event.banner_url ? 'bg-[hsl(var(--muted))] flex items-center justify-center' : 'gradient-accent'}`}>
+      {/* Banner (Auto-Adapting Height) */}
+      <div className={`w-full relative overflow-hidden ${event.banner_url ? 'bg-[hsl(var(--card))]' : 'aspect-[2.2/1] gradient-accent'}`}>
         <img 
           src={event.banner_url || '/default-event-banner.png'} 
           alt="" 
           loading="lazy"
           decoding="async"
-          className="w-full h-full object-cover" 
+          className="w-full h-auto block" 
         />
         
         {/* Banner Badges */}
@@ -49,23 +49,24 @@ export function EventCard({ event, index }: EventCardProps) {
           )}
         </div>
 
-        {/* Date Badge Pill */}
-        <div className="absolute bottom-3 left-3 z-10">
-          <div className="bg-[#0b2545]/90 backdrop-blur-md rounded-xl w-[46px] h-[52px] flex flex-col justify-center items-center border border-blue-500/20 shadow-xl">
-            <p className="text-xl font-black text-white leading-none tracking-tighter">{format(new Date(event.start_date), 'dd')}</p>
-            <p className="text-[9px] text-blue-300 uppercase font-extrabold tracking-wider mt-0.5 leading-none">{format(new Date(event.start_date), 'MMM')}</p>
-          </div>
-        </div>
       </div>
 
-      <div className="p-4 space-y-1.5">
-        <div>
-          <h3 className="font-extrabold text-base group-hover:text-blue-500 transition-colors leading-tight text-[hsl(var(--foreground))] line-clamp-1">
-            {event.title}
-          </h3>
-          <p className="text-xs text-[hsl(var(--muted-foreground))] font-normal mt-1 line-clamp-1">
-            {event.description}
-          </p>
+      <div className="p-4 space-y-2">
+        <div className="flex items-start gap-3">
+          {/* Date Badge Pill beside Event Heading */}
+          <div className="bg-[#0b2545] dark:bg-blue-950/80 rounded-xl w-[44px] h-[48px] flex flex-col justify-center items-center border border-blue-500/20 shadow-md shrink-0">
+            <p className="text-lg font-black text-white leading-none tracking-tighter">{format(new Date(event.start_date), 'dd')}</p>
+            <p className="text-[9px] text-blue-300 uppercase font-extrabold tracking-wider mt-0.5 leading-none">{format(new Date(event.start_date), 'MMM')}</p>
+          </div>
+
+          <div className="min-w-0 flex-1">
+            <h3 className="font-extrabold text-base group-hover:text-blue-500 transition-colors leading-tight text-[hsl(var(--foreground))] line-clamp-1">
+              {event.title}
+            </h3>
+            <p className="text-xs text-[hsl(var(--muted-foreground))] font-normal mt-1 line-clamp-1">
+              {event.description}
+            </p>
+          </div>
         </div>
 
         {/* Bottom metadata row */}

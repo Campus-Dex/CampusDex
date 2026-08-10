@@ -234,40 +234,44 @@ export default function EventDetailPage() {
         />
       )}
 
-      <div className="flex items-center justify-between gap-4 w-full">
-        <Link href="/events" className="w-10 h-10 rounded-2xl bg-[hsl(var(--card))] border border-[hsl(var(--border)/0.6)] shadow-sm hover:shadow-md hover:bg-[hsl(var(--muted)/0.5)] text-[hsl(var(--foreground))] transition-all inline-flex items-center justify-center cursor-pointer shrink-0" title="Back to Events">
-          <ArrowLeft className="w-5 h-5" />
-        </Link>
-
-        <div className="sm:hidden flex items-center gap-2 shrink-0">
-          {(isOrganizer || isCoordinator) ? (
-            <Link href={`/events/${eventId}/manage`} className="flex items-center gap-1.5 px-3.5 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-xl text-xs font-bold transition-colors shadow-sm cursor-pointer">
-              <Settings className="w-3.5 h-3.5" /> Manage
-            </Link>
-          ) : (
-            canScan && (
-              <Link href={`/events/${eventId}/manage`} className="flex items-center gap-1.5 px-3.5 py-2 bg-purple-500 hover:bg-purple-600 text-white rounded-xl text-xs font-bold transition-colors shadow-sm cursor-pointer">
-                <QrCode className="w-3.5 h-3.5" /> Scan Tickets
-              </Link>
-            )
-          )}
-        </div>
-      </div>
-
       <div className="glass rounded-2xl overflow-hidden animate-fade-in border border-[hsl(var(--border)/0.6)] shadow-sm">
-        <div className="aspect-[21/9] sm:aspect-[24/9] max-h-80 w-full relative overflow-hidden bg-[hsl(var(--muted))] border-b border-[hsl(var(--border)/0.5)]">
+        <div className="w-full relative overflow-hidden bg-[hsl(var(--card))] border-b border-[hsl(var(--border)/0.5)]">
+          {/* Overlay Clean Back Icon */}
+          <Link 
+            href="/events" 
+            className="absolute top-4 left-4 z-20 text-white hover:text-white/80 transition-transform hover:scale-110 cursor-pointer p-1 rounded-full drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]" 
+            title="Back to Events"
+          >
+            <ArrowLeft className="w-6 h-6 stroke-[2.5]" />
+          </Link>
+
+          {/* Floating Mobile Action Button Overlay */}
+          <div className="sm:hidden absolute top-3 right-3 z-20 flex items-center gap-2">
+            {(isOrganizer || isCoordinator) ? (
+              <Link href={`/events/${eventId}/manage`} className="flex items-center gap-1.5 px-3.5 py-2 bg-blue-600/90 hover:bg-blue-600 text-white backdrop-blur-md border border-white/20 rounded-xl text-xs font-bold transition-colors shadow-lg cursor-pointer">
+                <Settings className="w-3.5 h-3.5" /> Manage
+              </Link>
+            ) : (
+              canScan && (
+                <Link href={`/events/${eventId}/manage`} className="flex items-center gap-1.5 px-3.5 py-2 bg-purple-600/90 hover:bg-purple-600 text-white backdrop-blur-md border border-white/20 rounded-xl text-xs font-bold transition-colors shadow-lg cursor-pointer">
+                  <QrCode className="w-3.5 h-3.5" /> Scan Tickets
+                </Link>
+              )
+            )}
+          </div>
+
           <img 
             src={event.banner_url || '/default-event-banner.png'} 
             alt="" 
-            className="w-full h-full object-cover" 
+            className="w-full h-auto max-h-96 object-cover block" 
           />
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-4 sm:p-6 space-y-3">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div className="space-y-1 w-full">
               <div className="flex items-center justify-between gap-4 w-full">
-                <h1 className="text-2xl sm:text-3xl font-black tracking-tight">{event.title}</h1>
+                <h1 className="text-xl sm:text-3xl font-black tracking-tight">{event.title}</h1>
                 {isRegistered && !isOrganizer && !isCoordinator && (
                   <button
                     onClick={handleReminder}
@@ -285,16 +289,16 @@ export default function EventDetailPage() {
                   </button>
                 )}
               </div>
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 text-sm text-[hsl(var(--muted-foreground))] font-medium">
-                <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-x-4 sm:gap-x-6 gap-y-2 pt-1 text-xs sm:text-sm text-[hsl(var(--muted-foreground))] font-medium">
+                <div className="flex items-center gap-1.5">
                   <Calendar className="w-4 h-4 text-blue-500 shrink-0" />
                   <span className="whitespace-nowrap">{format(new Date(event.start_date), 'MMM dd, yyyy')}</span>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5">
                   <Clock className="w-4 h-4 text-blue-500 shrink-0" />
                   <span className="whitespace-nowrap">{format(new Date(event.start_date), 'h:mm a')} - {format(new Date(event.end_date), 'h:mm a')}</span>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5 w-full sm:w-auto">
                   <MapPin className="w-4 h-4 text-blue-500 shrink-0" />
                   <span className="truncate">{event.location}</span>
                 </div>
@@ -372,8 +376,8 @@ export default function EventDetailPage() {
             </div>
           )}
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 pt-4 border-t border-[hsl(var(--border)/0.3)]">
-            <div className="flex items-center gap-3 p-3 rounded-xl bg-[hsl(var(--muted)/0.3)] border border-[hsl(var(--border)/0.5)]">
+          <div className="flex flex-wrap items-center gap-6 pt-2">
+            <div className="flex items-center gap-3">
               <div className="w-9.5 h-9.5 rounded-full gradient-primary flex items-center justify-center text-white text-xs font-semibold shrink-0 shadow-sm">
                 {event.organizer_name ? getInitials(event.organizer_name) : (event.profiles?.avatar_url ? <img src={event.profiles.avatar_url} alt="" className="w-full h-full rounded-full object-cover" /> : getInitials(event.profiles?.full_name || 'U'))}
               </div>
@@ -391,7 +395,7 @@ export default function EventDetailPage() {
             </div>
 
             {event.faculty_coordinators && event.faculty_coordinators.map((coordinator: string, idx: number) => (
-              <div key={`fac-${idx}`} className="flex items-center gap-3 p-3 rounded-xl bg-[hsl(var(--muted)/0.3)] border border-[hsl(var(--border)/0.5)]">
+              <div key={`fac-${idx}`} className="flex items-center gap-3">
                 <div className="w-9.5 h-9.5 rounded-full bg-blue-500/10 flex items-center justify-center text-blue-500 shrink-0">
                   <GraduationCap className="w-5 h-5" />
                 </div>
@@ -403,7 +407,7 @@ export default function EventDetailPage() {
             ))}
 
             {event.student_coordinators && event.student_coordinators.map((coordinator: string, idx: number) => (
-              <div key={`stu-${idx}`} className="flex items-center gap-3 p-3 rounded-xl bg-[hsl(var(--muted)/0.3)] border border-[hsl(var(--border)/0.5)]">
+              <div key={`stu-${idx}`} className="flex items-center gap-3">
                 <div className="w-9.5 h-9.5 rounded-full bg-blue-400/10 flex items-center justify-center text-blue-400 shrink-0">
                   <Users className="w-5 h-5" />
                 </div>
@@ -419,24 +423,24 @@ export default function EventDetailPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 animate-fade-in stagger-2">
         <div className="md:col-span-2 space-y-6">
-          <div className="glass rounded-3xl p-6">
-            <h2 className="text-lg font-bold mb-3">About Event</h2>
-            <p className="text-[hsl(var(--muted-foreground))] whitespace-pre-wrap leading-relaxed text-sm">
+          <div className="glass rounded-3xl p-5 sm:p-6 border border-[hsl(var(--border)/0.5)] shadow-sm">
+            <h2 className="text-base font-extrabold tracking-tight mb-2.5 text-[hsl(var(--foreground))]">About Event</h2>
+            <p className="text-[hsl(var(--muted-foreground))] whitespace-pre-wrap leading-relaxed text-xs sm:text-sm font-normal">
               {event.description}
             </p>
           </div>
 
           {isRegistered && event.is_team_event && userTeam && (
-            <div className="glass rounded-3xl p-6 border-l-4 border-l-blue-500">
-              <h2 className="text-lg font-bold mb-4 flex items-center gap-2">
-                <Users className="w-5 h-5 text-blue-500" />
+            <div className="glass rounded-3xl p-5 sm:p-6 border-l-4 border-l-blue-500 border border-[hsl(var(--border)/0.5)] shadow-sm">
+              <h2 className="text-base font-extrabold mb-4 flex items-center gap-2">
+                <Users className="w-4 h-4 text-blue-500" />
                 Your Team: {userTeam.name}
               </h2>
               <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
                 <div>
-                  <p className="text-xs text-[hsl(var(--muted-foreground))] mb-1">Share this code with your teammates to join:</p>
+                  <p className="text-xs text-[hsl(var(--muted-foreground))] mb-1.5">Share this code with your teammates to join:</p>
                   <div className="flex items-center gap-3">
-                    <span className="font-mono text-lg tracking-widest font-bold bg-[hsl(var(--muted))] px-3 py-1.5 rounded-xl border border-[hsl(var(--border))]">
+                    <span className="font-mono text-base tracking-widest font-bold bg-[hsl(var(--muted))] px-3 py-1.5 rounded-xl border border-[hsl(var(--border))]">
                       {userTeam.code}
                     </span>
                     <button
@@ -444,7 +448,7 @@ export default function EventDetailPage() {
                         navigator.clipboard.writeText(userTeam.code)
                         toast.success('Team code copied to clipboard!')
                       }}
-                      className="text-xs text-blue-500 hover:underline cursor-pointer"
+                      className="text-xs text-blue-500 font-bold hover:underline cursor-pointer"
                     >
                       Copy Code
                     </button>
@@ -453,7 +457,7 @@ export default function EventDetailPage() {
                 {event.max_team_size && (
                   <div className="text-right">
                     <p className="text-xs text-[hsl(var(--muted-foreground))]">Team Capacity</p>
-                    <p className="font-bold text-base">
+                    <p className="font-bold text-sm">
                       {attendees.filter(a => a.team_id === userTeam.id).length} / {event.max_team_size} Members
                     </p>
                   </div>
@@ -487,20 +491,20 @@ export default function EventDetailPage() {
           )}
 
           {announcements.length > 0 && (
-            <div className="glass rounded-3xl p-6">
-              <h2 className="text-lg font-bold mb-4 flex items-center gap-2">
-                <Megaphone className="w-5 h-5 text-blue-500" /> Announcements
+            <div className="glass rounded-3xl p-5 sm:p-6 border border-[hsl(var(--border)/0.5)] shadow-sm">
+              <h2 className="text-base font-extrabold mb-4 flex items-center gap-2">
+                <Megaphone className="w-4 h-4 text-blue-500" /> Announcements
               </h2>
-              <div className="space-y-4">
+              <div className="space-y-3">
                 {announcements.map(a => (
-                  <div key={a.id} className="p-4 rounded-xl bg-[hsl(var(--muted)/0.3)] border border-[hsl(var(--border)/0.5)]">
-                    <div className="flex items-center justify-between mb-2">
-                      <h4 className="font-semibold text-sm">{a.title}</h4>
+                  <div key={a.id} className="p-4 rounded-2xl bg-[hsl(var(--muted)/0.3)] border border-[hsl(var(--border)/0.5)]">
+                    <div className="flex items-center justify-between mb-1.5">
+                      <h4 className="font-bold text-sm">{a.title}</h4>
                       <span className="text-[10px] text-[hsl(var(--muted-foreground))]">
                         {a.sent_at ? new Date(a.sent_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''}
                       </span>
                     </div>
-                    <p className="text-sm text-[hsl(var(--muted-foreground))] whitespace-pre-wrap">{a.content}</p>
+                    <p className="text-xs text-[hsl(var(--muted-foreground))] whitespace-pre-wrap leading-relaxed">{a.content}</p>
                   </div>
                 ))}
               </div>
@@ -508,10 +512,15 @@ export default function EventDetailPage() {
           )}
 
           {(schedule.length > 0 || userAttendanceLogs.length > 0) && (
-            <div className="glass rounded-3xl p-6">
-              <h3 className="font-bold text-lg flex items-center gap-2 mb-4">
-                <Calendar className="w-5 h-5 text-blue-500" /> Schedule & Curriculum
-              </h3>
+            <div className="glass rounded-3xl p-5 sm:p-6 border border-[hsl(var(--border)/0.5)] shadow-sm space-y-3">
+              <div className="flex items-center gap-2.5 mb-1">
+                <div className="w-8 h-8 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-500 shrink-0">
+                  <Calendar className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="font-extrabold text-sm sm:text-base text-[hsl(var(--foreground))] leading-none">Schedule & Curriculum</h3>
+                </div>
+              </div>
               
               {schedule.length > 0 ? (
                 <div className="space-y-3">
@@ -559,7 +568,7 @@ export default function EventDetailPage() {
                             <div className="mt-3 pt-2.5 border-t border-[hsl(var(--border)/0.5)] flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-semibold">
                               <span className="text-[hsl(var(--muted-foreground))]">Your Attendance:</span>
                               <span className="flex items-center gap-1">
-                                <span className={`w-1.5 h-1.5 rounded-full ${log?.check_in_time ? 'bg-green-500' : 'bg-[hsl(var(--muted-foreground))]'}`}></span>
+                                <span className={`w-1.5 h-1.5 rounded-full ${log?.check_in_time ? 'bg-emerald-500' : 'bg-[hsl(var(--muted-foreground))]'}`}></span>
                                 In: {log?.check_in_time ? format(new Date(log.check_in_time), 'h:mm a') : '--'}
                               </span>
                               <span className="flex items-center gap-1">
@@ -574,18 +583,18 @@ export default function EventDetailPage() {
                   })}
                 </div>
               ) : (
-                <div className="space-y-2">
-                  <p className="text-xs text-[hsl(var(--muted-foreground))] mb-2">No curriculum uploaded yet.</p>
+                <div className="space-y-2 pt-1">
+                  <p className="text-xs text-[hsl(var(--muted-foreground))]">No curriculum uploaded yet.</p>
                   {userAttendanceLogs.map((log) => (
-                    <div key={log.id} className="flex items-center justify-between p-2.5 bg-[hsl(var(--muted)/0.2)] rounded-xl border border-[hsl(var(--border)/0.5)] text-xs">
-                      <span className="font-semibold">{format(new Date(log.date), 'MMM dd, yyyy')}</span>
-                      <div className="flex items-center gap-3 text-[hsl(var(--muted-foreground))]">
-                        <span className="flex items-center gap-1">
-                          <span className="w-1.5 h-1.5 rounded-full bg-green-500"></span>
+                    <div key={log.id} className="flex flex-wrap items-center justify-between gap-2 p-3 bg-[hsl(var(--muted)/0.3)] rounded-2xl border border-[hsl(var(--border)/0.5)] text-xs">
+                      <span className="font-bold text-[hsl(var(--foreground))]">{format(new Date(log.date), 'MMM dd, yyyy')}</span>
+                      <div className="flex items-center gap-3 text-[11px] font-semibold text-[hsl(var(--muted-foreground))]">
+                        <span className="flex items-center gap-1.5">
+                          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                           In: {log.check_in_time ? format(new Date(log.check_in_time), 'h:mm a') : '--'}
                         </span>
-                        <span className="flex items-center gap-1">
-                          <span className="w-1.5 h-1.5 rounded-full bg-orange-500"></span>
+                        <span className="flex items-center gap-1.5">
+                          <span className="w-2 h-2 rounded-full bg-orange-500"></span>
                           Out: {log.check_out_time ? format(new Date(log.check_out_time), 'h:mm a') : '--'}
                         </span>
                       </div>
@@ -597,8 +606,8 @@ export default function EventDetailPage() {
           )}
 
           {winners.length > 0 && (!event.category || event.category === 'competitive') && (
-            <div className="glass rounded-3xl p-6">
-              <h2 className="text-lg font-bold mb-5 flex items-center gap-2"><Trophy className="w-5 h-5 text-amber-500" /> Event Leaderboard</h2>
+            <div className="glass rounded-3xl p-5 sm:p-6 border border-[hsl(var(--border)/0.5)] shadow-sm">
+              <h2 className="text-base font-extrabold mb-4 flex items-center gap-2"><Trophy className="w-4 h-4 text-amber-500" /> Event Leaderboard</h2>
               <div className="space-y-3">
                 {[1, 2, 3].map(place => {
                   const winner = winners.find(w => w.placement === place)
@@ -637,7 +646,7 @@ export default function EventDetailPage() {
 
         <div className="md:col-span-1 space-y-6">
           {/* Attendees Card */}
-          <div className="glass rounded-3xl p-5 sm:p-6 border border-[hsl(var(--border)/0.6)] bg-[hsl(var(--card))] shadow-lg space-y-4 animate-fade-in relative overflow-hidden">
+          <div className="glass rounded-3xl p-5 sm:p-6 border border-[hsl(var(--border)/0.5)] shadow-sm space-y-4 animate-fade-in relative overflow-hidden">
             {/* Header */}
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-500 shrink-0">
@@ -645,21 +654,21 @@ export default function EventDetailPage() {
               </div>
               <div>
                 <h3 className="font-extrabold text-sm text-[hsl(var(--foreground))] leading-none">Attendees</h3>
-                <span className="text-[10px] text-[hsl(var(--muted-foreground))] font-semibold">Registered for this event</span>
+                <span className="text-[11px] text-[hsl(var(--muted-foreground))] font-medium mt-0.5 block">Registered for this event</span>
               </div>
             </div>
 
             {/* Numeric Display */}
-            <div className="pt-1">
+            <div>
               <div className="flex items-baseline justify-between">
-                <div className="text-4xl sm:text-5xl font-black tracking-tight text-[hsl(var(--foreground))] flex items-baseline gap-1.5">
+                <div className="text-3xl sm:text-4xl font-black tracking-tight text-[hsl(var(--foreground))] flex items-baseline gap-1.5">
                   <span>{event.registered_count || attendees.length}</span>
                   <span className="text-xs font-bold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">Users</span>
                 </div>
 
                 {event.max_attendees && (
                   <div className="text-right">
-                    <span className="text-xl font-black text-blue-500">{Math.round(capacityPercent)}%</span>
+                    <span className="text-lg font-black text-blue-500">{Math.round(capacityPercent)}%</span>
                     <p className="text-[10px] text-[hsl(var(--muted-foreground))] font-bold uppercase tracking-wider">Filled</p>
                   </div>
                 )}
@@ -667,7 +676,7 @@ export default function EventDetailPage() {
 
               {/* Capacity Progress Bar */}
               {event.max_attendees && (
-                <div className="w-full h-2 bg-[hsl(var(--muted))] rounded-full overflow-hidden mt-2.5">
+                <div className="w-full h-2 bg-[hsl(var(--muted))] rounded-full overflow-hidden mt-2">
                   <div
                     className="h-full bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500 rounded-full transition-all duration-1000"
                     style={{ width: `${Math.min(capacityPercent, 100)}%` }}

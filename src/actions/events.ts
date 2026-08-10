@@ -252,14 +252,41 @@ export async function registerForEvent(eventId: string) {
     return { error: 'Event is full' }
   }
 
-  const { error } = await supabase
+  const { data: registrationData, error } = await supabase
     .from('event_registrations')
     .insert({ event_id: eventId, user_id: user.id } as any)
+    .select('id')
+    .single()
 
   if (error) {
     if (error.code === '23505') return { error: 'Already registered' }
     return { error: error.message }
   }
+
+  // Dispatch transactional ticket email asynchronously via Resend
+  (async () => {
+    try {
+      const [{ data: eventDetails }, { data: profileDetails }] = await Promise.all([
+        supabase.from('events').select('title, start_time, location').eq('id', eventId).maybeSingle(),
+        supabase.from('profiles').select('email, full_name').eq('id', user.id).maybeSingle(),
+      ])
+
+      const userEmail = profileDetails?.email || user.email
+      if (userEmail && eventDetails?.title) {
+        const { sendEventRegistrationTicketEmail } = await import('@/lib/email')
+        await sendEventRegistrationTicketEmail({
+          toEmail: userEmail,
+          toName: profileDetails?.full_name || 'Student',
+          eventTitle: eventDetails.title,
+          eventDate: eventDetails.start_time ? new Date(eventDetails.start_time).toLocaleString() : undefined,
+          eventLocation: eventDetails.location || undefined,
+          ticketId: registrationData?.id,
+        })
+      }
+    } catch (err) {
+      console.error('Failed to send registration ticket email:', err)
+    }
+  })()
 
   return { success: true }
 }

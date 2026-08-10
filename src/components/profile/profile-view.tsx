@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { fetchUserStats, fetchUserBadges, updateProfile, uploadAvatar } from '@/actions/profile'
 import { getGamificationProfile } from '@/actions/gamification'
 import { getPortfolio, updatePortfolio, getPortfolioSlug } from '@/actions/portfolio'
-import { getInitials } from '@/lib/utils'
+import { getInitials, capitalizeFirstLetter } from '@/lib/utils'
 import { getLevelFromXP, getXPProgress, getXPForNextLevel, getStageTitle, DEPARTMENTS, COLLEGE_DEPARTMENTS_COURSES, resolveCollegeKey, getShortDepartment } from '@/lib/constants'
 import { fetchUserActivity } from '@/actions/profile'
 import { LevelIndicator } from '@/components/gamification/level-indicator'
@@ -22,9 +22,11 @@ import type { Profile } from '@/types/database'
 import { Modal } from '@/components/ui/modal'
 import { createClient } from '@/lib/supabase/client'
 import { CertificatesTab } from '@/components/profile/certificates-tab'
+import { FacultyPostsTab } from '@/components/profile/faculty-posts-tab'
 import { RankCard } from './rank-card'
 import { DigitalIDCard } from '@/components/profile/digital-id-card'
 import { VerifiedBadge } from '@/components/ui/verified-badge'
+import { AvatarCropModal } from './avatar-crop-modal'
 interface ProfileViewProps {
   profile: Profile
   isOwnProfile: boolean
@@ -52,8 +54,9 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
     }
   }, [profile])
 
+  const isFaculty = profile.role === 'faculty'
   const isAdminOrFaculty = false // profile.role === 'admin' || profile.role === 'faculty'
-  const [activeTab, setActiveTab] = useState<'activity' | 'overview' | 'certificates'>('overview')
+  const [activeTab, setActiveTab] = useState<'activity' | 'overview' | 'certificates' | 'posts'>(isFaculty ? 'posts' : 'overview')
   const [stats, setStats] = useState({ postsCount: 0, clubsCount: 0, eventsCount: 0 })
   const [badges, setBadges] = useState<any[]>([])
   const [streaks, setStreaks] = useState<any[]>([])
@@ -173,18 +176,31 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
     }
   }
 
-  async function handleAvatarUpload(e: React.ChangeEvent<HTMLInputElement>) {
+  // Avatar crop modal state
+  const [selectedFileSrc, setSelectedFileSrc] = useState<string | null>(null)
+  const [isCropModalOpen, setIsCropModalOpen] = useState(false)
+
+  function handleAvatarFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
     if (!e.target.files || e.target.files.length === 0) return
     const file = e.target.files[0]
     
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error('Image must be under 5MB')
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error('Image must be under 10MB')
       return
     }
 
+    const previewUrl = URL.createObjectURL(file)
+    setSelectedFileSrc(previewUrl)
+    setIsCropModalOpen(true)
+    e.target.value = ''
+  }
+
+  async function handleCroppedAvatarUpload(croppedBlob: Blob) {
     setUploadingAvatar(true)
     
     try {
+      const file = new File([croppedBlob], `${profile.id}-avatar.jpg`, { type: 'image/jpeg' })
+
       // Get auth params for ImageKit upload
       const authRes = await fetch('/api/imagekit-auth')
       if (!authRes.ok) throw new Error('Failed to authenticate upload')
@@ -209,14 +225,12 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
       const uploadData = await uploadRes.json()
 
       const supabase = createClient()
-      // Try updating with file_id; fall back to just avatar_url if column doesn't exist yet
       const { error: updateError } = await supabase
         .from('profiles')
         .update({ avatar_url: uploadData.url, avatar_file_id: uploadData.fileId })
         .eq('id', profile.id)
 
       if (updateError?.code === 'PGRST204') {
-        // avatar_file_id column doesn't exist yet — update URL only
         const { error: fallbackError } = await supabase
           .from('profiles')
           .update({ avatar_url: uploadData.url })
@@ -228,6 +242,8 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
 
       toast.success('Avatar updated successfully!')
       setProfile(prev => ({ ...prev, avatar_url: uploadData.url }))
+      setIsCropModalOpen(false)
+      setSelectedFileSrc(null)
     } catch (error: unknown) {
       console.error('Upload error:', error)
       toast.error(error instanceof Error ? error.message : 'Failed to upload avatar')
@@ -244,9 +260,11 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
   const xpProgress = getXPProgress(xpPoints, level)
   const nextLevelXP = getXPForNextLevel(level)
 
-  // Tabs configuration. Activity is a private log — XP, coin and event history
-  // — so it is only offered on your own profile, never to a visitor.
-  const tabs = [
+  // Tabs configuration. Faculty profiles display Posts (no Certificates or Overview).
+  const tabs = isFaculty ? [
+    { id: 'posts', label: 'Posts' },
+    ...(isOwnProfile ? [{ id: 'activity', label: 'Activity' }] : []),
+  ] : [
     { id: 'overview', label: 'Overview' },
     { id: 'certificates', label: 'Certificates' },
     ...(isOwnProfile ? [{ id: 'activity', label: 'Activity' }] : []),
@@ -281,7 +299,7 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
                         <span className="text-white text-[10px] font-bold tracking-wider uppercase">Edit</span>
                       </>
                     )}
-                    <input type="file" accept="image/*" className="hidden" onChange={handleAvatarUpload} disabled={uploadingAvatar} />
+                    <input type="file" accept="image/*" className="hidden" onChange={handleAvatarFileSelect} disabled={uploadingAvatar} />
                   </label>
                 )}
               </div>
@@ -313,8 +331,8 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
             </div>
           </div>
         ) : (
-          <div className="relative w-full max-w-xl sm:max-w-2xl h-fit py-2 px-2 sm:px-4 bg-transparent border-none shadow-none flex mx-auto justify-center">
-            <div className="flex flex-row gap-4.5 sm:gap-7 items-start justify-center">
+          <div className="relative w-full max-w-xl sm:max-w-2xl h-fit py-2 px-1 sm:px-4 bg-transparent border-none shadow-none flex justify-start sm:justify-center">
+            <div className="flex flex-row gap-3.5 sm:gap-7 items-start justify-start w-full sm:w-auto">
               
               {/* Avatar Column */}
               <div className="flex flex-col items-center gap-2.5 shrink-0">
@@ -337,7 +355,7 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
                           <span className="text-white text-[11px] font-bold">Change</span>
                         </>
                       )}
-                      <input type="file" accept="image/*" className="hidden" onChange={handleAvatarUpload} disabled={uploadingAvatar} />
+                      <input type="file" accept="image/*" className="hidden" onChange={handleAvatarFileSelect} disabled={uploadingAvatar} />
                     </label>
                   )}
                 </div>
@@ -374,21 +392,32 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
                 </div>
 
                 {/* Bio Details */}
-                <div className="space-y-1 font-medium mb-2.5 last:mb-0 text-[13px] sm:text-sm">
-                  <p className="text-[hsl(var(--foreground))] font-semibold">
-                    {profile.role === 'superadmin'
-                      ? 'System Super Administrator'
-                      : profile.role === 'admin'
-                      ? 'System Administrator'
-                      : profile.role === 'faculty'
-                      ? [profile.designation, getShortDepartment(profile.department), profile.college].filter(Boolean).join(' · ')
-                      : `${profile.course || 'Course'} · ${getShortDepartment(profile.department) || 'Department'}`
-                    }
-                  </p>
-                  {profile.role !== 'admin' && profile.role !== 'superadmin' && profile.role !== 'faculty' && (
-                    <p className="text-[hsl(var(--muted-foreground))]">
-                      {profile.semester ? `Semester ${profile.semester}` : `Year ${profile.year || '1'}`}
-                    </p>
+                <div className="space-y-0.5 font-medium mb-2.5 last:mb-0 text-[13px] sm:text-sm">
+                  {profile.role === 'superadmin' ? (
+                    <p className="text-[hsl(var(--foreground))] font-semibold">System Super Administrator</p>
+                  ) : profile.role === 'admin' ? (
+                    <p className="text-[hsl(var(--foreground))] font-semibold">System Administrator</p>
+                  ) : profile.role === 'faculty' ? (
+                    <>
+                      <p className="text-[hsl(var(--foreground))] font-semibold">
+                        {capitalizeFirstLetter(profile.designation) || 'Faculty Member'}
+                        {!(profile.designation || '').toLowerCase().includes('director') && profile.department ? ` · ${getShortDepartment(profile.department)}` : ''}
+                      </p>
+                      {profile.college && (
+                        <p className="text-[hsl(var(--foreground))] font-semibold text-xs sm:text-sm">
+                          {profile.college}
+                        </p>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-[hsl(var(--foreground))] font-semibold">
+                        {profile.course || 'Course'} · {getShortDepartment(profile.department) || 'Department'}
+                      </p>
+                      <p className="text-[hsl(var(--muted-foreground))]">
+                        {profile.semester ? `Semester ${profile.semester}` : `Year ${profile.year || '1'}`}
+                      </p>
+                    </>
                   )}
                 </div>
 
@@ -465,7 +494,13 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
 
       {/* Tab Content */}
       <div className="animate-fade-in">
-        {activeTab === 'certificates' ? (
+        {activeTab === 'posts' ? (
+          <FacultyPostsTab
+            facultyId={profile.id}
+            isOwnProfile={isOwnProfile}
+            facultyName={profile.full_name || 'Faculty Member'}
+          />
+        ) : activeTab === 'certificates' ? (
           <CertificatesTab userId={profile.id} isOwnProfile={isOwnProfile} />
         ) : activeTab === 'activity' && isOwnProfile ? (
           <div className="max-w-2xl mx-auto space-y-4">
@@ -833,9 +868,21 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
       </Modal>
 
       {/* Digital ID Modal */}
-      <Modal isOpen={isIdModalOpen} onClose={() => setIsIdModalOpen(false)} title="Campus Identity Card" maxWidth="max-w-sm">
+      <Modal isOpen={isIdModalOpen} onClose={() => setIsIdModalOpen(false)} maxWidth="max-w-sm" transparent>
         <DigitalIDCard profile={profile} />
       </Modal>
+
+      {/* Avatar Crop & Edit Modal (Instagram Style) */}
+      <AvatarCropModal
+        isOpen={isCropModalOpen}
+        imageSrc={selectedFileSrc}
+        onClose={() => {
+          setIsCropModalOpen(false)
+          setSelectedFileSrc(null)
+        }}
+        onCropComplete={handleCroppedAvatarUpload}
+        isUploading={uploadingAvatar}
+      />
 
     </div>
   )

@@ -33,7 +33,7 @@ import { useState } from 'react'
 import { isAdmin, isSuperAdmin, getRoleLabel } from '@/lib/roles'
 import { CustomUsersIcon } from '@/components/icons/custom-users-icon'
 import { CustomClubIcon } from '@/components/icons/custom-club-icon'
-import { motion } from 'framer-motion'
+import { motion, AnimatePresence } from 'framer-motion'
 
 // Navigation sequence as requested
 const mainNavItems = [
@@ -153,16 +153,30 @@ export function Sidebar({ user, mobileOpen, setMobileOpen, collapsed, setCollaps
   return (
     <>
       {/* Mobile Overlay */}
-      {mobileOpen && (
-        <div 
-          className="fixed inset-0 bg-black/50 z-40 lg:hidden backdrop-blur-sm animate-in fade-in"
-          onClick={() => setMobileOpen?.(false)}
-        />
-      )}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25, ease: 'easeInOut' }}
+            className="fixed inset-0 bg-black/60 z-40 lg:hidden backdrop-blur-sm"
+            onClick={() => setMobileOpen?.(false)}
+          />
+        )}
+      </AnimatePresence>
 
       <motion.aside
-        onMouseEnter={() => setCollapsed(false)}
-        onMouseLeave={() => setCollapsed(true)}
+        onMouseEnter={() => {
+          if (typeof window !== 'undefined' && window.innerWidth >= 1024) {
+            setCollapsed(false)
+          }
+        }}
+        onMouseLeave={() => {
+          if (typeof window !== 'undefined' && window.innerWidth >= 1024) {
+            setCollapsed(true)
+          }
+        }}
         animate={{
           width: isCollapsed ? 72 : 252,
         }}

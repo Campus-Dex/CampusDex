@@ -43,81 +43,18 @@ function EventSlide({ event, isActive }: { event: EventBannerType, isActive: boo
             )}
             style={{ backgroundImage: `url("${event.image_url}")` }}
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-gray-950/95 via-gray-900/80 to-transparent" />
-          <div className="absolute inset-0 bg-[hsl(var(--primary)/0.15)] mix-blend-overlay" />
+          <div className="absolute inset-0 bg-gradient-to-t from-gray-950/90 via-gray-950/40 to-transparent" />
         </>
       )}
 
       {/* Content */}
       {hasInfo ? (
-        <div className="relative z-10 p-4 sm:p-6 md:p-8 flex flex-col md:flex-row md:items-end justify-between gap-4 h-full">
-          
-          <div className="flex-1 space-y-2 sm:space-y-4 min-w-0">
-            <div className="space-y-1 sm:space-y-2">
-              {event.badge && <span className="inline-block px-2 py-0.5 bg-[hsl(var(--primary))] rounded text-[9px] font-bold tracking-widest text-primary-foreground uppercase shadow-sm">{event.badge}</span>}
-              {event.title && <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-extrabold text-white leading-tight truncate">{event.title}</h2>}
-              {event.subtitle && <p className="text-xs sm:text-sm md:text-base text-gray-200 max-w-xl line-clamp-2">{event.subtitle}</p>}
-            </div>
-
-            {/* Details */}
-            <div className="flex flex-wrap items-center gap-3 text-xs sm:text-sm font-medium text-gray-300">
-              {(event.date_text || event.time_text) && (
-                <div className="flex items-center gap-1.5">
-                  <Calendar className="w-3.5 h-3.5 text-[hsl(var(--primary)/0.8)]" />
-                  <span>{event.date_text} {event.date_text && event.time_text ? <>&nbsp;&bull;&nbsp;</> : ''} {event.time_text}</span>
-                </div>
-              )}
-              {event.location && (
-                <div className="flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5 text-[hsl(var(--primary)/0.8)]" />
-                  <span>{event.location}</span>
-                </div>
-              )}
-            </div>
-
-            {/* Attendees */}
-            {event.going_count > 0 && (
-              <div className="flex items-center gap-2 pt-1">
-                <div className="flex -space-x-1.5">
-                  {[12, 32, 47, 5].map((img, i) => (
-                    <img 
-                      key={i} 
-                      src={`https://i.pravatar.cc/100?img=${img + parseInt(event.id.slice(0,8) || '0', 16)}`} 
-                      alt="" 
-                      className="w-6 h-6 rounded-full border-2 border-gray-900 object-cover" 
-                    />
-                  ))}
-                </div>
-                <span className="text-xs font-medium text-gray-400">+{event.going_count} going</span>
-              </div>
-            )}
+        <div className="relative z-10 p-3.5 sm:p-5 flex flex-col justify-end h-full">
+          <div className="space-y-1 sm:space-y-1.5 min-w-0">
+            {event.badge && <span className="inline-block px-2 py-0.5 bg-[hsl(var(--primary))] rounded-md text-[9px] font-bold tracking-widest text-primary-foreground uppercase shadow-sm">{event.badge}</span>}
+            {event.title && <h2 className="text-base sm:text-xl font-extrabold text-white leading-tight truncate">{event.title}</h2>}
+            {event.subtitle && <p className="text-xs text-gray-200 line-clamp-1 max-w-lg">{event.subtitle}</p>}
           </div>
-
-          {/* Right Section: Countdown */}
-          {timeLeft && (
-            <div className="flex flex-col md:items-end gap-3 shrink-0 bg-gray-950/40 p-3 rounded-xl backdrop-blur-sm border border-white/10">
-              <div className="space-y-1 text-center md:text-right w-full">
-                <span className="text-[9px] font-bold tracking-widest text-gray-400 uppercase">Starts In</span>
-                <div className="flex items-center justify-center md:justify-end gap-3 text-white">
-                  <div className="flex flex-col items-center">
-                    <span className="text-lg sm:text-xl font-bold font-mono">{String(timeLeft.days).padStart(2, '0')}</span>
-                    <span className="text-[9px] uppercase tracking-wider text-gray-400">Days</span>
-                  </div>
-                  <span className="text-lg font-light text-gray-500 pb-2">:</span>
-                  <div className="flex flex-col items-center">
-                    <span className="text-lg sm:text-xl font-bold font-mono">{String(timeLeft.hours).padStart(2, '0')}</span>
-                    <span className="text-[9px] uppercase tracking-wider text-gray-400">Hrs</span>
-                  </div>
-                  <span className="text-lg font-light text-gray-500 pb-2">:</span>
-                  <div className="flex flex-col items-center">
-                    <span className="text-lg sm:text-xl font-bold font-mono">{String(timeLeft.minutes).padStart(2, '0')}</span>
-                    <span className="text-[9px] uppercase tracking-wider text-gray-400">Mins</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
         </div>
       ) : (
         <img 
@@ -172,7 +109,6 @@ export function EventBanner() {
   // Re-enable transitions after the instant snap
   useEffect(() => {
     if (!isTransitioning && currentIndex === 0) {
-      // Use requestAnimationFrame to let the DOM paint at index 0 first, then re-enable transition
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
           setIsTransitioning(true)
@@ -245,12 +181,10 @@ export function EventBanner() {
     setIsTransitioning(true)
 
     if (diff < -threshold) {
-      // Swiped left → go next
       if (currentIndex < realCount) {
         setCurrentIndex(prev => prev + 1)
       }
     } else if (diff > threshold) {
-      // Swiped right → go prev
       if (currentIndex > 0) {
         setCurrentIndex(prev => prev - 1)
       }
@@ -270,7 +204,7 @@ export function EventBanner() {
   if (events.length === 0) return null
 
   return (
-    <div className="relative w-full mb-8 animate-fade-in group">
+    <div className="relative w-full max-w-xl mx-auto mb-6 animate-fade-in group">
       {/* Carousel Container */}
       <div
         className="overflow-hidden rounded-2xl shadow-xl shadow-[hsl(var(--primary)/0.05)] bg-card border border-[hsl(var(--border)/0.5)] cursor-grab active:cursor-grabbing select-none"

@@ -43,3 +43,17 @@ export async function markAllAsRead() {
   revalidatePath('/', 'layout')
   return { success: true }
 }
+
+export async function clearAllNotifications() {
+  const supabase = await createClient()
+  const user = await getSessionUser()
+  if (!user) return { error: 'Not authenticated' }
+
+  const { error } = await (supabase.from('notifications') as any)
+    .delete()
+    .eq('user_id', user.id)
+
+  if (error) return { error: error.message }
+  revalidatePath('/', 'layout')
+  return { success: true }
+}

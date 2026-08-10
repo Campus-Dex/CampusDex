@@ -115,13 +115,9 @@ export function RankCard({
           <div className="flex items-center gap-2.5 sm:gap-4 shrink-0">
             {/* Rank Badge Container */}
             <div className="relative shrink-0 h-[80px] w-[80px] sm:h-[100px] sm:w-[100px] flex items-center justify-center overflow-visible">
-              <motion.div
-                animate={{ y: [0, -3, 0] }}
-                transition={{ duration: 3, ease: 'easeInOut', repeat: Infinity }}
-                className="relative flex items-center justify-center scale-125 sm:scale-135 origin-center"
-              >
+              <div className="relative flex items-center justify-center scale-125 sm:scale-135 origin-center">
                 <RankBadge stage={currentStage.key} tier={tier} size={95} />
-              </motion.div>
+              </div>
             </div>
 
             {/* Rank + stage */}

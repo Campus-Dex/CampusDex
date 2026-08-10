@@ -52,6 +52,7 @@ next-env.d.ts
 # one-off local scripts
 test_*.js
 fix-dates.js
+scratch/
 
 # Obsidian context vault (local knowledge base, not app code)
 campusdex/

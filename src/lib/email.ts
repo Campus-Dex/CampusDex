@@ -1,0 +1,235 @@
+/**
+ * CampusDex — Resend Email Service Client
+ * 
+ * Provides transactional and broadcast email integration using the Resend REST API.
+ * Compatible with Next.js Server Actions, API Routes, and Cloudflare Workers runtime.
+ */
+
+export interface EmailRecipient {
+  email: string
+  name?: string
+}
+
+export interface SendEmailOptions {
+  to: EmailRecipient | EmailRecipient[]
+  subject: string
+  html: string
+  text?: string
+  fromEmail?: string
+  fromName?: string
+}
+
+const RESEND_API_URL = 'https://api.resend.com/emails'
+
+/**
+ * Low-level email sender using Resend HTTP API
+ */
+export async function sendEmail(options: SendEmailOptions): Promise<{ success: boolean; id?: string; error?: string }> {
+  const apiKey = process.env.RESEND_API_KEY
+  if (!apiKey) {
+    console.warn('[Resend] RESEND_API_KEY is not set in environment variables. Email skipped.')
+    return { success: false, error: 'RESEND_API_KEY is missing' }
+  }
+
+  const recipients = Array.isArray(options.to) ? options.to : [options.to]
+  const defaultFrom = process.env.RESEND_FROM_EMAIL || 'CampusDex <onboarding@resend.dev>'
+
+  const payload = {
+    from: options.fromEmail && options.fromName ? `${options.fromName} <${options.fromEmail}>` : defaultFrom,
+    to: recipients.map(r => r.email),
+    subject: options.subject,
+    html: options.html,
+    text: options.text || options.html.replace(/<[^>]+>/g, ''),
+  }
+
+  try {
+    const response = await fetch(RESEND_API_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify(payload),
+    })
+
+    if (!response.ok) {
+      const errorText = await response.text()
+      console.error(`[Resend Error ${response.status}]:`, errorText)
+      return { success: false, error: `Resend API returned ${response.status}: ${errorText}` }
+    }
+
+    const resData = await response.json().catch(() => ({}))
+    console.log(`[Resend] Email successfully sent to ${recipients.length} recipient(s). Subject: "${options.subject}"`)
+    return { success: true, id: resData.id || 'sent' }
+  } catch (err: any) {
+    console.error('[Resend Exception]:', err)
+    return { success: false, error: err?.message || 'Unknown network error' }
+  }
+}
+
+// ─── TRANSACTIONAL TEMPLATES ──────────────────────────────────────
+
+/**
+ * Send Event Registration Confirmation with QR Code Ticket details
+ */
+export async function sendEventRegistrationTicketEmail(data: {
+  toEmail: string
+  toName: string
+  eventTitle: string
+  eventDate?: string
+  eventLocation?: string
+  ticketId?: string
+}) {
+  const html = `
+    <!DOCTYPE html>
+    <html>
+      <head>
+        <meta charset="utf-8">
+        <style>
+          body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #090d16; color: #e2e8f0; margin: 0; padding: 20px; }
+          .container { max-width: 560px; margin: 0 auto; background: #131b2e; border: 1px solid #1e293b; border-radius: 16px; overflow: hidden; }
+          .header { background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%); padding: 32px 24px; text-align: center; color: white; }
+          .header h1 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.5px; }
+          .header p { margin: 8px 0 0; opacity: 0.9; font-size: 14px; }
+          .content { padding: 32px 24px; }
+          .ticket-card { background: #1c2640; border: 1px dashed #3b82f6; border-radius: 12px; padding: 20px; margin: 20px 0; text-align: center; }
+          .event-title { font-size: 20px; font-weight: 700; color: #ffffff; margin-bottom: 12px; }
+          .detail-row { display: flex; justify-content: space-between; margin: 8px 0; font-size: 14px; color: #94a3b8; }
+          .detail-value { color: #f8fafc; font-weight: 600; }
+          .badge { display: inline-block; background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; text-transform: uppercase; }
+          .footer { padding: 20px; text-align: center; font-size: 12px; color: #64748b; border-top: 1px solid #1e293b; }
+          .btn { display: inline-block; background: #3b82f6; color: #ffffff; text-decoration: none; padding: 12px 28px; border-radius: 10px; font-weight: 600; font-size: 14px; margin-top: 16px; }
+        </style>
+      </head>
+      <body>
+        <div class="container">
+          <div class="header">
+            <span class="badge">Registration Confirmed</span>
+            <h1>CampusDex Event Ticket</h1>
+            <p>Show this pass at the event entrance for QR check-in</p>
+          </div>
+          <div class="content">
+            <p>Hi <strong>${data.toName}</strong>,</p>
+            <p>Your spot for <strong>${data.eventTitle}</strong> is officially reserved!</p>
+            
+            <div class="ticket-card">
+              <div class="event-title">${data.eventTitle}</div>
+              ${data.eventDate ? `<div class="detail-row"><span>Date & Time:</span><span class="detail-value">${data.eventDate}</span></div>` : ''}
+              ${data.eventLocation ? `<div class="detail-row"><span>Venue:</span><span class="detail-value">${data.eventLocation}</span></div>` : ''}
+              ${data.ticketId ? `<div class="detail-row"><span>Ticket Pass ID:</span><span class="detail-value" style="font-family: monospace;">${data.ticketId}</span></div>` : ''}
+            </div>
+
+            <p style="text-align: center;">You can view and present your digital QR pass anytime on the CampusDex Portal.</p>
+          </div>
+          <div class="footer">
+            <p>© CampusDex — Multi-Tenant Campus Engagement System</p>
+          </div>
+        </div>
+      </body>
+    </html>
+  `
+
+  return sendEmail({
+    to: { email: data.toEmail, name: data.toName },
+    subject: `[Ticket Confirmed] ${data.eventTitle}`,
+    html,
+  })
+}
+
+/**
+ * Send Campus Broadcast Email to multiple recipients or individual user
+ */
+export async function sendBroadcastEmail(data: {
+  recipients: EmailRecipient[]
+  title: string
+  content: string
+  senderName?: string
+}) {
+  if (data.recipients.length === 0) return { success: true }
+
+  const html = `
+    <!DOCTYPE html>
+    <html>
+      <head>
+        <meta charset="utf-8">
+        <style>
+          body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #090d16; color: #e2e8f0; margin: 0; padding: 20px; }
+          .container { max-width: 560px; margin: 0 auto; background: #131b2e; border: 1px solid #1e293b; border-radius: 16px; padding: 32px 24px; }
+          .badge { display: inline-block; background: rgba(99, 102, 241, 0.15); color: #818cf8; border: 1px solid rgba(99, 102, 241, 0.3); padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; margin-bottom: 16px; }
+          h2 { color: #ffffff; margin-top: 0; font-size: 22px; }
+          .body-content { background: #1c2640; border-radius: 12px; padding: 20px; line-height: 1.6; color: #cbd5e1; white-space: pre-wrap; font-size: 15px; margin: 20px 0; }
+          .footer { font-size: 12px; color: #64748b; text-align: center; margin-top: 24px; }
+        </style>
+      </head>
+      <body>
+        <div class="container">
+          <span class="badge">Campus Announcement</span>
+          <h2>${data.title}</h2>
+          <div class="body-content">${data.content}</div>
+          <div class="footer">
+            <p>Sent via CampusDex Broadcast by ${data.senderName || 'Campus Administration'}</p>
+          </div>
+        </div>
+      </body>
+    </html>
+  `
+
+  return sendEmail({
+    to: data.recipients,
+    subject: `[Campus Alert] ${data.title}`,
+    html,
+  })
+}
+
+/**
+ * Send Club Membership Status Notification
+ */
+export async function sendClubMembershipStatusEmail(data: {
+  toEmail: string
+  toName: string
+  clubName: string
+  role?: string
+  status: 'approved' | 'rejected'
+}) {
+  const isApproved = data.status === 'approved'
+  const badgeColor = isApproved ? '#22c55e' : '#ef4444'
+
+  const html = `
+    <!DOCTYPE html>
+    <html>
+      <head>
+        <meta charset="utf-8">
+        <style>
+          body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #090d16; color: #e2e8f0; margin: 0; padding: 20px; }
+          .container { max-width: 560px; margin: 0 auto; background: #131b2e; border: 1px solid #1e293b; border-radius: 16px; padding: 32px 24px; }
+          .status-badge { display: inline-block; background: ${isApproved ? 'rgba(34, 197, 94, 0.15)' : 'rgba(239, 68, 68, 0.15)'}; color: ${badgeColor}; border: 1px solid ${isApproved ? 'rgba(34, 197, 94, 0.3)' : 'rgba(239, 68, 68, 0.3)'}; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; text-transform: uppercase; margin-bottom: 16px; }
+          h2 { color: #ffffff; margin-top: 0; font-size: 22px; }
+          .card { background: #1c2640; border-radius: 12px; padding: 20px; color: #cbd5e1; margin: 20px 0; }
+          .footer { font-size: 12px; color: #64748b; text-align: center; margin-top: 24px; }
+        </style>
+      </head>
+      <body>
+        <div class="container">
+          <span class="status-badge">Membership ${isApproved ? 'Approved' : 'Declined'}</span>
+          <h2>Update on your ${data.clubName} Application</h2>
+          <div class="card">
+            <p>Hi <strong>${data.toName}</strong>,</p>
+            ${isApproved 
+              ? `<p>Congratulations! Your request to join <strong>${data.clubName}</strong> ${data.role ? `as <em>${data.role}</em>` : ''} has been approved!</p><p>Head over to CampusDex to check out upcoming club events, announcements, and team tasks.</p>`
+              : `<p>Your membership application for <strong>${data.clubName}</strong> has been reviewed and was not accepted at this time.</p>`
+            }
+          </div>
+          <div class="footer">
+            <p>© CampusDex — Multi-Tenant Campus Engagement</p>
+          </div>
+        </div>
+      </body>
+    </html>
+  `
+
+  return sendEmail({
+    to: { email: data.toEmail, name: data.toName },
+    subject: `[Club Status] ${data.clubName} Application ${isApproved ? 'Approved!' : 'Update'}`,
+    html,
+  })
+}

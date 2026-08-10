@@ -82,7 +82,7 @@ export function RankBadge({ stage, tier, size = 84, locked = false, current = fa
       style={{ width: size, height: size }}
     >
 
-      <div className="relative h-full w-full transition-transform duration-[250ms] ease-out group-hover:-translate-y-[6%] group-hover:scale-[1.05]">
+      <div className="relative h-full w-full transition-transform duration-[250ms] ease-out group-hover:scale-[1.03]">
         <svg viewBox="0 0 120 120" className="h-full w-full overflow-visible">
           <defs>
             <linearGradient id={`face-${id}`} x1="0" y1="0" x2="0" y2="1">
@@ -137,7 +137,7 @@ export function RankBadge({ stage, tier, size = 84, locked = false, current = fa
                     : tier === 4
                       ? "/explorer_4.png"
                       : tier === 5
-                        ? "/explorer_5.png"
+                        ? "/explorer_5.webp"
                         : "/explorer_1.png"
               }
               x={tier === 3 ? "6" : tier === 4 ? "13" : tier === 5 ? "8" : "22"}

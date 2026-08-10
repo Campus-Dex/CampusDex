@@ -64,6 +64,33 @@ export async function sendBroadcastNow(broadcastId: string) {
       broadcast.content,
       link
     ).catch(err => console.error('Push notification dispatch error:', err))
+
+    // 4. Dispatch Email Notifications via Resend if send_email flag is set
+    if (broadcast.send_email && recipientUserIds.length > 0) {
+      (async () => {
+        try {
+          const { data: recipientProfiles } = await supabase
+            .from('profiles')
+            .select('email, full_name')
+            .in('id', recipientUserIds)
+
+          const validRecipients = (recipientProfiles || [])
+            .filter(p => p.email)
+            .map(p => ({ email: p.email!, name: p.full_name || undefined }))
+
+          if (validRecipients.length > 0) {
+            const { sendBroadcastEmail } = await import('@/lib/email')
+            await sendBroadcastEmail({
+              recipients: validRecipients,
+              title: broadcast.title,
+              content: broadcast.content,
+            })
+          }
+        } catch (emailErr) {
+          console.error('Broadcast email dispatch error:', emailErr)
+        }
+      })()
+    }
   }
 
   return recipientCount as number // returns recipient count

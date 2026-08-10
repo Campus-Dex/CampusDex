@@ -71,16 +71,16 @@
 }
 
 .dark {
-  --background: 0 0% 0%; /* Pure black */
+  --background: 0 0% 2%; /* Pure OLED Deep Black */
   --foreground: 0 0% 98%;
-  --card: 0 0% 4%;
+  --card: 0 0% 6.5%; /* Deep Charcoal Card Surface */
   --card-foreground: 0 0% 98%;
-  --popover: 0 0% 4%;
+  --popover: 0 0% 6.5%;
   --popover-foreground: 0 0% 98%;
   --muted: 0 0% 12%;
   --muted-foreground: 0 0% 65%;
-  --border: 0 0% 15%;
-  --input: 0 0% 15%;
+  --border: 0 0% 14%;
+  --input: 0 0% 14%;
   --ring: 221 83% 53%;
   --destructive: 0 72% 51%;
   --destructive-foreground: 0 0% 98%;
@@ -146,11 +146,21 @@ body {
   border: 1px solid hsl(var(--border) / 0.5);
 }
 
+.dark .glass {
+  background: hsl(var(--card) / 0.75);
+  border: 1px solid hsl(var(--border) / 0.7);
+}
+
 .glass-strong {
   background: hsl(var(--card) / 0.8);
   backdrop-filter: blur(30px);
   -webkit-backdrop-filter: blur(30px);
   border: 1px solid hsl(var(--border) / 0.3);
+}
+
+.dark .glass-strong {
+  background: hsl(var(--card) / 0.88);
+  border: 1px solid hsl(var(--border) / 0.6);
 }
 
 /* Gradient Backgrounds */
@@ -173,6 +183,15 @@ body {
     radial-gradient(at 0% 50%, hsl(199 89% 48% / 0.08) 0px, transparent 50%),
     radial-gradient(at 80% 50%, hsl(221 83% 53% / 0.05) 0px, transparent 50%),
     radial-gradient(at 0% 100%, hsl(217 91% 60% / 0.08) 0px, transparent 50%);
+}
+
+.dark .gradient-mesh {
+  background:
+    radial-gradient(at 40% 20%, hsl(0 0% 100% / 0.03) 0px, transparent 50%),
+    radial-gradient(at 80% 0%, hsl(0 0% 100% / 0.02) 0px, transparent 50%),
+    radial-gradient(at 0% 50%, hsl(0 0% 100% / 0.02) 0px, transparent 50%),
+    radial-gradient(at 80% 50%, hsl(0 0% 100% / 0.02) 0px, transparent 50%),
+    radial-gradient(at 0% 100%, hsl(0 0% 100% / 0.03) 0px, transparent 50%);
 }
 
 /* Animations */
