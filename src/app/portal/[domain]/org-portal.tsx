@@ -122,10 +122,10 @@ export function OrgPortal({
   const isGateway = org.slug === 'ge' || org.slug === 'gateway' || org.name.toLowerCase().includes('gateway')
 
   return (
-    <div className="h-screen h-[100dvh] max-h-screen relative flex flex-col justify-center items-center bg-[#FAFBFD] text-gray-900 px-4 py-3 sm:py-5 select-none overflow-hidden">
+    <div className="min-h-screen min-h-[100dvh] w-full relative flex flex-col justify-center items-center bg-[#FAFBFD] text-gray-900 px-4 py-6 sm:py-10 select-none overflow-y-auto">
       {/* Background Image for Gateway Education */}
       {isGateway ? (
-        <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
+        <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
           <Image
             src="/ge-portal-bg.webp"
             alt="Gateway Education Campus Background"
@@ -135,34 +135,21 @@ export function OrgPortal({
           />
         </div>
       ) : (
-        <div className="absolute inset-0 pointer-events-none z-0 bg-[#FAFBFD]" />
+        <div className="fixed inset-0 pointer-events-none z-0 bg-[#FAFBFD]" />
       )}
 
-      {/* Gateway Education Logo (Desktop View: floating in the sky) */}
-      {isGateway && (
-        <div className="hidden sm:flex absolute top-12 md:top-16 left-1/2 -translate-x-1/2 z-20 w-full items-center justify-center px-4 pointer-events-none">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img 
-            src="/gateway-logo-transparent.webp" 
-            alt="Gateway Education Logo" 
-            onError={(e) => { e.currentTarget.src = '/gateway-logo-transparent.png' }}
-            className="w-[85vw] max-w-[1300px] md:max-w-[1450px] h-auto max-h-[125px] md:max-h-[155px] object-contain select-none drop-shadow-[0_4px_16px_rgba(0,0,0,0.25)]" 
-          />
-        </div>
-      )}
+      {/* Main Column Wrapper (Form Box & Header centered) */}
+      <div className="w-full max-w-[480px] sm:max-w-[520px] my-auto flex flex-col items-center gap-2 sm:gap-3 relative z-10 py-2">
 
-      {/* Main Column Wrapper (Form Box centered in middle of screen) */}
-      <div className="w-full max-w-[480px] sm:max-w-[520px] my-auto flex flex-col items-center gap-2 sm:gap-3 relative z-10">
-
-        {/* Gateway Education Logo (Mobile View: placed directly above form box) */}
+        {/* Gateway Education Logo (Placed directly above form card) */}
         {isGateway && (
-          <div className="sm:hidden w-full flex items-center justify-center px-2 -mt-24 mb-6 shrink-0">
-            <Image 
+          <div className="w-full flex items-center justify-center px-2 mb-1 sm:mb-2 shrink-0">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img 
               src="/gateway-logo-transparent.webp" 
               alt="Gateway Education Logo" 
-              width={380}
-              height={58}
-              className="w-[90vw] max-w-[380px] h-auto max-h-[58px] object-contain select-none drop-shadow-md" 
+              onError={(e) => { e.currentTarget.src = '/gateway-logo-transparent.png' }}
+              className="w-[85vw] max-w-[420px] sm:max-w-[480px] h-auto max-h-[65px] sm:max-h-[85px] object-contain select-none drop-shadow-[0_4px_16px_rgba(0,0,0,0.25)]" 
             />
           </div>
         )}
