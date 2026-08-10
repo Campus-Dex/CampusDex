@@ -122,9 +122,7 @@ export function OrgPortal({
   const isGateway = org.slug === 'ge' || org.slug === 'gateway' || org.name.toLowerCase().includes('gateway')
 
   return (
-    <div className={`h-screen h-[100dvh] max-h-screen relative flex flex-col items-center bg-[#FAFBFD] text-gray-900 px-4 py-3 sm:py-5 select-none overflow-hidden ${
-      isGateway ? 'justify-start pt-[130px] sm:pt-[160px] md:pt-[180px]' : 'justify-center'
-    }`}>
+    <div className="min-h-screen min-h-[100dvh] relative flex flex-col justify-start items-center bg-[#FAFBFD] text-gray-900 px-4 py-3 sm:py-5 select-none overflow-y-auto overflow-x-hidden">
       {/* Background Image for Gateway Education */}
       {isGateway ? (
         <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
@@ -153,8 +151,10 @@ export function OrgPortal({
         </div>
       )}
 
-      {/* Main Column Wrapper (Top position is fixed; extra content expands downward only) */}
-      <div className="w-full max-w-[480px] sm:max-w-[520px] flex flex-col items-center gap-2 sm:gap-3 relative z-10">
+      {/* Main Column Wrapper (Form Box positioned safely below top header/logo text) */}
+      <div className={`w-full max-w-[480px] sm:max-w-[520px] flex flex-col items-center gap-2 sm:gap-3 relative z-10 ${
+        isGateway ? 'mt-[210px] sm:mt-[245px] md:mt-[270px] mb-auto' : 'my-auto'
+      }`}>
 
         {/* Gateway Education Logo (Mobile View: placed directly above form box) */}
         {isGateway && (
