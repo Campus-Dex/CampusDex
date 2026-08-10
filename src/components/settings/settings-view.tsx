@@ -14,6 +14,8 @@ import {
 import { cn, getInitials } from '@/lib/utils'
 import { toast } from 'sonner'
 import { DEPARTMENTS, COLLEGE_DEPARTMENTS_COURSES, resolveCollegeKey } from '@/lib/constants'
+import { PasswordStrengthMeter } from '@/components/ui/password-strength'
+import { evaluatePasswordStrength } from '@/lib/password-validator'
 
 type TabId = 'account' | 'appearance' | 'notifications' | 'privacy'
 
@@ -43,6 +45,8 @@ export function SettingsView({ userRole }: { userRole: string | null }) {
   const [showCurrentPw, setShowCurrentPw] = useState(false)
   const [showNewPw, setShowNewPw] = useState(false)
   const [showConfirmPw, setShowConfirmPw] = useState(false)
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
 
   const collegeKey = resolveCollegeKey(selectedCollege)
   const availableDepts = collegeKey ? Object.keys(COLLEGE_DEPARTMENTS_COURSES[collegeKey] || {}) : []
@@ -470,8 +474,9 @@ export function SettingsView({ userRole }: { userRole: string | null }) {
                         type={showNewPw ? 'text' : 'password'}
                         name="newPassword"
                         required
-                        minLength={6}
-                        placeholder="Min 6 characters"
+                        value={newPassword}
+                        onChange={(e) => setNewPassword(e.target.value)}
+                        placeholder="Create strong password"
                         className="w-full px-3 py-2 pr-10 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm font-medium"
                       />
                       <button
@@ -491,7 +496,8 @@ export function SettingsView({ userRole }: { userRole: string | null }) {
                         type={showConfirmPw ? 'text' : 'password'}
                         name="confirmPassword"
                         required
-                        minLength={6}
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
                         placeholder="Repeat new password"
                         className="w-full px-3 py-2 pr-10 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm font-medium"
                       />
@@ -506,10 +512,18 @@ export function SettingsView({ userRole }: { userRole: string | null }) {
                   </div>
                 </div>
 
+                <PasswordStrengthMeter password={newPassword} />
+
+                {confirmPassword && newPassword !== confirmPassword && (
+                  <p className="text-xs font-semibold text-red-500">
+                    ❌ Passwords do not match.
+                  </p>
+                )}
+
                 <button
                   type="submit"
-                  disabled={changingPassword}
-                  className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-semibold text-xs transition-colors flex items-center justify-center gap-2 shadow-sm"
+                  disabled={changingPassword || !evaluatePasswordStrength(newPassword).isStrong || newPassword !== confirmPassword}
+                  className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold text-xs transition-colors flex items-center justify-center gap-2 shadow-sm"
                 >
                   {changingPassword ? <Loader2 className="w-4 h-4 animate-spin" /> : <Lock className="w-4 h-4" />}
                   Update Password

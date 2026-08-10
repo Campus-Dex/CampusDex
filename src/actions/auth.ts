@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { getSessionUser } from '@/lib/auth'
 import { redirect } from 'next/navigation'
 import { headers } from 'next/headers'
+import { validatePasswordSecurity } from '@/lib/password-validator'
 
 export async function signUp(formData: FormData) {
   const supabase = await createClient()
@@ -17,6 +18,11 @@ export async function signUp(formData: FormData) {
   const mobileNumber = (formData.get('mobileNumber') as string || '').trim()
   const rollNo = (formData.get('rollNo') as string || '').trim()
   const department = (formData.get('department') as string || '').trim()
+
+  const passwordError = validatePasswordSecurity(password)
+  if (passwordError) {
+    return { error: passwordError }
+  }
 
   // Validate mobile number to be exactly 10 digits
   if (mobileNumber && !/^\d{10}$/.test(mobileNumber)) {
@@ -160,8 +166,9 @@ export async function changePassword(formData: FormData) {
     return { error: 'Please fill in all password fields.' }
   }
 
-  if (newPassword.length < 6) {
-    return { error: 'New password must be at least 6 characters long.' }
+  const passwordError = validatePasswordSecurity(newPassword)
+  if (passwordError) {
+    return { error: passwordError }
   }
 
   if (confirmPassword && newPassword !== confirmPassword) {

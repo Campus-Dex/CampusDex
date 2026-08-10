@@ -8,6 +8,8 @@ import {
   Phone, Loader2, CheckCircle2, ChevronRight
 } from 'lucide-react'
 import { portalSignIn, portalSignUp, type OrgInstitution } from '@/actions/portal'
+import { PasswordStrengthMeter } from '@/components/ui/password-strength'
+import { evaluatePasswordStrength } from '@/lib/password-validator'
 
 interface OrgInfo {
   id: string
@@ -47,14 +49,21 @@ function Field({ label, icon: Icon, type = 'text', name, placeholder, required, 
   )
 }
 
-function SubmitButton({ loading, label }: { loading: boolean; label: string }) {
+function SubmitButton({ loading, label, disabled }: { loading: boolean; label: string; disabled?: boolean }) {
   return (
     <button
       type="submit"
-      disabled={loading}
-      className="group w-full flex items-center justify-center gap-2 disabled:opacity-50 text-white font-black text-xs sm:text-sm py-2.5 sm:py-3 rounded-2xl transition-all shadow-lg bg-blue-600 hover:bg-blue-500 shadow-blue-500/20 mt-1"
+      disabled={loading || disabled}
+      className="group w-full flex items-center justify-center gap-2 disabled:opacity-50 text-white font-black text-xs sm:text-sm py-2.5 sm:py-3 rounded-2xl transition-all shadow-lg bg-blue-600 hover:bg-blue-500 shadow-blue-500/20 mt-1 disabled:cursor-not-allowed"
     >
-      {loading ? <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 animate-spin" /> : <>{label} <ArrowRight size={15} className="group-hover:translate-x-1 transition-transform" /></>}
+      {loading ? (
+        <Loader2 className="w-4 h-4 animate-spin" />
+      ) : (
+        <>
+          <span>{label}</span>
+          <ChevronRight size={15} className="group-hover:translate-x-0.5 transition-transform" />
+        </>
+      )}
     </button>
   )
 }
@@ -74,6 +83,8 @@ export function OrgPortal({
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
+  const [signUpPassword, setSignUpPassword] = useState('')
+  const [signUpConfirmPassword, setSignUpConfirmPassword] = useState('')
 
   async function onSignIn(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -260,11 +271,44 @@ export function OrgPortal({
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <Field label="Password" icon={Lock} type="password" name="password" placeholder="Create a password" required />
-                  <Field label="Confirm Password" icon={Lock} type="password" name="confirmPassword" placeholder="Repeat password" required />
+                  <Field
+                    label="Password"
+                    icon={Lock}
+                    type="password"
+                    name="password"
+                    placeholder="Create a password"
+                    required
+                    value={signUpPassword}
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSignUpPassword(e.target.value)}
+                  />
+                  <Field
+                    label="Confirm Password"
+                    icon={Lock}
+                    type="password"
+                    name="confirmPassword"
+                    placeholder="Repeat password"
+                    required
+                    value={signUpConfirmPassword}
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSignUpConfirmPassword(e.target.value)}
+                  />
                 </div>
 
-                <SubmitButton loading={loading} label="Create Account" />
+                <PasswordStrengthMeter password={signUpPassword} />
+
+                {signUpConfirmPassword && signUpPassword !== signUpConfirmPassword && (
+                  <p className="text-[11px] font-semibold text-red-500 text-left pt-0.5">
+                    ❌ Passwords do not match.
+                  </p>
+                )}
+
+                <SubmitButton
+                  loading={loading}
+                  label="Create Account"
+                  disabled={
+                    !evaluatePasswordStrength(signUpPassword).isStrong ||
+                    signUpPassword !== signUpConfirmPassword
+                  }
+                />
               </form>
             )}
 

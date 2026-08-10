@@ -17,6 +17,7 @@ import { redirect } from 'next/navigation'
 import { headers } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
 import { getSessionUser } from '@/lib/auth'
+import { validatePasswordSecurity } from '@/lib/password-validator'
 
 export interface ResolvedInstitution {
   id: string
@@ -337,7 +338,10 @@ export async function portalSignUp(formData: FormData) {
     return { error: 'Username can only contain lowercase letters, numbers, underscores, and periods.' }
   }
   if (!email) return { error: 'Please enter your email address.' }
-  if (password.length < 6) return { error: 'Password must be at least 6 characters.' }
+  
+  const passwordError = validatePasswordSecurity(password)
+  if (passwordError) return { error: passwordError }
+
   if (password !== confirm) return { error: 'Passwords do not match.' }
   if (mobileNumber && !/^\d{10}$/.test(mobileNumber)) {
     return { error: 'Mobile number must be exactly 10 digits.' }
