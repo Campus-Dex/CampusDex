@@ -122,7 +122,7 @@ export function OrgPortal({
   const isGateway = org.slug === 'ge' || org.slug === 'gateway' || org.name.toLowerCase().includes('gateway')
 
   return (
-    <div className="h-screen h-[100dvh] max-h-screen relative flex flex-col justify-start items-center bg-[#FAFBFD] text-gray-900 px-4 py-3 sm:py-5 select-none overflow-hidden">
+    <div className="h-screen h-[100dvh] relative flex flex-col bg-[#FAFBFD] text-gray-900 select-none overflow-hidden">
       {/* Background Image for Gateway Education */}
       {isGateway ? (
         <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
@@ -151,9 +151,13 @@ export function OrgPortal({
         </div>
       )}
 
+      {/* Inner Scroll Layer — only this scrolls, background stays fixed */}
+      <div className="absolute inset-0 z-10 overflow-y-auto overflow-x-hidden pointer-events-none">
+      <div className="min-h-full w-full flex flex-col items-center px-4 py-3 sm:py-5 pointer-events-none">
+
       {/* Main Column Wrapper (Form Box positioned safely below top header/logo text) */}
-      <div className={`w-full max-w-[480px] sm:max-w-[520px] flex flex-col items-center gap-2 sm:gap-3 relative z-10 ${
-        isGateway ? 'mt-[195px] sm:mt-[225px] md:mt-[245px] mb-auto' : 'my-auto'
+      <div className={`w-full max-w-[480px] sm:max-w-[520px] flex flex-col items-center gap-2 sm:gap-3 pointer-events-auto ${
+        isGateway ? 'mt-[210px] sm:mt-[245px] md:mt-[270px] mb-8' : 'my-auto'
       }`}>
 
         {/* Gateway Education Logo (Mobile View: placed directly above form box) */}
@@ -188,8 +192,8 @@ export function OrgPortal({
           </div>
         )}
 
-        {/* Authentication Card (Internally scrollable modal card when expanded) */}
-        <div className={`w-full space-y-2.5 p-4 sm:p-5 rounded-3xl overflow-y-auto max-h-[calc(100vh-235px)] sm:max-h-[calc(100vh-270px)] md:max-h-[calc(100vh-290px)] ${
+        {/* Authentication Card */}
+        <div className={`w-full space-y-2.5 p-4 sm:p-5 rounded-3xl ${
           isGateway
             ? 'bg-white/95 backdrop-blur-md shadow-2xl border border-white/50'
             : 'bg-white border border-gray-200 shadow-xl'
@@ -334,6 +338,8 @@ export function OrgPortal({
           </a>
         </div>
       </div>
+      </div>{/* end inner flex column */}
+      </div>{/* end inner scroll layer */}
     </div>
   )
 }
