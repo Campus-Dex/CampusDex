@@ -4,6 +4,7 @@ import React, { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Lock, Eye, EyeOff, CheckCircle2, ShieldCheck, Loader2, ChevronRight } from 'lucide-react'
+import { createClient } from '@/lib/supabase/client'
 import { resetPasswordWithSession } from '@/actions/auth'
 import { PasswordStrengthMeter } from '@/components/ui/password-strength'
 import { evaluatePasswordStrength } from '@/lib/password-validator'
@@ -24,11 +25,27 @@ export default function ResetPasswordPage() {
     setError(null)
     setSuccess(null)
 
+    // Try client update first (handles session established via URL hash fragments or recovery tokens)
+    const supabase = createClient()
+    const { error: clientError } = await supabase.auth.updateUser({
+      password: newPassword,
+    })
+
+    if (!clientError) {
+      setSuccess('Your password has been successfully reset!')
+      setLoading(false)
+      setTimeout(() => {
+        router.push('/feed')
+      }, 2000)
+      return
+    }
+
+    // Fallback to server action
     const formData = new FormData(e.currentTarget)
     const res = await resetPasswordWithSession(formData)
 
     if (res?.error) {
-      setError(res.error)
+      setError(res.error || clientError.message)
       setLoading(false)
     } else if (res?.success) {
       setSuccess(res.success)
