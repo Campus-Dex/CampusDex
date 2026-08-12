@@ -223,7 +223,19 @@ export async function requestPasswordReset(formData: FormData) {
 
   const supabase = await createClient()
   const headersList = await headers()
-  const origin = headersList.get('origin') || 'https://campusdex.com'
+
+  let origin = headersList.get('origin')
+  if (!origin) {
+    const host = headersList.get('x-forwarded-host') || headersList.get('host')
+    const proto = headersList.get('x-forwarded-proto') || 'https'
+    if (host) {
+      origin = `${proto}://${host}`
+    }
+  }
+
+  if (!origin) {
+    origin = process.env.NEXT_PUBLIC_APP_URL || 'https://campusdex.com'
+  }
 
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
     redirectTo: `${origin}/callback?next=/reset-password`,
