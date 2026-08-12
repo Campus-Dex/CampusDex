@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Lock, Eye, EyeOff, CheckCircle2, ShieldCheck, Loader2, ChevronRight } from 'lucide-react'
@@ -19,40 +19,62 @@ export default function ResetPasswordPage() {
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
 
+  useEffect(() => {
+    const supabase = createClient()
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        setError(null)
+      }
+    })
+    return () => {
+      subscription.unsubscribe()
+    }
+  }, [])
+
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setLoading(true)
     setError(null)
     setSuccess(null)
 
-    // Try client update first (handles session established via URL hash fragments or recovery tokens)
-    const supabase = createClient()
-    const { error: clientError } = await supabase.auth.updateUser({
-      password: newPassword,
-    })
+    try {
+      const supabase = createClient()
 
-    if (!clientError) {
-      setSuccess('Your password has been successfully reset!')
-      setLoading(false)
-      setTimeout(() => {
-        router.push('/feed')
-      }, 2000)
-      return
-    }
+      // Attempt 1: Client SDK updateUser (fastest when hash token or recovery session is active)
+      const { data: clientData, error: clientError } = await supabase.auth.updateUser({
+        password: newPassword,
+      })
 
-    // Fallback to server action
-    const formData = new FormData(e.currentTarget)
-    const res = await resetPasswordWithSession(formData)
+      if (!clientError && clientData?.user) {
+        setSuccess('Your password has been successfully reset!')
+        setTimeout(() => {
+          router.push('/feed')
+        }, 2000)
+        return
+      }
 
-    if (res?.error) {
-      setError(res.error || clientError.message)
+      // Attempt 2: Server Action (when HTTP session cookies are active)
+      const formData = new FormData(e.currentTarget)
+      const res = await resetPasswordWithSession(formData)
+
+      if (res?.success) {
+        setSuccess(res.success)
+        setTimeout(() => {
+          router.push('/feed')
+        }, 2000)
+        return
+      }
+
+      // Display clear error message if both attempts fail
+      const errorMsg =
+        res?.error ||
+        clientError?.message ||
+        'Unable to reset password. Your reset link may have expired. Please request a new link.'
+      setError(errorMsg)
+    } catch (err: any) {
+      setError(err?.message || 'An unexpected error occurred. Please try again.')
+    } finally {
       setLoading(false)
-    } else if (res?.success) {
-      setSuccess(res.success)
-      setLoading(false)
-      setTimeout(() => {
-        router.push('/feed')
-      }, 2000)
     }
   }
 
