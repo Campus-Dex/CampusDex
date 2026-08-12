@@ -214,3 +214,55 @@ export async function changePassword(formData: FormData) {
   return { success: true }
 }
 
+export async function requestPasswordReset(formData: FormData) {
+  const email = (formData.get('email') as string || '').trim().toLowerCase()
+
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return { error: 'Please enter a valid email address.' }
+  }
+
+  const supabase = await createClient()
+  const headersList = await headers()
+  const origin = headersList.get('origin') || 'https://campusdex.com'
+
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${origin}/callback?next=/reset-password`,
+  })
+
+  if (error) {
+    return { error: error.message }
+  }
+
+  return { success: 'Password reset link sent! Please check your email inbox.' }
+}
+
+export async function resetPasswordWithSession(formData: FormData) {
+  const newPassword = (formData.get('newPassword') as string || '').trim()
+  const confirmPassword = (formData.get('confirmPassword') as string || '').trim()
+
+  if (!newPassword || !confirmPassword) {
+    return { error: 'Please fill in all password fields.' }
+  }
+
+  if (newPassword !== confirmPassword) {
+    return { error: 'Passwords do not match.' }
+  }
+
+  const passwordError = validatePasswordSecurity(newPassword)
+  if (passwordError) {
+    return { error: passwordError }
+  }
+
+  const supabase = await createClient()
+  const { error } = await supabase.auth.updateUser({
+    password: newPassword,
+  })
+
+  if (error) {
+    return { error: error.message }
+  }
+
+  return { success: 'Your password has been successfully reset!' }
+}
+
+

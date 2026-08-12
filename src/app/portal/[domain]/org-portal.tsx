@@ -8,6 +8,7 @@ import {
   Phone, Loader2, CheckCircle2, ChevronRight
 } from 'lucide-react'
 import { portalSignIn, portalSignUp, type OrgInstitution } from '@/actions/portal'
+import { requestPasswordReset } from '@/actions/auth'
 import { PasswordStrengthMeter } from '@/components/ui/password-strength'
 import { evaluatePasswordStrength } from '@/lib/password-validator'
 
@@ -79,7 +80,7 @@ export function OrgPortal({
   const sortedInstitutions = [...institutions].sort((a, b) => a.name.localeCompare(b.name))
   const [college, setCollege] = useState<OrgInstitution | null>(institutions.length === 1 ? institutions[0] : null)
 
-  const [tab, setTab] = useState<'signin' | 'signup'>('signin')
+  const [tab, setTab] = useState<'signin' | 'signup' | 'forgot'>('signin')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
@@ -97,6 +98,14 @@ export function OrgPortal({
     e.preventDefault()
     setLoading(true); setError(null); setSuccess(null)
     const res = await portalSignUp(new FormData(e.currentTarget))
+    if (res?.error) { setError(res.error); setLoading(false) }
+    else if (res?.success) { setSuccess(res.success); setLoading(false) }
+  }
+
+  async function onResetPasswordRequest(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    setLoading(true); setError(null); setSuccess(null)
+    const res = await requestPasswordReset(new FormData(e.currentTarget))
     if (res?.error) { setError(res.error); setLoading(false) }
     else if (res?.success) { setSuccess(res.success); setLoading(false) }
   }
@@ -253,8 +262,38 @@ export function OrgPortal({
               <form onSubmit={onSignIn} className="space-y-2 sm:space-y-2.5">
                 {college && <input type="hidden" name="institutionId" value={college.id} />}
                 <Field label="Email Address" icon={Mail} type="email" name="email" placeholder="you@college.edu" required />
-                <Field label="Password" icon={Lock} type="password" name="password" placeholder="Your password" required />
+                <div>
+                  <Field label="Password" icon={Lock} type="password" name="password" placeholder="Your password" required />
+                  <div className="flex justify-end pt-1">
+                    <button
+                      type="button"
+                      onClick={() => { setTab('forgot'); setError(null); setSuccess(null) }}
+                      className="text-xs font-semibold text-blue-600 hover:text-blue-700 hover:underline transition-all"
+                    >
+                      Forgot password?
+                    </button>
+                  </div>
+                </div>
                 <SubmitButton loading={loading} label="Sign In" />
+              </form>
+            ) : tab === 'forgot' ? (
+              /* Forgot Password Reset Request Form */
+              <form onSubmit={onResetPasswordRequest} className="space-y-2.5">
+                <div className="text-left py-0.5">
+                  <h3 className="text-sm font-bold text-gray-900">Reset your password</h3>
+                  <p className="text-xs text-gray-500 mt-0.5">
+                    Enter your email address below to receive a password reset link.
+                  </p>
+                </div>
+                <Field label="Email Address" icon={Mail} type="email" name="email" placeholder="you@college.edu" required />
+                <SubmitButton loading={loading} label="Send Reset Link" />
+                <button
+                  type="button"
+                  onClick={() => { setTab('signin'); setError(null); setSuccess(null) }}
+                  className="w-full text-center text-xs font-semibold text-gray-500 hover:text-gray-800 transition-colors pt-1"
+                >
+                  ← Back to Sign In
+                </button>
               </form>
             ) : (
               /* Simplified Common Registration Form (Common Fields Only) */
