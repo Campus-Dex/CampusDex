@@ -432,9 +432,93 @@ export function SettingsView({ userRole }: { userRole: string | null }) {
                 </div>
               </form>
             )}
-
+          </div>
+        )
+      case 'appearance':
+        return (
+          <div className="flex flex-wrap gap-4">
+            <button
+              onClick={() => setTheme('light')}
+              className={cn(
+                "flex-1 min-w-[120px] p-4 rounded-2xl border-2 transition-all flex flex-col items-center gap-3 relative",
+                theme === 'light' ? "border-blue-500 bg-blue-500/5" : "border-[hsl(var(--border))] hover:border-[hsl(var(--muted-foreground)/0.3)] bg-transparent"
+              )}
+            >
+              <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-900 shadow-sm">
+                <Sun className="w-6 h-6" />
+              </div>
+              <span className="font-semibold text-sm">Light</span>
+              {theme === 'light' && <div className="absolute top-3 right-3 text-blue-500"><Check className="w-4 h-4" /></div>}
+            </button>
+            <button
+              onClick={() => setTheme('dark')}
+              className={cn(
+                "flex-1 min-w-[120px] p-4 rounded-2xl border-2 transition-all flex flex-col items-center gap-3 relative",
+                theme === 'dark' ? "border-blue-500 bg-blue-500/5" : "border-[hsl(var(--border))] hover:border-[hsl(var(--muted-foreground)/0.3)] bg-transparent"
+              )}
+            >
+              <div className="w-12 h-12 rounded-full bg-slate-900 flex items-center justify-center text-slate-100 shadow-sm border border-slate-800">
+                <Moon className="w-6 h-6" />
+              </div>
+              <span className="font-semibold text-sm">Dark</span>
+              {theme === 'dark' && <div className="absolute top-3 right-3 text-blue-500"><Check className="w-4 h-4" /></div>}
+            </button>
+            <button
+              onClick={() => setTheme('system')}
+              className={cn(
+                "flex-1 min-w-[120px] p-4 rounded-2xl border-2 transition-all flex flex-col items-center gap-3 relative",
+                theme === 'system' ? "border-blue-500 bg-blue-500/5" : "border-[hsl(var(--border))] hover:border-[hsl(var(--muted-foreground)/0.3)] bg-transparent"
+              )}
+            >
+              <div className="w-12 h-12 rounded-full gradient-primary flex items-center justify-center text-white shadow-sm">
+                <Monitor className="w-6 h-6" />
+              </div>
+              <span className="font-semibold text-sm">System</span>
+              {theme === 'system' && <div className="absolute top-3 right-3 text-blue-500"><Check className="w-4 h-4" /></div>}
+            </button>
+          </div>
+        )
+      case 'notifications':
+        return (
+          <div className="space-y-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="font-semibold text-sm">Push Notifications</p>
+                <p className="text-xs text-[hsl(var(--muted-foreground))] mt-0.5">Receive alerts for important campus events.</p>
+              </div>
+              <label className="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" className="sr-only peer" checked={notifications} onChange={() => setNotifications(!notifications)} />
+                <div className="w-11 h-6 bg-[hsl(var(--muted))] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-500"></div>
+              </label>
+            </div>
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="font-semibold text-sm">Email Alerts</p>
+                <p className="text-xs text-[hsl(var(--muted-foreground))] mt-0.5">Get weekly digests and crucial updates via email.</p>
+              </div>
+              <label className="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" className="sr-only peer" checked={emailAlerts} onChange={() => setEmailAlerts(!emailAlerts)} />
+                <div className="w-11 h-6 bg-[hsl(var(--muted))] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-500"></div>
+              </label>
+            </div>
+          </div>
+        )
+      case 'privacy':
+        return (
+          <div className="space-y-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="font-semibold text-sm">Public Profile</p>
+                <p className="text-xs text-[hsl(var(--muted-foreground))] mt-0.5">Allow other students to find you in the directory.</p>
+              </div>
+              <label className="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" className="sr-only peer" checked={publicProfile} onChange={() => setPublicProfile(!publicProfile)} />
+                <div className="w-11 h-6 bg-[hsl(var(--muted))] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
+              </label>
+            </div>
+            
             {/* Reset Password Form Section */}
-            <div className="pt-6 border-t border-[hsl(var(--border)/0.5)] mt-6">
+            <div className="pt-6 border-t border-[hsl(var(--border)/0.5)]">
               <div className="mb-4">
                 <h4 className="text-sm font-bold text-[hsl(var(--foreground))] flex items-center gap-2">
                   <KeyRound className="w-4 h-4 text-blue-500" />
@@ -530,93 +614,9 @@ export function SettingsView({ userRole }: { userRole: string | null }) {
                 </button>
               </form>
             </div>
-          </div>
-        )
-      case 'appearance':
-        return (
-          <div className="flex flex-wrap gap-4">
-            <button
-              onClick={() => setTheme('light')}
-              className={cn(
-                "flex-1 min-w-[120px] p-4 rounded-2xl border-2 transition-all flex flex-col items-center gap-3 relative",
-                theme === 'light' ? "border-blue-500 bg-blue-500/5" : "border-[hsl(var(--border))] hover:border-[hsl(var(--muted-foreground)/0.3)] bg-transparent"
-              )}
-            >
-              <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-900 shadow-sm">
-                <Sun className="w-6 h-6" />
-              </div>
-              <span className="font-semibold text-sm">Light</span>
-              {theme === 'light' && <div className="absolute top-3 right-3 text-blue-500"><Check className="w-4 h-4" /></div>}
-            </button>
-            <button
-              onClick={() => setTheme('dark')}
-              className={cn(
-                "flex-1 min-w-[120px] p-4 rounded-2xl border-2 transition-all flex flex-col items-center gap-3 relative",
-                theme === 'dark' ? "border-blue-500 bg-blue-500/5" : "border-[hsl(var(--border))] hover:border-[hsl(var(--muted-foreground)/0.3)] bg-transparent"
-              )}
-            >
-              <div className="w-12 h-12 rounded-full bg-slate-900 flex items-center justify-center text-slate-100 shadow-sm border border-slate-800">
-                <Moon className="w-6 h-6" />
-              </div>
-              <span className="font-semibold text-sm">Dark</span>
-              {theme === 'dark' && <div className="absolute top-3 right-3 text-blue-500"><Check className="w-4 h-4" /></div>}
-            </button>
-            <button
-              onClick={() => setTheme('system')}
-              className={cn(
-                "flex-1 min-w-[120px] p-4 rounded-2xl border-2 transition-all flex flex-col items-center gap-3 relative",
-                theme === 'system' ? "border-blue-500 bg-blue-500/5" : "border-[hsl(var(--border))] hover:border-[hsl(var(--muted-foreground)/0.3)] bg-transparent"
-              )}
-            >
-              <div className="w-12 h-12 rounded-full gradient-primary flex items-center justify-center text-white shadow-sm">
-                <Monitor className="w-6 h-6" />
-              </div>
-              <span className="font-semibold text-sm">System</span>
-              {theme === 'system' && <div className="absolute top-3 right-3 text-blue-500"><Check className="w-4 h-4" /></div>}
-            </button>
-          </div>
-        )
-      case 'notifications':
-        return (
-          <div className="space-y-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="font-semibold text-sm">Push Notifications</p>
-                <p className="text-xs text-[hsl(var(--muted-foreground))] mt-0.5">Receive alerts for important campus events.</p>
-              </div>
-              <label className="relative inline-flex items-center cursor-pointer">
-                <input type="checkbox" className="sr-only peer" checked={notifications} onChange={() => setNotifications(!notifications)} />
-                <div className="w-11 h-6 bg-[hsl(var(--muted))] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-500"></div>
-              </label>
-            </div>
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="font-semibold text-sm">Email Alerts</p>
-                <p className="text-xs text-[hsl(var(--muted-foreground))] mt-0.5">Get weekly digests and crucial updates via email.</p>
-              </div>
-              <label className="relative inline-flex items-center cursor-pointer">
-                <input type="checkbox" className="sr-only peer" checked={emailAlerts} onChange={() => setEmailAlerts(!emailAlerts)} />
-                <div className="w-11 h-6 bg-[hsl(var(--muted))] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-500"></div>
-              </label>
-            </div>
-          </div>
-        )
-      case 'privacy':
-        return (
-          <div className="space-y-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="font-semibold text-sm">Public Profile</p>
-                <p className="text-xs text-[hsl(var(--muted-foreground))] mt-0.5">Allow other students to find you in the directory.</p>
-              </div>
-              <label className="relative inline-flex items-center cursor-pointer">
-                <input type="checkbox" className="sr-only peer" checked={publicProfile} onChange={() => setPublicProfile(!publicProfile)} />
-                <div className="w-11 h-6 bg-[hsl(var(--muted))] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
-              </label>
-            </div>
-            
+
             <div className="pt-4 border-t border-[hsl(var(--border)/0.5)]">
-              <button 
+              <button
                 onClick={() => signOut()}
                 className="w-full sm:w-auto px-6 py-3 rounded-xl bg-red-500/10 text-red-500 font-bold hover:bg-red-500/20 transition-colors flex items-center justify-center gap-2"
               >
