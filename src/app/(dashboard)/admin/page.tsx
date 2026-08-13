@@ -7,7 +7,7 @@ import { fetchClubs } from '@/actions/clubs'
 import { fetchEvents } from '@/actions/events'
 import { deleteClubAdmin, deleteEventAdmin, updateUserDesignation } from '@/actions/admin'
 import { getInitials, cn } from '@/lib/utils'
-import { Shield, Users, CalendarDays, Newspaper, Zap, Search, ChevronDown, Trash2, Loader2, Image as ImageIcon, BadgeCheck, Globe, Building2, Activity, ScrollText } from 'lucide-react'
+import { Shield, Users, CalendarDays, Newspaper, Zap, Search, ChevronDown, Trash2, Loader2, Image as ImageIcon, BadgeCheck, Globe, Building2, Activity, ScrollText, UserPlus } from 'lucide-react'
 import { toast } from 'sonner'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
@@ -27,11 +27,13 @@ import { isAdmin, isSuperAdmin, canManageAdmins } from '@/lib/roles'
 import { SuperAdminPanels } from '@/components/admin/superadmin-panels'
 import { AdminInstitutionPanel } from '@/components/admin/institution-panel'
 import { ActivityLogsTab } from '@/components/admin/activity-logs-tab'
+import { CreateUserTab } from '@/components/admin/create-user-tab'
 
 const adminTabs = [
   { value: 'overview', label: 'Overview', icon: Shield },
   { value: 'institution', label: 'Institution', icon: Building2 },
   { value: 'users', label: 'Users', icon: Users },
+  { value: 'create-user', label: 'Create User', icon: UserPlus },
   { value: 'clubs', label: 'Clubs', icon: Users },
   { value: 'events', label: 'Events', icon: CalendarDays },
   { value: 'banners', label: 'Banners', icon: ImageIcon },
@@ -64,10 +66,10 @@ export default function AdminPage() {
   const tabs = isSuper ? [...adminTabs, ...superAdminTabs] : adminTabs
   const isSuperTab = SUPER_TABS.includes(activeTab)
   // Tabs whose components self-fetch (skip the page-level loading/skeleton).
-  const isPanelTab = isSuperTab || activeTab === 'institution' || activeTab === 'logs'
+  const isPanelTab = isSuperTab || activeTab === 'institution' || activeTab === 'logs' || activeTab === 'create-user'
 
   useEffect(() => {
-    if (SUPER_TABS.includes(activeTab) || activeTab === 'institution' || activeTab === 'logs') { setLoading(false); return }
+    if (SUPER_TABS.includes(activeTab) || activeTab === 'institution' || activeTab === 'logs' || activeTab === 'create-user') { setLoading(false); return }
     async function load() {
       setLoading(true)
       if (activeTab === 'overview') {
@@ -206,6 +208,9 @@ export default function AdminPage() {
 
       {/* Activity logs (self-managing panel) */}
       {activeTab === 'logs' && <ActivityLogsTab />}
+
+      {/* Manual account creation — bypasses the emailed signup OTP */}
+      {activeTab === 'create-user' && <CreateUserTab />}
 
       {/* Superadmin-only platform panels (organizations / institutions / analytics) */}
       {isSuper && isSuperTab && <SuperAdminPanels tab={activeTab} />}

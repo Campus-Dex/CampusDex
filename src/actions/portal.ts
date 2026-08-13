@@ -318,6 +318,15 @@ function deriveUsername(email: string, fullName: string): string {
  * an arbitrary field. The account is created PENDING; an institution admin
  * approves it before it can enter the space.
  */
+// Shown when Supabase/Resend cannot deliver the verification email (daily quota,
+// hourly cap, or SMTP outage) so students get a human to call instead of a dead end.
+const SIGNUP_EMAIL_DOWN_MESSAGE =
+  'We are unable to send verification emails right now. Please call 9811852293 and we will set up your account manually.'
+
+function isEmailDeliveryError(error: { message: string; status?: number }) {
+  return error.status === 429 || /sending|smtp|rate limit|quota/i.test(error.message)
+}
+
 export async function portalSignUp(formData: FormData) {
   const email = String(formData.get('email') || '').trim().toLowerCase()
   const password = String(formData.get('password') || '')
@@ -389,6 +398,7 @@ export async function portalSignUp(formData: FormData) {
     if (/already registered|already exists/i.test(error.message)) {
       return { error: 'This email is already registered. Please sign in instead.' }
     }
+    if (isEmailDeliveryError(error)) return { error: SIGNUP_EMAIL_DOWN_MESSAGE }
     return { error: error.message }
   }
 
@@ -422,11 +432,12 @@ export async function portalVerifyOtp(formData: FormData) {
 
 export async function portalResendOtp(email: string) {
   const supabase = await createClient()
-  const { error } = await supabase.auth.resend({ type: 'signup', email: email.trim() })
+  const { error } = await supabase.auth.resend({ type: 'signup', email: email.trim().toLowerCase() })
   if (error) {
-    if (error.status === 429) {
+    if (/for security purposes|only request this after/i.test(error.message)) {
       return { error: 'Please wait a moment before requesting another code.' }
     }
+    if (isEmailDeliveryError(error)) return { error: SIGNUP_EMAIL_DOWN_MESSAGE }
     return { error: error.message }
   }
   return { success: 'A new code is on its way to your inbox.' }

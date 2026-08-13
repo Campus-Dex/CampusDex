@@ -1,7 +1,9 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { createClient as createServiceClient } from '@supabase/supabase-js'
 import { getSessionUser, getSessionRole } from '@/lib/auth'
+import { validatePasswordSecurity } from '@/lib/password-validator'
 // Aliased: several functions here use a local `const isAdmin = await verifyAdmin()`.
 import { isAdmin as isAdminRole, isSuperAdmin, canManageAdmins } from '@/lib/roles'
 import { sanitizeFilterValue } from '@/lib/sanitize'
@@ -335,4 +337,90 @@ export async function getInstitutionAnalytics(): Promise<{ data?: InstitutionAna
       byBatch: toArr(byBatch),
     },
   }
+}
+
+/**
+ * Creates a fully-active account without sending any email.
+ *
+ * The self-serve portal signup requires an emailed OTP, which is capped by the
+ * transactional-email quota. This is the manual escape hatch for when that quota
+ * is exhausted or a student simply cannot receive mail: an admin sets the
+ * password directly and hands over the credentials.
+ *
+ * Deliberately limited to student/faculty. Granting admin stays in
+ * `updateUserRole`, which is superadmin-gated.
+ */
+export async function adminCreateUser(formData: FormData) {
+  const isAdmin = await verifyAdmin()
+  if (!isAdmin) return { error: 'Unauthorized' }
+
+  const email = String(formData.get('email') || '').trim().toLowerCase()
+  const password = String(formData.get('password') || '')
+  const fullName = String(formData.get('fullName') || '').trim()
+  const username = String(formData.get('username') || '').trim().toLowerCase()
+  const mobileNumber = String(formData.get('mobileNumber') || '').trim()
+  const department = String(formData.get('department') || '').trim()
+  const role = String(formData.get('role') || 'student') === 'faculty' ? 'faculty' : 'student'
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: 'Please enter a valid email address.' }
+  if (!fullName) return { error: 'Please enter the full name.' }
+  if (!username) return { error: 'Please enter a username.' }
+  if (!/^[a-z0-9_.]+$/.test(username)) {
+    return { error: 'Username can only contain lowercase letters, numbers, underscores, and periods.' }
+  }
+  const passwordError = validatePasswordSecurity(password)
+  if (passwordError) return { error: passwordError }
+  if (mobileNumber && !/^\d{10}$/.test(mobileNumber)) {
+    return { error: 'Mobile number must be exactly 10 digits.' }
+  }
+
+  // Creating a confirmed user requires the admin API, which only the service role can call.
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    return { error: 'SUPABASE_SERVICE_ROLE_KEY is not configured on the server, so accounts cannot be created here.' }
+  }
+
+  const supabase = await createClient() as any
+  const { data: takenUsername } = await supabase
+    .from('profiles').select('id').eq('username', username).maybeSingle()
+  if (takenUsername) return { error: 'This username is already taken. Please choose another one.' }
+
+  const service = createServiceClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY
+  )
+
+  const { data, error } = await service.auth.admin.createUser({
+    email,
+    password,
+    // Skips the verification email entirely — the whole point of this screen.
+    email_confirm: true,
+    user_metadata: {
+      full_name: fullName,
+      username,
+      role,
+      mobile_number: mobileNumber || undefined,
+      department: department || undefined,
+    },
+  })
+
+  if (error) {
+    if (/already been registered|already registered|already exists/i.test(error.message)) {
+      return { error: 'This email is already registered.' }
+    }
+    return { error: error.message }
+  }
+
+  const caller = await getSessionUser()
+  if (caller && data.user) {
+    logActivity({
+      userId: caller.id,
+      action: 'admin.user_create',
+      entityType: 'profile',
+      entityId: data.user.id,
+      metadata: { email, role },
+      description: `Manually created ${role} account for ${email}`,
+    })
+  }
+
+  return { success: true, email }
 }
