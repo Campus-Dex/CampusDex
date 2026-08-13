@@ -89,9 +89,10 @@ export function OrgPortal({
 
   async function onSignIn(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
+    const formData = new FormData(e.currentTarget)
     setLoading(true); setError(null)
     try {
-      const res = await portalSignIn(new FormData(e.currentTarget))
+      const res = await portalSignIn(formData)
       if (res?.error) setError(res.error)
     } catch (err: any) {
       setError(err?.message || 'Failed to sign in. Please try again.')
@@ -102,9 +103,10 @@ export function OrgPortal({
 
   async function onSignUp(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
+    const formData = new FormData(e.currentTarget)
     setLoading(true); setError(null); setSuccess(null)
     try {
-      const res = await portalSignUp(new FormData(e.currentTarget))
+      const res = await portalSignUp(formData)
       if (res?.error) setError(res.error)
       else if (res?.success) setSuccess(res.success)
     } catch (err: any) {
@@ -116,9 +118,10 @@ export function OrgPortal({
 
   async function onResetPasswordRequest(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
+    const formData = new FormData(e.currentTarget)
     setLoading(true); setError(null); setSuccess(null)
     try {
-      const res = await requestPasswordReset(new FormData(e.currentTarget))
+      const res = await requestPasswordReset(formData)
       if (res?.error) setError(res.error)
       else if (res?.success) setSuccess(res.success)
     } catch (err: any) {

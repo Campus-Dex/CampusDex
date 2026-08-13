@@ -37,6 +37,9 @@ export default function ResetPasswordPage() {
     setError(null)
     setSuccess(null)
 
+    // Capture FormData synchronously BEFORE any async await points!
+    const formData = new FormData(e.currentTarget)
+
     try {
       const supabase = createClient()
 
@@ -54,7 +57,6 @@ export default function ResetPasswordPage() {
       }
 
       // Attempt 2: Server Action (when HTTP session cookies are active)
-      const formData = new FormData(e.currentTarget)
       const res = await resetPasswordWithSession(formData)
 
       if (res?.success) {
