@@ -35,8 +35,9 @@ function Field({ label, icon: Icon, type = 'text', name, placeholder, required, 
           placeholder={placeholder}
           required={required}
           onInput={(e) => {
-            // Username: lowercase letters, numbers, . and _ only — no spaces/symbols
-            if (name === 'username') e.currentTarget.value = e.currentTarget.value.toLowerCase().replace(/[^a-z0-9._]/g, '')
+            // Username: letters, numbers, . and _ only — no spaces/symbols.
+            // Uppercase stays visible as you type; it's lowercased server-side on save.
+            if (name === 'username') e.currentTarget.value = e.currentTarget.value.replace(/[^a-zA-Z0-9._]/g, '')
             // Full name: letters, spaces, and name punctuation only — no digits/symbols
             if (name === 'fullName') e.currentTarget.value = e.currentTarget.value.replace(/[^a-zA-Z\s'.-]/g, '')
             // Mobile number: digits only — no letters/symbols
