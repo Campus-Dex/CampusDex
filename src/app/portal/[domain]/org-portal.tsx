@@ -7,7 +7,7 @@ import {
   Mail, Lock, User, Eye, EyeOff, ArrowRight, ArrowLeft, Building2,
   Phone, Loader2, CheckCircle2, ChevronRight
 } from 'lucide-react'
-import { portalSignIn, portalSignUp, type OrgInstitution } from '@/actions/portal'
+import { portalSignIn, portalSignUp, portalVerifyOtp, portalResendOtp, type OrgInstitution } from '@/actions/portal'
 import { requestPasswordReset } from '@/actions/auth'
 import { PasswordStrengthMeter } from '@/components/ui/password-strength'
 import { evaluatePasswordStrength } from '@/lib/password-validator'
@@ -80,7 +80,8 @@ export function OrgPortal({
   const sortedInstitutions = [...institutions].sort((a, b) => a.name.localeCompare(b.name))
   const [college, setCollege] = useState<OrgInstitution | null>(institutions.length === 1 ? institutions[0] : null)
 
-  const [tab, setTab] = useState<'signin' | 'signup' | 'forgot'>('signin')
+  const [tab, setTab] = useState<'signin' | 'signup' | 'forgot' | 'verify'>('signin')
+  const [verifyEmail, setVerifyEmail] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
@@ -108,11 +109,40 @@ export function OrgPortal({
     try {
       const res = await portalSignUp(formData)
       if (res?.error) setError(res.error)
-      else if (res?.success) setSuccess(res.success)
+      else if (res?.verify) {
+        setVerifyEmail(res.email)
+        setTab('verify')
+        setSuccess('We sent a 6-digit code to your email. Enter it below to verify your account.')
+      }
     } catch (err: any) {
       setError(err?.message || 'Failed to create account. Please try again.')
     } finally {
       setLoading(false)
+    }
+  }
+
+  async function onVerify(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const formData = new FormData(e.currentTarget)
+    setLoading(true); setError(null)
+    try {
+      const res = await portalVerifyOtp(formData)
+      if (res?.error) setError(res.error)
+    } catch (err: any) {
+      setError(err?.message || 'Failed to verify. Please try again.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  async function onResendOtp() {
+    setError(null); setSuccess(null)
+    try {
+      const res = await portalResendOtp(verifyEmail)
+      if (res?.error) setError(res.error)
+      else if (res?.success) setSuccess(res.success)
+    } catch (err: any) {
+      setError(err?.message || 'Failed to resend code. Please try again.')
     }
   }
 
@@ -314,6 +344,35 @@ export function OrgPortal({
                 >
                   ← Back to Sign In
                 </button>
+              </form>
+            ) : tab === 'verify' ? (
+              /* Email OTP Verification Step (post-signup) */
+              <form onSubmit={onVerify} className="space-y-2.5">
+                <div className="text-left py-0.5">
+                  <h3 className="text-sm font-bold text-gray-900">Verify your email</h3>
+                  <p className="text-xs text-gray-500 mt-0.5">
+                    Enter the 6-digit code we sent to <strong className="text-gray-700">{verifyEmail}</strong>.
+                  </p>
+                </div>
+                <input type="hidden" name="email" value={verifyEmail} />
+                <Field label="Verification Code" icon={Mail} name="token" placeholder="6-digit code" inputMode="numeric" pattern="\d{6}" maxLength={6} required />
+                <SubmitButton loading={loading} label="Verify & Continue" />
+                <div className="flex items-center justify-between pt-1">
+                  <button
+                    type="button"
+                    onClick={() => { setTab('signup'); setError(null); setSuccess(null) }}
+                    className="text-xs font-semibold text-gray-500 hover:text-gray-800 transition-colors"
+                  >
+                    ← Back
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onResendOtp}
+                    className="text-xs font-semibold text-blue-600 hover:text-blue-700 hover:underline transition-all"
+                  >
+                    Resend code
+                  </button>
+                </div>
               </form>
             ) : (
               /* Simplified Common Registration Form (Common Fields Only) */

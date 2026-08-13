@@ -395,7 +395,35 @@ export async function portalSignUp(formData: FormData) {
   // Email confirmation disabled ⇒ session is live: go straight to the campus feed.
   if (data.session) redirect('/feed')
 
-  return {
-    success: 'Account created successfully! You can now sign in to your account.'
+  // Email confirmation on ⇒ Supabase emailed a 6-digit code; user must verify it.
+  return { verify: true, email }
+}
+
+export async function portalVerifyOtp(formData: FormData) {
+  const email = String(formData.get('email') || '').trim()
+  const token = String(formData.get('token') || '').trim()
+  if (!token) return { error: 'Please enter the verification code from your email.' }
+
+  const supabase = await createClient()
+  const { error } = await supabase.auth.verifyOtp({ email, token, type: 'signup' })
+  if (error) {
+    if (/expired|invalid/i.test(error.message)) {
+      return { error: 'That code is invalid or has expired. Request a new one below.' }
+    }
+    return { error: error.message }
   }
+
+  redirect('/feed')
+}
+
+export async function portalResendOtp(email: string) {
+  const supabase = await createClient()
+  const { error } = await supabase.auth.resend({ type: 'signup', email: email.trim() })
+  if (error) {
+    if (error.status === 429) {
+      return { error: 'Please wait a moment before requesting another code.' }
+    }
+    return { error: error.message }
+  }
+  return { success: 'A new code is on its way to your inbox.' }
 }
