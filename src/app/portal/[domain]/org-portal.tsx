@@ -35,7 +35,8 @@ function Field({ label, icon: Icon, type = 'text', name, placeholder, required, 
           placeholder={placeholder}
           required={required}
           onInput={(e) => {
-            if (name === 'username') e.currentTarget.value = e.currentTarget.value.toLowerCase()
+            // Username: lowercase letters, numbers, . and _ only — no spaces/symbols
+            if (name === 'username') e.currentTarget.value = e.currentTarget.value.toLowerCase().replace(/[^a-z0-9._]/g, '')
             // Full name: letters, spaces, and name punctuation only — no digits/symbols
             if (name === 'fullName') e.currentTarget.value = e.currentTarget.value.replace(/[^a-zA-Z\s'.-]/g, '')
           }}
@@ -313,7 +314,7 @@ export function OrgPortal({
               /* Single Unified Sign In Form */
               <form onSubmit={onSignIn} className="space-y-2 sm:space-y-2.5">
                 {college && <input type="hidden" name="institutionId" value={college.id} />}
-                <Field label="Email Address" icon={Mail} type="email" name="email" placeholder="you@college.edu" required />
+                <Field label="Email Address" icon={Mail} type="email" name="email" placeholder="you@gateway.edu.in" required />
                 <div>
                   <Field label="Password" icon={Lock} type="password" name="password" placeholder="Your password" required />
                   <div className="flex justify-end pt-1">
@@ -388,11 +389,11 @@ export function OrgPortal({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <Field label="Full Name" icon={User} name="fullName" placeholder="Enter your full name" required maxLength={20} />
-                  <Field label="Username" icon={User} name="username" placeholder="Enter a username" required />
+                  <Field label="Username" icon={User} name="username" placeholder="Enter a username" required maxLength={15} />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <Field label="Email Address" icon={Mail} type="email" name="email" placeholder="you@college.edu" required />
+                  <Field label="Email Address" icon={Mail} type="email" name="email" placeholder="you@gateway.edu.in" required />
                   <Field label="Mobile Number" icon={Phone} type="tel" name="mobileNumber" placeholder="10-digit mobile number" pattern="\d{10}" maxLength={10} required />
                 </div>
 
