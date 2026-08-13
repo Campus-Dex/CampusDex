@@ -36,6 +36,8 @@ function Field({ label, icon: Icon, type = 'text', name, placeholder, required, 
           required={required}
           onInput={(e) => {
             if (name === 'username') e.currentTarget.value = e.currentTarget.value.toLowerCase()
+            // Full name: letters, spaces, and name punctuation only — no digits/symbols
+            if (name === 'fullName') e.currentTarget.value = e.currentTarget.value.replace(/[^a-zA-Z\s'.-]/g, '')
           }}
           className="w-full pl-9 pr-9 py-2 bg-white text-gray-900 text-base sm:text-sm rounded-xl placeholder-gray-400 focus:outline-none font-medium"
           {...rest}
@@ -385,7 +387,7 @@ export function OrgPortal({
                 )}
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <Field label="Full Name" icon={User} name="fullName" placeholder="Enter your full name" required />
+                  <Field label="Full Name" icon={User} name="fullName" placeholder="Enter your full name" required maxLength={20} />
                   <Field label="Username" icon={User} name="username" placeholder="Enter a username" required />
                 </div>
 
