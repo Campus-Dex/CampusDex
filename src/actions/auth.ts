@@ -222,8 +222,20 @@ export async function requestPasswordReset(formData: FormData) {
   }
 
   const supabase = await createClient()
-  const headersList = await headers()
 
+  // 1. Verify if an account exists for this email address
+  const { data: existingProfile } = await supabase
+    .from('profiles')
+    .select('id, email')
+    .eq('email', email)
+    .maybeSingle()
+
+  if (!existingProfile) {
+    return { error: 'No account found with this email address. Please check your email or create an account.' }
+  }
+
+  // 2. Resolve request origin
+  const headersList = await headers()
   let origin = headersList.get('origin')
   if (!origin) {
     const host = headersList.get('x-forwarded-host') || headersList.get('host')
@@ -237,11 +249,15 @@ export async function requestPasswordReset(formData: FormData) {
     origin = process.env.NEXT_PUBLIC_APP_URL || 'https://campusdex.com'
   }
 
+  // 3. Request password reset email from Supabase Auth
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
     redirectTo: `${origin}/callback?next=/reset-password`,
   })
 
   if (error) {
+    if (error.message.includes('Error sending recovery email') || error.status === 429) {
+      return { error: 'Email rate limit reached for now. Please wait 2-3 minutes before trying again.' }
+    }
     return { error: error.message }
   }
 
