@@ -192,3 +192,4 @@ The RBAC surface is stable throughout — feature work imports from `@/lib/rbac`
 and never re-implements authorization.
 ```
 new upate or something
+wtf are you reading bruh
