@@ -83,7 +83,7 @@ export default function ResetPasswordPage() {
   const canSubmit = strengthResult.isStrong && isMatch && confirmPassword.length > 0
 
   return (
-    <div className="min-h-screen min-h-[100dvh] bg-[#FAFBFD] text-gray-900 flex flex-col justify-center items-center p-4 sm:p-6 antialiased font-sans select-none">
+    <div className="min-h-screen min-h-[100dvh] bg-[#FAFBFD] text-gray-900 flex flex-col justify-center items-center p-4 sm:p-6 antialiased font-sans">
       <div className="w-full max-w-[460px] mx-auto">
         {/* Top Header Card */}
         <div className="text-center mb-6">
@@ -130,7 +130,7 @@ export default function ResetPasswordPage() {
                     onChange={(e) => setNewPassword(e.target.value)}
                     placeholder="Create a strong password"
                     required
-                    className="w-full pl-9 pr-9 py-2.5 bg-white text-gray-900 text-xs sm:text-sm rounded-xl placeholder-gray-400 focus:outline-none font-medium"
+                    className="w-full pl-9 pr-9 py-2.5 bg-white text-gray-900 text-base sm:text-sm rounded-xl placeholder-gray-400 focus:outline-none font-medium"
                   />
                   <button
                     type="button"
@@ -156,7 +156,7 @@ export default function ResetPasswordPage() {
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Repeat new password"
                     required
-                    className="w-full pl-9 pr-9 py-2.5 bg-white text-gray-900 text-xs sm:text-sm rounded-xl placeholder-gray-400 focus:outline-none font-medium"
+                    className="w-full pl-9 pr-9 py-2.5 bg-white text-gray-900 text-base sm:text-sm rounded-xl placeholder-gray-400 focus:outline-none font-medium"
                   />
                   <button
                     type="button"

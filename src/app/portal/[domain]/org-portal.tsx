@@ -37,7 +37,7 @@ function Field({ label, icon: Icon, type = 'text', name, placeholder, required, 
           onInput={(e) => {
             if (name === 'username') e.currentTarget.value = e.currentTarget.value.toLowerCase()
           }}
-          className="w-full pl-9 pr-9 py-2 bg-white text-gray-900 text-xs sm:text-sm rounded-xl placeholder-gray-400 focus:outline-none font-medium"
+          className="w-full pl-9 pr-9 py-2 bg-white text-gray-900 text-base sm:text-sm rounded-xl placeholder-gray-400 focus:outline-none font-medium"
           {...rest}
         />
         {isPw && (
@@ -131,7 +131,7 @@ export function OrgPortal({
   const isGateway = org.slug === 'ge' || org.slug === 'gateway' || org.name.toLowerCase().includes('gateway')
 
   return (
-    <div className="h-screen h-[100dvh] relative flex flex-col bg-[#FAFBFD] text-gray-900 select-none overflow-hidden">
+    <div className="h-screen h-[100dvh] relative flex flex-col bg-[#FAFBFD] text-gray-900 overflow-hidden">
       {/* Background Image for Gateway Education */}
       {isGateway ? (
         <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
@@ -160,24 +160,24 @@ export function OrgPortal({
         </div>
       )}
 
-      {/* Inner Scroll Layer — only this scrolls, background stays fixed */}
-      <div className="absolute inset-0 z-10 overflow-y-auto overflow-x-hidden pointer-events-none">
-      <div className="min-h-full w-full flex flex-col items-center px-4 py-3 sm:py-5 pointer-events-none">
+      {/* Inner Scroll Layer — full screen touch scrolling enabled for iOS/iPhone */}
+      <div className="absolute inset-0 z-10 overflow-y-auto overflow-x-hidden -webkit-overflow-scrolling-touch">
+      <div className="min-h-full w-full flex flex-col items-center px-4 py-4 sm:py-6">
 
       {/* Main Column Wrapper (Form Box positioned safely below top header/logo text) */}
-      <div className={`w-full max-w-[480px] sm:max-w-[520px] flex flex-col items-center gap-2 sm:gap-3 pointer-events-auto ${
-        isGateway ? 'mt-[210px] sm:mt-[245px] md:mt-[270px] mb-8' : 'my-auto'
+      <div className={`w-full max-w-[480px] sm:max-w-[520px] flex flex-col items-center gap-2 sm:gap-3 ${
+        isGateway ? 'mt-4 sm:mt-[245px] md:mt-[270px] mb-8' : 'my-auto'
       }`}>
 
         {/* Gateway Education Logo (Mobile View: placed directly above form box) */}
         {isGateway && (
-          <div className="sm:hidden w-full flex items-center justify-center px-2 -mt-24 mb-6 shrink-0">
+          <div className="sm:hidden w-full flex items-center justify-center px-2 mb-3 shrink-0">
             <Image 
               src="/gateway-logo-transparent.webp" 
               alt="Gateway Education Logo" 
               width={380}
               height={58}
-              className="w-[90vw] max-w-[380px] h-auto max-h-[58px] object-contain select-none drop-shadow-md" 
+              className="w-[85vw] max-w-[340px] h-auto max-h-[52px] object-contain select-none drop-shadow-md" 
             />
           </div>
         )}
