@@ -471,6 +471,19 @@ export async function portalSignUp(formData: FormData) {
     return { error: 'This username is already taken. Please choose another one.' }
   }
 
+  // Check mobile number uniqueness (stored in profiles.phone)
+  if (mobileNumber) {
+    const { data: existingPhone } = await supabase
+      .from('profiles')
+      .select('id')
+      .eq('phone', mobileNumber)
+      .maybeSingle()
+
+    if (existingPhone) {
+      return { error: 'This mobile number is already registered with another account.' }
+    }
+  }
+
   const origin = (await headers()).get('origin')
 
   const { data, error } = await supabase.auth.signUp({
