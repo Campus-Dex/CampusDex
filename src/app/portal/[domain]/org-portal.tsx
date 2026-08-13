@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import {
@@ -21,15 +21,36 @@ interface OrgInfo {
 
 export type PortalRole = 'student' | 'faculty' | 'org'
 
-function Field({ label, icon: Icon, type = 'text', name, placeholder, required, ...rest }: any) {
+// Draft persistence: signup fields are saved to sessionStorage so an accidental
+// refresh doesn't wipe what the user typed. sessionStorage (not localStorage) so
+// it clears when the tab closes. Passwords are never persisted.
+const DRAFT_PREFIX = 'signup:'
+function clearSignupDraft() {
+  if (typeof window === 'undefined') return
+  for (const key of ['fullName', 'username', 'email', 'mobileNumber']) {
+    sessionStorage.removeItem(DRAFT_PREFIX + key)
+  }
+}
+
+function Field({ label, icon: Icon, type = 'text', name, placeholder, required, persist, ...rest }: any) {
   const [show, setShow] = useState(false)
   const isPw = type === 'password'
+  const inputRef = useRef<HTMLInputElement>(null)
+
+  // Restore a saved draft value after mount (avoids SSR hydration mismatch).
+  useEffect(() => {
+    if (!persist || typeof window === 'undefined') return
+    const saved = sessionStorage.getItem(DRAFT_PREFIX + name)
+    if (saved && inputRef.current && !inputRef.current.value) inputRef.current.value = saved
+  }, [persist, name])
+
   return (
     <div className="space-y-1 text-left">
       <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-gray-400">{label}</label>
       <div className="relative rounded-xl border border-gray-200 focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500 transition-all">
         {Icon && <Icon size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />}
         <input
+          ref={inputRef}
           type={isPw ? (show ? 'text' : 'password') : type}
           name={name}
           placeholder={placeholder}
@@ -42,6 +63,8 @@ function Field({ label, icon: Icon, type = 'text', name, placeholder, required, 
             if (name === 'fullName') e.currentTarget.value = e.currentTarget.value.replace(/[^a-zA-Z\s'.-]/g, '')
             // Mobile number: digits only — no letters/symbols
             if (name === 'mobileNumber') e.currentTarget.value = e.currentTarget.value.replace(/\D/g, '')
+            // Save the (filtered) value so a refresh doesn't lose it
+            if (persist && typeof window !== 'undefined') sessionStorage.setItem(DRAFT_PREFIX + name, e.currentTarget.value)
           }}
           className="w-full pl-9 pr-9 py-2 bg-white text-gray-900 text-base sm:text-sm rounded-xl placeholder-gray-400 focus:outline-none font-medium"
           {...rest}
@@ -116,6 +139,7 @@ export function OrgPortal({
       const res = await portalSignUp(formData)
       if (res?.error) setError(res.error)
       else if (res?.verify) {
+        clearSignupDraft() // account created — the saved draft is no longer needed
         setVerifyEmail(res.email)
         setTab('verify')
         setSuccess('We sent a verification code to your email. Enter it below to verify your account.')
@@ -391,13 +415,13 @@ export function OrgPortal({
                 )}
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <Field label="Full Name" icon={User} name="fullName" placeholder="Enter your full name" required maxLength={20} />
-                  <Field label="Username" icon={User} name="username" placeholder="Enter a username" required maxLength={15} />
+                  <Field label="Full Name" icon={User} name="fullName" placeholder="Enter your full name" required maxLength={20} persist />
+                  <Field label="Username" icon={User} name="username" placeholder="Enter a username" required maxLength={15} persist />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <Field label="Email Address" icon={Mail} type="email" name="email" placeholder="you@gateway.edu.in" required />
-                  <Field label="Mobile Number" icon={Phone} type="tel" name="mobileNumber" placeholder="10-digit mobile number" pattern="\d{10}" maxLength={10} required />
+                  <Field label="Email Address" icon={Mail} type="email" name="email" placeholder="you@gateway.edu.in" required persist />
+                  <Field label="Mobile Number" icon={Phone} type="tel" name="mobileNumber" placeholder="10-digit mobile number" pattern="\d{10}" maxLength={10} required persist />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
