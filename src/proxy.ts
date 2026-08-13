@@ -164,8 +164,6 @@ export async function proxy(request: NextRequest) {
   return sessionResponse
 }
 
-export const middleware = proxy
-
 export const config = {
   matcher: [
     '/((?!_next/static|_next/image|favicon.ico|manifest.json|sw.js|site.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico|woff|woff2|ttf|css|js)$).*)',
