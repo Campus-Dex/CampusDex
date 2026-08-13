@@ -131,10 +131,10 @@ export function OrgPortal({
   const isGateway = org.slug === 'ge' || org.slug === 'gateway' || org.name.toLowerCase().includes('gateway')
 
   return (
-    <div className="h-screen h-[100dvh] relative flex flex-col bg-[#FAFBFD] text-gray-900 overflow-hidden">
+    <div className="min-h-screen min-h-[100dvh] relative flex flex-col bg-[#FAFBFD] text-gray-900 overflow-x-hidden">
       {/* Background Image for Gateway Education */}
       {isGateway ? (
-        <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
+        <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
           <Image
             src="/ge-portal-bg.webp"
             alt="Gateway Education Campus Background"
@@ -144,29 +144,28 @@ export function OrgPortal({
           />
         </div>
       ) : (
-        <div className="absolute inset-0 pointer-events-none z-0 bg-[#FAFBFD]" />
+        <div className="fixed inset-0 pointer-events-none z-0 bg-[#FAFBFD]" />
       )}
 
       {/* Gateway Education Logo (Desktop View: floating in the sky) */}
       {isGateway && (
-        <div className="hidden sm:flex absolute top-12 md:top-16 left-1/2 -translate-x-1/2 z-20 w-full items-center justify-center px-4 pointer-events-none">
+        <div className="hidden sm:flex absolute top-6 md:top-10 left-1/2 -translate-x-1/2 z-20 w-full items-center justify-center px-4 pointer-events-none">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img 
             src="/gateway-logo-transparent.webp" 
             alt="Gateway Education Logo" 
             onError={(e) => { e.currentTarget.src = '/gateway-logo-transparent.png' }}
-            className="w-[85vw] max-w-[1300px] md:max-w-[1450px] h-auto max-h-[125px] md:max-h-[155px] object-contain select-none drop-shadow-[0_4px_16px_rgba(0,0,0,0.25)]" 
+            className="w-[85vw] max-w-[1200px] md:max-w-[1350px] h-auto max-h-[110px] md:max-h-[140px] object-contain select-none drop-shadow-[0_4px_16px_rgba(0,0,0,0.25)]" 
           />
         </div>
       )}
 
-      {/* Inner Scroll Layer — full screen touch scrolling enabled for iOS/iPhone */}
-      <div className="absolute inset-0 z-10 overflow-y-auto overflow-x-hidden -webkit-overflow-scrolling-touch">
-      <div className="min-h-full w-full flex flex-col items-center px-4 py-4 sm:py-6">
+      {/* Inner Content Layer — smooth native page scrolling */}
+      <div className="relative z-10 min-h-full w-full flex flex-col items-center justify-center px-4 py-6 sm:py-8 my-auto">
 
-      {/* Main Column Wrapper (Form Box positioned safely below top header/logo text) */}
+      {/* Main Column Wrapper */}
       <div className={`w-full max-w-[480px] sm:max-w-[520px] flex flex-col items-center gap-2 sm:gap-3 ${
-        isGateway ? 'mt-4 sm:mt-[245px] md:mt-[270px] mb-8' : 'my-auto'
+        isGateway ? 'mt-3 sm:mt-[170px] md:mt-[200px] mb-8' : 'my-auto'
       }`}>
 
         {/* Gateway Education Logo (Mobile View: placed directly above form box) */}
@@ -377,8 +376,7 @@ export function OrgPortal({
           </a>
         </div>
       </div>
-      </div>{/* end inner flex column */}
-      </div>{/* end inner scroll layer */}
+      </div>
     </div>
   )
 }
