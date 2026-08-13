@@ -112,7 +112,7 @@ export function OrgPortal({
       else if (res?.verify) {
         setVerifyEmail(res.email)
         setTab('verify')
-        setSuccess('We sent a 6-digit code to your email. Enter it below to verify your account.')
+        setSuccess('We sent a verification code to your email. Enter it below to verify your account.')
       }
     } catch (err: any) {
       setError(err?.message || 'Failed to create account. Please try again.')
@@ -351,11 +351,11 @@ export function OrgPortal({
                 <div className="text-left py-0.5">
                   <h3 className="text-sm font-bold text-gray-900">Verify your email</h3>
                   <p className="text-xs text-gray-500 mt-0.5">
-                    Enter the 6-digit code we sent to <strong className="text-gray-700">{verifyEmail}</strong>.
+                    Enter the code we sent to <strong className="text-gray-700">{verifyEmail}</strong>.
                   </p>
                 </div>
                 <input type="hidden" name="email" value={verifyEmail} />
-                <Field label="Verification Code" icon={Mail} name="token" placeholder="6-digit code" inputMode="numeric" pattern="\d{6}" maxLength={6} required />
+                <Field label="Verification Code" icon={Mail} name="token" placeholder="Enter the code from your email" inputMode="numeric" pattern="\d{6,8}" maxLength={8} required />
                 <SubmitButton loading={loading} label="Verify & Continue" />
                 <div className="flex items-center justify-between pt-1">
                   <button

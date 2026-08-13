@@ -405,7 +405,11 @@ export async function portalVerifyOtp(formData: FormData) {
   if (!token) return { error: 'Please enter the verification code from your email.' }
 
   const supabase = await createClient()
-  const { error } = await supabase.auth.verifyOtp({ email, token, type: 'signup' })
+  // 6-digit email OTP verifies as type 'email'; older GoTrue builds expect 'signup'.
+  let { error } = await supabase.auth.verifyOtp({ email, token, type: 'email' })
+  if (error) {
+    ({ error } = await supabase.auth.verifyOtp({ email, token, type: 'signup' }))
+  }
   if (error) {
     if (/expired|invalid/i.test(error.message)) {
       return { error: 'That code is invalid or has expired. Request a new one below.' }
