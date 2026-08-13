@@ -90,24 +90,42 @@ export function OrgPortal({
   async function onSignIn(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setLoading(true); setError(null)
-    const res = await portalSignIn(new FormData(e.currentTarget))
-    if (res?.error) { setError(res.error); setLoading(false) }
+    try {
+      const res = await portalSignIn(new FormData(e.currentTarget))
+      if (res?.error) setError(res.error)
+    } catch (err: any) {
+      setError(err?.message || 'Failed to sign in. Please try again.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   async function onSignUp(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setLoading(true); setError(null); setSuccess(null)
-    const res = await portalSignUp(new FormData(e.currentTarget))
-    if (res?.error) { setError(res.error); setLoading(false) }
-    else if (res?.success) { setSuccess(res.success); setLoading(false) }
+    try {
+      const res = await portalSignUp(new FormData(e.currentTarget))
+      if (res?.error) setError(res.error)
+      else if (res?.success) setSuccess(res.success)
+    } catch (err: any) {
+      setError(err?.message || 'Failed to create account. Please try again.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   async function onResetPasswordRequest(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setLoading(true); setError(null); setSuccess(null)
-    const res = await requestPasswordReset(new FormData(e.currentTarget))
-    if (res?.error) { setError(res.error); setLoading(false) }
-    else if (res?.success) { setSuccess(res.success); setLoading(false) }
+    try {
+      const res = await requestPasswordReset(new FormData(e.currentTarget))
+      if (res?.error) setError(res.error)
+      else if (res?.success) setSuccess(res.success)
+    } catch (err: any) {
+      setError(err?.message || 'Failed to request password reset. Please try again.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   const handleGoRoot = (path: string = '/') => (e: React.MouseEvent) => {
