@@ -46,6 +46,15 @@ export default {
       return handleAttendanceCsv(request, csvMatch[1])
     }
 
+    if (method === 'GET' && pathname === '/.well-known/security.txt') {
+      return new Response(
+        'Contact: mailto:campusdex1@gmail.com\n' +
+          'Expires: 2027-08-13T00:00:00.000Z\n' +
+          'Preferred-Languages: en\n',
+        { headers: { 'Content-Type': 'text/plain; charset=utf-8' } },
+      )
+    }
+
     return new Response('Not found', { status: 404 })
   },
 }
