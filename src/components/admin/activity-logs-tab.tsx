@@ -8,6 +8,7 @@ import {
   FileText, Calendar, Users, Zap, Coins, UserCog, Award,
   Shield, Plus, Trash2, Edit, Eye, CheckCircle, XCircle,
   ArrowUpDown, Clock, Download,
+  UserPlus, LogIn, LogOut, KeyRound, Mail, Heart, Bookmark, MessageSquare,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { cn, getInitials } from '@/lib/utils'
@@ -37,21 +38,145 @@ const ACTION_CONFIG: Record<string, { icon: any; color: string; bg: string }> = 
   'cert.upload':       { icon: Award,       color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
   'cert.verify':       { icon: CheckCircle, color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
   'cert.reject':       { icon: XCircle,     color: 'text-red-500',     bg: 'bg-red-500/10' },
+  'cert.issue':        { icon: Award,       color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
+  'cert.delete':       { icon: Trash2,      color: 'text-red-500',     bg: 'bg-red-500/10' },
+  'cert.reset':        { icon: Trash2,      color: 'text-red-500',     bg: 'bg-red-500/10' },
+
+  // Account & auth
+  'auth.signup':               { icon: UserPlus,  color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
+  'auth.login':                { icon: LogIn,     color: 'text-blue-500',    bg: 'bg-blue-500/10' },
+  'auth.login_failed':         { icon: XCircle,   color: 'text-red-500',     bg: 'bg-red-500/10' },
+  'auth.login_blocked':        { icon: Shield,    color: 'text-red-500',     bg: 'bg-red-500/10' },
+  'auth.logout':               { icon: LogOut,    color: 'text-gray-500',    bg: 'bg-gray-500/10' },
+  'auth.password_change':      { icon: KeyRound,  color: 'text-orange-500',  bg: 'bg-orange-500/10' },
+  'auth.password_reset':       { icon: KeyRound,  color: 'text-orange-500',  bg: 'bg-orange-500/10' },
+  'auth.password_reset_request': { icon: KeyRound, color: 'text-amber-500',  bg: 'bg-amber-500/10' },
+  'auth.otp_verified':         { icon: CheckCircle, color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
+  'auth.otp_failed':           { icon: XCircle,   color: 'text-red-500',     bg: 'bg-red-500/10' },
+  'auth.otp_resent':           { icon: Mail,      color: 'text-blue-500',    bg: 'bg-blue-500/10' },
+  'account.activated':         { icon: CheckCircle, color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
+  'account.institution_change': { icon: Shield,   color: 'text-orange-500',  bg: 'bg-orange-500/10' },
+  'admin.user_create':         { icon: UserPlus,  color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
+  'admin.club_leader_assign':  { icon: Shield,    color: 'text-orange-500',  bg: 'bg-orange-500/10' },
+
+  // Social
+  'post.like':         { icon: Heart,       color: 'text-pink-500',    bg: 'bg-pink-500/10' },
+  'post.unlike':       { icon: Heart,       color: 'text-gray-500',    bg: 'bg-gray-500/10' },
+  'post.save':         { icon: Bookmark,    color: 'text-purple-500',  bg: 'bg-purple-500/10' },
+  'post.unsave':       { icon: Bookmark,    color: 'text-gray-500',    bg: 'bg-gray-500/10' },
+  'comment.create':    { icon: MessageSquare, color: 'text-blue-500',  bg: 'bg-blue-500/10' },
+  'comment.delete':    { icon: Trash2,      color: 'text-red-500',     bg: 'bg-red-500/10' },
+  'poll.vote':         { icon: CheckCircle, color: 'text-blue-500',    bg: 'bg-blue-500/10' },
+  'poll.retract':      { icon: XCircle,     color: 'text-gray-500',    bg: 'bg-gray-500/10' },
+  'profile.avatar_change': { icon: UserCog, color: 'text-blue-500',    bg: 'bg-blue-500/10' },
+  'portfolio.update':  { icon: UserCog,     color: 'text-blue-500',    bg: 'bg-blue-500/10' },
+
+  // Events
+  'event.register':        { icon: Plus,        color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
+  'event.unregister':      { icon: XCircle,     color: 'text-red-500',     bg: 'bg-red-500/10' },
+  'event.submit':          { icon: Clock,       color: 'text-amber-500',   bg: 'bg-amber-500/10' },
+  'event.approved':        { icon: CheckCircle, color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
+  'event.rejected':        { icon: XCircle,     color: 'text-red-500',     bg: 'bg-red-500/10' },
+  'event.bookmark':        { icon: Bookmark,    color: 'text-purple-500',  bg: 'bg-purple-500/10' },
+  'event.unbookmark':      { icon: Bookmark,    color: 'text-gray-500',    bg: 'bg-gray-500/10' },
+  'event.reminder_on':     { icon: Clock,       color: 'text-blue-500',    bg: 'bg-blue-500/10' },
+  'event.reminder_off':    { icon: Clock,       color: 'text-gray-500',    bg: 'bg-gray-500/10' },
+  'event.winner_mark':     { icon: Award,       color: 'text-amber-500',   bg: 'bg-amber-500/10' },
+  'event.winner_remove':   { icon: XCircle,     color: 'text-red-500',     bg: 'bg-red-500/10' },
+  'event.feedback_publish': { icon: Edit,       color: 'text-blue-500',    bg: 'bg-blue-500/10' },
+  'event.feedback_submit': { icon: MessageSquare, color: 'text-blue-500',  bg: 'bg-blue-500/10' },
+  'event.schedule_upsert': { icon: Calendar,    color: 'text-blue-500',    bg: 'bg-blue-500/10' },
+  'event.schedule_delete': { icon: Trash2,      color: 'text-red-500',     bg: 'bg-red-500/10' },
+  'event.access_grant':    { icon: Shield,      color: 'text-orange-500',  bg: 'bg-orange-500/10' },
+
+  // Volunteers
+  'volunteer.apply':         { icon: Users,       color: 'text-blue-500',    bg: 'bg-blue-500/10' },
+  'volunteer.withdraw':      { icon: XCircle,     color: 'text-gray-500',    bg: 'bg-gray-500/10' },
+  'volunteer.approve':       { icon: CheckCircle, color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
+  'volunteer.reject':        { icon: XCircle,     color: 'text-red-500',     bg: 'bg-red-500/10' },
+  'volunteer.access_change': { icon: Shield,      color: 'text-orange-500',  bg: 'bg-orange-500/10' },
+  'volunteer.checkin':       { icon: CheckCircle, color: 'text-blue-500',    bg: 'bg-blue-500/10' },
+  'volunteer.checkout':      { icon: CheckCircle, color: 'text-blue-500',    bg: 'bg-blue-500/10' },
+  'volunteer.team_create':   { icon: Users,       color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
+  'volunteer.status_change': { icon: Edit,        color: 'text-blue-500',    bg: 'bg-blue-500/10' },
+  'volunteer.hours_log':     { icon: Clock,       color: 'text-blue-500',    bg: 'bg-blue-500/10' },
+  'volunteer.rate':          { icon: Award,       color: 'text-amber-500',   bg: 'bg-amber-500/10' },
+
+  // Clubs
+  'club.join':               { icon: Plus,        color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
+  'club.leave':              { icon: XCircle,     color: 'text-gray-500',    bg: 'bg-gray-500/10' },
+  'club.apply':              { icon: Users,       color: 'text-blue-500',    bg: 'bg-blue-500/10' },
+  'club.update':             { icon: Edit,        color: 'text-blue-500',    bg: 'bg-blue-500/10' },
+  'club.announce':           { icon: MessageSquare, color: 'text-blue-500',  bg: 'bg-blue-500/10' },
+  'club.announce_delete':    { icon: Trash2,      color: 'text-red-500',     bg: 'bg-red-500/10' },
+  'club.position_create':    { icon: Plus,        color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
+  'club.position_delete':    { icon: Trash2,      color: 'text-red-500',     bg: 'bg-red-500/10' },
+  'club.member_role_change': { icon: Shield,      color: 'text-orange-500',  bg: 'bg-orange-500/10' },
+  'club.member_remove':      { icon: Trash2,      color: 'text-red-500',     bg: 'bg-red-500/10' },
+  'club.reorder':            { icon: ArrowUpDown, color: 'text-blue-500',    bg: 'bg-blue-500/10' },
+
+  // Communities & comms
+  'community.create':         { icon: Plus,        color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
+  'community.join':           { icon: Users,       color: 'text-blue-500',    bg: 'bg-blue-500/10' },
+  'community.update':         { icon: Edit,        color: 'text-blue-500',    bg: 'bg-blue-500/10' },
+  'community.delete':         { icon: Trash2,      color: 'text-red-500',     bg: 'bg-red-500/10' },
+  'community.channel_create': { icon: Plus,        color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
+  'community.message':        { icon: MessageSquare, color: 'text-blue-500',  bg: 'bg-blue-500/10' },
+  'broadcast.create':         { icon: Mail,        color: 'text-amber-500',   bg: 'bg-amber-500/10' },
+  'broadcast.send':           { icon: Mail,        color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
+  'broadcast.read':           { icon: Eye,         color: 'text-gray-500',    bg: 'bg-gray-500/10' },
+  'notification.read':        { icon: Eye,         color: 'text-gray-500',    bg: 'bg-gray-500/10' },
+  'notification.read_all':    { icon: Eye,         color: 'text-gray-500',    bg: 'bg-gray-500/10' },
+  'notification.clear_all':   { icon: Trash2,      color: 'text-red-500',     bg: 'bg-red-500/10' },
+  'push.subscribe':           { icon: Zap,         color: 'text-blue-500',    bg: 'bg-blue-500/10' },
+
+  // Store & platform
+  'reward.create':       { icon: Plus,     color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
+  'reward.update':       { icon: Edit,     color: 'text-blue-500',    bg: 'bg-blue-500/10' },
+  'reward.delete':       { icon: Trash2,   color: 'text-red-500',     bg: 'bg-red-500/10' },
+  'redemption.fulfill':  { icon: CheckCircle, color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
+  'redemption.reject':   { icon: XCircle,  color: 'text-red-500',     bg: 'bg-red-500/10' },
+  'cc.admin_grant':      { icon: Coins,    color: 'text-amber-500',   bg: 'bg-amber-500/10' },
+  'banner.create':       { icon: Plus,     color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
+  'banner.update':       { icon: Edit,     color: 'text-blue-500',    bg: 'bg-blue-500/10' },
+  'banner.delete':       { icon: Trash2,   color: 'text-red-500',     bg: 'bg-red-500/10' },
+  'platform.org_create':         { icon: Plus, color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
+  'platform.institution_create': { icon: Plus, color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
+
+  // AI
+  'ai.session_create': { icon: Zap,    color: 'text-purple-500', bg: 'bg-purple-500/10' },
+  'ai.session_delete': { icon: Trash2, color: 'text-red-500',    bg: 'bg-red-500/10' },
+  'ai.skill_extract':  { icon: Zap,    color: 'text-purple-500', bg: 'bg-purple-500/10' },
+
+  // Views (only present when ACTIVITY_LOG_VIEWS is on)
+  'feed.view':     { icon: Eye, color: 'text-gray-500', bg: 'bg-gray-500/10' },
+  'post.view':     { icon: Eye, color: 'text-gray-500', bg: 'bg-gray-500/10' },
+  'event.view':    { icon: Eye, color: 'text-gray-500', bg: 'bg-gray-500/10' },
+  'club.view':     { icon: Eye, color: 'text-gray-500', bg: 'bg-gray-500/10' },
+  'profile.view':  { icon: Eye, color: 'text-gray-500', bg: 'bg-gray-500/10' },
+  'search.query':  { icon: Search, color: 'text-gray-500', bg: 'bg-gray-500/10' },
 }
 
 const DEFAULT_CONFIG = { icon: Eye, color: 'text-gray-500', bg: 'bg-gray-500/10' }
 
 const ENTITY_FILTERS = [
   { value: '', label: 'All Types' },
+  { value: 'account', label: 'Account & Auth' },
   { value: 'post', label: 'Posts' },
   { value: 'event', label: 'Events' },
   { value: 'club', label: 'Clubs' },
+  { value: 'community', label: 'Communities' },
+  { value: 'broadcast', label: 'Broadcasts' },
+  { value: 'notification', label: 'Notifications' },
   { value: 'xp', label: 'XP' },
   { value: 'cc', label: 'Campus Coins' },
   { value: 'wallet', label: 'Wallet' },
   { value: 'profile', label: 'Profile' },
   { value: 'admin', label: 'Admin' },
   { value: 'certificate', label: 'Certificates' },
+  { value: 'banner', label: 'Banners' },
+  { value: 'ai', label: 'AI' },
+  { value: 'view', label: 'Views & Searches' },
 ]
 
 export function ActivityLogsTab() {

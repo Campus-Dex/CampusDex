@@ -5,6 +5,7 @@ import { getSessionUser } from '@/lib/auth'
 import { revalidatePath } from 'next/cache'
 import { sanitizeFilterValue } from '@/lib/sanitize'
 import { isAdmin } from '@/lib/roles'
+import { logActivity, logView } from './activity-logs'
 
 export async function globalSearch(query: string) {
   const supabase = await createClient()
@@ -33,6 +34,23 @@ export async function globalSearch(query: string) {
     .select('*')
     .ilike('name', `%${q}%`)
     .limit(5)
+
+  const user = await getSessionUser()
+  if (user) {
+    logView({
+      userId: user.id,
+      action: 'search.query',
+      metadata: {
+        query,
+        resultCounts: {
+          posts: posts?.length ?? 0,
+          users: nonAdminUsers.length,
+          clubs: clubs?.length ?? 0,
+        },
+      },
+      description: `Searched for "${query}"`,
+    })
+  }
 
   return {
     posts: posts || [],
@@ -65,6 +83,14 @@ export async function toggleSavePost(postId: string, currentSaved: boolean) {
     const { error } = await supabase.from('saved_posts').insert({ post_id: postId, user_id: user.id } as any)
     if (error) return { error: error.message }
   }
+
+  logActivity({
+    userId: user.id,
+    action: currentSaved ? 'post.unsave' : 'post.save',
+    entityType: 'post',
+    entityId: postId,
+    description: currentSaved ? 'Unsaved a post' : 'Saved a post',
+  })
 
   revalidatePath('/feed')
   return { success: true }

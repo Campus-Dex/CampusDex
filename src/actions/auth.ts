@@ -5,6 +5,23 @@ import { getSessionUser } from '@/lib/auth'
 import { redirect } from 'next/navigation'
 import { headers } from 'next/headers'
 import { validatePasswordSecurity } from '@/lib/password-validator'
+import { logActivity } from './activity-logs'
+
+// Auth events often happen with no session (failed login, password reset), so
+// the acting user has to be resolved from the submitted email instead.
+async function userIdForEmail(email: string): Promise<string | null> {
+  try {
+    const supabase = await createClient()
+    const { data } = await supabase
+      .from('profiles')
+      .select('id')
+      .eq('email', email.trim().toLowerCase())
+      .maybeSingle()
+    return (data as any)?.id ?? null
+  } catch {
+    return null
+  }
+}
 
 export async function signUp(formData: FormData) {
   const supabase = await createClient()
@@ -75,6 +92,24 @@ export async function signUp(formData: FormData) {
     return { error: error.message }
   }
 
+  if (data.user) {
+    await logActivity({
+      userId: data.user.id,
+      action: 'auth.signup',
+      entityType: 'account',
+      entityId: data.user.id,
+      metadata: {
+        email,
+        username: username || null,
+        roll_no: rollNo || null,
+        department: department || null,
+        mobile_number: mobileNumber || null,
+        auto_signed_in: Boolean(data.session),
+      },
+      description: `Signed up for a new account (${email})`,
+    })
+  }
+
   if (data.session) {
     // Email confirmations are turned off, user is logged in automatically
     redirect('/feed')
@@ -89,13 +124,37 @@ export async function signIn(formData: FormData) {
   const email = formData.get('email') as string
   const password = formData.get('password') as string
 
-  const { error } = await supabase.auth.signInWithPassword({
+  const { data, error } = await supabase.auth.signInWithPassword({
     email,
     password,
   })
 
   if (error) {
+    // Failed attempts are the point of an audit trail — log them when the
+    // email maps to a real account (unknown emails leave nothing to attribute).
+    const userId = await userIdForEmail(email)
+    if (userId) {
+      await logActivity({
+        userId,
+        action: 'auth.login_failed',
+        entityType: 'account',
+        entityId: userId,
+        metadata: { email, reason: error.message },
+        description: `Failed sign-in attempt (${error.message})`,
+      })
+    }
     return { error: error.message }
+  }
+
+  if (data.user) {
+    await logActivity({
+      userId: data.user.id,
+      action: 'auth.login',
+      entityType: 'account',
+      entityId: data.user.id,
+      metadata: { email, method: 'password' },
+      description: 'Signed in with email and password',
+    })
   }
 
   redirect('/feed')
@@ -152,6 +211,19 @@ async function getRootLandingUrl(): Promise<string> {
 
 export async function signOut() {
   const supabase = await createClient()
+
+  // Capture the user before the session is destroyed
+  const user = await getSessionUser()
+  if (user) {
+    await logActivity({
+      userId: user.id,
+      action: 'auth.logout',
+      entityType: 'account',
+      entityId: user.id,
+      description: 'Signed out',
+    })
+  }
+
   await supabase.auth.signOut()
   const target = await getRootLandingUrl()
   redirect(target)
@@ -200,16 +272,14 @@ export async function changePassword(formData: FormData) {
     return { error: updateError.message }
   }
 
-  try {
-    const { logActivity } = await import('./activity-logs')
-    logActivity({
-      userId: user.id,
-      action: 'profile.update',
-      entityType: 'profile',
-      entityId: user.id,
-      description: 'Changed account password',
-    })
-  } catch {}
+  await logActivity({
+    userId: user.id,
+    action: 'auth.password_change',
+    entityType: 'account',
+    entityId: user.id,
+    metadata: { email: user.email },
+    description: 'Changed account password',
+  })
 
   return { success: true }
 }
@@ -251,6 +321,18 @@ export async function requestPasswordReset(formData: FormData) {
       return { error: error.message }
     }
 
+    const userId = await userIdForEmail(email)
+    if (userId) {
+      await logActivity({
+        userId,
+        action: 'auth.password_reset_request',
+        entityType: 'account',
+        entityId: userId,
+        metadata: { email },
+        description: 'Requested a password reset email',
+      })
+    }
+
     return { success: 'Password reset link sent! Please check your email inbox.' }
   } catch (err: any) {
     return { error: err?.message || 'Failed to request password reset. Please try again.' }
@@ -275,12 +357,23 @@ export async function resetPasswordWithSession(formData: FormData) {
   }
 
   const supabase = await createClient()
-  const { error } = await supabase.auth.updateUser({
+  const { data, error } = await supabase.auth.updateUser({
     password: newPassword,
   })
 
   if (error) {
     return { error: error.message }
+  }
+
+  if (data.user) {
+    await logActivity({
+      userId: data.user.id,
+      action: 'auth.password_reset',
+      entityType: 'account',
+      entityId: data.user.id,
+      metadata: { email: data.user.email },
+      description: 'Completed a password reset',
+    })
   }
 
   return { success: 'Your password has been successfully reset!' }

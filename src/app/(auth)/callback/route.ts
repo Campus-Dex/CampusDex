@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { NextResponse } from 'next/server'
 import { type EmailOtpType } from '@supabase/supabase-js'
+import { logActivity } from '@/actions/activity-logs'
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url)
@@ -12,18 +13,41 @@ export async function GET(request: Request) {
   const supabase = await createClient()
 
   if (code) {
-    const { error } = await supabase.auth.exchangeCodeForSession(code)
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code)
     if (!error) {
+      if (data.user) {
+        await logActivity({
+          userId: data.user.id,
+          action: 'auth.login',
+          entityType: 'account',
+          entityId: data.user.id,
+          metadata: {
+            email: data.user.email,
+            method: data.user.app_metadata?.provider || 'oauth',
+          },
+          description: `Signed in via ${data.user.app_metadata?.provider || 'OAuth'}`,
+        })
+      }
       return NextResponse.redirect(`${origin}${next}`)
     }
   }
 
   if (token_hash && type) {
-    const { error } = await supabase.auth.verifyOtp({
+    const { data, error } = await supabase.auth.verifyOtp({
       type,
       token_hash,
     })
     if (!error) {
+      if (data.user) {
+        await logActivity({
+          userId: data.user.id,
+          action: 'auth.otp_verified',
+          entityType: 'account',
+          entityId: data.user.id,
+          metadata: { email: data.user.email, otp_type: type },
+          description: `Verified ${type} email link`,
+        })
+      }
       return NextResponse.redirect(`${origin}${next}`)
     }
   }

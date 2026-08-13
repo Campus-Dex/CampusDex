@@ -2,6 +2,7 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { getSessionUser } from '@/lib/auth'
+import { logActivity } from './activity-logs'
 import webpush from 'web-push'
 
 function ensureVapidConfig() {
@@ -39,6 +40,14 @@ export async function savePushSubscription(subscription: any) {
     console.error('Error saving push subscription:', error)
     return { error: error.message }
   }
+
+  logActivity({
+    userId: user.id,
+    action: 'push.subscribe',
+    entityType: 'notification',
+    metadata: { endpoint: subscription.endpoint },
+    description: 'Enabled push notifications on a device',
+  })
 
   return { success: true }
 }

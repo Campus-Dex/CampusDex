@@ -2,6 +2,7 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { getSessionUser } from '@/lib/auth'
+import { logActivity } from './activity-logs'
 
 // ─── Volunteer Applications ────────────────────────────────────────
 
@@ -22,6 +23,16 @@ export async function applyAsVolunteer(eventId: string, teamId?: string) {
     .single()
 
   if (error) throw error
+
+  logActivity({
+    userId: user.id,
+    action: 'volunteer.apply',
+    entityType: 'event',
+    entityId: eventId,
+    metadata: { assignmentId: (data as any)?.id, teamId: teamId || null },
+    description: 'Applied as a volunteer',
+  })
+
   return data
 }
 
@@ -38,6 +49,14 @@ export async function withdrawVolunteerApplication(eventId: string) {
     .eq('status', 'pending')
 
   if (error) throw error
+
+  logActivity({
+    userId: user.id,
+    action: 'volunteer.withdraw',
+    entityType: 'event',
+    entityId: eventId,
+    description: 'Withdrew a volunteer application',
+  })
 }
 
 // ─── Volunteer Team Management (Organizer) ──────────────────────────
@@ -49,6 +68,7 @@ export async function createVolunteerTeam(eventId: string, data: {
   description?: string
 }) {
   const supabase = await createClient()
+  const user = await getSessionUser()
 
   const { data: team, error } = await supabase
     .from('volunteer_teams')
@@ -57,6 +77,18 @@ export async function createVolunteerTeam(eventId: string, data: {
     .single()
 
   if (error) throw error
+
+  if (user) {
+    logActivity({
+      userId: user.id,
+      action: 'volunteer.team_create',
+      entityType: 'event',
+      entityId: eventId,
+      metadata: { teamId: (team as any)?.id, ...data },
+      description: `Created volunteer team "${data.name}"`,
+    })
+  }
+
   return team
 }
 
@@ -75,6 +107,13 @@ export async function getVolunteerTeams(eventId: string) {
 
 export async function updateVolunteerStatus(assignmentId: string, status: string, teamId?: string) {
   const supabase = await createClient()
+  const user = await getSessionUser()
+
+  const { data: before } = await supabase
+    .from('event_volunteer_assignments')
+    .select('event_id, volunteer_id, status, team_id')
+    .eq('id', assignmentId)
+    .maybeSingle()
 
   const updateData: any = { status, updated_at: new Date().toISOString() }
   if (teamId) updateData.team_id = teamId
@@ -85,6 +124,19 @@ export async function updateVolunteerStatus(assignmentId: string, status: string
     .eq('id', assignmentId)
 
   if (error) throw error
+
+  if (user) {
+    logActivity({
+      userId: user.id,
+      action: 'volunteer.status_change',
+      entityType: 'event',
+      entityId: (before as any)?.event_id ?? undefined,
+      metadata: { assignmentId, targetUserId: (before as any)?.volunteer_id ?? null },
+      before: { status: (before as any)?.status ?? null, team_id: (before as any)?.team_id ?? null },
+      after: { status, ...(teamId ? { team_id: teamId } : {}) },
+      description: `Changed a volunteer assignment status to ${status}`,
+    })
+  }
 }
 
 export async function logVolunteerHours(assignmentId: string, data: {
@@ -93,6 +145,13 @@ export async function logVolunteerHours(assignmentId: string, data: {
   hours_logged?: number
 }) {
   const supabase = await createClient()
+  const user = await getSessionUser()
+
+  const { data: before } = await supabase
+    .from('event_volunteer_assignments')
+    .select('event_id, volunteer_id, hours_logged')
+    .eq('id', assignmentId)
+    .maybeSingle()
 
   const { error } = await supabase
     .from('event_volunteer_assignments')
@@ -100,10 +159,30 @@ export async function logVolunteerHours(assignmentId: string, data: {
     .eq('id', assignmentId)
 
   if (error) throw error
+
+  if (user) {
+    logActivity({
+      userId: user.id,
+      action: 'volunteer.hours_log',
+      entityType: 'event',
+      entityId: (before as any)?.event_id ?? undefined,
+      metadata: { assignmentId, targetUserId: (before as any)?.volunteer_id ?? null, ...data },
+      before: { hours_logged: (before as any)?.hours_logged ?? null },
+      after: { hours_logged: data.hours_logged ?? null },
+      description: `Logged volunteer hours${data.hours_logged != null ? ` (${data.hours_logged}h)` : ''}`,
+    })
+  }
 }
 
 export async function rateVolunteer(assignmentId: string, rating: number, notes?: string) {
   const supabase = await createClient()
+  const user = await getSessionUser()
+
+  const { data: before } = await supabase
+    .from('event_volunteer_assignments')
+    .select('event_id, volunteer_id, performance_rating, status')
+    .eq('id', assignmentId)
+    .maybeSingle()
 
   const { error } = await supabase
     .from('event_volunteer_assignments')
@@ -116,6 +195,22 @@ export async function rateVolunteer(assignmentId: string, rating: number, notes?
     .eq('id', assignmentId)
 
   if (error) throw error
+
+  if (user) {
+    logActivity({
+      userId: user.id,
+      action: 'volunteer.rate',
+      entityType: 'event',
+      entityId: (before as any)?.event_id ?? undefined,
+      metadata: { assignmentId, targetUserId: (before as any)?.volunteer_id ?? null, notes: notes ?? null },
+      before: {
+        performance_rating: (before as any)?.performance_rating ?? null,
+        status: (before as any)?.status ?? null,
+      },
+      after: { performance_rating: rating, status: 'completed' },
+      description: `Rated a volunteer ${rating}/5`,
+    })
+  }
 }
 
 // ─── Volunteer Queries ──────────────────────────────────────────────

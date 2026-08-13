@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { getSessionUser, getSessionRole } from '@/lib/auth'
 import { revalidatePath, updateTag, unstable_cache } from 'next/cache'
 import { isAdmin } from '@/lib/roles'
+import { logActivity } from './activity-logs'
 import { createBrowserClient } from '@supabase/ssr'
 import { Database } from '@/types/database'
 
@@ -121,7 +122,18 @@ export async function createBanner(payload: BannerPayload) {
       console.error("Supabase insert error:", error)
       return { error: error.message }
     }
-    
+
+    const user = await getSessionUser()
+    if (user) {
+      logActivity({
+        userId: user.id,
+        action: 'banner.create',
+        entityType: 'banner',
+        metadata: { ...payload },
+        description: `Created feed banner "${title}"`,
+      })
+    }
+
     revalidatePath('/admin')
     revalidatePath('/feed')
     updateTag('active-banners')
@@ -159,6 +171,8 @@ export async function updateBanner(id: string, payload: BannerPayload) {
 
     const supabase = await createClient()
 
+    const { data: before } = await supabase.from('event_banners').select('*').eq('id', id).maybeSingle()
+
     const { error } = await supabase
       .from('event_banners')
       .update(updates)
@@ -168,7 +182,20 @@ export async function updateBanner(id: string, payload: BannerPayload) {
       console.error("Supabase update error:", error)
       return { error: error.message }
     }
-    
+
+    const user = await getSessionUser()
+    if (user) {
+      logActivity({
+        userId: user.id,
+        action: 'banner.update',
+        entityType: 'banner',
+        entityId: id,
+        before: before as any,
+        after: updates,
+        description: `Updated feed banner "${title}"`,
+      })
+    }
+
     revalidatePath('/admin')
     revalidatePath('/feed')
     updateTag('active-banners')
@@ -184,10 +211,24 @@ export async function deleteBanner(id: string) {
   if (!isAdmin) return { error: 'Unauthorized' }
 
   const supabase = await createClient()
+  const { data: banner } = await supabase.from('event_banners').select('title').eq('id', id).maybeSingle()
+
   const { error } = await supabase.from('event_banners').delete().eq('id', id)
-  
+
   if (error) return { error: error.message }
-  
+
+  const user = await getSessionUser()
+  if (user) {
+    logActivity({
+      userId: user.id,
+      action: 'banner.delete',
+      entityType: 'banner',
+      entityId: id,
+      metadata: { title: (banner as any)?.title ?? null },
+      description: `Deleted feed banner "${(banner as any)?.title || 'untitled'}"`,
+    })
+  }
+
   revalidatePath('/admin')
   revalidatePath('/feed')
   updateTag('active-banners')

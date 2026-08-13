@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { getSessionUser } from '@/lib/auth'
 import { revalidatePath } from 'next/cache'
 import { uploadToImageKit } from './imagekit-actions'
+import { logActivity } from './activity-logs'
 
 export async function fetchClubsForCommunityCreation() {
   try {
@@ -112,6 +113,15 @@ export async function createCommunity(formData: FormData) {
 
     if (error) throw error
 
+    logActivity({
+      userId: user.id,
+      action: 'community.create',
+      entityType: 'community',
+      entityId: (data as any)?.id,
+      metadata: { name, description, isPrivate, communityType, linkedEntityId },
+      description: `Created community "${name}"`,
+    })
+
     revalidatePath('/communities')
     return { success: true, community: data }
   } catch (error: any) {
@@ -138,6 +148,14 @@ export async function joinCommunity(communityId: string) {
       })
 
     if (error) throw error
+
+    logActivity({
+      userId: user.id,
+      action: 'community.join',
+      entityType: 'community',
+      entityId: communityId,
+      description: 'Joined a community',
+    })
 
     revalidatePath(`/communities/${communityId}`)
     return { success: true }
@@ -221,6 +239,15 @@ export async function createChannel(communityId: string, name: string, type: 'te
 
     if (error) throw error
 
+    logActivity({
+      userId: user.id,
+      action: 'community.channel_create',
+      entityType: 'community',
+      entityId: communityId,
+      metadata: { channelId: (data as any)?.id, name, channelType: type },
+      description: `Created #${name.toLowerCase().replace(/\s+/g, '-')} channel`,
+    })
+
     revalidatePath(`/communities/${communityId}`)
     return { success: true, channel: data }
   } catch (error: any) {
@@ -283,6 +310,19 @@ export async function sendMessage(channelId: string, content: string, attachment
 
     if (error) throw error
 
+    logActivity({
+      userId: user.id,
+      action: 'community.message',
+      entityType: 'community',
+      entityId: channelId,
+      metadata: {
+        messageId: (data as any)?.id,
+        content,
+        attachmentCount: attachments.length,
+      },
+      description: 'Sent a community message',
+    })
+
     return { success: true, message: data }
   } catch (error: any) {
     console.error('Error sending message:', error)
@@ -334,6 +374,12 @@ export async function updateCommunity(communityId: string, formData: FormData) {
       return { error: 'Community name is required' }
     }
 
+    const { data: before } = await supabase
+      .from('communities')
+      .select('name, description, is_private')
+      .eq('id', communityId)
+      .maybeSingle()
+
     const { error } = await supabase
       .from('communities')
       .update({
@@ -344,6 +390,16 @@ export async function updateCommunity(communityId: string, formData: FormData) {
       .eq('id', communityId)
 
     if (error) throw error
+
+    logActivity({
+      userId: user.id,
+      action: 'community.update',
+      entityType: 'community',
+      entityId: communityId,
+      before: before as any,
+      after: { name, description, is_private: isPrivate },
+      description: `Updated community "${name}"`,
+    })
 
     revalidatePath(`/communities/${communityId}`)
     return { success: true }
@@ -362,12 +418,30 @@ export async function deleteCommunity(communityId: string) {
       return { error: 'Not authenticated' }
     }
 
+    const { data: community } = await supabase
+      .from('communities')
+      .select('name, community_type')
+      .eq('id', communityId)
+      .maybeSingle()
+
     const { error } = await supabase
       .from('communities')
       .delete()
       .eq('id', communityId)
 
     if (error) throw error
+
+    logActivity({
+      userId: user.id,
+      action: 'community.delete',
+      entityType: 'community',
+      entityId: communityId,
+      metadata: {
+        name: (community as any)?.name ?? null,
+        communityType: (community as any)?.community_type ?? null,
+      },
+      description: `Deleted community "${(community as any)?.name || 'unknown'}"`,
+    })
 
     revalidatePath('/communities')
     return { success: true }

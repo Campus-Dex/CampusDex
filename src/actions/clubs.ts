@@ -5,7 +5,7 @@ import { getSessionUser, getSessionProfile } from '@/lib/auth'
 import { isAdmin } from '@/lib/roles'
 import { XP_REWARDS } from '@/lib/constants'
 import { awardXP, awardCC } from './gamification'
-import { logActivity } from './activity-logs'
+import { logActivity, logView } from './activity-logs'
 
 export async function fetchClubs(search?: string) {
   const supabase = await createClient()
@@ -73,6 +73,16 @@ export async function fetchClub(clubId: string) {
     .single()
 
   if (error) return { error: error.message }
+
+  if (user) {
+    logView({
+      userId: user.id,
+      action: 'club.view',
+      entityId: clubId,
+      metadata: { name: (club as any)?.name ?? null },
+      description: `Viewed club "${(club as any)?.name || clubId}"`,
+    })
+  }
 
   // Check membership
   let isMember = false
@@ -179,6 +189,14 @@ export async function joinClub(clubId: string) {
       console.error('joinClub XP RPC Error:', xpError)
     }
 
+    logActivity({
+      userId: user.id,
+      action: 'club.join',
+      entityType: 'club',
+      entityId: clubId,
+      description: 'Joined a club',
+    })
+
     return { success: true }
   } catch (err: any) {
     console.error('Error in joinClub server action:', err)
@@ -199,6 +217,15 @@ export async function leaveClub(clubId: string) {
       .eq('user_id', user.id)
 
     if (error) return { error: error.message }
+
+    logActivity({
+      userId: user.id,
+      action: 'club.leave',
+      entityType: 'club',
+      entityId: clubId,
+      description: 'Left a club',
+    })
+
     return { success: true }
   } catch (err: any) {
     console.error('Error in leaveClub server action:', err)
@@ -323,8 +350,20 @@ export async function updateClubBranding(clubId: string, formData: FormData) {
   if (faculty_coordinator_id !== null && userIsAdmin) { updates.faculty_coordinator_id = faculty_coordinator_id || null }
 
   if (Object.keys(updates).length > 0) {
+    const { data: before } = await supabase.from('clubs').select('*').eq('id', clubId).single()
+
     const { error } = await supabase.from('clubs').update(updates).eq('id', clubId)
     if (error) return { error: error.message }
+
+    logActivity({
+      userId: user.id,
+      action: 'club.update',
+      entityType: 'club',
+      entityId: clubId,
+      before: before as any,
+      after: updates,
+      description: `Updated club branding (${Object.keys(updates).join(', ')})`,
+    })
   }
 
   return { success: true }
@@ -363,6 +402,15 @@ export async function applyToClub(clubId: string, message: string, positionId?: 
         console.error('applyToClub notification RPC Error:', rpcError)
       }
     }
+
+    logActivity({
+      userId: user.id,
+      action: 'club.apply',
+      entityType: 'club',
+      entityId: clubId,
+      metadata: { message, positionId: positionId || null, clubName: club?.name ?? null },
+      description: `Applied to join "${club?.name || 'a club'}"`,
+    })
 
     return { success: true }
   } catch (err: any) {
@@ -524,12 +572,29 @@ export async function postClubAnnouncement(formData: FormData) {
   }
 
   if (error) return { error: error.message }
+
+  logActivity({
+    userId: user.id,
+    action: 'club.announce',
+    entityType: 'club',
+    entityId: clubId,
+    metadata: {
+      title,
+      content,
+      visibility,
+      hasAttachment: Boolean(attachment_url),
+      attachmentType: attachment_type,
+    },
+    description: `Posted a club announcement: "${title}"`,
+  })
+
   return { success: true }
 }
 
 export async function deleteClubAnnouncement(announcementId: string) {
   const supabase = await createClient()
-  
+  const user = await getSessionUser()
+
   const { data: announcement } = await (supabase as any)
     .from('club_announcements')
     .select('attachment_url, attachment_file_id, club_id, title, content')
@@ -554,6 +619,22 @@ export async function deleteClubAnnouncement(announcementId: string) {
   }
 
   if (error) return { error: error.message }
+
+  if (user) {
+    logActivity({
+      userId: user.id,
+      action: 'club.announce_delete',
+      entityType: 'club',
+      entityId: announcement?.club_id ?? undefined,
+      metadata: {
+        announcementId,
+        title: announcement?.title ?? null,
+        content: announcement?.content ?? null,
+      },
+      description: `Deleted club announcement "${announcement?.title || 'untitled'}"`,
+    })
+  }
+
   return { success: true }
 }
 
@@ -573,6 +654,7 @@ export async function fetchClubPositions(clubId: string) {
 
 export async function createClubPosition(clubId: string, title: string, description: string) {
   const supabase = await createClient()
+  const user = await getSessionUser()
   const { error } = await (supabase as any).from('club_positions').insert({
     club_id: clubId,
     title,
@@ -581,13 +663,45 @@ export async function createClubPosition(clubId: string, title: string, descript
   })
 
   if (error) return { error: error.message }
+
+  if (user) {
+    logActivity({
+      userId: user.id,
+      action: 'club.position_create',
+      entityType: 'club',
+      entityId: clubId,
+      metadata: { title, description },
+      description: `Created club position "${title}"`,
+    })
+  }
+
   return { success: true }
 }
 
 export async function deleteClubPosition(positionId: string) {
   const supabase = await createClient()
+  const user = await getSessionUser()
+
+  const { data: position } = await (supabase as any)
+    .from('club_positions')
+    .select('club_id, title')
+    .eq('id', positionId)
+    .maybeSingle()
+
   const { error } = await (supabase as any).from('club_positions').delete().eq('id', positionId)
   if (error) return { error: error.message }
+
+  if (user) {
+    logActivity({
+      userId: user.id,
+      action: 'club.position_delete',
+      entityType: 'club',
+      entityId: position?.club_id ?? undefined,
+      metadata: { positionId, title: position?.title ?? null },
+      description: `Deleted club position "${position?.title || 'untitled'}"`,
+    })
+  }
+
   return { success: true }
 }
 
@@ -634,6 +748,17 @@ export async function promoteClubMember(clubId: string, targetUserId: string, ne
     p_link: `/clubs/${clubId}`
   })
 
+  logActivity({
+    userId: callerProfile.id,
+    action: 'club.member_role_change',
+    entityType: 'club',
+    entityId: clubId,
+    metadata: { targetUserId, clubName: club?.name ?? null },
+    before: { role: targetMember?.role ?? null },
+    after: { role: newRole },
+    description: `Changed a club member's role to ${newRole}`,
+  })
+
   return { success: true }
 }
 
@@ -667,6 +792,16 @@ export async function removeClubMember(clubId: string, targetUserId: string) {
     .eq('user_id', targetUserId)
 
   if (error) return { error: error.message }
+
+  logActivity({
+    userId: callerProfile.id,
+    action: 'club.member_remove',
+    entityType: 'club',
+    entityId: clubId,
+    metadata: { targetUserId, removedRole: targetMember?.role ?? null, wasLeader: isTargetLeader },
+    description: 'Removed a member from a club',
+  })
+
   return { success: true }
 }
 
@@ -732,6 +867,14 @@ export async function updateClubsOrder(clubOrders: { id: string; display_order: 
   if (firstError) {
     return { error: `Could not save positions to database: ${firstError}. Please run migration 151_add_club_display_order.sql on Supabase.` }
   }
+
+  logActivity({
+    userId: profile.id,
+    action: 'club.reorder',
+    entityType: 'club',
+    metadata: { clubOrders },
+    description: `Reordered ${clubOrders.length} clubs`,
+  })
 
   return { success: true }
 }

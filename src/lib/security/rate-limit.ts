@@ -1,5 +1,3 @@
-import { type NextRequest } from 'next/server'
-
 // ─── Basic in-memory rate limiting ──────────────────────────────────
 // Fixed-window counter, keyed per client (usually per IP + route group).
 //
@@ -72,10 +70,10 @@ export function createRateLimiter(config: RateLimitConfig) {
  * the first entry of x-forwarded-for. Falls back to a shared 'unknown'
  * bucket (fine for local dev; all local traffic shares one counter).
  */
-export function getClientIp(request: NextRequest): string {
-  const forwardedFor = request.headers.get('x-forwarded-for')
+export function getClientIp(headers: Headers): string {
+  const forwardedFor = headers.get('x-forwarded-for')
   if (forwardedFor) return forwardedFor.split(',')[0].trim()
-  return request.headers.get('x-real-ip') ?? 'unknown'
+  return headers.get('x-real-ip') ?? 'unknown'
 }
 
 // ─── Route-group budgets ────────────────────────────────────────────

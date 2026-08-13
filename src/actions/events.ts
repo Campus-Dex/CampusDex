@@ -7,7 +7,7 @@ import { XP_REWARDS } from '@/lib/constants'
 import { sanitizeFilterValue } from '@/lib/sanitize'
 import { isAdmin, isClubLeader } from '@/lib/roles'
 import { awardXP, awardCC } from './gamification'
-import { logActivity } from './activity-logs'
+import { logActivity, logView } from './activity-logs'
 
 export async function fetchEvents(filter?: string) {
   const supabase = await createClient()
@@ -112,6 +112,16 @@ export async function fetchEvent(eventId: string) {
     if (!isFacultyOrAdmin && event.organizer_id !== user?.id) {
       return { error: 'This event is restricted to faculty members only.' }
     }
+  }
+
+  if (user) {
+    logView({
+      userId: user.id,
+      action: 'event.view',
+      entityId: eventId,
+      metadata: { title: (event as any)?.title ?? null },
+      description: `Viewed event "${(event as any)?.title || eventId}"`,
+    })
   }
 
   let isRegistered = false
@@ -288,6 +298,15 @@ export async function registerForEvent(eventId: string) {
     }
   })()
 
+  logActivity({
+    userId: user.id,
+    action: 'event.register',
+    entityType: 'event',
+    entityId: eventId,
+    metadata: { registrationId: registrationData?.id },
+    description: 'Registered for an event',
+  })
+
   return { success: true }
 }
 
@@ -414,6 +433,22 @@ export async function registerForTeamEvent(
     return { error: error.message }
   }
 
+  logActivity({
+    userId: user.id,
+    action: 'event.register',
+    entityType: 'event',
+    entityId: eventId,
+    metadata: {
+      teamId,
+      mode: type,
+      teamName: payload.teamName ?? null,
+      teamCode: payload.teamCode ?? null,
+    },
+    description: type === 'create'
+      ? `Created team "${payload.teamName}" and registered for an event`
+      : 'Joined a team and registered for an event',
+  })
+
   return { success: true, teamId }
 }
 
@@ -429,6 +464,15 @@ export async function unregisterFromEvent(eventId: string) {
     .eq('user_id', user.id)
 
   if (error) return { error: error.message }
+
+  logActivity({
+    userId: user.id,
+    action: 'event.unregister',
+    entityType: 'event',
+    entityId: eventId,
+    description: 'Cancelled event registration',
+  })
+
   return { success: true }
 }
 
@@ -617,8 +661,21 @@ export async function updateEventCategory(eventId: string, category: string) {
     return { error: e.message || 'Unauthorized' }
   }
 
+  const { data: before } = await client.from('events').select('category').eq('id', eventId).single()
+
   const { error } = await client.from('events').update({ category } as any).eq('id', eventId)
   if (error) return { error: error.message }
+
+  logActivity({
+    userId: user.id,
+    action: 'event.update',
+    entityType: 'event',
+    entityId: eventId,
+    before: before as any,
+    after: { category },
+    description: `Changed event category to ${category}`,
+  })
+
   return { success: true }
 }
 
@@ -634,12 +691,29 @@ export async function updateEventTiming(eventId: string, start_date: string, end
     return { error: e.message || 'Unauthorized' }
   }
 
+  const { data: before } = await client
+    .from('events')
+    .select('start_date, end_date')
+    .eq('id', eventId)
+    .single()
+
   const { error } = await client
     .from('events')
     .update({ start_date, end_date } as any)
     .eq('id', eventId)
 
   if (error) return { error: error.message }
+
+  logActivity({
+    userId: user.id,
+    action: 'event.update',
+    entityType: 'event',
+    entityId: eventId,
+    before: before as any,
+    after: { start_date, end_date },
+    description: 'Changed event timing',
+  })
+
   return { success: true }
 }
 
@@ -677,6 +751,17 @@ export async function updateEventBanner(eventId: string, formData: FormData) {
     deleteImageKitFile(oldEvent.banner_file_id).catch(console.error)
   }
 
+  logActivity({
+    userId: user.id,
+    action: 'event.update',
+    entityType: 'event',
+    entityId: eventId,
+    metadata: { fileName: banner.name, size: banner.size },
+    before: { banner_file_id: oldEvent?.banner_file_id ?? null },
+    after: { banner_file_id: uploadResult.data!.fileId },
+    description: 'Changed event banner',
+  })
+
   return { success: true, banner_url: uploadResult.data!.url }
 }
 
@@ -692,12 +777,25 @@ export async function updateEventDetails(eventId: string, updates: Record<string
     return { error: e.message || 'Unauthorized' }
   }
 
+  const { data: before } = await client.from('events').select('*').eq('id', eventId).single()
+
   const { error } = await client
     .from('events')
     .update(updates as any)
     .eq('id', eventId)
 
   if (error) return { error: error.message }
+
+  logActivity({
+    userId: user.id,
+    action: 'event.update',
+    entityType: 'event',
+    entityId: eventId,
+    before: before as any,
+    after: updates,
+    description: `Updated event details (${Object.keys(updates).join(', ')})`,
+  })
+
   return { success: true }
 }
 
@@ -733,6 +831,15 @@ export async function volunteerForEvent(eventId: string) {
       p_link: `/events/${eventId}`
     })
   }
+
+  logActivity({
+    userId: user.id,
+    action: 'volunteer.apply',
+    entityType: 'event',
+    entityId: eventId,
+    metadata: { eventTitle: ev?.title ?? null },
+    description: `Applied to volunteer for "${ev?.title || 'an event'}"`,
+  })
 
   return { success: true }
 }
@@ -800,6 +907,15 @@ export async function processVolunteer(volunteerId: string, status: 'approved' |
     p_link: `/events/${vol.event_id}`
   })
 
+  logActivity({
+    userId: user.id,
+    action: status === 'approved' ? 'volunteer.approve' : 'volunteer.reject',
+    entityType: 'event',
+    entityId: vol.event_id,
+    metadata: { volunteerId, targetUserId: vol.user_id, eventTitle: vol.events?.title ?? null },
+    description: `${status === 'approved' ? 'Approved' : 'Rejected'} a volunteer application for "${vol.events?.title || 'an event'}"`,
+  })
+
   return { success: true }
 }
 
@@ -829,6 +945,19 @@ export async function updateVolunteerAccess(volunteerId: string, canScan: boolea
     .eq('id', volunteerId)
 
   if (error) return { error: error.message }
+
+  logActivity({
+    userId: user.id,
+    action: 'volunteer.access_change',
+    entityType: 'event',
+    entityId: volRecord.event_id,
+    metadata: { volunteerId },
+    after: { can_scan: canScan },
+    description: canScan
+      ? 'Granted a volunteer QR-scanning access'
+      : 'Revoked a volunteer\'s QR-scanning access',
+  })
+
   return { success: true }
 }
 
@@ -900,6 +1029,18 @@ export async function checkInAttendee(eventId: string, targetUserId: string) {
     await awardAttendanceXP(eventId, targetUserId)
   }
 
+  const actor = await getSessionUser()
+  if (actor) {
+    logActivity({
+      userId: actor.id,
+      action: 'event.attendance',
+      entityType: 'event',
+      entityId: eventId,
+      metadata: { targetUserId, checkinOnly: isCheckinOnly },
+      description: 'Checked in an attendee',
+    })
+  }
+
   return { success: true }
 }
 
@@ -930,9 +1071,23 @@ export async function toggleEventBookmark(eventId: string) {
 
   if (existing) {
     await (supabase as any).from('event_bookmarks').delete().eq('id', existing.id)
+    logActivity({
+      userId: user.id,
+      action: 'event.unbookmark',
+      entityType: 'event',
+      entityId: eventId,
+      description: 'Removed an event bookmark',
+    })
     return { bookmarked: false }
   } else {
     await (supabase as any).from('event_bookmarks').insert({ user_id: user.id, event_id: eventId })
+    logActivity({
+      userId: user.id,
+      action: 'event.bookmark',
+      entityType: 'event',
+      entityId: eventId,
+      description: 'Bookmarked an event',
+    })
     return { bookmarked: true }
   }
 }
@@ -950,6 +1105,13 @@ export async function toggleEventReminder(eventId: string) {
 
   if (existing) {
     await (supabase as any).from('event_reminders').delete().eq('id', existing.id)
+    logActivity({
+      userId: user.id,
+      action: 'event.reminder_off',
+      entityType: 'event',
+      entityId: eventId,
+      description: 'Turned off an event reminder',
+    })
     return { reminded: false }
   } else {
     await (supabase as any).from('event_reminders').insert({ user_id: user.id, event_id: eventId })
@@ -963,6 +1125,14 @@ export async function toggleEventReminder(eventId: string) {
       p_title: 'Reminder Set! ⏰',
       p_message: `We'll remind you 24 hours before this event starts.`,
       p_link: `/events/${eventId}`
+    })
+
+    logActivity({
+      userId: user.id,
+      action: 'event.reminder_on',
+      entityType: 'event',
+      entityId: eventId,
+      description: 'Set a reminder for an event',
     })
 
     return { reminded: true }
@@ -1004,6 +1174,16 @@ export async function markEventWinner(eventId: string, placement: number, payloa
   }, { onConflict: 'event_id, placement' })
 
   if (error) return { error: error.message }
+
+  logActivity({
+    userId: user.id,
+    action: 'event.winner_mark',
+    entityType: 'event',
+    entityId: eventId,
+    metadata: { placement, targetUserId: payload.userId ?? null, teamId: payload.teamId ?? null },
+    description: `Marked the #${placement} winner for an event`,
+  })
+
   return { success: true }
 }
 
@@ -1021,6 +1201,16 @@ export async function removeEventWinner(eventId: string, placement: number) {
 
   const { error } = await client.from('event_winners').delete().eq('event_id', eventId).eq('placement', placement)
   if (error) return { error: error.message }
+
+  logActivity({
+    userId: user.id,
+    action: 'event.winner_remove',
+    entityType: 'event',
+    entityId: eventId,
+    metadata: { placement },
+    description: `Removed the #${placement} winner from an event`,
+  })
+
   return { success: true }
 }
 
@@ -1047,6 +1237,17 @@ export async function publishEventFeedback(eventId: string, published: boolean, 
     .eq('id', eventId)
 
   if (error) return { error: error.message }
+
+  logActivity({
+    userId: user.id,
+    action: 'event.feedback_publish',
+    entityType: 'event',
+    entityId: eventId,
+    metadata: { questionCount: questions?.length ?? 0 },
+    after: { feedback_published: published },
+    description: published ? 'Published an event feedback form' : 'Unpublished an event feedback form',
+  })
+
   return { success: true }
 }
 
@@ -1084,6 +1285,24 @@ export async function submitEventFeedback(eventId: string, payload: {
   // Award CC for submitting feedback
   const { awardCC } = await import('./gamification')
   await awardCC(user.id, 10, 'Event Feedback Submission')
+
+  logActivity({
+    userId: user.id,
+    action: 'event.feedback_submit',
+    entityType: 'event',
+    entityId: eventId,
+    metadata: {
+      overall_rating: payload.overall_rating,
+      content_rating: payload.content_rating,
+      organization_rating: payload.organization_rating,
+      venue_rating: payload.venue_rating,
+      would_recommend: payload.would_recommend,
+      comments: payload.comments,
+      suggestions: payload.suggestions,
+      custom_answers: payload.custom_answers || {},
+    },
+    description: `Submitted event feedback (${payload.overall_rating}/5 overall)`,
+  })
 
   return { success: true }
 }
@@ -1157,6 +1376,15 @@ export async function markDailyCheckIn(eventId: string, targetUserId: string, da
     await awardAttendanceXP(eventId, targetUserId)
   }
 
+  logActivity({
+    userId: user.id,
+    action: 'event.attendance',
+    entityType: 'event',
+    entityId: eventId,
+    metadata: { targetUserId, date, checkinOnly: isCheckinOnly, check_in_time: now },
+    description: `Marked a daily check-in for ${date}`,
+  })
+
   return { success: true, check_in_time: now }
 }
 
@@ -1179,6 +1407,15 @@ export async function markDailyCheckOut(eventId: string, targetUserId: string, d
     }, { onConflict: 'event_id, user_id, date' })
 
   if (error) return { error: error.message }
+
+  logActivity({
+    userId: user.id,
+    action: 'event.attendance',
+    entityType: 'event',
+    entityId: eventId,
+    metadata: { targetUserId, date, check_out_time: now },
+    description: `Marked a daily check-out for ${date}`,
+  })
 
   return { success: true, check_out_time: now }
 }
@@ -1219,6 +1456,18 @@ export async function processVolunteerScan(eventId: string, targetUserId: string
       await awardCC(targetUserId, 50, 'Volunteer Reward')
     }
 
+    const scanner = await getSessionUser()
+    if (scanner) {
+      logActivity({
+        userId: scanner.id,
+        action: 'volunteer.checkin',
+        entityType: 'event',
+        entityId: eventId,
+        metadata: { targetUserId, volunteerId: vol.id, check_in_time: now },
+        description: 'Scanned a volunteer in',
+      })
+    }
+
     return { status: 'checked_in', time: now }
   } else {
     // mode === 'out'
@@ -1238,6 +1487,18 @@ export async function processVolunteerScan(eventId: string, targetUserId: string
     if (!isCheckinOnly) {
       await awardXP(targetUserId, 50, 'Volunteered at event', 'event', eventId)
       await awardCC(targetUserId, 50, 'Volunteer Reward')
+    }
+
+    const scanner = await getSessionUser()
+    if (scanner) {
+      logActivity({
+        userId: scanner.id,
+        action: 'volunteer.checkout',
+        entityType: 'event',
+        entityId: eventId,
+        metadata: { targetUserId, volunteerId: vol.id, check_out_time: now },
+        description: 'Scanned a volunteer out',
+      })
     }
 
     return { status: 'checked_out', time: now }
@@ -1267,6 +1528,18 @@ export async function markVolunteerCheckIn(volunteerId: string) {
     await awardCC(vol.user_id, 50, 'Volunteer Reward')
   }
 
+  const actor = await getSessionUser()
+  if (actor) {
+    logActivity({
+      userId: actor.id,
+      action: 'volunteer.checkin',
+      entityType: 'event',
+      entityId: vol.event_id,
+      metadata: { volunteerId, targetUserId: vol.user_id, check_in_time: now },
+      description: 'Checked a volunteer in',
+    })
+  }
+
   return { success: true, time: now }
 }
 
@@ -1291,6 +1564,18 @@ export async function markVolunteerCheckOut(volunteerId: string) {
   if (!(vol as any).events?.checkin_only) {
     await awardXP(vol.user_id, 50, 'Volunteered at event', 'event', vol.event_id)
     await awardCC(vol.user_id, 50, 'Volunteer Reward')
+  }
+
+  const actor = await getSessionUser()
+  if (actor) {
+    logActivity({
+      userId: actor.id,
+      action: 'volunteer.checkout',
+      entityType: 'event',
+      entityId: vol.event_id,
+      metadata: { volunteerId, targetUserId: vol.user_id, check_out_time: now },
+      description: 'Checked a volunteer out',
+    })
   }
 
   return { success: true, time: now }
@@ -1387,6 +1672,20 @@ export async function processSmartScan(eventId: string, targetUserId: string, da
         await awardAttendanceXP(eventId, targetUserId)
       }
 
+      // The 'in' path is already logged by checkInAttendee above; only the
+      // check-out branch needs its own entry.
+      const scanner = await getSessionUser()
+      if (scanner) {
+        logActivity({
+          userId: scanner.id,
+          action: 'event.attendance',
+          entityType: 'event',
+          entityId: eventId,
+          metadata: { targetUserId, date, check_out_time: now, via: 'smart_scan' },
+          description: `Scanned an attendee out for ${date}`,
+        })
+      }
+
       return { status: 'checked_out', time: now }
     } else {
       return { error: 'Already checked out for today!' }
@@ -1444,6 +1743,16 @@ export async function upsertScheduleDay(eventId: string, payload: {
     }, { onConflict: 'event_id, date' })
 
   if (error) return { error: error.message }
+
+  logActivity({
+    userId: user.id,
+    action: 'event.schedule_upsert',
+    entityType: 'event',
+    entityId: eventId,
+    metadata: { ...payload },
+    description: `Saved the schedule for ${payload.date} ("${payload.day_title}")`,
+  })
+
   return { success: true }
 }
 
@@ -1466,6 +1775,16 @@ export async function deleteScheduleDay(eventId: string, date: string) {
     .eq('date', date)
 
   if (error) return { error: error.message }
+
+  logActivity({
+    userId: user.id,
+    action: 'event.schedule_delete',
+    entityType: 'event',
+    entityId: eventId,
+    metadata: { date },
+    description: `Deleted the schedule for ${date}`,
+  })
+
   return { success: true }
 }
 
@@ -1517,6 +1836,16 @@ export async function grantFacultyAccess(eventId: string, identifier: string) {
     }, { onConflict: 'event_id, user_id' })
 
   if (error) return { error: error.message }
+
+  logActivity({
+    userId: user.id,
+    action: 'event.access_grant',
+    entityType: 'event',
+    entityId: eventId,
+    metadata: { targetUserId: faculty.id, identifier, grantedRole: 'coordinator', accessType: 'faculty' },
+    description: `Granted faculty coordinator access to ${identifier}`,
+  })
+
   return { success: true }
 }
 
@@ -1579,6 +1908,22 @@ export async function grantCoordinatorAccess(eventId: string, identifier: string
     }, { onConflict: 'event_id, user_id' })
 
   if (error) return { error: error.message }
+
+  logActivity({
+    userId: user.id,
+    action: 'event.access_grant',
+    entityType: 'event',
+    entityId: eventId,
+    metadata: {
+      targetUserId: targetUser.id,
+      targetName: targetUser.full_name,
+      identifier,
+      grantedRole: 'coordinator',
+      accessType: 'coordinator',
+    },
+    description: `Granted coordinator access to ${targetUser.full_name || identifier}`,
+  })
+
   return { success: true }
 }
 

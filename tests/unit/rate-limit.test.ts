@@ -1,5 +1,4 @@
 import { describe, it, expect } from 'vitest'
-import type { NextRequest } from 'next/server'
 import {
   createRateLimiter,
   getClientIp,
@@ -81,20 +80,17 @@ describe('route-group budgets', () => {
 })
 
 describe('getClientIp', () => {
-  const requestWithHeaders = (headers: Record<string, string>) =>
-    ({ headers: new Headers(headers) }) as unknown as NextRequest
-
   it('takes the first entry of x-forwarded-for', () => {
-    const req = requestWithHeaders({ 'x-forwarded-for': '203.0.113.7, 10.0.0.1' })
-    expect(getClientIp(req)).toBe('203.0.113.7')
+    const h = new Headers({ 'x-forwarded-for': '203.0.113.7, 10.0.0.1' })
+    expect(getClientIp(h)).toBe('203.0.113.7')
   })
 
   it('falls back to x-real-ip', () => {
-    const req = requestWithHeaders({ 'x-real-ip': '198.51.100.2' })
-    expect(getClientIp(req)).toBe('198.51.100.2')
+    const h = new Headers({ 'x-real-ip': '198.51.100.2' })
+    expect(getClientIp(h)).toBe('198.51.100.2')
   })
 
   it("falls back to 'unknown' when no headers are present", () => {
-    expect(getClientIp(requestWithHeaders({}))).toBe('unknown')
+    expect(getClientIp(new Headers())).toBe('unknown')
   })
 })

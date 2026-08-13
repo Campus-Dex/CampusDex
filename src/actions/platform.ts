@@ -9,6 +9,8 @@
  */
 
 import { createClient } from '@/lib/supabase/server'
+import { getSessionUser } from '@/lib/auth'
+import { logActivity } from './activity-logs'
 
 export interface PlatformStats {
   organizations: number
@@ -68,6 +70,19 @@ export async function createOrganization(input: {
     p_email: input.email || null,
   })
   if (error) return { error: error.message }
+
+  const user = await getSessionUser()
+  if (user) {
+    logActivity({
+      userId: user.id,
+      action: 'platform.org_create',
+      entityType: 'organization',
+      entityId: data as string,
+      metadata: { ...input },
+      description: `Created organization "${input.name}" (${input.slug})`,
+    })
+  }
+
   return { id: data as string }
 }
 
@@ -94,5 +109,18 @@ export async function createInstitution(input: {
     p_domain: input.domain || null,
   })
   if (error) return { error: error.message }
+
+  const user = await getSessionUser()
+  if (user) {
+    logActivity({
+      userId: user.id,
+      action: 'platform.institution_create',
+      entityType: 'institution',
+      entityId: data as string,
+      metadata: { ...input },
+      description: `Created institution "${input.name}" (${input.code})`,
+    })
+  }
+
   return { id: data as string }
 }

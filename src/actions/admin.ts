@@ -107,8 +107,10 @@ export async function updateUserRole(userId: string, role: string) {
       action: 'admin.role_change',
       entityType: 'profile',
       entityId: userId,
-      metadata: { newRole: role },
-      description: `Changed user role to ${role}`,
+      metadata: { targetUserId: userId, rollNoCleared: updates.roll_no === null },
+      before: { role: targetProfile?.role ?? null },
+      after: { role },
+      description: `Changed user role from ${targetProfile?.role ?? 'unknown'} to ${role}`,
     })
   }
   return { success: true }
@@ -119,7 +121,13 @@ export async function toggleUserVerified(userId: string, isVerified: boolean, ve
   if (!isAdmin) return { error: 'Unauthorized' }
 
   const supabase = await createClient() as any
-  
+
+  const { data: targetProfile } = await supabase
+    .from('profiles')
+    .select('is_verified, verification_type')
+    .eq('id', userId)
+    .single()
+
   const updateData: any = { is_verified: isVerified }
   if (isVerified && verificationType) {
     updateData.verification_type = verificationType
@@ -140,7 +148,12 @@ export async function toggleUserVerified(userId: string, isVerified: boolean, ve
       action: isVerified ? 'admin.verify' : 'admin.unverify',
       entityType: 'profile',
       entityId: userId,
-      metadata: { isVerified, verificationType },
+      metadata: { targetUserId: userId },
+      before: {
+        is_verified: targetProfile?.is_verified ?? null,
+        verification_type: targetProfile?.verification_type ?? null,
+      },
+      after: { is_verified: isVerified, verification_type: updateData.verification_type ?? null },
       description: isVerified ? `Verified user (${verificationType || 'student'})` : 'Unverified user',
     })
   }
@@ -198,6 +211,20 @@ export async function assignClubLeader(userId: string, clubId: string) {
     await supabase
       .from('club_members')
       .insert({ club_id: clubId, user_id: userId, role: 'leader' } as any)
+  }
+
+  const { data: { user: adminUser } } = await supabase.auth.getUser()
+  if (adminUser) {
+    logActivity({
+      userId: adminUser.id,
+      action: 'admin.club_leader_assign',
+      entityType: 'club',
+      entityId: clubId,
+      metadata: { targetUserId: userId, previousLeaderId: oldLeaderId ?? null },
+      before: { leader_id: oldLeaderId ?? null, role: targetProfile?.role ?? null },
+      after: { leader_id: userId, role: 'club_leader' },
+      description: 'Assigned a new club leader',
+    })
   }
 
   return { success: true }

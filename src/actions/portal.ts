@@ -18,6 +18,22 @@ import { headers } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
 import { getSessionUser } from '@/lib/auth'
 import { validatePasswordSecurity } from '@/lib/password-validator'
+import { logActivity } from './activity-logs'
+
+// OTP failures/resends carry no session, so the acting user is resolved by email.
+async function portalUserIdForEmail(email: string): Promise<string | null> {
+  try {
+    const supabase = await createClient()
+    const { data } = await supabase
+      .from('profiles')
+      .select('id')
+      .eq('email', email.trim().toLowerCase())
+      .maybeSingle()
+    return (data as any)?.id ?? null
+  } catch {
+    return null
+  }
+}
 
 export interface ResolvedInstitution {
   id: string
@@ -198,7 +214,20 @@ export async function portalSignIn(formData: FormData) {
 
   const supabase = await createClient()
   const { error } = await supabase.auth.signInWithPassword({ email, password })
-  if (error) return { error: error.message }
+  if (error) {
+    const failedUserId = await portalUserIdForEmail(email)
+    if (failedUserId) {
+      await logActivity({
+        userId: failedUserId,
+        action: 'auth.login_failed',
+        entityType: 'account',
+        entityId: failedUserId,
+        metadata: { email, reason: error.message, via: 'portal' },
+        description: `Failed portal sign-in attempt (${error.message})`,
+      })
+    }
+    return { error: error.message }
+  }
 
   // Now, check the user's role and tenant mapping
   const user = await getSessionUser()
@@ -229,12 +258,37 @@ export async function portalSignIn(formData: FormData) {
       await supabase.auth.signOut()
       return { error: 'Could not activate your account. Please contact support.' }
     }
+    await logActivity({
+      userId: user.id,
+      action: 'account.activated',
+      entityType: 'account',
+      entityId: user.id,
+      before: { status: 'pending' },
+      after: { status: 'active' },
+      description: 'Account auto-activated on first successful sign-in',
+    })
   }
   if (userRow.status === 'suspended') {
+    await logActivity({
+      userId: user.id,
+      action: 'auth.login_blocked',
+      entityType: 'account',
+      entityId: user.id,
+      metadata: { email, status: 'suspended' },
+      description: 'Sign-in blocked — account suspended',
+    })
     await supabase.auth.signOut()
     return { error: 'Your account has been suspended. Contact support.' }
   }
   if (userRow.status === 'archived') {
+    await logActivity({
+      userId: user.id,
+      action: 'auth.login_blocked',
+      entityType: 'account',
+      entityId: user.id,
+      metadata: { email, status: 'archived' },
+      description: 'Sign-in blocked — account archived',
+    })
     await supabase.auth.signOut()
     return { error: 'Your account has been archived.' }
   }
@@ -248,6 +302,15 @@ export async function portalSignIn(formData: FormData) {
         .from('users')
         .update({ institution_id: targetInstitutionId })
         .eq('id', user.id)
+      await logActivity({
+        userId: user.id,
+        action: 'account.institution_change',
+        entityType: 'account',
+        entityId: user.id,
+        before: { institution_id: null },
+        after: { institution_id: targetInstitutionId },
+        description: 'Associated account with a campus on first portal sign-in',
+      })
     } else if (userRow.institution_id !== targetInstitutionId) {
       // Check if user belongs to the same parent organization
       const { data: targetInst } = await db
@@ -262,12 +325,37 @@ export async function portalSignIn(formData: FormData) {
           .from('users')
           .update({ institution_id: targetInstitutionId })
           .eq('id', user.id)
+        await logActivity({
+          userId: user.id,
+          action: 'account.institution_change',
+          entityType: 'account',
+          entityId: user.id,
+          before: { institution_id: userRow.institution_id },
+          after: { institution_id: targetInstitutionId },
+          description: 'Switched campus within the same organization',
+        })
       }
     }
   }
 
   // Unified role-based redirection
   const isAdmin = ['super_admin', 'organization_admin', 'institution_admin'].includes(userRow.role)
+
+  await logActivity({
+    userId: user.id,
+    action: 'auth.login',
+    entityType: 'account',
+    entityId: user.id,
+    metadata: {
+      email,
+      method: 'password',
+      via: 'portal',
+      role: userRow.role,
+      institution_id: targetInstitutionId || userRow.institution_id,
+    },
+    description: `Signed in to the campus portal as ${userRow.role}`,
+  })
+
   if (isAdmin) {
     redirect('/admin')
   }
@@ -298,6 +386,20 @@ async function getRootLandingUrl(): Promise<string> {
 /** Unified Sign Out action for all users and admins */
 export async function portalSignOut() {
   const supabase = await createClient()
+
+  // Capture the user before the session is destroyed
+  const user = await getSessionUser()
+  if (user) {
+    await logActivity({
+      userId: user.id,
+      action: 'auth.logout',
+      entityType: 'account',
+      entityId: user.id,
+      metadata: { via: 'portal' },
+      description: 'Signed out of the campus portal',
+    })
+  }
+
   await supabase.auth.signOut()
   const target = await getRootLandingUrl()
   redirect(target)
@@ -402,6 +504,26 @@ export async function portalSignUp(formData: FormData) {
     return { error: error.message }
   }
 
+  if (data.user) {
+    await logActivity({
+      userId: data.user.id,
+      action: 'auth.signup',
+      entityType: 'account',
+      entityId: data.user.id,
+      metadata: {
+        email,
+        username,
+        role,
+        institution_id: institutionId,
+        college: collegeName || null,
+        domain: domain || null,
+        mobile_number: mobileNumber || null,
+        auto_signed_in: Boolean(data.session),
+      },
+      description: `Signed up via campus portal as ${role} (${email})`,
+    })
+  }
+
   // Email confirmation disabled ⇒ session is live: go straight to the campus feed.
   if (data.session) redirect('/feed')
 
@@ -416,15 +538,37 @@ export async function portalVerifyOtp(formData: FormData) {
 
   const supabase = await createClient()
   // 6-digit email OTP verifies as type 'email'; older GoTrue builds expect 'signup'.
-  let { error } = await supabase.auth.verifyOtp({ email, token, type: 'email' })
+  let { data, error } = await supabase.auth.verifyOtp({ email, token, type: 'email' })
   if (error) {
-    ({ error } = await supabase.auth.verifyOtp({ email, token, type: 'signup' }))
+    ({ data, error } = await supabase.auth.verifyOtp({ email, token, type: 'signup' }))
   }
   if (error) {
+    const userId = await portalUserIdForEmail(email)
+    if (userId) {
+      await logActivity({
+        userId,
+        action: 'auth.otp_failed',
+        entityType: 'account',
+        entityId: userId,
+        metadata: { email, reason: error.message },
+        description: `Failed OTP verification (${error.message})`,
+      })
+    }
     if (/expired|invalid/i.test(error.message)) {
       return { error: 'That code is invalid or has expired. Request a new one below.' }
     }
     return { error: error.message }
+  }
+
+  if (data?.user) {
+    await logActivity({
+      userId: data.user.id,
+      action: 'auth.otp_verified',
+      entityType: 'account',
+      entityId: data.user.id,
+      metadata: { email },
+      description: 'Verified signup code and activated account',
+    })
   }
 
   redirect('/feed')
@@ -433,6 +577,19 @@ export async function portalVerifyOtp(formData: FormData) {
 export async function portalResendOtp(email: string) {
   const supabase = await createClient()
   const { error } = await supabase.auth.resend({ type: 'signup', email: email.trim().toLowerCase() })
+  if (!error) {
+    const userId = await portalUserIdForEmail(email)
+    if (userId) {
+      await logActivity({
+        userId,
+        action: 'auth.otp_resent',
+        entityType: 'account',
+        entityId: userId,
+        metadata: { email: email.trim().toLowerCase() },
+        description: 'Requested a new signup code',
+      })
+    }
+  }
   if (error) {
     if (/for security purposes|only request this after/i.test(error.message)) {
       return { error: 'Please wait a moment before requesting another code.' }

@@ -2,6 +2,7 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { getSessionUser } from '@/lib/auth'
+import { logActivity } from './activity-logs'
 
 // ─── Portfolio Data Aggregation ─────────────────────────────────────
 
@@ -84,12 +85,28 @@ export async function updatePortfolio(data: {
   const user = await getSessionUser()
   if (!user) throw new Error('Not authenticated')
 
+  const { data: before } = await supabase
+    .from('profiles')
+    .select('portfolio_bio, portfolio_projects, is_portfolio_public')
+    .eq('id', user.id)
+    .maybeSingle()
+
   const { error } = await supabase
     .from('profiles')
     .update({ ...data, updated_at: new Date().toISOString() })
     .eq('id', user.id)
 
   if (error) throw error
+
+  logActivity({
+    userId: user.id,
+    action: 'portfolio.update',
+    entityType: 'profile',
+    entityId: user.id,
+    before: before as any,
+    after: data,
+    description: 'Updated portfolio settings',
+  })
 }
 
 export async function getPortfolioSlug() {

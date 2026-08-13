@@ -2,6 +2,7 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { getSessionUser } from '@/lib/auth'
+import { logActivity } from './activity-logs'
 
 // ─── Broadcast Messages ─────────────────────────────────────────────
 
@@ -24,11 +25,22 @@ export async function createBroadcast(data: {
     .single()
 
   if (error) throw error
+
+  logActivity({
+    userId: user.id,
+    action: 'broadcast.create',
+    entityType: 'broadcast',
+    entityId: (broadcast as any)?.id,
+    metadata: { status, ...data },
+    description: `Created ${status} broadcast "${data.title}"`,
+  })
+
   return broadcast
 }
 
 export async function sendBroadcastNow(broadcastId: string) {
   const supabase = await createClient()
+  const user = await getSessionUser()
 
   // 1. Fetch broadcast details
   const { data: broadcast } = await supabase
@@ -93,6 +105,24 @@ export async function sendBroadcastNow(broadcastId: string) {
     }
   }
 
+  if (user) {
+    logActivity({
+      userId: user.id,
+      action: 'broadcast.send',
+      entityType: 'broadcast',
+      entityId: broadcastId,
+      metadata: {
+        title: broadcast?.title ?? null,
+        content: broadcast?.content ?? null,
+        targetType: broadcast?.target_type ?? null,
+        targetId: broadcast?.target_id ?? null,
+        recipientCount,
+        sentEmail: Boolean(broadcast?.send_email),
+      },
+      description: `Sent broadcast "${broadcast?.title || 'untitled'}" to ${recipientCount ?? 0} recipients`,
+    })
+  }
+
   return recipientCount as number // returns recipient count
 }
 
@@ -130,6 +160,7 @@ export async function getMyBroadcasts() {
 
 export async function markBroadcastRead(receiptId: string) {
   const supabase = await createClient()
+  const user = await getSessionUser()
 
   const { error } = await supabase
     .from('broadcast_receipts')
@@ -137,6 +168,16 @@ export async function markBroadcastRead(receiptId: string) {
     .eq('id', receiptId)
 
   if (error) throw error
+
+  if (user) {
+    logActivity({
+      userId: user.id,
+      action: 'broadcast.read',
+      entityType: 'broadcast',
+      entityId: receiptId,
+      description: 'Read a broadcast message',
+    })
+  }
 }
 
 // ─── Event-Specific Broadcasts ──────────────────────────────────────

@@ -2,7 +2,7 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { getSessionUser } from '@/lib/auth'
-import { logActivity } from './activity-logs'
+import { logActivity, logView } from './activity-logs'
 
 export async function updateProfile(formData: FormData) {
   const supabase = await createClient()
@@ -30,8 +30,9 @@ export async function updateProfile(formData: FormData) {
   const batch = formData.get('batch') as string | null
   const username = formData.get('username') as string | null
   
-  // First, get the current profile to check if roll_no_updated and batch_updated are true
-  const { data: currentProfile } = await supabase.from('profiles').select('roll_no_updated, roll_no, batch_updated, batch, college_updated, college, domain_updated, domain').eq('id', user.id).single()
+  // First, get the current profile to check if roll_no_updated and batch_updated are true.
+  // Selecting the whole row also gives the activity log a real before/after diff.
+  const { data: currentProfile } = await supabase.from('profiles').select('*').eq('id', user.id).single()
   
   const updates: any = { 
     full_name, bio, department, designation, course, year, semester, skills,
@@ -82,12 +83,16 @@ export async function updateProfile(formData: FormData) {
     return { error: error.message }
   }
 
+  // `updated_at` changes on every save and would drown the real diff
+  const { updated_at, ...changedFields } = updates
+
   logActivity({
     userId: user.id,
     action: 'profile.update',
     entityType: 'profile',
     entityId: user.id,
-    metadata: { full_name, department },
+    before: currentProfile as any,
+    after: changedFields,
     description: 'Updated profile settings',
   })
 
@@ -132,6 +137,17 @@ export async function uploadAvatar(formData: FormData) {
     deleteImageKitFile(currentProfile.avatar_file_id).catch(console.error)
   }
 
+  logActivity({
+    userId: user.id,
+    action: 'profile.avatar_change',
+    entityType: 'profile',
+    entityId: user.id,
+    metadata: { fileName: file.name, size: file.size },
+    before: { avatar_file_id: currentProfile?.avatar_file_id ?? null },
+    after: { avatar_file_id: result.data!.fileId },
+    description: 'Changed profile photo',
+  })
+
   return { url: result.data!.url }
 }
 
@@ -144,6 +160,19 @@ export async function fetchProfile(roll_no: string) {
     .single()
 
   if (error) return { error: error.message }
+
+  // Only log viewing someone else's profile — self-views are noise
+  const viewer = await getSessionUser()
+  if (viewer && (data as any)?.id !== viewer.id) {
+    logView({
+      userId: viewer.id,
+      action: 'profile.view',
+      entityId: (data as any)?.id,
+      metadata: { roll_no, viewedName: (data as any)?.full_name ?? null },
+      description: `Viewed ${(data as any)?.full_name || roll_no}'s profile`,
+    })
+  }
+
   return { profile: data }
 }
 

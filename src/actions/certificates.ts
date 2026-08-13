@@ -3,6 +3,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { getSessionRole } from '@/lib/auth'
 import { createClient as createAdminClient } from '@supabase/supabase-js'
+import { logActivity } from './activity-logs'
 
 async function getClientForCertificates(eventId: string, userId: string) {
   const supabase = await createClient()
@@ -78,6 +79,15 @@ export async function issueCertificate(eventId: string, userId: string, title: s
     p_link: `/verify/${(data as any).id}`
   })
 
+  logActivity({
+    userId: user.id,
+    action: 'cert.issue',
+    entityType: 'certificate',
+    entityId: (data as any).id,
+    metadata: { eventId, targetUserId: userId, title, description },
+    description: `Issued certificate "${title}" to a student`,
+  })
+
   return { data }
 }
 
@@ -119,8 +129,23 @@ export async function resetEventCertificates(eventId: string) {
     return { error: e.message || 'Unauthorized to reset certificates' }
   }
 
+  const { count } = await client
+    .from('certificates')
+    .select('id', { count: 'exact', head: true })
+    .eq('event_id', eventId)
+
   const { error } = await client.from('certificates').delete().eq('event_id', eventId)
-  
+
   if (error) return { error: error.message }
+
+  logActivity({
+    userId: user.id,
+    action: 'cert.reset',
+    entityType: 'certificate',
+    entityId: eventId,
+    metadata: { eventId, deletedCount: count ?? null },
+    description: `Deleted all ${count ?? ''} certificates for an event`.replace('  ', ' '),
+  })
+
   return { success: true }
 }

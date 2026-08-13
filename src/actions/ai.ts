@@ -3,6 +3,7 @@
 import { headers } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
 import { getSessionUser } from '@/lib/auth'
+import { logActivity } from './activity-logs'
 
 /**
  * Skill extraction runs in the separate `campus-api` Worker so the Gemini SDK
@@ -58,6 +59,16 @@ export async function createChatSession(contextType: string = 'general') {
     .single()
 
   if (error) throw error
+
+  logActivity({
+    userId: user.id,
+    action: 'ai.session_create',
+    entityType: 'ai',
+    entityId: (data as any)?.id,
+    metadata: { contextType },
+    description: `Started an AI chat session (${contextType})`,
+  })
+
   return data
 }
 
@@ -105,6 +116,14 @@ export async function deleteChatSession(sessionId: string) {
     .eq('user_id', user.id)
 
   if (error) throw error
+
+  logActivity({
+    userId: user.id,
+    action: 'ai.session_delete',
+    entityType: 'ai',
+    entityId: sessionId,
+    description: 'Deleted an AI chat session',
+  })
 }
 
 // ─── Event Reports ──────────────────────────────────────────────────
@@ -161,6 +180,16 @@ export async function submitEventFeedback(eventId: string, feedback: {
     .single()
 
   if (error) throw error
+
+  logActivity({
+    userId: user.id,
+    action: 'event.feedback_submit',
+    entityType: 'event',
+    entityId: eventId,
+    metadata: { ...feedback },
+    description: `Submitted event feedback${feedback.overall_rating != null ? ` (${feedback.overall_rating}/5 overall)` : ''}`,
+  })
+
   return data
 }
 
@@ -213,6 +242,17 @@ export async function extractAndSaveSkills(certificateId: string) {
       .from('profiles')
       .update({ skills: newSkills })
       .eq('id', user.id)
+
+    logActivity({
+      userId: user.id,
+      action: 'ai.skill_extract',
+      entityType: 'ai',
+      entityId: certificateId,
+      metadata: { certificateTitle: cert.title, extractedSkills: skills },
+      before: { skills: existingSkills },
+      after: { skills: newSkills },
+      description: `AI extracted ${skills.length} skills from a certificate`,
+    })
   }
 
   return skills

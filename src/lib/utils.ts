@@ -5,6 +5,30 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
+/**
+ * Before/after diff for activity-log update entries. Only keys present in
+ * `after` are compared, so callers can pass just the fields they touched.
+ * Non-scalars (e.g. a profile's `skills` array) are compared by value, so
+ * re-saving an unchanged array does not log a phantom change.
+ */
+export function diffFields(
+  before: Record<string, any> | null | undefined,
+  after: Record<string, any>
+): Record<string, { from: any; to: any }> {
+  const changes: Record<string, { from: any; to: any }> = {}
+  for (const key of Object.keys(after)) {
+    const from = before?.[key] ?? null
+    const to = after[key] ?? null
+    const same = from === to || (
+      typeof from === 'object' && typeof to === 'object' &&
+      from !== null && to !== null &&
+      JSON.stringify(from) === JSON.stringify(to)
+    )
+    if (!same) changes[key] = { from, to }
+  }
+  return changes
+}
+
 export function formatRelativeTime(dateString: string): string {
   const date = new Date(dateString)
   const now = new Date()

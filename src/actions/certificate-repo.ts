@@ -146,6 +146,13 @@ export async function deleteCertificate(certId: string) {
   const user = await getSessionUser()
   if (!user) throw new Error('Not authenticated')
 
+  const { data: cert } = await supabase
+    .from('certificates_external')
+    .select('title, issuer')
+    .eq('id', certId)
+    .eq('user_id', user.id)
+    .maybeSingle()
+
   const { error } = await supabase
     .from('certificates_external')
     .delete()
@@ -153,6 +160,15 @@ export async function deleteCertificate(certId: string) {
     .eq('user_id', user.id)
 
   if (error) throw error
+
+  logActivity({
+    userId: user.id,
+    action: 'cert.delete',
+    entityType: 'certificate',
+    entityId: certId,
+    metadata: { title: (cert as any)?.title ?? null, issuer: (cert as any)?.issuer ?? null },
+    description: `Deleted certificate "${(cert as any)?.title || 'untitled'}"`,
+  })
 }
 
 // ─── Admin Verification ─────────────────────────────────────────────
@@ -186,6 +202,12 @@ export async function verifyCertificate(certId: string, approve: boolean, reason
     .single()
   if (!isAdmin(profile?.role)) throw new Error('Unauthorized')
 
+  const { data: before } = await supabase
+    .from('certificates_external')
+    .select('user_id, title, issuer, verification_status')
+    .eq('id', certId)
+    .maybeSingle()
+
   const { error } = await supabase
     .from('certificates_external')
     .update({
@@ -198,6 +220,24 @@ export async function verifyCertificate(certId: string, approve: boolean, reason
     .eq('id', certId)
 
   if (error) throw error
+
+  logActivity({
+    userId: user.id,
+    action: approve ? 'cert.verify' : 'cert.reject',
+    entityType: 'certificate',
+    entityId: certId,
+    metadata: {
+      targetUserId: (before as any)?.user_id ?? null,
+      title: (before as any)?.title ?? null,
+      issuer: (before as any)?.issuer ?? null,
+      rejectionReason: approve ? null : (reason ?? null),
+    },
+    before: { verification_status: (before as any)?.verification_status ?? null },
+    after: { verification_status: approve ? 'verified' : 'rejected' },
+    description: approve
+      ? `Verified certificate "${(before as any)?.title || 'untitled'}"`
+      : `Rejected certificate "${(before as any)?.title || 'untitled'}"${reason ? ` — ${reason}` : ''}`,
+  })
 }
 
 // ─── Skills ─────────────────────────────────────────────────────────

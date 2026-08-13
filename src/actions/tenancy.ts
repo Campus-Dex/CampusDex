@@ -18,6 +18,7 @@ import {
   EVENT_STATUS,
   withGuard,
 } from '@/lib/rbac'
+import { logActivity } from './activity-logs'
 
 // --- Clubs -----------------------------------------------------------------
 
@@ -57,6 +58,16 @@ export async function createClubAction(input: {
       p_resource_id: data.id,
       p_metadata: { name: input.name },
     })
+    // Mirrored into activity_logs: write_audit_log feeds app.audit_log, which
+    // the admin activity dashboard does not read.
+    await logActivity({
+      userId: ctx.user.id,
+      action: 'club.create',
+      entityType: 'club',
+      entityId: data.id,
+      metadata: { ...input },
+      description: `Created club "${input.name}"`,
+    })
     revalidatePath('/clubs')
     return { clubId: data.id as string }
   })
@@ -74,6 +85,14 @@ export async function requestJoinClubAction(input: { clubId: string; institution
       message: input.message ?? null,
     })
     if (error) throw error
+    await logActivity({
+      userId: ctx.user.id,
+      action: 'club.apply',
+      entityType: 'club',
+      entityId: input.clubId,
+      metadata: { institutionId: input.institutionId, message: input.message ?? null },
+      description: 'Requested to join a club',
+    })
     revalidatePath('/clubs')
     return { ok: true }
   })
@@ -89,7 +108,7 @@ export async function approveJoinRequestAction(input: {
   return withGuard(async () => {
     // Capability is contextual (club exec / mentor / admin) → RLS enforces it;
     // we still require an active session and let the DB reject non-managers.
-    await requireActiveSession()
+    const ctx = await requireActiveSession()
     const db = (await createClient()).schema('app')
 
     const { error: mErr } = await db.from('club_members').insert({
@@ -112,6 +131,16 @@ export async function approveJoinRequestAction(input: {
       p_resource_id: input.clubId,
       p_metadata: { student_id: input.studentId },
     })
+    await logActivity({
+      userId: ctx.user.id,
+      action: 'club.approve',
+      entityType: 'club',
+      entityId: input.clubId,
+      metadata: { requestId: input.requestId, targetUserId: input.studentId },
+      before: { status: 'pending' },
+      after: { status: 'approved' },
+      description: 'Approved a club join request',
+    })
     revalidatePath('/clubs')
     return { ok: true }
   })
@@ -133,6 +162,14 @@ export async function registerForEventAction(input: { eventId: string; instituti
       .select('id, qr_token')
       .single()
     if (error) throw error
+    await logActivity({
+      userId: ctx.user.id,
+      action: 'event.register',
+      entityType: 'event',
+      entityId: input.eventId,
+      metadata: { registrationId: data.id, institutionId: input.institutionId },
+      description: 'Registered for an event',
+    })
     revalidatePath('/events')
     return { registrationId: data.id as string, qrToken: data.qr_token as string }
   })
@@ -141,13 +178,21 @@ export async function registerForEventAction(input: { eventId: string; instituti
 /** Move an event draft into the approval queue. */
 export async function submitEventAction(input: { eventId: string }) {
   return withGuard(async () => {
-    await requirePermission(PERMISSIONS.EVENT_SUBMIT)
+    const ctx = await requirePermission(PERMISSIONS.EVENT_SUBMIT)
     const db = (await createClient()).schema('app')
     const { error } = await db
       .from('events')
       .update({ status: EVENT_STATUS.PENDING_APPROVAL })
       .eq('id', input.eventId)
     if (error) throw error
+    await logActivity({
+      userId: ctx.user.id,
+      action: 'event.submit',
+      entityType: 'event',
+      entityId: input.eventId,
+      after: { status: EVENT_STATUS.PENDING_APPROVAL },
+      description: 'Submitted an event for approval',
+    })
     revalidatePath('/admin/approvals')
     return { ok: true }
   })
@@ -164,7 +209,7 @@ export async function decideEventAction(input: {
   reason?: string
 }) {
   return withGuard(async () => {
-    await requirePermission(PERMISSIONS.EVENT_APPROVE)
+    const ctx = await requirePermission(PERMISSIONS.EVENT_APPROVE)
     const db = (await createClient()).schema('app')
     const { error } = await db
       .from('events')
@@ -180,6 +225,17 @@ export async function decideEventAction(input: {
       p_resource_type: 'event',
       p_resource_id: input.eventId,
       p_metadata: { reason: input.reason ?? null },
+    })
+    await logActivity({
+      userId: ctx.user.id,
+      action: `event.${input.decision}`,
+      entityType: 'event',
+      entityId: input.eventId,
+      metadata: { reason: input.reason ?? null },
+      after: { status: input.decision },
+      description: input.decision === 'approved'
+        ? 'Approved an event'
+        : `Rejected an event${input.reason ? ` — ${input.reason}` : ''}`,
     })
     revalidatePath('/admin/approvals')
     return { ok: true }
@@ -216,6 +272,16 @@ export async function checkInByTokenAction(input: { qrToken: string }) {
       p_resource_type: 'event_registration',
       p_resource_id: reg.id,
       p_metadata: { event_id: reg.event_id },
+    })
+    await logActivity({
+      userId: ctx.user.id,
+      action: 'event.attendance',
+      entityType: 'event',
+      entityId: reg.event_id,
+      metadata: { registrationId: reg.id, targetUserId: reg.student_id, via: 'qr_token' },
+      before: { checked_in: false },
+      after: { checked_in: true },
+      description: 'Checked in an attendee by QR pass',
     })
     return { alreadyCheckedIn: false, registrationId: reg.id as string }
   })

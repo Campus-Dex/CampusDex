@@ -43,6 +43,15 @@ export async function createReward(formData: FormData) {
   } as any)
 
   if (error) return { error: error.message }
+
+  logActivity({
+    userId: user.id,
+    action: 'reward.create',
+    entityType: 'wallet',
+    metadata: { title, description, cost, stock },
+    description: `Created store reward "${title}" (${cost} CC)`,
+  })
+
   return { success: true }
 }
 
@@ -54,10 +63,22 @@ export async function deleteReward(rewardId: string) {
   const role = await getSessionRole()
   if (!isAdmin(role)) return { error: 'Unauthorized' }
 
+  const { data: reward } = await supabase.from('rewards').select('title, cost').eq('id', rewardId).maybeSingle()
+
   // Set is_active to false instead of hard deleting so redemptions still have a reference
   const { error } = await supabase.from('rewards').update({ is_active: false }).eq('id', rewardId)
 
   if (error) return { error: error.message }
+
+  logActivity({
+    userId: user.id,
+    action: 'reward.delete',
+    entityType: 'wallet',
+    entityId: rewardId,
+    metadata: { title: (reward as any)?.title ?? null, cost: (reward as any)?.cost ?? null },
+    description: `Retired store reward "${(reward as any)?.title || 'unknown'}"`,
+  })
+
   return { success: true }
 }
 
@@ -94,9 +115,22 @@ export async function updateReward(rewardId: string, formData: FormData) {
     updateData.image_file_id = uploadResult.data!.fileId
   }
 
+  const { data: before } = await supabase.from('rewards').select('*').eq('id', rewardId).single()
+
   const { error } = await supabase.from('rewards').update(updateData).eq('id', rewardId)
 
   if (error) return { error: error.message }
+
+  logActivity({
+    userId: user.id,
+    action: 'reward.update',
+    entityType: 'wallet',
+    entityId: rewardId,
+    before: before as any,
+    after: updateData,
+    description: `Updated store reward "${title}"`,
+  })
+
   return { success: true }
 }
 
@@ -154,6 +188,23 @@ export async function updateRedemptionStatus(redemptionId: string, status: 'fulf
       ? `Your reward "${(redemption as any).rewards?.title}" has been successfully fulfilled by the admin.`
       : `Your reward redemption was cancelled and you have been refunded ${redemption.cost_at_redemption} CC.`,
     p_link: `/wallet`
+  })
+
+  logActivity({
+    userId: user.id,
+    action: status === 'fulfilled' ? 'redemption.fulfill' : 'redemption.reject',
+    entityType: 'wallet',
+    entityId: redemptionId,
+    metadata: {
+      targetUserId: redemption.user_id,
+      rewardTitle: (redemption as any).rewards?.title ?? null,
+      cost: redemption.cost_at_redemption,
+      refunded: status === 'rejected',
+    },
+    after: { status },
+    description: status === 'fulfilled'
+      ? `Fulfilled a reward redemption ("${(redemption as any).rewards?.title}")`
+      : `Rejected and refunded a reward redemption (${redemption.cost_at_redemption} CC)`,
   })
 
   return { success: true }
@@ -317,5 +368,15 @@ export async function grantCoins(targetUserId: string, amount: number, reason: s
   } as any)
 
   if (rpcErr) return { error: 'Failed to grant coins: ' + rpcErr.message }
+
+  logActivity({
+    userId: user.id,
+    action: 'cc.admin_grant',
+    entityType: 'cc',
+    entityId: targetUserId,
+    metadata: { targetUserId, amount, reason: reason.trim() },
+    description: `Granted ${amount} Campus Coins to a student — ${reason.trim()}`,
+  })
+
   return { success: true }
 }

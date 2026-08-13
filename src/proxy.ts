@@ -92,7 +92,7 @@ export async function proxy(request: NextRequest) {
 
   // Fast path 1: API routes (rate limit & return immediately without session validation overhead)
   if (pathname.startsWith('/api/')) {
-    const ip = getClientIp(request)
+    const ip = getClientIp(request.headers)
     const isAiRoute = pathname.startsWith('/api/ai/')
     const result = isAiRoute ? checkAiLimit(`${ip}:ai`) : checkApiLimit(`${ip}:api`)
 

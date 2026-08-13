@@ -6,7 +6,7 @@ import { POSTS_PER_PAGE, XP_REWARDS } from '@/lib/constants'
 import { canCreateContent } from '@/lib/roles'
 
 import { extractAndSaveHashtags } from './search'
-import { logActivity } from './activity-logs'
+import { logActivity, logView } from './activity-logs'
 
 export async function createPost(formData: FormData) {
   const supabase = await createClient()
@@ -101,6 +101,23 @@ export async function fetchPosts(cursor?: string, category?: string) {
   const { data: posts, error } = postsResult
 
   if (error) return { error: error.message, posts: [] }
+
+  // Highest-volume view in the app — fires on every feed load and every
+  // infinite-scroll page. First thing to switch off via ACTIVITY_LOG_VIEWS.
+  if (user) {
+    logView({
+      userId: user.id,
+      action: 'feed.view',
+      metadata: {
+        category: category || 'all',
+        page: cursor ? 'scroll' : 'initial',
+        resultCount: (posts as any[] | null)?.length ?? 0,
+      },
+      description: cursor
+        ? `Loaded more of the ${category || 'all'} feed`
+        : `Opened the ${category || 'all'} feed`,
+    })
+  }
 
   // Parallelize: check likes and saves at the same time
   if (user && posts) {
@@ -201,6 +218,14 @@ export async function fetchPostById(id: string) {
     ])
     if (like) user_has_liked = true
     if (saved) user_has_saved = true
+
+    logView({
+      userId: user.id,
+      action: 'post.view',
+      entityId: id,
+      metadata: { category: (post as any)?.category ?? null, authorId: (post as any)?.author_id ?? null },
+      description: 'Viewed a post',
+    })
   }
 
   return { post: { ...post, user_has_liked, user_has_saved } }
@@ -244,6 +269,14 @@ export async function likePost(postId: string) {
       })
   ).catch(console.error)
 
+  logActivity({
+    userId: user.id,
+    action: 'post.like',
+    entityType: 'post',
+    entityId: postId,
+    description: 'Liked a post',
+  })
+
   return { success: true }
 }
 
@@ -259,6 +292,15 @@ export async function unlikePost(postId: string) {
     .eq('user_id', user.id)
 
   if (error) return { error: error.message }
+
+  logActivity({
+    userId: user.id,
+    action: 'post.unlike',
+    entityType: 'post',
+    entityId: postId,
+    description: 'Removed a like from a post',
+  })
+
   return { success: true }
 }
 
@@ -285,6 +327,15 @@ export async function addComment(postId: string, content: string) {
       xp_source_id: postId,
     } as any)
   ).catch(console.error)
+
+  logActivity({
+    userId: user.id,
+    action: 'comment.create',
+    entityType: 'post',
+    entityId: postId,
+    metadata: { commentId: (data as any)?.id, content },
+    description: 'Commented on a post',
+  })
 
   return { data }
 }
@@ -342,8 +393,33 @@ export async function deletePost(postId: string) {
 
 export async function deleteComment(commentId: string) {
   const supabase = await createClient()
+  const user = await getSessionUser()
+
+  // Captured before the delete so the log can record what was removed
+  const { data: comment } = await supabase
+    .from('post_comments')
+    .select('post_id, user_id, content')
+    .eq('id', commentId)
+    .maybeSingle()
+
   const { error } = await supabase.from('post_comments').delete().eq('id', commentId)
   if (error) return { error: error.message }
+
+  if (user) {
+    logActivity({
+      userId: user.id,
+      action: 'comment.delete',
+      entityType: 'post',
+      entityId: (comment as any)?.post_id ?? undefined,
+      metadata: {
+        commentId,
+        content: (comment as any)?.content ?? null,
+        commentAuthorId: (comment as any)?.user_id ?? null,
+      },
+      description: 'Deleted a comment',
+    })
+  }
+
   return { success: true }
 }
 
@@ -368,6 +444,14 @@ export async function voteInPoll(postId: string, optionIndex: number) {
         .delete()
         .eq('id', existingVote.id)
       if (error) return { error: error.message }
+      logActivity({
+        userId: user.id,
+        action: 'poll.retract',
+        entityType: 'post',
+        entityId: postId,
+        metadata: { optionIndex },
+        description: `Retracted poll vote for option ${optionIndex}`,
+      })
       return { success: true, action: 'retracted' }
     } else {
       // If user clicked a different option, update the vote
@@ -376,6 +460,15 @@ export async function voteInPoll(postId: string, optionIndex: number) {
         .update({ option_index: optionIndex })
         .eq('id', existingVote.id)
       if (error) return { error: error.message }
+      logActivity({
+        userId: user.id,
+        action: 'poll.vote',
+        entityType: 'post',
+        entityId: postId,
+        before: { option_index: existingVote.option_index },
+        after: { option_index: optionIndex },
+        description: `Changed poll vote to option ${optionIndex}`,
+      })
       return { success: true, action: 'updated' }
     }
   } else {
@@ -384,6 +477,14 @@ export async function voteInPoll(postId: string, optionIndex: number) {
       .from('poll_votes')
       .insert({ post_id: postId, user_id: user.id, option_index: optionIndex })
     if (error) return { error: error.message }
+    logActivity({
+      userId: user.id,
+      action: 'poll.vote',
+      entityType: 'post',
+      entityId: postId,
+      metadata: { optionIndex },
+      description: `Voted for option ${optionIndex} in a poll`,
+    })
     return { success: true, action: 'voted' }
   }
 }
