@@ -39,6 +39,8 @@ function Field({ label, icon: Icon, type = 'text', name, placeholder, required, 
             if (name === 'username') e.currentTarget.value = e.currentTarget.value.toLowerCase().replace(/[^a-z0-9._]/g, '')
             // Full name: letters, spaces, and name punctuation only — no digits/symbols
             if (name === 'fullName') e.currentTarget.value = e.currentTarget.value.replace(/[^a-zA-Z\s'.-]/g, '')
+            // Mobile number: digits only — no letters/symbols
+            if (name === 'mobileNumber') e.currentTarget.value = e.currentTarget.value.replace(/\D/g, '')
           }}
           className="w-full pl-9 pr-9 py-2 bg-white text-gray-900 text-base sm:text-sm rounded-xl placeholder-gray-400 focus:outline-none font-medium"
           {...rest}
