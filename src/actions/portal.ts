@@ -319,7 +319,7 @@ function deriveUsername(email: string, fullName: string): string {
  * approves it before it can enter the space.
  */
 export async function portalSignUp(formData: FormData) {
-  const email = String(formData.get('email') || '')
+  const email = String(formData.get('email') || '').trim().toLowerCase()
   const password = String(formData.get('password') || '')
   const confirm = String(formData.get('confirmPassword') || '')
   const fullName = String(formData.get('fullName') || '')
@@ -400,8 +400,8 @@ export async function portalSignUp(formData: FormData) {
 }
 
 export async function portalVerifyOtp(formData: FormData) {
-  const email = String(formData.get('email') || '').trim()
-  const token = String(formData.get('token') || '').trim()
+  const email = String(formData.get('email') || '').trim().toLowerCase()
+  const token = String(formData.get('token') || '').replace(/\D/g, '')
   if (!token) return { error: 'Please enter the verification code from your email.' }
 
   const supabase = await createClient()
