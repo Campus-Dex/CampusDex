@@ -460,6 +460,18 @@ export async function portalSignUp(formData: FormData) {
 
   const supabase = await createClient()
 
+  // Check email uniqueness (case-insensitive). Definitive answer before we call
+  // auth.signUp, which obfuscates duplicate emails for anti-enumeration.
+  const { data: existingEmail } = await supabase
+    .from('profiles')
+    .select('id')
+    .ilike('email', email)
+    .maybeSingle()
+
+  if (existingEmail) {
+    return { error: 'This email is already registered. Please sign in instead.' }
+  }
+
   // Check username uniqueness
   const { data: existingUsername } = await supabase
     .from('profiles')
@@ -515,6 +527,14 @@ export async function portalSignUp(formData: FormData) {
     }
     if (isEmailDeliveryError(error)) return { error: SIGNUP_EMAIL_DOWN_MESSAGE }
     return { error: error.message }
+  }
+
+  // With email confirmation on, auth.signUp returns no error for an existing
+  // email — instead an obfuscated user with an empty identities array. Treat
+  // that as a duplicate so the user is told to sign in rather than left waiting
+  // for a verification code that never arrives.
+  if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+    return { error: 'This email is already registered. Please sign in instead.' }
   }
 
   if (data.user) {
