@@ -45,7 +45,12 @@ function getSubdomain(request: NextRequest): string | null {
   return null
 }
 
-export async function proxy(request: NextRequest) {
+// NOTE: this file must stay `middleware.ts`, not Next 16's `proxy.ts`.
+// The proxy convention always runs on the Node.js runtime, and
+// @opennextjs/cloudflare only supports edge middleware — it fails the build
+// with "Node.js middleware is not currently supported". The deprecation
+// warning in dev is cosmetic; renaming breaks the Cloudflare deploy.
+export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
   const host = request.headers.get('x-forwarded-host') || request.headers.get('host') || ''
   const hostname = host.split(':')[0].toLowerCase()
