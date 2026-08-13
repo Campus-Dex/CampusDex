@@ -7,7 +7,7 @@ import { fetchClubs } from '@/actions/clubs'
 import { fetchEvents } from '@/actions/events'
 import { deleteClubAdmin, deleteEventAdmin, updateUserDesignation } from '@/actions/admin'
 import { getInitials, cn } from '@/lib/utils'
-import { Shield, Users, CalendarDays, Newspaper, Zap, Search, ChevronDown, Trash2, Loader2, Image as ImageIcon, BadgeCheck, Globe, Building2, Activity, ScrollText, UserPlus } from 'lucide-react'
+import { Shield, Users, CalendarDays, Newspaper, Zap, Search, ChevronDown, ChevronLeft, ChevronRight, Trash2, Loader2, Image as ImageIcon, BadgeCheck, Globe, Building2, Activity, ScrollText, UserPlus } from 'lucide-react'
 import { toast } from 'sonner'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
@@ -49,10 +49,78 @@ const superAdminTabs = [
 ]
 const SUPER_TABS = superAdminTabs.map(t => t.value)
 
+// Windowed page numbers: always show first/last, current ±1, and an ellipsis
+// (rendered as -1) for the gaps.
+function pageWindow(current: number, totalPages: number): number[] {
+  const pages = new Set<number>([1, totalPages, current, current - 1, current + 1])
+  const sorted = [...pages].filter(p => p >= 1 && p <= totalPages).sort((a, b) => a - b)
+  const out: number[] = []
+  for (let i = 0; i < sorted.length; i++) {
+    if (i > 0 && sorted[i] - sorted[i - 1] > 1) out.push(-1) // ellipsis marker
+    out.push(sorted[i])
+  }
+  return out
+}
+
+function Pagination({ page, total, perPage, onChange }: { page: number; total: number; perPage: number; onChange: (p: number) => void }) {
+  const totalPages = Math.ceil(total / perPage)
+  if (totalPages <= 1) return null
+
+  const start = (page - 1) * perPage + 1
+  const end = Math.min(page * perPage, total)
+
+  return (
+    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">
+      <p className="text-xs text-[hsl(var(--muted-foreground))]">
+        Showing {start}–{end} of {total.toLocaleString()} users
+      </p>
+      <div className="flex items-center gap-1">
+        <button
+          onClick={() => onChange(page - 1)}
+          disabled={page <= 1}
+          className="p-2 rounded-lg bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+          aria-label="Previous page"
+        >
+          <ChevronLeft className="w-4 h-4" />
+        </button>
+        {pageWindow(page, totalPages).map((p, i) =>
+          p === -1 ? (
+            <span key={`gap-${i}`} className="px-2 text-xs text-[hsl(var(--muted-foreground))]">…</span>
+          ) : (
+            <button
+              key={p}
+              onClick={() => onChange(p)}
+              className={cn(
+                'min-w-[2rem] px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors',
+                p === page
+                  ? 'gradient-primary text-white'
+                  : 'bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]'
+              )}
+            >
+              {p}
+            </button>
+          )
+        )}
+        <button
+          onClick={() => onChange(page + 1)}
+          disabled={page >= totalPages}
+          className="p-2 rounded-lg bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+          aria-label="Next page"
+        >
+          <ChevronRight className="w-4 h-4" />
+        </button>
+      </div>
+    </div>
+  )
+}
+
 export default function AdminPage() {
   const [activeTab, setActiveTab] = useState('overview')
   const [stats, setStats] = useState({ totalUsers: 0, totalClubs: 0, totalEvents: 0, totalPosts: 0 })
   const [users, setUsers] = useState<any[]>([])
+  const [usersTotal, setUsersTotal] = useState(0)
+  const [usersPage, setUsersPage] = useState(1)
+  const USERS_PER_PAGE = 50
   const [clubs, setClubs] = useState<any[]>([])
   const [events, setEvents] = useState<any[]>([])
   const [search, setSearch] = useState('')
@@ -76,8 +144,9 @@ export default function AdminPage() {
         const s = await getDashboardStats()
         setStats(s)
       } else if (activeTab === 'users') {
-        const r = await fetchAllUsers(search || undefined)
+        const r = await fetchAllUsers(search || undefined, usersPage)
         setUsers(r.users || [])
+        setUsersTotal(r.total || 0)
       } else if (activeTab === 'clubs') {
         const r = await fetchClubs()
         setClubs(r.clubs || [])
@@ -90,18 +159,22 @@ export default function AdminPage() {
     load()
   }, [activeTab])
 
-  // Handle user search in background without unmounting the list or flashing skeleton
+  // A new search always starts from the first page
+  useEffect(() => { setUsersPage(1) }, [search])
+
+  // Handle user search/pagination in background without unmounting the list or flashing skeleton
   useEffect(() => {
     if (activeTab !== 'users') return
     async function performSearch() {
       setIsSearching(true)
-      const r = await fetchAllUsers(search || undefined)
+      const r = await fetchAllUsers(search || undefined, usersPage)
       setUsers(r.users || [])
+      setUsersTotal(r.total || 0)
       setIsSearching(false)
     }
     const timer = setTimeout(performSearch, 250)
     return () => clearTimeout(timer)
-  }, [search])
+  }, [search, usersPage])
 
   // Fetch the caller's role once on mount
   useEffect(() => {
@@ -333,6 +406,13 @@ export default function AdminPage() {
                   </div>
                 ))}
               </div>
+
+              <Pagination
+                page={usersPage}
+                total={usersTotal}
+                perPage={USERS_PER_PAGE}
+                onChange={setUsersPage}
+              />
             </div>
           )}
 

@@ -44,27 +44,32 @@ export async function getDashboardStats() {
   }
 }
 
-export async function fetchAllUsers(search?: string) {
+const USERS_PER_PAGE = 50
+
+export async function fetchAllUsers(search?: string, page = 1) {
   const isAdmin = await verifyAdmin()
-  if (!isAdmin) return { error: 'Unauthorized', users: [] }
+  if (!isAdmin) return { error: 'Unauthorized', users: [], total: 0 }
 
   const supabase = await createClient() as any
 
+  const from = (Math.max(1, page) - 1) * USERS_PER_PAGE
+  const to = from + USERS_PER_PAGE - 1
+
   let query = supabase
     .from('profiles')
-    .select('*')
+    .select('*', { count: 'exact' })
     .order('created_at', { ascending: false })
-    .limit(50)
+    .range(from, to)
 
   if (search) {
     const s = sanitizeFilterValue(search)
     query = query.or(`full_name.ilike.%${s}%,roll_no.ilike.%${s}%,username.ilike.%${s}%,department.ilike.%${s}%,email.ilike.%${s}%`)
   }
 
-  const { data, error } = await query
-  if (error) return { error: error.message, users: [] }
-  
-  return { users: data || [] }
+  const { data, error, count } = await query
+  if (error) return { error: error.message, users: [], total: 0 }
+
+  return { users: data || [], total: count || 0 }
 }
 
 export async function updateUserRole(userId: string, role: string) {
