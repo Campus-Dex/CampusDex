@@ -255,7 +255,9 @@ export function Sidebar({ user, mobileOpen, setMobileOpen, collapsed, setCollaps
               // ) : user.role === 'alumni' ? (
               //   <span className="text-[11px] font-medium truncate text-emerald-500 uppercase tracking-widest mt-0.5">Alumni</span>
               ) : (
-                <span className="text-xs text-[hsl(var(--muted-foreground))] font-medium truncate whitespace-nowrap">{user.roll_no}</span>
+                <span className="text-xs text-[hsl(var(--muted-foreground))] font-medium truncate whitespace-nowrap">
+                  {user.username ? `@${user.username}` : user.roll_no ? `@${user.roll_no}` : ''}
+                </span>
               )}
             </motion.div>
           </Link>
