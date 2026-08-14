@@ -5,13 +5,14 @@ import { getDashboardStats, fetchAllUsers, updateUserRole, toggleUserVerified } 
 import { getUserRole } from '@/actions/auth'
 import { fetchClubs } from '@/actions/clubs'
 import { fetchEvents } from '@/actions/events'
-import { deleteClubAdmin, deleteEventAdmin, updateUserDesignation } from '@/actions/admin'
+import { deleteClubAdmin, deleteEventAdmin, updateUserDesignation, adminChangeUserEmail } from '@/actions/admin'
 import { getInitials, cn } from '@/lib/utils'
-import { Shield, Users, CalendarDays, Newspaper, Zap, Search, ChevronDown, ChevronLeft, ChevronRight, Trash2, Loader2, Image as ImageIcon, BadgeCheck, Globe, Building2, Activity, ScrollText, UserPlus } from 'lucide-react'
+import { Shield, Users, CalendarDays, Newspaper, Zap, Search, ChevronDown, ChevronLeft, ChevronRight, Trash2, Loader2, Image as ImageIcon, BadgeCheck, Globe, Building2, Activity, ScrollText, UserPlus, Mail } from 'lucide-react'
 import { toast } from 'sonner'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import { AssignClubLeaderModal } from '@/components/admin/assign-club-leader-modal'
+import { Modal } from '@/components/ui/modal'
 // Code-split chart.js out of the admin route bundle — it only renders
 // inside the Overview tab, so keep it off the initial JS payload.
 const OverviewChart = dynamic(
@@ -127,6 +128,9 @@ export default function AdminPage() {
   const [loading, setLoading] = useState(true)
   const [isSearching, setIsSearching] = useState(false)
   const [assigningClubLeaderToUserId, setAssigningClubLeaderToUserId] = useState<string | null>(null)
+  const [emailTarget, setEmailTarget] = useState<any | null>(null)
+  const [emailValue, setEmailValue] = useState('')
+  const [savingEmail, setSavingEmail] = useState(false)
   const [callerRole, setCallerRole] = useState<string | null>(null)
 
   // Superadmin-only tabs (each manages its own data/loading).
@@ -229,6 +233,20 @@ export default function AdminPage() {
     else {
       setUsers(prev => prev.map(u => u.id === userId ? { ...u, verification_type: type } : u))
       toast.success('Verification type updated')
+    }
+  }
+
+  async function handleEmailSave(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    if (!emailTarget) return
+    setSavingEmail(true)
+    const result = await adminChangeUserEmail(emailTarget.id, emailValue)
+    setSavingEmail(false)
+    if (result.error) toast.error(result.error)
+    else {
+      setUsers(prev => prev.map(u => u.id === emailTarget.id ? { ...u, email: result.email } : u))
+      toast.success('Email changed. The user can sign in with it immediately.')
+      setEmailTarget(null)
     }
   }
 
@@ -359,6 +377,13 @@ export default function AdminPage() {
                         <span className="text-xs text-[hsl(var(--muted-foreground))] font-medium whitespace-nowrap hidden sm:inline">Staff</span>
                       )}
                       <button
+                        onClick={() => { setEmailTarget(user); setEmailValue(user.email || '') }}
+                        className="p-1.5 rounded-lg text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted))] transition-colors"
+                        title={`Change email (${user.email || 'none'})`}
+                      >
+                        <Mail className="w-5 h-5" />
+                      </button>
+                      <button
                         onClick={() => handleToggleVerified(user.id, !!user.is_verified)}
                         className={cn("p-1.5 rounded-lg transition-colors", user.is_verified ? "text-blue-500 hover:bg-blue-500/10" : "text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted))]")}
                         title={user.is_verified ? "Remove verification" : "Verify user"}
@@ -488,6 +513,46 @@ export default function AdminPage() {
           )}
         </>
       )}
+
+      <Modal
+        isOpen={!!emailTarget}
+        onClose={() => setEmailTarget(null)}
+        title={`Change Email — ${emailTarget?.full_name || ''}`}
+      >
+        <form onSubmit={handleEmailSave} className="space-y-4">
+          <p className="text-xs text-[hsl(var(--muted-foreground))]">
+            Current: <span className="font-semibold">{emailTarget?.email || 'none'}</span>
+          </p>
+          <input
+            type="email"
+            required
+            value={emailValue}
+            onChange={e => setEmailValue(e.target.value)}
+            placeholder="new@example.com"
+            className="w-full px-3 py-2 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm font-medium"
+          />
+          <p className="text-xs text-amber-500">
+            No confirmation email is sent. The new address is marked verified and the user must use it to sign in from now on.
+          </p>
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setEmailTarget(null)}
+              className="px-4 py-2 rounded-xl bg-[hsl(var(--muted))] text-sm font-semibold hover:bg-[hsl(var(--muted)/0.7)] transition-colors"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={savingEmail}
+              className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-semibold transition-colors flex items-center gap-2"
+            >
+              {savingEmail && <Loader2 className="w-4 h-4 animate-spin" />}
+              Change Email
+            </button>
+          </div>
+        </form>
+      </Modal>
 
       <AssignClubLeaderModal
         userId={assigningClubLeaderToUserId}

@@ -300,6 +300,82 @@ export async function updateUserDesignation(userId: string, designation: string)
   return { success: true }
 }
 
+export async function adminChangeUserEmail(userId: string, newEmail: string) {
+  const isAdmin = await verifyAdmin()
+  if (!isAdmin) return { error: 'Unauthorized' }
+
+  const email = (newEmail || '').trim().toLowerCase()
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return { error: 'Please enter a valid email address.' }
+  }
+
+  // Rewriting an email with no confirmation needs the admin API (service role).
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    return { error: 'SUPABASE_SERVICE_ROLE_KEY is not configured on the server, so emails cannot be changed here.' }
+  }
+
+  const supabase = await createClient() as any
+
+  const { data: targetProfile } = await supabase
+    .from('profiles').select('email, role').eq('id', userId).single()
+
+  if (isSuperAdmin(targetProfile?.role)) {
+    return { error: 'Cannot modify a Super Admin account' }
+  }
+
+  if (targetProfile?.email?.toLowerCase() === email) {
+    return { error: 'That is already this user\'s email address.' }
+  }
+
+  const { data: taken } = await supabase
+    .from('profiles').select('id').ilike('email', email).maybeSingle()
+  if (taken) return { error: 'This email is already registered with another account.' }
+
+  const service = createServiceClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY
+  )
+
+  // email_confirm marks the new address as already verified, so no confirmation
+  // link is sent and the user can sign in with it immediately.
+  const { error } = await service.auth.admin.updateUserById(userId, {
+    email,
+    email_confirm: true,
+  })
+
+  if (error) {
+    if (/already been registered|already registered|already exists/i.test(error.message)) {
+      return { error: 'This email is already registered.' }
+    }
+    return { error: error.message }
+  }
+
+  // The signup trigger only fills profiles.email on INSERT, so the profile row
+  // has to be updated separately or every email lookup keeps hitting the old one.
+  const { error: profileError } = await service
+    .from('profiles')
+    .update({ email })
+    .eq('id', userId)
+
+  if (profileError) return { error: `Auth email changed, but the profile row failed to update: ${profileError.message}` }
+
+  const caller = await getSessionUser()
+  if (caller) {
+    logActivity({
+      userId: caller.id,
+      action: 'admin.email_change',
+      entityType: 'profile',
+      entityId: userId,
+      metadata: { targetUserId: userId },
+      before: { email: targetProfile?.email ?? null },
+      after: { email },
+      description: `Changed user email from ${targetProfile?.email ?? 'unknown'} to ${email} (no verification)`,
+    })
+  }
+
+  return { success: true, email }
+}
+
 export interface Breakdown { label: string; count: number }
 export interface InstitutionAnalytics {
   institution: string
