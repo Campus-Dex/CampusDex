@@ -296,6 +296,26 @@ export async function registerForEvent(eventId: string) {
     } catch (err) {
       console.error('Failed to send registration ticket email:', err)
     }
+  })();
+
+  // Auto-join event community if present
+  (async () => {
+    try {
+      const { data: comm } = await supabase
+        .from('communities')
+        .select('id')
+        .eq('community_type', 'event')
+        .eq('linked_entity_id', eventId)
+        .maybeSingle()
+
+      if (comm) {
+        await supabase
+          .from('community_members')
+          .insert({ community_id: comm.id, user_id: user.id, role: 'member' } as any)
+      }
+    } catch (e) {
+      console.error('Failed to auto-join event community:', e)
+    }
   })()
 
   logActivity({
@@ -596,6 +616,43 @@ export async function createEvent(formData: FormData) {
       if (upsertError) {
         console.error("Failed to upsert coordinators:", upsertError)
       }
+    }
+  }
+
+  // Auto-create Event Community if requested/enabled (pre-checked by default)
+  const createCommunityFlag = formData.get('create_community')
+  const shouldCreateCommunity = createCommunityFlag !== 'false' && createCommunityFlag !== 'off'
+
+  if (shouldCreateCommunity) {
+    try {
+      const { data: newComm } = await supabase
+        .from('communities')
+        .insert({
+          name: title,
+          description: `Official community for event: ${title}`,
+          owner_id: user.id,
+          is_private: is_club_only || is_faculty_only,
+          community_type: 'event',
+          linked_entity_id: eventId,
+          avatar_url: banner_url
+        } as any)
+        .select('id')
+        .single()
+
+      if (newComm) {
+        await supabase.from('community_channels').insert([
+          { community_id: newComm.id, name: 'announcements', description: 'Event announcements', position: 0, channel_type: 'announcement' },
+          { community_id: newComm.id, name: 'general', description: 'General event chat', position: 1, channel_type: 'text' }
+        ] as any)
+
+        await supabase.from('community_members').insert({
+          community_id: newComm.id,
+          user_id: user.id,
+          role: 'owner'
+        } as any)
+      }
+    } catch (commErr) {
+      console.error('Failed to create event community:', commErr)
     }
   }
 

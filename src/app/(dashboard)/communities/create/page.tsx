@@ -21,14 +21,17 @@ export default function CreateCommunityPage() {
     import('@/actions/auth').then(m => m.getUserRole()).then(role => {
       setUserRole(role)
       setLoadingRole(false)
-      if (role === 'student') {
+      const isAllowed = role === 'admin' || role === 'superadmin' || role === 'club_leader' || role === 'faculty'
+      if (!isAllowed) {
         toast.error('Only admins, faculty, or club leaders can create communities.')
         router.push('/communities')
       } else {
         fetchClubsForCommunityCreation().then(res => {
           setClubs(res.clubs || [])
-        })
+        }).catch(() => {})
       }
+    }).catch(() => {
+      setLoadingRole(false)
     })
   }, [router])
 
@@ -56,7 +59,8 @@ export default function CreateCommunityPage() {
     )
   }
 
-  if (userRole === 'student') return null
+  const isAllowed = userRole === 'admin' || userRole === 'superadmin' || userRole === 'club_leader' || userRole === 'faculty'
+  if (!isAllowed) return null
 
   return (
     <div className="flex-1 flex flex-col items-center justify-center p-4 sm:p-6 md:p-12 overflow-y-auto animate-fade-in">

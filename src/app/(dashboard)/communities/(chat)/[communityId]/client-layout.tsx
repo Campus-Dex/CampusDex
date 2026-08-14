@@ -1,105 +1,115 @@
 'use client'
 
+import { useState } from 'react'
 import { usePathname } from 'next/navigation'
 import Link from 'next/link'
-import { Hash, Volume2, ChevronLeft, Settings, Info } from 'lucide-react'
+import { Hash, Volume2, ChevronLeft, Settings, Info, Megaphone, Plus, MessageSquare, Users } from 'lucide-react'
 import { CommunitySettingsModal, CreateChannelModal } from './community-modals'
-import { cn } from '@/lib/utils'
+import { CommunityInfoDrawer } from '@/components/communities/community-info-drawer'
+import { cn, getInitials } from '@/lib/utils'
 
 export function ClientLayout({ 
   community, 
   channels, 
+  members,
   isAdmin, 
   children 
 }: { 
   community: any
   channels: any[]
+  members: any[]
   isAdmin: boolean
   children: React.ReactNode 
 }) {
   const pathname = usePathname()
-  // If the path is exactly the community root, we are showing the channel list
   const isRoot = pathname === `/communities/${community.id}`
+  const [isInfoOpen, setIsInfoOpen] = useState(false)
 
   // Categorize channels
   const infoChannels = channels.filter(c => c.channel_type === 'announcement')
   const textChannels = channels.filter(c => c.channel_type === 'text')
   const voiceChannels = channels.filter(c => c.channel_type === 'voice')
 
+  const memberCount = community.community_members?.[0]?.count ?? members.length ?? 0
+
   return (
-    <div className="flex-1 flex overflow-hidden">
+    <div className="flex-1 flex overflow-hidden relative">
       <div className="flex-1 flex w-full relative">
         
-        {/* Left Pane: Channels List */}
-        <div className={`shrink-0 flex-col border-r border-[hsl(var(--border)/0.5)] bg-[hsl(var(--background))] 
+        {/* Left Pane: Campus Community Sub-groups & Channels */}
+        <div className={`shrink-0 flex-col border-r border-[hsl(var(--border)/0.5)] bg-[hsl(var(--card))] 
           ${isRoot ? 'flex w-full md:w-[320px]' : 'hidden md:flex w-[320px]'}
         `}>
 
-          {/* Header */}
-          <div className="px-4 md:px-5 pt-6 pb-5 border-b border-[hsl(var(--border)/0.5)] flex items-start gap-3 md:gap-4 shrink-0 relative">
-            <Link href="/communities" className="md:hidden mt-2 p-1.5 -ml-2 rounded-full hover:bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] transition-colors shrink-0">
-              <ChevronLeft className="w-6 h-6" />
-            </Link>
+          {/* Community Header Card */}
+          <div className="p-4 border-b border-[hsl(var(--border)/0.5)] flex items-center justify-between shrink-0 relative bg-gradient-to-r from-blue-500/10 via-transparent to-transparent">
+            <div className="flex items-center gap-3 min-w-0 flex-1">
+              <Link href="/communities" className="md:hidden p-1.5 -ml-1 rounded-full hover:bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] transition-colors shrink-0">
+                <ChevronLeft className="w-5 h-5" />
+              </Link>
 
-            <div className="w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-blue-600 flex items-center justify-center shrink-0 shadow-lg shadow-blue-500/20">
-              {community.avatar_url ? (
-                <img src={community.avatar_url} alt="" className="w-full h-full object-cover rounded-2xl" />
-              ) : (
-                <span className="font-bold text-white text-xl">{community.name.substring(0, 2).toUpperCase()}</span>
-              )}
+              <div 
+                onClick={() => setIsInfoOpen(true)}
+                className="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center shrink-0 shadow-md shadow-blue-500/20 cursor-pointer overflow-hidden border border-blue-500/30 group"
+              >
+                {community.avatar_url ? (
+                  <img src={community.avatar_url} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                ) : (
+                  <span className="font-black text-white text-base">{getInitials(community.name)}</span>
+                )}
+              </div>
+              
+              <div 
+                onClick={() => setIsInfoOpen(true)}
+                className="flex flex-col min-w-0 flex-1 cursor-pointer pr-1"
+              >
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <h2 
+                    className="font-black text-[hsl(var(--foreground))] text-base leading-tight truncate hover:text-blue-600 dark:hover:text-blue-400 transition-colors" 
+                    title={community.name}
+                  >
+                    {community.name}
+                  </h2>
+                </div>
+                <p 
+                  className="text-xs text-[hsl(var(--muted-foreground))] mt-0.5 truncate font-medium flex items-center gap-1"
+                >
+                  <Users className="w-3 h-3 text-blue-500" />
+                  <span>{memberCount} {memberCount === 1 ? 'member' : 'members'}</span>
+                </p>
+              </div>
             </div>
             
-            {(() => {
-              const memberCount = community.community_members?.[0]?.count ?? 0
-              const privacyLabel = !community.is_private ? 'Public' : 'Private'
-              const fullSubtitle = `${!community.is_private ? 'Public Community' : 'Private Community'} · ${memberCount} ${memberCount === 1 ? 'member' : 'members'}`
-              return (
-                <div className="flex flex-col min-w-0 pt-0.5 flex-1 pr-1">
-                  <div className="flex items-center gap-1.5 min-w-0">
-                    <h2 
-                      className="font-bold text-[hsl(var(--foreground))] text-base md:text-lg leading-tight truncate" 
-                      title={community.name}
-                    >
-                      {community.name}
-                    </h2>
-                    <div className="w-4 h-4 bg-indigo-500 rounded flex items-center justify-center shrink-0" title="Verified Community">
-                      {/* Mock star icon */}
-                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="w-2.5 h-2.5 text-white">
-                        <path fillRule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.006 5.404.434c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.434 2.082-5.005Z" clipRule="evenodd" />
-                      </svg>
-                    </div>
-                  </div>
-                  <p 
-                    className="text-xs text-[hsl(var(--muted-foreground))] mt-0.5 truncate font-medium"
-                    title={fullSubtitle}
-                  >
-                    {privacyLabel} · {memberCount} {memberCount === 1 ? 'member' : 'members'}
-                  </p>
-                </div>
-              )
-            })()}
-            
-            {isAdmin && (
-              <div className="pt-0.5 shrink-0">
+            <div className="flex items-center gap-1 shrink-0">
+              <button 
+                onClick={() => setIsInfoOpen(true)}
+                className="p-2 rounded-xl text-[hsl(var(--muted-foreground))] hover:bg-blue-500/10 hover:text-blue-600 dark:hover:text-blue-400 transition-colors cursor-pointer"
+                title="Community Info"
+              >
+                <Info className="w-4 h-4" />
+              </button>
+
+              {isAdmin && (
                 <Link 
                   href={`/communities/${community.id}/settings`}
-                  className="p-1.5 rounded-lg text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted))] hover:text-[hsl(var(--foreground))] transition-colors shrink-0 flex items-center justify-center"
+                  className="p-2 rounded-xl text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted))] hover:text-[hsl(var(--foreground))] transition-colors shrink-0 flex items-center justify-center"
                   title="Community Settings"
                 >
                   <Settings className="w-4 h-4" />
                 </Link>
-              </div>
-            )}
+              )}
+            </div>
           </div>
 
-          {/* Channels List Body */}
-          <div className="flex-1 overflow-y-auto py-4 px-3 space-y-6 scrollbar-none">
+          {/* Sub-groups & Channels Scroll Area */}
+          <div className="flex-1 overflow-y-auto py-4 px-3 space-y-5 scrollbar-none">
             
-            {/* Information Category */}
+            {/* Announcement Category */}
             {infoChannels.length > 0 && (
-              <div className="space-y-1">
-                <h3 className="text-[11px] font-extrabold text-[hsl(var(--muted-foreground))] mb-1.5 px-3 tracking-wider uppercase flex items-center justify-between">
-                  <span>Information</span>
+              <div className="space-y-1.5">
+                <h3 className="text-[11px] font-extrabold text-[hsl(var(--muted-foreground))] mb-1.5 px-3 tracking-wider uppercase flex items-center gap-1.5">
+                  <Megaphone className="w-3.5 h-3.5 text-blue-500" />
+                  <span>Announcement Group</span>
                 </h3>
                 <div className="space-y-1">
                   {infoChannels.map(channel => {
@@ -109,14 +119,17 @@ export function ClientLayout({
                         key={channel.id} 
                         href={`/communities/${community.id}/${channel.id}`}
                         className={cn(
-                          "flex items-center gap-2.5 px-3 py-2 rounded-xl transition-all text-xs sm:text-sm font-bold cursor-pointer",
+                          "flex items-center gap-3 px-3 py-2.5 rounded-2xl transition-all text-xs font-extrabold cursor-pointer border",
                           isActive 
-                            ? "bg-blue-600 text-white shadow-md" 
-                            : "text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted)/0.6)] hover:text-[hsl(var(--foreground))]"
+                            ? "bg-blue-600 text-white shadow-md shadow-blue-500/20 border-blue-500" 
+                            : "bg-blue-500/5 text-blue-950 dark:text-blue-300 border-blue-500/20 hover:bg-blue-500/15"
                         )}
                       >
-                        <Hash className="w-4 h-4 shrink-0 opacity-80" />
-                        <span className="truncate">{channel.name}</span>
+                        <Megaphone className="w-4 h-4 shrink-0 opacity-90" />
+                        <span className="truncate flex-1">{channel.name}</span>
+                        <span className="text-[10px] uppercase font-extrabold px-1.5 py-0.5 rounded bg-blue-700/80 text-white">
+                          Admins
+                        </span>
                       </Link>
                     )
                   })}
@@ -124,12 +137,16 @@ export function ClientLayout({
               </div>
             )}
 
-            {/* Text Channels Category */}
-            <div className="space-y-1">
-              <div className="flex items-center justify-between mb-1.5 px-3">
-                <h3 className="text-[11px] font-extrabold text-[hsl(var(--muted-foreground))] tracking-wider uppercase">Text Channels</h3>
+            {/* Sub-groups / Text Channels Category */}
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between mb-1 px-3">
+                <h3 className="text-[11px] font-extrabold text-[hsl(var(--muted-foreground))] tracking-wider uppercase flex items-center gap-1.5">
+                  <Hash className="w-3.5 h-3.5 text-indigo-500" />
+                  <span>Sub-groups</span>
+                </h3>
                 {isAdmin && <CreateChannelModal communityId={community.id} />}
               </div>
+              
               <div className="space-y-1">
                 {textChannels.map(channel => {
                   const isActive = pathname === `/communities/${community.id}/${channel.id}`
@@ -138,34 +155,45 @@ export function ClientLayout({
                       key={channel.id} 
                       href={`/communities/${community.id}/${channel.id}`}
                       className={cn(
-                        "flex items-center gap-2.5 px-3 py-2 rounded-xl transition-all text-xs sm:text-sm font-bold cursor-pointer",
+                        "flex items-center gap-3 px-3 py-2.5 rounded-2xl transition-all text-xs font-bold cursor-pointer border",
                         isActive 
-                          ? "bg-blue-600 text-white shadow-md" 
-                          : "text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted)/0.6)] hover:text-[hsl(var(--foreground))]"
+                          ? "bg-blue-600 text-white shadow-md shadow-blue-500/20 border-blue-500" 
+                          : "border-transparent text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted)/0.6)] hover:text-[hsl(var(--foreground))]"
                       )}
                     >
-                      <Hash className="w-4 h-4 shrink-0 opacity-80" />
+                      <div className={cn(
+                        "w-7 h-7 rounded-lg flex items-center justify-center shrink-0 font-bold text-xs",
+                        isActive ? "bg-blue-700 text-white" : "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400"
+                      )}>
+                        #
+                      </div>
                       <span className="truncate">{channel.name}</span>
                     </Link>
                   )
                 })}
+
                 {textChannels.length === 0 && (
-                  <div className="px-3 py-2 text-xs font-medium text-[hsl(var(--muted-foreground))]">No text channels</div>
+                  <div className="px-3 py-3 text-xs font-medium text-[hsl(var(--muted-foreground))] bg-[hsl(var(--muted)/0.2)] rounded-2xl text-center border border-[hsl(var(--border)/0.4)]">
+                    No sub-groups created yet.
+                  </div>
                 )}
               </div>
             </div>
 
-            {/* Voice Channels Category */}
+            {/* Voice Rooms Category */}
             {voiceChannels.length > 0 && (
-              <div className="space-y-1">
-                <h3 className="text-[11px] font-extrabold text-[hsl(var(--muted-foreground))] mb-1.5 px-3 tracking-wider uppercase">Voice Rooms</h3>
+              <div className="space-y-1.5">
+                <h3 className="text-[11px] font-extrabold text-[hsl(var(--muted-foreground))] mb-1 px-3 tracking-wider uppercase flex items-center gap-1.5">
+                  <Volume2 className="w-3.5 h-3.5 text-blue-500" />
+                  <span>Voice Rooms</span>
+                </h3>
                 <div className="space-y-1">
                   {voiceChannels.map(channel => (
                     <button 
                       key={channel.id} 
-                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl transition-all text-xs sm:text-sm font-bold text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted)/0.6)] hover:text-[hsl(var(--foreground))] cursor-pointer"
+                      className="w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl transition-all text-xs font-bold text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted)/0.6)] hover:text-[hsl(var(--foreground))] cursor-pointer border border-transparent"
                     >
-                      <Volume2 className="w-4 h-4 shrink-0 text-emerald-500" />
+                      <Volume2 className="w-4 h-4 shrink-0 text-blue-500" />
                       <span className="truncate">{channel.name}</span>
                     </button>
                   ))}
@@ -177,14 +205,24 @@ export function ClientLayout({
 
         </div>
 
-        {/* Right Pane: Chat Window (Children) */}
-        <div className={`flex-1 flex-col min-w-0 bg-[hsl(var(--background)/0.5)] relative
+        {/* Right Pane: Chat Window */}
+        <div className={`flex-1 flex-col min-w-0 bg-[hsl(var(--background))] relative
           ${isRoot ? 'hidden md:flex' : 'flex'}
         `}>
           {children}
         </div>
 
       </div>
+
+      {/* Community Info Drawer */}
+      <CommunityInfoDrawer 
+        community={community}
+        channels={channels}
+        members={members}
+        isAdmin={isAdmin}
+        isOpen={isInfoOpen}
+        onClose={() => setIsInfoOpen(false)}
+      />
     </div>
   )
 }

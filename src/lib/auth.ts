@@ -32,11 +32,11 @@ import type { User } from '@supabase/supabase-js'
  * RLS remains the real authority on every query.
  */
 
-/** The verified auth user, or null when signed out. Usually zero round trips. */
+/** The verified auth user, or null when signed out. Memoized per request. */
 export const getSessionUser = cache(async (): Promise<User | null> => {
   const supabase = await createClient()
-  const { data } = await supabase.auth.getSession()
-  return data?.session?.user ?? null
+  const { data } = await supabase.auth.getUser()
+  return data?.user ?? null
 })
 
 /**

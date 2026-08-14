@@ -270,6 +270,20 @@ export function CreateEventView({ clubs }: CreateEventViewProps) {
             <div className="flex items-center gap-3">
               <input
                 type="checkbox"
+                id="create_community"
+                name="create_community"
+                defaultChecked={true}
+                className="w-4 h-4 rounded border-[hsl(var(--border))] text-emerald-600 focus:ring-emerald-500/20 bg-[hsl(var(--muted))]"
+              />
+              <label htmlFor="create_community" className="text-sm font-medium text-[hsl(var(--foreground))] select-none cursor-pointer flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span>Create Community for this Event</span>
+              </label>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <input
+                type="checkbox"
                 id="is_team_event"
                 name="is_team_event"
                 checked={isTeamEvent}

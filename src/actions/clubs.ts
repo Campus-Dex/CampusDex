@@ -189,6 +189,20 @@ export async function joinClub(clubId: string) {
       console.error('joinClub XP RPC Error:', xpError)
     }
 
+    // Auto-join club's community
+    const { data: community } = await supabase
+      .from('communities')
+      .select('id')
+      .eq('community_type', 'club')
+      .eq('linked_entity_id', clubId)
+      .maybeSingle()
+
+    if (community) {
+      await supabase
+        .from('community_members')
+        .insert({ community_id: community.id, user_id: user.id, role: 'member' } as any)
+    }
+
     logActivity({
       userId: user.id,
       action: 'club.join',
@@ -217,6 +231,22 @@ export async function leaveClub(clubId: string) {
       .eq('user_id', user.id)
 
     if (error) return { error: error.message }
+
+    // Auto-leave club's community
+    const { data: community } = await supabase
+      .from('communities')
+      .select('id')
+      .eq('community_type', 'club')
+      .eq('linked_entity_id', clubId)
+      .maybeSingle()
+
+    if (community) {
+      await supabase
+        .from('community_members')
+        .delete()
+        .eq('community_id', community.id)
+        .eq('user_id', user.id)
+    }
 
     logActivity({
       userId: user.id,
