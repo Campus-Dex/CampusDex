@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation'
-import { Megaphone } from 'lucide-react'
+import { MessageSquareOff } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 
 export default async function CommunityRootPage(props: {
@@ -8,26 +8,24 @@ export default async function CommunityRootPage(props: {
   const params = await props.params;
   const supabase = await createClient()
 
-  // Fetch first channel (preferably announcement or first channel by position)
   const { data: channels } = await supabase
     .from('community_channels')
-    .select('id, channel_type')
+    .select('id')
     .eq('community_id', params.communityId)
     .order('position', { ascending: true })
     .limit(1)
 
-  if (channels && channels.length > 0) {
-    redirect(`/communities/${params.communityId}/${channels[0].id}`)
-  }
+  // Removed redirect so the ClientLayout can show the Channels List on mobile.
+  // On desktop, this will show the placeholder below.
 
   return (
-    <div className="flex-1 flex flex-col items-center justify-center p-8 text-center bg-[hsl(var(--background)/0.5)] relative overflow-hidden">
-      <div className="w-16 h-16 rounded-3xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-4 shadow-xs border border-emerald-500/20">
-        <Megaphone className="w-8 h-8" />
+    <div className="flex-1 flex flex-col items-center justify-center p-8 text-center bg-[hsl(var(--background)/0.5)]">
+      <div className="w-16 h-16 rounded-2xl bg-[hsl(var(--muted))] flex items-center justify-center mb-4">
+        <MessageSquareOff className="w-8 h-8 text-[hsl(var(--muted-foreground))]" />
       </div>
-      <h3 className="text-xl font-black text-[hsl(var(--foreground))] mb-2">No Sub-groups Yet</h3>
-      <p className="text-xs text-[hsl(var(--muted-foreground))] font-medium max-w-sm">
-        This community doesn't have any channels or sub-groups set up yet. Community admins can create sub-groups to start messaging.
+      <h3 className="text-xl font-bold text-[hsl(var(--foreground))] mb-2">It's quiet in here...</h3>
+      <p className="text-[hsl(var(--muted-foreground))] max-w-sm">
+        This community doesn't have any text channels yet. An admin needs to create a channel to start chatting.
       </p>
     </div>
   )

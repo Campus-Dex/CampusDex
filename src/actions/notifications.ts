@@ -13,12 +13,11 @@ export async function fetchNotifications() {
   const { data, error } = await supabase
     .from('notifications')
     .select('*')
-    .eq('user_id', user.id)
     .order('created_at', { ascending: false })
     .limit(50)
 
   if (error) return { error: error.message }
-  return { notifications: data || [] }
+  return { notifications: data }
 }
 
 export async function markAsRead(notificationId: string) {
