@@ -15,23 +15,22 @@ export default async function CommunityDetailLayout(props: {
 
   if (!user) redirect('/portal')
 
-  // Fetch community details and channels
-  const [{ data: community }, { data: channels }] = await Promise.all([
+  // Community details, channels and the caller's role are independent —
+  // fetch them in one round trip rather than three.
+  const [{ data: community }, { data: channels }, { data: membership }] = await Promise.all([
     supabase.from('communities').select('*, community_members(count)').eq('id', params.communityId).single(),
-    supabase.from('community_channels').select('*').eq('community_id', params.communityId).order('position', { ascending: true })
+    supabase.from('community_channels').select('*').eq('community_id', params.communityId).order('position', { ascending: true }),
+    supabase
+      .from('community_members')
+      .select('role')
+      .eq('community_id', params.communityId)
+      .eq('user_id', user.id)
+      .maybeSingle()
   ])
 
   if (!community) {
     redirect('/communities')
   }
-
-  // Check role
-  const { data: membership } = await supabase
-    .from('community_members')
-    .select('role')
-    .eq('community_id', params.communityId)
-    .eq('user_id', user.id)
-    .single()
 
   const isAdmin = membership?.role === 'owner' || membership?.role === 'admin'
 

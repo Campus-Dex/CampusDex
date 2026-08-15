@@ -12,7 +12,9 @@ export default async function ChannelPage(props: {
 
   if (!user) redirect('/portal')
 
-  const [{ data: channel }, { data: membersResponse }] = await Promise.all([
+  // Channel, members and the initial message page are independent — fetching
+  // messages after the others cost a second sequential Supabase round trip.
+  const [{ data: channel }, { data: membersResponse }, { data: initialMessages }] = await Promise.all([
     supabase.from('community_channels').select('*').eq('id', params.channelId).single(),
     supabase.from('community_members')
       .select(`
@@ -25,32 +27,29 @@ export default async function ChannelPage(props: {
           role
         )
       `)
-      .eq('community_id', params.communityId)
+      .eq('community_id', params.communityId),
+    supabase
+      .from('community_messages')
+      .select(`
+        id,
+        content,
+        created_at,
+        user_id,
+        profiles:user_id (
+          id,
+          full_name,
+          avatar_url,
+          role
+        )
+      `)
+      .eq('channel_id', params.channelId)
+      .order('created_at', { ascending: false })
+      .limit(50)
   ])
 
   if (!channel) redirect(`/communities/${params.communityId}`)
 
   const members = membersResponse || []
-
-  // Initial messages
-  const { data: initialMessages } = await supabase
-    .from('community_messages')
-    .select(`
-      id,
-      content,
-      created_at,
-      user_id,
-      profiles:user_id (
-        id,
-        full_name,
-        avatar_url,
-        role
-      )
-    `)
-    .eq('channel_id', params.channelId)
-    .order('created_at', { ascending: false })
-    .limit(50)
-
   const messages = initialMessages?.reverse() || []
 
   return (
