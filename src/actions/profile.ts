@@ -53,7 +53,11 @@ export async function updateProfile(formData: FormData) {
 
   // Only update batch if they haven't updated it yet
   if (batch && currentProfile && !currentProfile.batch_updated && batch !== currentProfile.batch) {
-    updates.batch = batch.trim()
+    const cleanBatch = batch.trim()
+    if (!/^\d{4}-\d{4}$/.test(cleanBatch)) {
+      return { error: 'Batch must be in YYYY-YYYY format (e.g. 2026-2030).' }
+    }
+    updates.batch = cleanBatch
     updates.batch_updated = true
   }
 

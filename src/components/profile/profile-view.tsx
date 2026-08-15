@@ -309,7 +309,7 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
                   <div>
                     <h1 className="text-3xl font-bold tracking-tight mb-2">{profile.full_name}</h1>
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[hsl(var(--muted-foreground))] font-medium">
-                      <span className="flex items-center gap-1.5"><Shield className="w-4 h-4 text-primary" /> {(profile.role === 'admin' || profile.role === 'superadmin') ? (profile.role === 'superadmin' ? 'Super Administrator' : 'System Administrator') : 'Faculty Member'}</span>
+                      <span className="flex items-center gap-1.5"><Shield className="w-4 h-4 text-primary" /> {(profile.role === 'admin' || profile.role === 'superadmin') ? (profile.role === 'superadmin' ? 'Super Administrator' : 'System Administrator') : 'Faculty'}</span>
                       <span className="text-[hsl(var(--border))]">•</span>
                       <span className="flex items-center gap-1.5"><Mail className="w-4 h-4 opacity-70" /> {profile.email || `${profile.roll_no}@university.edu`}</span>
                     </div>
@@ -400,8 +400,14 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
                   ) : profile.role === 'faculty' ? (
                     <>
                       <p className="text-[hsl(var(--foreground))] font-semibold">
-                        {capitalizeFirstLetter(profile.designation) || 'Faculty Member'}
-                        {!(profile.designation || '').toLowerCase().includes('director') && profile.department ? ` · ${getShortDepartment(profile.department)}` : ''}
+                        {profile.designation ? (
+                          <>
+                            {capitalizeFirstLetter(profile.designation)}
+                            {!(profile.designation || '').toLowerCase().includes('director') && profile.department ? ` · ${getShortDepartment(profile.department)}` : ''}
+                          </>
+                        ) : (
+                          getShortDepartment(profile.department) || 'Faculty'
+                        )}
                       </p>
                       {profile.college && (
                         <p className="text-[hsl(var(--foreground))] font-semibold text-xs sm:text-sm">
@@ -498,7 +504,7 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
           <FacultyPostsTab
             facultyId={profile.id}
             isOwnProfile={isOwnProfile}
-            facultyName={profile.full_name || 'Faculty Member'}
+            facultyName={profile.full_name || 'Faculty'}
           />
         ) : activeTab === 'certificates' ? (
           <CertificatesTab userId={profile.id} isOwnProfile={isOwnProfile} />
@@ -663,10 +669,14 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
                 </label>
                 <input 
                   name="batch" 
-                  defaultValue={profile.batch} 
+                  defaultValue={profile.batch || ''} 
                   disabled={profile.batch_updated || false}
                   required 
-                  title={profile.batch_updated ? "You have already changed your Batch once." : "You can only change this once!"}
+                  maxLength={9}
+                  placeholder="2026-2030"
+                  pattern="^\d{4}-\d{4}$"
+                  onInput={(e) => { e.currentTarget.value = e.currentTarget.value.replace(/[^0-9-]/g, '') }}
+                  title={profile.batch_updated ? "You have already changed your Batch once." : "Format must be YYYY-YYYY (e.g. 2026-2030). You can only change this once!"}
                   className={cn(
                     "w-full px-3 py-2 rounded-xl border border-transparent outline-none transition-all text-sm",
                     profile.batch_updated 
@@ -676,7 +686,7 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
                 />
                 {!profile.batch_updated && (
                   <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1.5 flex items-center gap-1">
-                    <Shield className="w-3 h-3 text-amber-500" /> You can only change your Batch once.
+                    <Shield className="w-3 h-3 text-amber-500" /> Format: YYYY-YYYY (e.g. 2026-2030). You can only change your Batch once.
                   </p>
                 )}
               </div>

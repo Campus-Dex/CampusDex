@@ -59,7 +59,7 @@ export function DigitalIDCard({ profile }: DigitalIDCardProps) {
   const roleLabel = isSystemAdmin 
     ? 'ADMINISTRATOR' 
     : isFaculty 
-      ? 'FACULTY MEMBER' 
+      ? 'FACULTY' 
       : isClubLeader
         ? 'CLUB LEADER'
         : 'STUDENT'
