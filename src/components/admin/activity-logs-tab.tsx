@@ -115,13 +115,7 @@ const ACTION_CONFIG: Record<string, { icon: any; color: string; bg: string }> = 
   'club.member_remove':      { icon: Trash2,      color: 'text-red-500',     bg: 'bg-red-500/10' },
   'club.reorder':            { icon: ArrowUpDown, color: 'text-blue-500',    bg: 'bg-blue-500/10' },
 
-  // Communities & comms
-  'community.create':         { icon: Plus,        color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
-  'community.join':           { icon: Users,       color: 'text-blue-500',    bg: 'bg-blue-500/10' },
-  'community.update':         { icon: Edit,        color: 'text-blue-500',    bg: 'bg-blue-500/10' },
-  'community.delete':         { icon: Trash2,      color: 'text-red-500',     bg: 'bg-red-500/10' },
-  'community.channel_create': { icon: Plus,        color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
-  'community.message':        { icon: MessageSquare, color: 'text-blue-500',  bg: 'bg-blue-500/10' },
+  // Comms
   'broadcast.create':         { icon: Mail,        color: 'text-amber-500',   bg: 'bg-amber-500/10' },
   'broadcast.send':           { icon: Mail,        color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
   'broadcast.read':           { icon: Eye,         color: 'text-gray-500',    bg: 'bg-gray-500/10' },
@@ -165,7 +159,6 @@ const ENTITY_FILTERS = [
   { value: 'post', label: 'Posts' },
   { value: 'event', label: 'Events' },
   { value: 'club', label: 'Clubs' },
-  { value: 'community', label: 'Communities' },
   { value: 'broadcast', label: 'Broadcasts' },
   { value: 'notification', label: 'Notifications' },
   { value: 'xp', label: 'XP' },

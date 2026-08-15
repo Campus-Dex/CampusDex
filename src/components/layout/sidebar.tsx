@@ -31,7 +31,6 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 import { isAdmin, isSuperAdmin, getRoleLabel } from '@/lib/roles'
-import { CustomUsersIcon } from '@/components/icons/custom-users-icon'
 import { CustomClubIcon } from '@/components/icons/custom-club-icon'
 import { motion, AnimatePresence } from 'framer-motion'
 
@@ -40,7 +39,6 @@ const mainNavItems = [
   { href: '/feed', label: 'Home', icon: Home },
   { href: '/events', label: 'Events', icon: CalendarDays },
   { href: '/clubs', label: 'Clubs', icon: CustomClubIcon },
-  { href: '/communities', label: 'Communities', icon: CustomUsersIcon },
   { href: '/leaderboard', label: 'Leaderboard', icon: Trophy },
   { href: '/wallet', label: 'Wallet', icon: CreditCard },
   { href: '/settings', label: 'Settings', icon: Settings },
