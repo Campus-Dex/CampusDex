@@ -201,27 +201,42 @@ export default function LeaderboardPage() {
           </div>
         </div>
 
+        {/* Desktop View: Filter Button & Timeframes aligned in the header row */}
+        <div className="hidden sm:flex items-center gap-2">
+          {renderFilterButton(false)}
+          <div className="flex bg-[hsl(var(--muted)/0.5)] rounded-2xl p-1 border border-[hsl(var(--border)/0.3)] shadow-sm shrink-0 gap-1 overflow-hidden">
+            {timeframes.map(tab => (
+              <button
+                key={tab.value}
+                onClick={() => setTimeframe(tab.value)}
+                className={cn(
+                  'text-center px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all duration-200 whitespace-nowrap',
+                  timeframe === tab.value
+                    ? 'bg-blue-600 text-white shadow-sm'
+                    : 'text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]'
+                )}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
         {/* Mobile View Only Filter Button (Right side of Leaderboard header) */}
         <div className="sm:hidden">
           {renderFilterButton(true)}
         </div>
       </div>
 
-      {/* Timeframes Switcher Container & Desktop Filter Button */}
-      <div className="flex items-center gap-2 animate-fade-in relative">
-        {/* Desktop View Only Filter Button (Left of All-time) */}
-        <div className="hidden sm:block">
-          {renderFilterButton(false)}
-        </div>
-
-        {/* Timeframes Switcher */}
-        <div className="flex bg-[hsl(var(--muted)/0.5)] rounded-2xl p-1 border border-[hsl(var(--border)/0.3)] shadow-sm shrink-0 flex-1 sm:flex-initial gap-1 overflow-hidden">
+      {/* Mobile View Only: Timeframes Switcher Below Header */}
+      <div className="sm:hidden flex items-center gap-2 animate-fade-in relative">
+        <div className="flex bg-[hsl(var(--muted)/0.5)] rounded-2xl p-1 border border-[hsl(var(--border)/0.3)] shadow-sm shrink-0 flex-1 gap-1 overflow-hidden">
           {timeframes.map(tab => (
             <button
               key={tab.value}
               onClick={() => setTimeframe(tab.value)}
               className={cn(
-                'flex-1 sm:flex-initial text-center px-4 py-2 rounded-xl text-xs font-bold transition-all duration-200 whitespace-nowrap',
+                'flex-1 text-center px-4 py-2 rounded-xl text-xs font-bold transition-all duration-200 whitespace-nowrap',
                 timeframe === tab.value
                   ? 'bg-blue-600 text-white shadow-sm'
                   : 'text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]'

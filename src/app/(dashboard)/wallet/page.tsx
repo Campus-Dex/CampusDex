@@ -754,34 +754,60 @@ function StudentWalletView() {
   const [loading, setLoading] = useState(true)
   const [activeTab, setActiveTab] = useState<'wallet' | 'store' | 'redemptions'>('wallet')
   const [isHistoryOpen, setIsHistoryOpen] = useState(false)
+  const [isWaysToEarnOpen, setIsWaysToEarnOpen] = useState(false)
   const [redeemingId, setRedeemingId] = useState<string | null>(null)
   const [selectedProduct, setSelectedProduct] = useState<any | null>(null)
 
   const waysToEarn = [
     {
       title: 'Attend Events',
-      description: 'Earn coins by attending amazing events',
-      value: '+20 CC',
+      description: 'Check in via QR at campus events',
+      value: '+10 CC',
       icon: CalendarDays,
       iconColor: 'text-blue-500',
       bgColor: 'bg-blue-500/10 dark:bg-blue-500/20',
     },
     {
-      title: 'Participate & Win',
-      description: 'Take part in contests and activities',
-      value: '+10 CC',
+      title: 'Win Competitions',
+      description: 'Place on the leaderboard podium',
+      value: '+15 to +30 CC',
       icon: Star,
-      iconColor: 'text-emerald-500',
-      bgColor: 'bg-emerald-500/10 dark:bg-emerald-500/20',
+      iconColor: 'text-amber-500',
+      bgColor: 'bg-amber-500/10 dark:bg-amber-500/20',
     },
     {
-      title: 'Refer & Invite',
-      description: 'Invite friends and earn together',
-      value: '+15 CC',
-      icon: Users,
+      title: 'Volunteer & Lead',
+      description: 'Coordinate events or lead clubs',
+      value: '+15 to +25 CC',
+      icon: Shield,
       iconColor: 'text-purple-500',
       bgColor: 'bg-purple-500/10 dark:bg-purple-500/20',
+    },
+    {
+      title: 'Join Student Clubs',
+      description: 'Become an active club member',
+      value: '+10 CC',
+      icon: Users,
+      iconColor: 'text-emerald-500',
+      bgColor: 'bg-emerald-500/10 dark:bg-emerald-500/20',
     }
+  ]
+
+  const allEarningRules = [
+    { action: '1st Prize in Competition', reward: '+30 CC', category: 'Achievement' },
+    { action: 'Lead Event Organizer', reward: '+25 CC', category: 'Leadership' },
+    { action: '2nd Prize in Competition', reward: '+25 CC', category: 'Achievement' },
+    { action: 'Co-Organizer Role', reward: '+20 CC', category: 'Leadership' },
+    { action: '3rd Prize in Competition', reward: '+20 CC', category: 'Achievement' },
+    { action: 'Volunteer at Event', reward: '+15 CC', category: 'Volunteering' },
+    { action: 'Participate in Competition', reward: '+15 CC', category: 'Participation' },
+    { action: 'Social Media Promotion', reward: '+15 CC', category: 'Community' },
+    { action: 'Attend Verified Event', reward: '+10 CC', category: 'Events' },
+    { action: 'Join a Student Club', reward: '+10 CC', category: 'Clubs' },
+    { action: 'Attend Club Meeting', reward: '+5 CC', category: 'Clubs' },
+    { action: 'Submit Event Feedback', reward: '+5 CC', category: 'Feedback' },
+    { action: '10x Volunteer Milestone', reward: '+40 CC Bonus', category: 'Milestone' },
+    { action: '3x Lead Organizer Milestone', reward: '+30 CC Bonus', category: 'Milestone' },
   ]
 
   async function loadData() {
@@ -845,34 +871,86 @@ function StudentWalletView() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      {/* Header */}
-      <div className="animate-fade-in flex items-start justify-between gap-4 w-full">
-        <div className="min-w-0">
-          <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
-            {activeTab === 'wallet' ? <Wallet className="w-6 h-6 text-blue-500" /> : activeTab === 'store' ? <Store className="w-6 h-6 text-blue-500" /> : <History className="w-6 h-6 text-blue-500" />}
-            {activeTab === 'wallet' ? 'Campus Wallet' : activeTab === 'store' ? 'Campus Store' : 'My Redemptions'}
-          </h1>
+    <div className="max-w-2xl mx-auto space-y-4 sm:space-y-6 animate-fade-in">
+      {/* Header Row */}
+      <div className="flex items-center justify-between gap-4 w-full">
+        <div className="flex items-start gap-3">
+          {activeTab === 'wallet' ? <Wallet className="w-8 h-8 text-blue-500 flex-shrink-0 mt-1" /> : activeTab === 'store' ? <Store className="w-8 h-8 text-blue-500 flex-shrink-0 mt-1" /> : <History className="w-8 h-8 text-blue-500 flex-shrink-0 mt-1" />}
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
+              {activeTab === 'wallet' ? 'Campus Wallet' : activeTab === 'store' ? 'Campus Store' : 'My Redemptions'}
+            </h1>
+            <p className="text-[hsl(var(--muted-foreground))] text-sm mt-0.5">
+              {activeTab === 'wallet' ? 'Manage your campus coins' : activeTab === 'store' ? 'Redeem items with coins' : 'View your reward history'}
+            </p>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0 pt-1">
-          {/* Coins Balance Pill (shown in Store / Redemptions Tab) */}
+        {/* Desktop View: Tab Switcher & Coins Balance aligned on the right */}
+        <div className="hidden sm:flex items-center gap-2.5 shrink-0">
+          <div className="flex bg-[hsl(var(--muted)/0.5)] rounded-2xl p-1 border border-[hsl(var(--border)/0.3)] shadow-sm shrink-0 gap-1 overflow-hidden">
+            <button
+              onClick={() => setActiveTab('wallet')}
+              className={cn(
+                "px-4 py-2 rounded-xl text-xs font-bold transition-all duration-200 whitespace-nowrap flex items-center gap-1.5",
+                activeTab === 'wallet'
+                  ? "bg-blue-600 text-white shadow-sm"
+                  : "text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
+              )}
+            >
+              <Wallet className="w-3.5 h-3.5" />
+              Wallet
+            </button>
+            <button
+              onClick={() => setActiveTab('store')}
+              className={cn(
+                "px-4 py-2 rounded-xl text-xs font-bold transition-all duration-200 whitespace-nowrap flex items-center gap-1.5",
+                activeTab === 'store'
+                  ? "bg-blue-600 text-white shadow-sm"
+                  : "text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
+              )}
+            >
+              <Store className="w-3.5 h-3.5" />
+              Store
+            </button>
+            <button
+              onClick={() => setActiveTab('redemptions')}
+              className={cn(
+                "px-4 py-2 rounded-xl text-xs font-bold transition-all duration-200 whitespace-nowrap flex items-center gap-1.5",
+                activeTab === 'redemptions'
+                  ? "bg-blue-600 text-white shadow-sm"
+                  : "text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
+              )}
+            >
+              <History className="w-3.5 h-3.5" />
+              Redemptions
+            </button>
+          </div>
+
           {activeTab !== 'wallet' && (
-            <div className="flex items-center gap-1.5 bg-blue-500/10 text-blue-500 border border-blue-500/20 px-3.5 py-2 rounded-2xl text-sm font-bold shadow-sm">
+            <div className="flex items-center gap-1.5 bg-blue-500/10 text-blue-500 border border-blue-500/20 px-3.5 py-2 rounded-2xl text-xs font-bold shadow-sm">
               <Coins className="w-4 h-4 text-blue-500 animate-pulse" />
               <span>{loading ? '...' : `${formatCC(balance)} CC`}</span>
             </div>
           )}
         </div>
+
+        {/* Mobile View: Coins Balance (when on store / redemptions tab) */}
+        {activeTab !== 'wallet' && (
+          <div className="sm:hidden flex items-center gap-1.5 bg-blue-500/10 text-blue-500 border border-blue-500/20 px-3 py-1.5 rounded-xl text-xs font-bold shadow-sm">
+            <Coins className="w-3.5 h-3.5 text-blue-500 animate-pulse" />
+            <span>{loading ? '...' : `${formatCC(balance)} CC`}</span>
+          </div>
+        )}
       </div>
 
-      {/* Tab Switcher */}
-      <div className="flex justify-center sm:justify-start">
-        <div className="flex bg-[hsl(var(--muted)/0.5)] rounded-2xl p-1.5 shrink-0 max-w-md w-full border border-[hsl(var(--border)/0.3)] shadow-sm">
+      {/* Mobile View Only: Tab Switcher Below Header */}
+      <div className="sm:hidden flex justify-center w-full animate-fade-in">
+        <div className="flex bg-[hsl(var(--muted)/0.5)] rounded-2xl p-1.5 shrink-0 w-full border border-[hsl(var(--border)/0.3)] shadow-sm">
           <button
             onClick={() => setActiveTab('wallet')}
             className={cn(
-              "flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all duration-200",
+              "flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all duration-200",
               activeTab === 'wallet'
                 ? "bg-[hsl(var(--background))] text-blue-600 shadow-sm dark:text-blue-400"
                 : "text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
@@ -884,7 +962,7 @@ function StudentWalletView() {
           <button
             onClick={() => setActiveTab('store')}
             className={cn(
-              "flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all duration-200",
+              "flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all duration-200",
               activeTab === 'store'
                 ? "bg-[hsl(var(--background))] text-blue-600 shadow-sm dark:text-blue-400"
                 : "text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
@@ -896,7 +974,7 @@ function StudentWalletView() {
           <button
             onClick={() => setActiveTab('redemptions')}
             className={cn(
-              "flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all duration-200",
+              "flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all duration-200",
               activeTab === 'redemptions'
                 ? "bg-[hsl(var(--background))] text-blue-600 shadow-sm dark:text-blue-400"
                 : "text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
@@ -958,24 +1036,33 @@ function StudentWalletView() {
           <div className="glass rounded-3xl p-6 space-y-4">
             <div className="flex justify-between items-center">
               <h3 className="font-bold text-lg text-[hsl(var(--foreground))]">Ways to Earn</h3>
-              <button className="text-blue-500 hover:text-blue-600 text-sm font-semibold transition-colors">View All</button>
+              <button 
+                onClick={() => setIsWaysToEarnOpen(true)}
+                className="text-blue-500 hover:text-blue-600 text-sm font-semibold transition-colors cursor-pointer"
+              >
+                View All
+              </button>
             </div>
 
             <div className="space-y-3">
               {waysToEarn.map((item, idx) => {
                 const Icon = item.icon
                 return (
-                  <div key={idx} className="flex items-center justify-between p-3 rounded-2xl hover:bg-[hsl(var(--muted)/0.3)] transition-all duration-200 gap-4">
-                    <div className="flex items-center gap-3.5 min-w-0">
-                      <div className={cn("w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0", item.bgColor)}>
+                  <div key={idx} className="flex items-center justify-between p-3.5 rounded-2xl bg-[hsl(var(--muted)/0.3)] hover:bg-[hsl(var(--muted)/0.6)] border border-[hsl(var(--border)/0.4)] transition-all duration-200 gap-3">
+                    <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                      <div className={cn("w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-sm", item.bgColor)}>
                         <Icon className={cn("w-5 h-5", item.iconColor)} />
                       </div>
-                      <div className="min-w-0">
-                        <h4 className="text-sm font-bold text-[hsl(var(--foreground))] truncate">{item.title}</h4>
-                        <p className="text-xs text-[hsl(var(--muted-foreground))] mt-0.5 line-clamp-1">{item.description}</p>
+                      <div className="min-w-0 flex-1">
+                        <h4 className="text-sm font-bold text-[hsl(var(--foreground))] leading-tight">
+                          {item.title}
+                        </h4>
+                        <p className="text-xs text-[hsl(var(--muted-foreground))] mt-0.5 leading-snug">
+                          {item.description}
+                        </p>
                       </div>
                     </div>
-                    <div className="text-sm font-bold text-blue-500 dark:text-blue-400 whitespace-nowrap shrink-0 text-right">
+                    <div className="text-xs sm:text-sm font-black text-blue-500 dark:text-blue-400 whitespace-nowrap shrink-0 text-right bg-blue-500/10 px-2.5 py-1 rounded-xl">
                       {item.value}
                     </div>
                   </div>
@@ -1199,6 +1286,46 @@ function StudentWalletView() {
             </button>
           </div>
         )}
+      </Modal>
+
+      {/* Ways to Earn Modal */}
+      <Modal
+        isOpen={isWaysToEarnOpen}
+        onClose={() => setIsWaysToEarnOpen(false)}
+        title="Ways to Earn Campus Coins"
+        maxWidth="max-w-lg"
+      >
+        <div className="space-y-4">
+          <p className="text-xs text-[hsl(var(--muted-foreground))]">
+            Campus Coins (CC) reward your active engagement in campus events, competitions, student clubs, and leadership initiatives.
+          </p>
+
+          <div className="space-y-2 max-h-[420px] overflow-y-auto pr-1 scrollbar-thin">
+            {allEarningRules.map((rule, i) => (
+              <div
+                key={i}
+                className="flex items-center justify-between p-3 rounded-2xl bg-[hsl(var(--muted)/0.3)] hover:bg-[hsl(var(--muted)/0.6)] border border-[hsl(var(--border)/0.4)] transition-colors"
+              >
+                <div className="space-y-0.5">
+                  <p className="text-sm font-bold text-[hsl(var(--foreground))]">{rule.action}</p>
+                  <span className="text-[10px] font-semibold text-[hsl(var(--muted-foreground))] uppercase tracking-wider">
+                    {rule.category}
+                  </span>
+                </div>
+                <span className="text-xs font-black text-blue-500 bg-blue-500/10 px-2.5 py-1 rounded-xl shrink-0">
+                  {rule.reward}
+                </span>
+              </div>
+            ))}
+          </div>
+
+          <div className="p-3.5 rounded-2xl bg-blue-500/5 border border-blue-500/20 text-xs text-[hsl(var(--foreground))] flex items-center gap-2.5">
+            <Coins className="w-5 h-5 text-blue-500 shrink-0" />
+            <p className="text-[11px] leading-relaxed text-[hsl(var(--muted-foreground))]">
+              Coins are automatically credited to your wallet once attendance is scanned via QR or event organizers submit verified results.
+            </p>
+          </div>
+        </div>
       </Modal>
     </div>
   )

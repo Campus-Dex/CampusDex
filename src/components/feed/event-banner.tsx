@@ -204,10 +204,10 @@ export function EventBanner() {
   if (events.length === 0) return null
 
   return (
-    <div className="relative w-full max-w-xl mx-auto mb-6 animate-fade-in group">
+    <div className="relative w-full mx-auto mb-6 animate-fade-in group">
       {/* Carousel Container */}
       <div
-        className="overflow-hidden rounded-2xl shadow-xl shadow-[hsl(var(--primary)/0.05)] bg-card border border-[hsl(var(--border)/0.5)] cursor-grab active:cursor-grabbing select-none"
+        className="overflow-hidden rounded-2xl shadow-xl shadow-[hsl(var(--primary)/0.05)] bg-card border border-[hsl(var(--border)/0.5)] cursor-grab active:cursor-grabbing select-none aspect-video"
         onTouchStart={onTouchStart}
         onTouchMove={onTouchMove}
         onTouchEnd={onTouchEnd}

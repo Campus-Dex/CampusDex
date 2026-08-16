@@ -167,7 +167,7 @@ export function BannersTab() {
           {banners.map((banner) => (
             <div key={banner.id} className={cn("glass rounded-2xl overflow-hidden flex flex-col", !banner.is_active && "opacity-60")}>
               <div 
-                className="h-32 w-full bg-cover bg-center"
+                className="aspect-video w-full bg-cover bg-center"
                 style={{ backgroundImage: `url("${banner.image_url}")` }}
               />
               <div className="p-4 flex flex-col flex-1">

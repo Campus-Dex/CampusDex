@@ -17,7 +17,7 @@ import { DEPARTMENTS, COLLEGE_DEPARTMENTS_COURSES, resolveCollegeKey } from '@/l
 import { PasswordStrengthMeter } from '@/components/ui/password-strength'
 import { evaluatePasswordStrength } from '@/lib/password-validator'
 
-type TabId = 'account' | 'appearance' | 'notifications' | 'privacy'
+type TabId = 'account' | 'appearance' | 'notifications' | 'security' | 'privacy'
 
 export function SettingsView({ userRole }: { userRole: string | null }) {
   const sessionProfile = useSessionProfile()
@@ -42,6 +42,7 @@ export function SettingsView({ userRole }: { userRole: string | null }) {
   const [selectedCourse, setSelectedCourse] = useState<string>('')
 
   const [changingPassword, setChangingPassword] = useState(false)
+  const [showPasswordForm, setShowPasswordForm] = useState(false)
   const [showCurrentPw, setShowCurrentPw] = useState(false)
   const [showNewPw, setShowNewPw] = useState(false)
   const [showConfirmPw, setShowConfirmPw] = useState(false)
@@ -507,6 +508,105 @@ export function SettingsView({ userRole }: { userRole: string | null }) {
             </div>
           </div>
         )
+      case 'security':
+        return (
+          <div className="space-y-6">
+            <div className="mb-4">
+              <h4 className="text-sm font-bold text-[hsl(var(--foreground))] flex items-center gap-2">
+                <KeyRound className="w-4 h-4 text-blue-500" />
+                Reset Password
+              </h4>
+              <p className="text-xs text-[hsl(var(--muted-foreground))] mt-0.5">
+                Enter your current password to set a new password for your account.
+              </p>
+            </div>
+
+            <form onSubmit={handlePasswordReset} className="space-y-4 max-w-md">
+              <div>
+                <label className="block text-xs font-semibold mb-1.5 text-[hsl(var(--muted-foreground))]">Current Password</label>
+                <div className="relative">
+                  <input
+                    type={showCurrentPw ? 'text' : 'password'}
+                    name="currentPassword"
+                    required
+                    placeholder="Enter current password"
+                    className="w-full px-3 py-2 pr-10 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm font-medium"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowCurrentPw(!showCurrentPw)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
+                  >
+                    {showCurrentPw ? <EyeOff size={15} /> : <Eye size={15} />}
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold mb-1.5 text-[hsl(var(--muted-foreground))]">New Password</label>
+                  <div className="relative">
+                    <input
+                      type={showNewPw ? 'text' : 'password'}
+                      name="newPassword"
+                      required
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      placeholder="Create strong password"
+                      className="w-full px-3 py-2 pr-10 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm font-medium"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowNewPw(!showNewPw)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
+                    >
+                      {showNewPw ? <EyeOff size={15} /> : <Eye size={15} />}
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold mb-1.5 text-[hsl(var(--muted-foreground))]">Confirm Password</label>
+                  <div className="relative">
+                    <input
+                      type={showConfirmPw ? 'text' : 'password'}
+                      name="confirmPassword"
+                      required
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      placeholder="Repeat new password"
+                      className="w-full px-3 py-2 pr-10 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm font-medium"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowConfirmPw(!showConfirmPw)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
+                    >
+                      {showConfirmPw ? <EyeOff size={15} /> : <Eye size={15} />}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <PasswordStrengthMeter password={newPassword} />
+
+              {confirmPassword && newPassword !== confirmPassword && (
+                <p className="text-xs font-semibold text-red-500">
+                  ❌ Passwords do not match.
+                </p>
+              )}
+
+              <button
+                type="submit"
+                disabled={changingPassword || !evaluatePasswordStrength(newPassword).isStrong || newPassword !== confirmPassword}
+                className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold text-xs transition-colors flex items-center justify-center gap-2 shadow-sm"
+              >
+                {changingPassword ? <Loader2 className="w-4 h-4 animate-spin" /> : <Lock className="w-4 h-4" />}
+                Update Password
+              </button>
+            </form>
+          </div>
+        )
       case 'privacy':
         return (
           <div className="space-y-6">
@@ -520,105 +620,129 @@ export function SettingsView({ userRole }: { userRole: string | null }) {
                 <div className="w-11 h-6 bg-[hsl(var(--muted))] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
               </label>
             </div>
-            
-            {/* Reset Password Form Section */}
-            <div className="pt-6 border-t border-[hsl(var(--border)/0.5)]">
-              <div className="mb-4">
-                <h4 className="text-sm font-bold text-[hsl(var(--foreground))] flex items-center gap-2">
-                  <KeyRound className="w-4 h-4 text-blue-500" />
-                  Reset Password
-                </h4>
-                <p className="text-xs text-[hsl(var(--muted-foreground))] mt-0.5">
-                  Enter your current password to set a new password for your account.
-                </p>
+
+            {/* Separate Reset Password Button */}
+            <div className="pt-4 border-t border-[hsl(var(--border)/0.5)]">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="font-semibold text-sm">Account Security</p>
+                  <p className="text-xs text-[hsl(var(--muted-foreground))] mt-0.5">Change your account password securely.</p>
+                </div>
+                {!showPasswordForm ? (
+                  <button
+                    type="button"
+                    onClick={() => setShowPasswordForm(true)}
+                    className="px-4 py-2 rounded-xl bg-blue-500/10 text-blue-500 font-semibold hover:bg-blue-500/20 transition-all flex items-center gap-2 text-xs cursor-pointer shrink-0"
+                  >
+                    <KeyRound className="w-4 h-4" />
+                    Reset Password
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setShowPasswordForm(false)}
+                    className="px-3 py-1.5 rounded-lg bg-[hsl(var(--muted))] hover:bg-[hsl(var(--muted)/0.8)] text-[hsl(var(--muted-foreground))] font-semibold transition-all text-xs cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                )}
               </div>
 
-              <form onSubmit={handlePasswordReset} className="space-y-4 max-w-md">
-                <div>
-                  <label className="block text-xs font-semibold mb-1.5 text-[hsl(var(--muted-foreground))]">Current Password</label>
-                  <div className="relative">
-                    <input
-                      type={showCurrentPw ? 'text' : 'password'}
-                      name="currentPassword"
-                      required
-                      placeholder="Enter current password"
-                      className="w-full px-3 py-2 pr-10 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm font-medium"
-                    />
+              {showPasswordForm && (
+                <div className="mt-4 p-4 rounded-2xl bg-[hsl(var(--muted)/0.3)] border border-[hsl(var(--border)/0.5)] space-y-4">
+                  <h4 className="text-sm font-bold text-[hsl(var(--foreground))] flex items-center gap-2">
+                    <KeyRound className="w-4 h-4 text-blue-500" />
+                    Reset Password
+                  </h4>
+
+                  <form onSubmit={handlePasswordReset} className="space-y-4 max-w-md">
+                    <div>
+                      <label className="block text-xs font-semibold mb-1.5 text-[hsl(var(--muted-foreground))]">Current Password</label>
+                      <div className="relative">
+                        <input
+                          type={showCurrentPw ? 'text' : 'password'}
+                          name="currentPassword"
+                          required
+                          placeholder="Enter current password"
+                          className="w-full px-3 py-2 pr-10 rounded-xl bg-[hsl(var(--card))] border border-[hsl(var(--border)/0.6)] focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm font-medium"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowCurrentPw(!showCurrentPw)}
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
+                        >
+                          {showCurrentPw ? <EyeOff size={15} /> : <Eye size={15} />}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-xs font-semibold mb-1.5 text-[hsl(var(--muted-foreground))]">New Password</label>
+                        <div className="relative">
+                          <input
+                            type={showNewPw ? 'text' : 'password'}
+                            name="newPassword"
+                            required
+                            value={newPassword}
+                            onChange={(e) => setNewPassword(e.target.value)}
+                            placeholder="Create strong password"
+                            className="w-full px-3 py-2 pr-10 rounded-xl bg-[hsl(var(--card))] border border-[hsl(var(--border)/0.6)] focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm font-medium"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowNewPw(!showNewPw)}
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
+                          >
+                            {showNewPw ? <EyeOff size={15} /> : <Eye size={15} />}
+                          </button>
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-semibold mb-1.5 text-[hsl(var(--muted-foreground))]">Confirm Password</label>
+                        <div className="relative">
+                          <input
+                            type={showConfirmPw ? 'text' : 'password'}
+                            name="confirmPassword"
+                            required
+                            value={confirmPassword}
+                            onChange={(e) => setConfirmPassword(e.target.value)}
+                            placeholder="Repeat new password"
+                            className="w-full px-3 py-2 pr-10 rounded-xl bg-[hsl(var(--card))] border border-[hsl(var(--border)/0.6)] focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm font-medium"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowConfirmPw(!showConfirmPw)}
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
+                          >
+                            {showConfirmPw ? <EyeOff size={15} /> : <Eye size={15} />}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <PasswordStrengthMeter password={newPassword} />
+
+                    {confirmPassword && newPassword !== confirmPassword && (
+                      <p className="text-xs font-semibold text-red-500">
+                        ❌ Passwords do not match.
+                      </p>
+                    )}
+
                     <button
-                      type="button"
-                      onClick={() => setShowCurrentPw(!showCurrentPw)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
+                      type="submit"
+                      disabled={changingPassword || !evaluatePasswordStrength(newPassword).isStrong || newPassword !== confirmPassword}
+                      className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold text-xs transition-colors flex items-center justify-center gap-2 shadow-sm"
                     >
-                      {showCurrentPw ? <EyeOff size={15} /> : <Eye size={15} />}
+                      {changingPassword ? <Loader2 className="w-4 h-4 animate-spin" /> : <Lock className="w-4 h-4" />}
+                      Update Password
                     </button>
-                  </div>
+                  </form>
                 </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-semibold mb-1.5 text-[hsl(var(--muted-foreground))]">New Password</label>
-                    <div className="relative">
-                      <input
-                        type={showNewPw ? 'text' : 'password'}
-                        name="newPassword"
-                        required
-                        value={newPassword}
-                        onChange={(e) => setNewPassword(e.target.value)}
-                        placeholder="Create strong password"
-                        className="w-full px-3 py-2 pr-10 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm font-medium"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowNewPw(!showNewPw)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
-                      >
-                        {showNewPw ? <EyeOff size={15} /> : <Eye size={15} />}
-                      </button>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold mb-1.5 text-[hsl(var(--muted-foreground))]">Confirm Password</label>
-                    <div className="relative">
-                      <input
-                        type={showConfirmPw ? 'text' : 'password'}
-                        name="confirmPassword"
-                        required
-                        value={confirmPassword}
-                        onChange={(e) => setConfirmPassword(e.target.value)}
-                        placeholder="Repeat new password"
-                        className="w-full px-3 py-2 pr-10 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm font-medium"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowConfirmPw(!showConfirmPw)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
-                      >
-                        {showConfirmPw ? <EyeOff size={15} /> : <Eye size={15} />}
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                <PasswordStrengthMeter password={newPassword} />
-
-                {confirmPassword && newPassword !== confirmPassword && (
-                  <p className="text-xs font-semibold text-red-500">
-                    ❌ Passwords do not match.
-                  </p>
-                )}
-
-                <button
-                  type="submit"
-                  disabled={changingPassword || !evaluatePasswordStrength(newPassword).isStrong || newPassword !== confirmPassword}
-                  className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold text-xs transition-colors flex items-center justify-center gap-2 shadow-sm"
-                >
-                  {changingPassword ? <Loader2 className="w-4 h-4 animate-spin" /> : <Lock className="w-4 h-4" />}
-                  Update Password
-                </button>
-              </form>
+              )}
             </div>
-
+            
             <div className="pt-4 border-t border-[hsl(var(--border)/0.5)]">
               <button
                 onClick={() => signOut()}
