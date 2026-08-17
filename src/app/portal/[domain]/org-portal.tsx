@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
+import { unstable_rethrow } from 'next/navigation'
 import {
   Mail, Lock, User, Eye, EyeOff, ArrowRight, ArrowLeft, Building2,
   Phone, Loader2, CheckCircle2, ChevronRight
@@ -125,6 +126,9 @@ export function OrgPortal({
       const res = await portalSignIn(formData)
       if (res?.error) setError(res.error)
     } catch (err: any) {
+      // A successful sign-in redirects, which surfaces here as NEXT_REDIRECT —
+      // hand it back to the router instead of rendering it as an error.
+      unstable_rethrow(err)
       setError(err?.message || 'Failed to sign in. Please try again.')
     } finally {
       setLoading(false)
@@ -145,6 +149,7 @@ export function OrgPortal({
         setSuccess('We sent a verification code to your email. Enter it below to verify your account.')
       }
     } catch (err: any) {
+      unstable_rethrow(err)
       setError(err?.message || 'Failed to create account. Please try again.')
     } finally {
       setLoading(false)
@@ -159,6 +164,7 @@ export function OrgPortal({
       const res = await portalVerifyOtp(formData)
       if (res?.error) setError(res.error)
     } catch (err: any) {
+      unstable_rethrow(err)
       setError(err?.message || 'Failed to verify. Please try again.')
     } finally {
       setLoading(false)
