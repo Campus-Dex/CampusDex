@@ -45,10 +45,10 @@ describe('postOgImage', () => {
     )
   })
 
-  it('renders page 1 for a pdf post without repeating the width', () => {
+  it('crops to the top of page 1 for a pdf post, without repeating the width', () => {
     const url = postOgImage(['https://ik.imagekit.io/x/notice.pdf'])!
     expect(url).toBe(
-      'https://ik.imagekit.io/x/notice.pdf/ik-thumbnail.jpg?tr=w-1200,pg-1,h-630,cm-pad_resize,f-jpg,q-70'
+      'https://ik.imagekit.io/x/notice.pdf/ik-thumbnail.jpg?tr=w-1200,pg-1,h-630,cm-extract,fo-top,f-jpg,q-70'
     )
     expect(url.match(/w-1200/g)).toHaveLength(1)
   })
