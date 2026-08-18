@@ -313,6 +313,46 @@ export async function updateUserDesignation(userId: string, designation: string)
   return { success: true }
 }
 
+/**
+ * Tick / untick a faculty grant. RLS on `events` / `event_banners` reads the
+ * same columns, so unticking revokes the ability, not just the button.
+ */
+export async function updateFacultyGrant(
+  userId: string,
+  grant: 'can_create_events' | 'can_create_banners',
+  enabled: boolean
+) {
+  const isAdmin = await verifyAdmin()
+  if (!isAdmin) return { error: 'Unauthorized' }
+  if (grant !== 'can_create_events' && grant !== 'can_create_banners') {
+    return { error: 'Unknown grant' }
+  }
+
+  const supabase = await createClient() as any
+
+  const { data: target } = await supabase.from('profiles').select('role').eq('id', userId).single()
+  if (target?.role !== 'faculty') {
+    return { error: 'Grants apply to faculty accounts only' }
+  }
+
+  const { error } = await supabase.from('profiles').update({ [grant]: enabled }).eq('id', userId)
+  if (error) return { error: error.message }
+
+  const adminUser = await getSessionUser()
+  if (adminUser) {
+    logActivity({
+      userId: adminUser.id,
+      action: enabled ? 'admin.grant' : 'admin.revoke',
+      entityType: 'profile',
+      entityId: userId,
+      metadata: { grant, enabled },
+      description: `${enabled ? 'Granted' : 'Revoked'} ${grant === 'can_create_events' ? 'event' : 'banner'} creation`,
+    })
+  }
+
+  return { success: true }
+}
+
 export async function adminChangeUserEmail(userId: string, newEmail: string) {
   const isAdmin = await verifyAdmin()
   if (!isAdmin) return { error: 'Unauthorized' }

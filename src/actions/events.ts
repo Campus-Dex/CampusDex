@@ -5,7 +5,7 @@ import { getSessionUser, getSessionRole } from '@/lib/auth'
 import { createClient as createAdminClient } from '@supabase/supabase-js'
 import { XP_REWARDS } from '@/lib/constants'
 import { sanitizeFilterValue } from '@/lib/sanitize'
-import { isAdmin, isClubLeader, isStaff } from '@/lib/roles'
+import { isAdmin, isClubLeader, isStaff, canCreateEvents } from '@/lib/roles'
 import { awardXP, awardCC } from './gamification'
 import { logActivity, logView } from './activity-logs'
 
@@ -481,9 +481,13 @@ export async function createEvent(formData: FormData) {
   const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated' }
 
-  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
-  if (!isAdmin(profile?.role) && !isClubLeader(profile?.role) && profile?.role !== 'faculty') {
-    return { error: 'Only admins, faculty members, and club leaders can create events' }
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('role, can_create_events')
+    .eq('id', user.id)
+    .single()
+  if (!canCreateEvents(profile as any)) {
+    return { error: 'You do not have permission to create events. Ask an admin to enable event creation for your account.' }
   }
 
   const title = formData.get('title') as string

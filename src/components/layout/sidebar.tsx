@@ -28,9 +28,10 @@ import {
   Megaphone,
   Home,
   Crown,
+  Image as ImageIcon,
 } from 'lucide-react'
 import { useState } from 'react'
-import { isAdmin, isSuperAdmin, getRoleLabel } from '@/lib/roles'
+import { isAdmin, isSuperAdmin, getRoleLabel, canCreateBanners } from '@/lib/roles'
 import { CustomClubIcon } from '@/components/icons/custom-club-icon'
 import { motion, AnimatePresence } from 'framer-motion'
 
@@ -268,6 +269,12 @@ export function Sidebar({ user, mobileOpen, setMobileOpen, collapsed, setCollaps
           <NavLink key={item.href} {...item} isActive={isActive(item.href)} collapsed={isCollapsed}
             onClick={() => setMobileOpen?.(false)} />
         ))}
+
+        {/* Banner manager — granted faculty only; admins use the admin panel. */}
+        {!isAdmin(userRole) && canCreateBanners(user) && (
+          <NavLink href="/banners" label="Banners" icon={ImageIcon} isActive={isActive('/banners')}
+            collapsed={isCollapsed} onClick={() => setMobileOpen?.(false)} />
+        )}
 
         {/* Admin */}
         {isAdmin(userRole) && (

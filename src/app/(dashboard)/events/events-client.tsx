@@ -11,7 +11,7 @@ import type { EventWithOrganizer } from '@/types/database'
 import { DashboardContainer } from '@/components/ui/dashboard-container'
 import { EmptyState } from '@/components/ui/empty-state'
 import { CardGridSkeleton } from '@/components/ui/skeleton'
-import { isAdmin, isClubLeader } from '@/lib/roles'
+import { isAdmin } from '@/lib/roles'
 
 const baseFilters = [
   { value: 'all', label: 'All' },
@@ -24,9 +24,10 @@ interface EventsClientProps {
   initialEvents: EventWithOrganizer[]
   clubs: any[]
   userRole: string | null
+  canCreate: boolean
 }
 
-export function EventsClient({ initialEvents, userRole }: EventsClientProps) {
+export function EventsClient({ initialEvents, userRole, canCreate }: EventsClientProps) {
   const [events, setEvents] = useState<EventWithOrganizer[]>(initialEvents)
   const [filter, setFilter] = useState('all')
   const [loading, setLoading] = useState(false)
@@ -57,7 +58,7 @@ export function EventsClient({ initialEvents, userRole }: EventsClientProps) {
     load()
   }, [filter])
 
-  const headerAction = (isAdmin(userRole) || isClubLeader(userRole) || userRole === 'faculty') && (
+  const headerAction = canCreate && (
     <Link
       href="/events/create"
       className="flex items-center gap-1.5 px-3 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-xl text-xs sm:text-sm font-bold transition-colors shadow-lg shadow-blue-500/20 whitespace-nowrap"

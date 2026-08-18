@@ -68,6 +68,29 @@ export function canCreateContent(role?: string | null): boolean {
   return isStaff(role) || isClubLeader(role)
 }
 
+/**
+ * Faculty grants — an admin ticks these per faculty account (migration 170).
+ * Admins and club leaders are always allowed; faculty only when granted, which
+ * is exactly what the RLS policies on `events` / `event_banners` enforce.
+ */
+export interface GrantedProfile {
+  role?: string | null
+  can_create_events?: boolean | null
+  can_create_banners?: boolean | null
+}
+
+export function canCreateEvents(profile?: GrantedProfile | null): boolean {
+  if (!profile) return false
+  if (isAdmin(profile.role) || isClubLeader(profile.role)) return true
+  return isFaculty(profile.role) && !!profile.can_create_events
+}
+
+export function canCreateBanners(profile?: GrantedProfile | null): boolean {
+  if (!profile) return false
+  if (isAdmin(profile.role)) return true
+  return isFaculty(profile.role) && !!profile.can_create_banners
+}
+
 /** Only a superadmin may promote/demote admins or grant the superadmin role. */
 export function canManageAdmins(role?: string | null): boolean {
   return isSuperAdmin(role)

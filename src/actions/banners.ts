@@ -1,9 +1,9 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
-import { getSessionUser, getSessionRole } from '@/lib/auth'
+import { getSessionUser, getSessionProfile } from '@/lib/auth'
 import { revalidatePath, updateTag, unstable_cache } from 'next/cache'
-import { isAdmin } from '@/lib/roles'
+import { isAdmin, canCreateBanners } from '@/lib/roles'
 import { logActivity } from './activity-logs'
 import { createBrowserClient } from '@supabase/ssr'
 import { Database } from '@/types/database'
@@ -21,14 +21,21 @@ export interface EventBanner {
   target_date: string | null
   is_active: boolean
   sort_order: number
+  created_by: string | null
   created_at: string
 }
 
-async function verifyAdmin() {
-  const user = await getSessionUser()
-  if (!user) return false
-  const role = await getSessionRole()
-  return isAdmin(role)
+/**
+ * Who may touch banners: admins (everything) and faculty an admin has granted
+ * banner creation to (their own rows only). Mirrors the RLS in migration 170 —
+ * the DB is still the authority; this just gives a clean error instead of an
+ * opaque policy violation.
+ */
+async function verifyBannerAccess() {
+  const profile = await getSessionProfile()
+  if (!profile) return { allowed: false as const }
+  if (!canCreateBanners(profile)) return { allowed: false as const }
+  return { allowed: true as const, userId: profile.id, ownOnly: !isAdmin(profile.role) }
 }
 
 function getStaticClient() {
@@ -64,16 +71,20 @@ export async function fetchActiveBanners() {
 }
 
 export async function fetchAdminBanners() {
-  const isAdmin = await verifyAdmin()
-  if (!isAdmin) return { error: 'Unauthorized', banners: [] }
+  const access = await verifyBannerAccess()
+  if (!access.allowed) return { error: 'Unauthorized', banners: [] }
 
   const supabase = await createClient()
-  const { data, error } = await supabase
+  let query = supabase
     .from('event_banners')
     .select('*')
     .order('sort_order', { ascending: true })
     .order('created_at', { ascending: false })
 
+  // Granted faculty manage only what they created; admins see every banner.
+  if (access.ownOnly) query = query.eq('created_by', access.userId)
+
+  const { data, error } = await query
   if (error) return { error: error.message, banners: [] }
   return { banners: data as EventBanner[] }
 }
@@ -93,8 +104,8 @@ export interface BannerPayload {
 
 export async function createBanner(payload: BannerPayload) {
   try {
-    const isAdmin = await verifyAdmin()
-    if (!isAdmin) return { error: 'Unauthorized' }
+    const access = await verifyBannerAccess()
+    if (!access.allowed) return { error: 'Unauthorized' }
 
     const { badge, title, subtitle, date_text, time_text, location, going_count, is_active } = payload
     let { target_date, image_url } = payload
@@ -115,6 +126,7 @@ export async function createBanner(payload: BannerPayload) {
         going_count,
         is_active,
         target_date,
+        created_by: access.userId,
         image_url: image_url || 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?q=80&w=1200&auto=format&fit=crop'
       })
 
@@ -146,8 +158,8 @@ export async function createBanner(payload: BannerPayload) {
 
 export async function updateBanner(id: string, payload: BannerPayload) {
   try {
-    const isAdmin = await verifyAdmin()
-    if (!isAdmin) return { error: 'Unauthorized' }
+    const access = await verifyBannerAccess()
+    if (!access.allowed) return { error: 'Unauthorized' }
 
     const { badge, title, subtitle, date_text, time_text, location, going_count, is_active } = payload
     let { target_date, image_url } = payload
@@ -207,8 +219,8 @@ export async function updateBanner(id: string, payload: BannerPayload) {
 }
 
 export async function deleteBanner(id: string) {
-  const isAdmin = await verifyAdmin()
-  if (!isAdmin) return { error: 'Unauthorized' }
+  const access = await verifyBannerAccess()
+  if (!access.allowed) return { error: 'Unauthorized' }
 
   const supabase = await createClient()
   const { data: banner } = await supabase.from('event_banners').select('title').eq('id', id).maybeSingle()

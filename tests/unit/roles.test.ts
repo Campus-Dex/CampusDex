@@ -9,6 +9,8 @@ import {
   canManageAdmins,
   getRoleLabel,
   getRoleBadge,
+  canCreateEvents,
+  canCreateBanners,
 } from '@/lib/roles'
 
 describe('role predicates', () => {
@@ -80,5 +82,31 @@ describe('display metadata', () => {
     expect(superBadge.icon).toBe('Crown')
     expect(adminBadge.icon).toBe('Shield')
     expect(superBadge.className).not.toBe(adminBadge.className)
+  })
+})
+
+describe('faculty grants', () => {
+  const faculty = { role: PROFILE_ROLES.FACULTY }
+
+  it('faculty needs the grant ticked; admins and club leaders never do', () => {
+    expect(canCreateEvents(faculty)).toBe(false)
+    expect(canCreateEvents({ ...faculty, can_create_events: true })).toBe(true)
+    expect(canCreateEvents({ role: PROFILE_ROLES.ADMIN })).toBe(true)
+    expect(canCreateEvents({ role: PROFILE_ROLES.SUPERADMIN })).toBe(true)
+    expect(canCreateEvents({ role: PROFILE_ROLES.CLUB_LEADER })).toBe(true)
+    expect(canCreateEvents({ role: PROFILE_ROLES.STUDENT, can_create_events: true })).toBe(false)
+    expect(canCreateEvents(null)).toBe(false)
+  })
+
+  it('unticking revokes the grant', () => {
+    expect(canCreateEvents({ ...faculty, can_create_events: false })).toBe(false)
+    expect(canCreateBanners({ ...faculty, can_create_banners: false })).toBe(false)
+  })
+
+  it('the two grants are independent, and club leaders get no banner grant', () => {
+    expect(canCreateBanners({ ...faculty, can_create_events: true })).toBe(false)
+    expect(canCreateBanners({ ...faculty, can_create_banners: true })).toBe(true)
+    expect(canCreateBanners({ role: PROFILE_ROLES.CLUB_LEADER })).toBe(false)
+    expect(canCreateBanners({ role: PROFILE_ROLES.ADMIN })).toBe(true)
   })
 })

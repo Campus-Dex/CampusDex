@@ -1,16 +1,17 @@
 import { fetchEvents } from '@/actions/events'
 import { fetchClubs } from '@/actions/clubs'
-import { getSessionRole } from '@/lib/auth'
+import { getSessionProfile } from '@/lib/auth'
 import { EventsClient } from './events-client'
 import type { EventWithOrganizer } from '@/types/database'
+import { canCreateEvents } from '@/lib/roles'
 
 export const dynamic = 'force-dynamic'
 
 export default async function EventsPage() {
-  const [eventsResult, clubsResult, userRole] = await Promise.all([
+  const [eventsResult, clubsResult, profile] = await Promise.all([
     fetchEvents('all'),
     fetchClubs(),
-    getSessionRole(),
+    getSessionProfile(),
   ])
 
   const initialEvents = (eventsResult.events || []) as EventWithOrganizer[]
@@ -20,7 +21,8 @@ export default async function EventsPage() {
     <EventsClient 
       initialEvents={initialEvents} 
       clubs={initialClubs} 
-      userRole={userRole} 
+      userRole={profile?.role ?? null}
+      canCreate={canCreateEvents(profile)}
     />
   )
 }

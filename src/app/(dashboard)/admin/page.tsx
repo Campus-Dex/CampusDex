@@ -5,7 +5,7 @@ import { getDashboardStats, fetchAllUsers, updateUserRole, toggleUserVerified } 
 import { getUserRole } from '@/actions/auth'
 import { fetchClubs } from '@/actions/clubs'
 import { fetchEvents } from '@/actions/events'
-import { deleteClubAdmin, deleteEventAdmin, updateUserDesignation, adminChangeUserEmail } from '@/actions/admin'
+import { deleteClubAdmin, deleteEventAdmin, updateUserDesignation, adminChangeUserEmail, updateFacultyGrant } from '@/actions/admin'
 import { getInitials, cn } from '@/lib/utils'
 import { Shield, Users, CalendarDays, Newspaper, Zap, Search, ChevronDown, ChevronLeft, ChevronRight, Trash2, Loader2, Image as ImageIcon, BadgeCheck, Globe, Building2, Activity, ScrollText, UserPlus, Mail } from 'lucide-react'
 import { toast } from 'sonner'
@@ -226,6 +226,24 @@ export default function AdminPage() {
     }
   }
 
+  async function handleGrantToggle(
+    userId: string,
+    grant: 'can_create_events' | 'can_create_banners',
+    enabled: boolean
+  ) {
+    // Optimistic: the checkbox flips immediately and rolls back if the DB says no.
+    setUsers(prev => prev.map(u => u.id === userId ? { ...u, [grant]: enabled } : u))
+    const result = await updateFacultyGrant(userId, grant, enabled)
+    if (result.error) {
+      setUsers(prev => prev.map(u => u.id === userId ? { ...u, [grant]: !enabled } : u))
+      toast.error(result.error)
+    } else {
+      toast.success(
+        `${grant === 'can_create_events' ? 'Event' : 'Banner'} creation ${enabled ? 'enabled' : 'disabled'}`
+      )
+    }
+  }
+
   async function handleToggleVerified(userId: string, currentStatus: boolean) {
     const newStatus = !currentStatus
     const result = await toggleUserVerified(userId, newStatus)
@@ -429,6 +447,29 @@ export default function AdminPage() {
                         </select>
                       )}
                       {user.role === 'faculty' && (
+                        <>
+                        <div className="flex items-center gap-3 px-2.5 py-1.5 rounded-lg bg-[hsl(var(--muted))] border border-[hsl(var(--border))]">
+                          <label className="flex items-center gap-1.5 text-xs font-medium cursor-pointer select-none" title="Allow this faculty member to create events">
+                            <input
+                              type="checkbox"
+                              checked={!!user.can_create_events}
+                              onChange={e => handleGrantToggle(user.id, 'can_create_events', e.target.checked)}
+                              className="w-3.5 h-3.5 rounded cursor-pointer accent-blue-500"
+                            />
+                            <CalendarDays className="w-3.5 h-3.5 text-blue-500" />
+                            <span className="hidden sm:inline">Events</span>
+                          </label>
+                          <label className="flex items-center gap-1.5 text-xs font-medium cursor-pointer select-none" title="Allow this faculty member to create feed banners">
+                            <input
+                              type="checkbox"
+                              checked={!!user.can_create_banners}
+                              onChange={e => handleGrantToggle(user.id, 'can_create_banners', e.target.checked)}
+                              className="w-3.5 h-3.5 rounded cursor-pointer accent-purple-500"
+                            />
+                            <ImageIcon className="w-3.5 h-3.5 text-purple-500" />
+                            <span className="hidden sm:inline">Banners</span>
+                          </label>
+                        </div>
                         <select
                           value={user.designation || 'faculty_coordinator'}
                           onChange={e => handleDesignationChange(user.id, e.target.value)}
@@ -440,6 +481,7 @@ export default function AdminPage() {
                           <option value="principal">Principal</option>
                           <option value="director">Director</option>
                         </select>
+                        </>
                       )}
                       <select
                         value={user.role}
