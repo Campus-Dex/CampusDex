@@ -27,6 +27,7 @@ import { RankCard } from './rank-card'
 import { DigitalIDCard } from '@/components/profile/digital-id-card'
 import { VerifiedBadge } from '@/components/ui/verified-badge'
 import { AvatarCropModal } from './avatar-crop-modal'
+import { isStaff, isAdmin, isFaculty } from '@/lib/roles'
 interface ProfileViewProps {
   profile: Profile
   isOwnProfile: boolean
@@ -54,9 +55,9 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
     }
   }, [profile])
 
-  const isFaculty = profile.role === 'faculty'
-  const isAdminOrFaculty = false // profile.role === 'admin' || profile.role === 'faculty'
-  const [activeTab, setActiveTab] = useState<'activity' | 'overview' | 'certificates' | 'posts'>(isFaculty ? 'posts' : 'overview')
+  const isFacultyUser = isFaculty(profile.role)
+  const isStaffUser = isStaff(profile.role)
+  const [activeTab, setActiveTab] = useState<'activity' | 'overview' | 'certificates' | 'posts'>(isFacultyUser ? 'posts' : 'overview')
   const [stats, setStats] = useState({ postsCount: 0, clubsCount: 0, eventsCount: 0 })
   const [badges, setBadges] = useState<any[]>([])
   const [streaks, setStreaks] = useState<any[]>([])
@@ -101,12 +102,18 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
   // Fetch actual rank based on XP
   useEffect(() => {
     async function fetchRank() {
+      if (isStaff(profile.role)) {
+        setActualRank(null)
+        setTotalUsers(null)
+        return
+      }
+
       const supabase = createClient()
       
       const { count: higherXPCount } = await supabase
         .from('profiles')
         .select('*', { count: 'exact', head: true })
-        .not('role', 'in', '("admin","superadmin","faculty")')
+        .not('role', 'in', '("admin","superadmin","super_admin","organization_admin","institution_admin","faculty")')
         .gt('xp_points', profile.xp_points || 0)
         
       setActualRank((higherXPCount || 0) + 1)
@@ -114,12 +121,12 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
       const { count: totalCount } = await supabase
         .from('profiles')
         .select('*', { count: 'exact', head: true })
-        .not('role', 'in', '("admin","superadmin","faculty")')
+        .not('role', 'in', '("admin","superadmin","super_admin","organization_admin","institution_admin","faculty")')
         
       setTotalUsers(totalCount || 1)
     }
     fetchRank()
-  }, [profile.xp_points])
+  }, [profile.xp_points, profile.role])
 
   // Load portfolio data when tab is selected
   useEffect(() => {
@@ -261,7 +268,7 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
   const nextLevelXP = getXPForNextLevel(level)
 
   // Tabs configuration. Faculty profiles display Posts (no Certificates or Overview).
-  const tabs = isFaculty ? [
+  const tabs = isFacultyUser ? [
     { id: 'posts', label: 'Posts' },
     ...(isOwnProfile ? [{ id: 'activity', label: 'Activity' }] : []),
   ] : [
@@ -359,7 +366,7 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
                     </label>
                   )}
                 </div>
-                {profile.role !== 'admin' && profile.role !== 'superadmin' && profile.role !== 'faculty' && (
+                {!isStaff(profile.role) && (
                   <span className="px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-500 text-xs font-extrabold flex items-center gap-1 uppercase tracking-wider shadow-sm mt-2.5 sm:mt-1">
                     <Star className="w-3 h-3 fill-current" /> {getStageTitle(level)}
                   </span>
@@ -636,7 +643,7 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
       {/* Edit Dialog */}
       <Modal isOpen={editing} onClose={() => setEditing(false)} title="Edit Profile" maxWidth="max-w-md">
         <form onSubmit={handleSave} className="space-y-4">
-          {profile.role !== 'admin' && profile.role !== 'superadmin' && profile.role !== 'faculty' ? (
+          {!isStaff(profile.role) ? (
             <>
               <div>
                 <label className="block text-sm font-medium mb-1.5 text-[hsl(var(--muted-foreground))] flex items-center justify-between">
@@ -798,7 +805,7 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
               )}
             </div>
 
-            {profile.role !== 'admin' && profile.role !== 'superadmin' && profile.role !== 'faculty' && (
+            {!isStaff(profile.role) && (
               <div className="col-span-2 sm:col-span-1">
                 <label className="block text-sm font-medium mb-1.5 text-[hsl(var(--muted-foreground))]">Course</label>
                 <div className="relative">
@@ -819,7 +826,7 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
               </div>
             )}
           </div>
-          {profile.role !== 'admin' && profile.role !== 'superadmin' && profile.role !== 'faculty' && (
+          {!isStaff(profile.role) && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium mb-1.5 text-[hsl(var(--muted-foreground))]">Year</label>
@@ -916,7 +923,7 @@ function PortfolioTab({
   return (
     <div className="space-y-3.5 animate-fade-in flex flex-col items-center w-full max-w-xl sm:max-w-2xl mx-auto">
       {/* Rank Card in Overview Section */}
-      {profile.role !== 'admin' && profile.role !== 'superadmin' && profile.role !== 'faculty' && (
+      {!isStaff(profile.role) && (
         <div className="w-full flex justify-center">
           <RankCard
             isOwnProfile={isOwnProfile}
@@ -932,7 +939,11 @@ function PortfolioTab({
 
       {/* Portfolio Stats - Reduced by 1.5x */}
       <div className="grid grid-cols-3 gap-3 sm:gap-4 w-full mx-auto">
-        <StatBox icon={Award} title="XP Points" value={profile?.xp_points || 0} iconColor="text-amber-500" bg="bg-amber-500/10" />
+        {isStaff(profile.role) ? (
+          <StatBox icon={Newspaper} title="Posts Published" value={stats.postsCount || 0} iconColor="text-emerald-500" bg="bg-emerald-500/10" />
+        ) : (
+          <StatBox icon={Award} title="XP Points" value={profile?.xp_points || 0} iconColor="text-amber-500" bg="bg-amber-500/10" />
+        )}
         <StatBox icon={Users} title="Clubs Joined" value={portfolio?.clubs?.length || 0} iconColor="text-purple-500" bg="bg-purple-500/10" />
         <StatBox icon={Calendar} title="Events Attended" value={portfolio?.events?.length || 0} iconColor="text-blue-500" bg="bg-blue-500/10" />
       </div>

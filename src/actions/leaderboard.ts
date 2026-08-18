@@ -39,7 +39,7 @@ export async function getLeaderboard(
       let query = supabase
         .from('profiles')
         .select('id, roll_no, full_name, avatar_url, department, xp_points, level, reputation, role, college, year, course, is_verified, verification_type')
-        .not('role', 'in', '(admin,superadmin,faculty)')
+        .not('role', 'in', '(admin,superadmin,super_admin,organization_admin,institution_admin,faculty)')
 
       if (scope === 'department' && scopeId) {
         query = query.eq('department', scopeId)

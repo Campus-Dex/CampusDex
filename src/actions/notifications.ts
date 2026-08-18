@@ -1,22 +1,46 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
-import { getSessionUser } from '@/lib/auth'
+import { getSessionUser, getSessionProfile } from '@/lib/auth'
 import { revalidatePath } from 'next/cache'
 import { logActivity } from './activity-logs'
+import { isStaff } from '@/lib/roles'
 
 export async function fetchNotifications() {
   const supabase = await createClient()
   const user = await getSessionUser()
   if (!user) return { notifications: [] }
 
-  const { data, error } = await supabase
-    .from('notifications')
-    .select('*')
-    .order('created_at', { ascending: false })
-    .limit(50)
+  const [profile, { data, error }] = await Promise.all([
+    getSessionProfile(),
+    supabase
+      .from('notifications')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(50),
+  ])
 
   if (error) return { error: error.message }
+  if (!data) return { notifications: [] }
+
+  // If user is staff (faculty / admin), filter out any XP/gamification notifications
+  if (isStaff(profile?.role)) {
+    const filtered = data.filter((n: any) => {
+      const type = (n.type || '').toLowerCase()
+      const title = (n.title || '').toLowerCase()
+      const msg = (n.message || '').toLowerCase()
+      const isXpNotif =
+        ['xp', 'gamification', 'level_up', 'level', 'badge', 'streak'].includes(type) ||
+        title.includes('xp') ||
+        title.includes('level up') ||
+        msg.includes(' xp') ||
+        msg.includes('level up') ||
+        msg.includes('earned') && msg.includes('xp')
+      return !isXpNotif
+    })
+    return { notifications: filtered }
+  }
+
   return { notifications: data }
 }
 

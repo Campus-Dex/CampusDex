@@ -34,16 +34,24 @@ export const ADMIN_ROLES: readonly string[] = [PROFILE_ROLES.ADMIN, PROFILE_ROLE
 // --- predicates (null-safe; accept the raw string from the DB) --------------
 
 export function isSuperAdmin(role?: string | null): boolean {
-  return role === PROFILE_ROLES.SUPERADMIN
+  return role === PROFILE_ROLES.SUPERADMIN || role === 'super_admin'
 }
 
-/** admin OR superadmin — use this for every "is this an administrator" check. */
+/** admin OR superadmin OR tenant admins — use this for every "is this an administrator" check. */
 export function isAdmin(role?: string | null): boolean {
-  return role === PROFILE_ROLES.ADMIN || role === PROFILE_ROLES.SUPERADMIN
+  if (!role) return false
+  return (
+    role === PROFILE_ROLES.ADMIN ||
+    role === PROFILE_ROLES.SUPERADMIN ||
+    role === 'super_admin' ||
+    role === 'organization_admin' ||
+    role === 'institution_admin' ||
+    role.toLowerCase().includes('admin')
+  )
 }
 
 export function isFaculty(role?: string | null): boolean {
-  return role === PROFILE_ROLES.FACULTY
+  return role === PROFILE_ROLES.FACULTY || role === 'faculty'
 }
 
 export function isClubLeader(role?: string | null): boolean {
