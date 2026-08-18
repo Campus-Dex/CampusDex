@@ -7,7 +7,7 @@ import {
   Smartphone, Trash2, CheckCheck, ExternalLink, ArrowLeft 
 } from 'lucide-react'
 import { fetchNotifications, markAsRead, markAllAsRead, clearAllNotifications } from '@/actions/notifications'
-import { savePushSubscription, sendTestPushToSelf } from '@/actions/push'
+import { savePushSubscription } from '@/actions/push'
 import { pushSupported, registerAndSubscribe } from '@/lib/push-client'
 import { useSessionUserId } from '@/providers/session-provider'
 import { formatRelativeTime } from '@/lib/utils'
@@ -22,7 +22,6 @@ export default function NotificationsPage() {
   const [pushPermission, setPushPermission] = useState<NotificationPermission>('default')
   const [isEnablingPush, setIsEnablingPush] = useState(false)
   const [isClearing, setIsClearing] = useState(false)
-  const [isTestingPush, setIsTestingPush] = useState(false)
 
   useEffect(() => {
     if (typeof window !== 'undefined' && 'Notification' in window) {
@@ -110,28 +109,6 @@ export default function NotificationsPage() {
       toast.error('Could not enable push notifications.')
     } finally {
       setIsEnablingPush(false)
-    }
-  }
-
-  async function handleTestPush() {
-    setIsTestingPush(true)
-    try {
-      // Make sure this device is registered before asking the server to push to it.
-      if (pushSupported() && Notification.permission === 'granted') {
-        const subscription = await registerAndSubscribe()
-        await savePushSubscription(JSON.parse(JSON.stringify(subscription)))
-      }
-      const result = await sendTestPushToSelf()
-      if (result?.sent) {
-        toast.success(`Test push sent to ${result.sent} device${result.sent > 1 ? 's' : ''}.`)
-      } else {
-        toast.error(result?.error ? `Push failed: ${result.error}` : 'Push failed.')
-      }
-    } catch (err) {
-      console.error('Test push failed:', err)
-      toast.error('Could not send a test notification.')
-    } finally {
-      setIsTestingPush(false)
     }
   }
 
@@ -243,17 +220,6 @@ export default function NotificationsPage() {
             {isEnablingPush ? 'Enabling...' : 'Enable Notifications'}
           </button>
         </motion.div>
-      )}
-
-      {pushPermission === 'granted' && (
-        <button
-          onClick={handleTestPush}
-          disabled={isTestingPush}
-          className="w-full sm:w-auto px-4 py-2.5 rounded-2xl bg-[hsl(var(--card))] border border-[hsl(var(--border))] text-xs font-bold text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted))] transition-all shadow-sm disabled:opacity-50 flex items-center gap-2"
-        >
-          <Smartphone className="w-4 h-4 text-blue-500" />
-          {isTestingPush ? 'Sending…' : 'Send a test notification to this device'}
-        </button>
       )}
 
       {/* Notifications List Feed */}

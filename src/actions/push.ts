@@ -121,14 +121,3 @@ export async function sendPushNotificationToUsers(
     ...(failures.length ? { error: failures[0] } : {}),
   }
 }
-
-/**
- * Sends a push to the caller's own devices and reports what actually happened —
- * the only way to tell "no subscription on this phone" apart from "server has no
- * VAPID keys" apart from "FCM rejected it" from a phone.
- */
-export async function sendTestPushToSelf() {
-  const user = await getSessionUser()
-  if (!user) return { error: 'Not authenticated', sent: 0, failed: 0, total: 0 }
-  return sendPushNotificationToUsers([user.id], 'CampusDex', 'Push notifications are working on this device.', '/notifications')
-}
