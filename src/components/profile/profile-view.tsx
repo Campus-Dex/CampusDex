@@ -57,6 +57,7 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
 
   const isFacultyUser = isFaculty(profile.role)
   const isStaffUser = isStaff(profile.role)
+  const isAdminOrFaculty = false
   const [activeTab, setActiveTab] = useState<'activity' | 'overview' | 'certificates' | 'posts'>(isFacultyUser ? 'posts' : 'overview')
   const [stats, setStats] = useState({ postsCount: 0, clubsCount: 0, eventsCount: 0 })
   const [badges, setBadges] = useState<any[]>([])
@@ -636,6 +637,7 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
             xpPoints={xpPoints}
             nextLevelXP={nextLevelXP}
             xpProgress={xpProgress}
+            stats={stats}
           />
         )}
       </div>
@@ -908,7 +910,7 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
 // ─── Portfolio Tab Component ────────────────────────────────────────
 
 function PortfolioTab({
-  portfolio, loading, isOwnProfile, profile, badges, onAddCertificate, actualRank, totalUsers, level, xpPoints, nextLevelXP, xpProgress
+  portfolio, loading, isOwnProfile, profile, badges, onAddCertificate, actualRank, totalUsers, level, xpPoints, nextLevelXP, xpProgress, stats
 }: any) {
   if (loading) {
     return (
