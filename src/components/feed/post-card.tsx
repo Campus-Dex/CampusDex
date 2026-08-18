@@ -12,7 +12,7 @@ import { toast } from 'sonner'
 import Link from 'next/link'
 import type { PostWithAuthor } from '@/types/database'
 import { VerifiedBadge } from '@/components/ui/verified-badge'
-import { MediaLightbox, isPdfUrl } from '@/components/ui/media-lightbox'
+import { MediaLightbox, isPdfUrl, pdfThumbnailUrl } from '@/components/ui/media-lightbox'
 
 interface PostWithStatus extends PostWithAuthor {
   user_has_saved?: boolean
@@ -306,20 +306,20 @@ export function PostCard({ post, onLikeToggle, onDelete, style, userRole, curren
       {post.media_urls && post.media_urls.length > 0 && (
         <div className="mb-4 rounded-xl overflow-hidden bg-black/20 border border-[hsl(var(--border)/0.5)]">
           {isPdfUrl(post.media_urls[0]) ? (
-            /* Cropped first-page preview; the object ignores clicks so the whole tile opens the viewer */
+            /* Page-1 image, not an embedded <object>: Android Chrome renders inline PDFs blank */
             <button
               type="button"
               onClick={() => setLightboxSrc(post.media_urls![0])}
               className="relative block w-full h-[280px] sm:h-[360px] cursor-zoom-in"
               title="Click to view full PDF"
             >
-              <object
-                data={`${post.media_urls[0]}#toolbar=0&navpanes=0&scrollbar=0&view=FitH`}
-                type="application/pdf"
-                className="absolute inset-0 w-full h-full pointer-events-none"
-              >
-                <div className="flex items-center justify-center h-full text-gray-400 text-sm">PDF attachment</div>
-              </object>
+              <img
+                src={pdfThumbnailUrl(post.media_urls[0], 1, 800)}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className="absolute inset-0 w-full h-full object-cover object-top bg-white"
+              />
               <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/80 to-transparent flex items-center justify-center gap-2 text-white text-xs font-semibold">
                 <FileText className="w-4 h-4" />
                 Tap to open full PDF

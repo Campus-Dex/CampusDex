@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { clampZoom, isPdfUrl, MIN_ZOOM, MAX_ZOOM } from '@/components/ui/media-lightbox'
+import { clampZoom, isPdfUrl, pdfThumbnailUrl, MIN_ZOOM, MAX_ZOOM } from '@/components/ui/media-lightbox'
 
 describe('clampZoom', () => {
   it('never goes below fit-to-screen or above the cap', () => {
@@ -18,5 +18,16 @@ describe('isPdfUrl', () => {
     expect(isPdfUrl('https://cdn.test/a/Report.PDF?tr=w-800')).toBe(true)
     expect(isPdfUrl('https://cdn.test/a/photo.jpg')).toBe(false)
     expect(isPdfUrl('https://cdn.test/pdf/photo.png')).toBe(false)
+  })
+})
+
+describe('pdfThumbnailUrl', () => {
+  it('appends ImageKit page-1 rendering and drops any existing query', () => {
+    expect(pdfThumbnailUrl('https://ik.imagekit.io/x/notice.pdf?tr=w-100')).toBe(
+      'https://ik.imagekit.io/x/notice.pdf/ik-thumbnail.jpg?tr=w-1200,pg-1'
+    )
+    expect(pdfThumbnailUrl('https://ik.imagekit.io/x/notice.pdf', 3, 800)).toBe(
+      'https://ik.imagekit.io/x/notice.pdf/ik-thumbnail.jpg?tr=w-800,pg-3'
+    )
   })
 })
