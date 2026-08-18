@@ -7,11 +7,12 @@ import { CommentSection } from './comment-section'
 import { formatRelativeTime, getInitials, cn } from '@/lib/utils'
 import { getStageTitle } from '@/lib/constants'
 import { isAdmin } from '@/lib/roles'
-import { Heart, MessageCircle, Trash2, BadgeCheck } from 'lucide-react'
+import { Heart, MessageCircle, Trash2, BadgeCheck, FileText } from 'lucide-react'
 import { toast } from 'sonner'
 import Link from 'next/link'
 import type { PostWithAuthor } from '@/types/database'
 import { VerifiedBadge } from '@/components/ui/verified-badge'
+import { MediaLightbox, isPdfUrl } from '@/components/ui/media-lightbox'
 
 interface PostWithStatus extends PostWithAuthor {
   user_has_saved?: boolean
@@ -136,6 +137,7 @@ function PollWidget({ postId, options, votes, currentUserId }: PollWidgetProps) 
 
 export function PostCard({ post, onLikeToggle, onDelete, style, userRole, currentUserId }: PostCardProps) {
   const [showComments, setShowComments] = useState(false)
+  const [lightboxSrc, setLightboxSrc] = useState<string | null>(null)
   const [animateLike, setAnimateLike] = useState(false)
   const [deleteLoading, setDeleteLoading] = useState(false)
   // Rendered once per post, so the old mount-effect fired one auth round trip
@@ -302,24 +304,36 @@ export function PostCard({ post, onLikeToggle, onDelete, style, userRole, curren
 
       {/* Media */}
       {post.media_urls && post.media_urls.length > 0 && (
-        <div className="mb-4 rounded-xl overflow-hidden bg-black/20 border border-[hsl(var(--border)/0.5)] min-h-[200px] flex items-center justify-center">
-          {post.media_urls[0].toLowerCase().endsWith('.pdf') ? (
-            <div className="relative w-full h-[600px] sm:h-[800px]">
-              <object 
-                data={`${post.media_urls[0]}#toolbar=0&navpanes=0&scrollbar=0&view=FitH`} 
-                type="application/pdf" 
-                className="absolute inset-0 w-full h-full"
+        <div className="mb-4 rounded-xl overflow-hidden bg-black/20 border border-[hsl(var(--border)/0.5)]">
+          {isPdfUrl(post.media_urls[0]) ? (
+            /* Cropped first-page preview; the object ignores clicks so the whole tile opens the viewer */
+            <button
+              type="button"
+              onClick={() => setLightboxSrc(post.media_urls![0])}
+              className="relative block w-full h-[280px] sm:h-[360px] cursor-zoom-in"
+              title="Click to view full PDF"
+            >
+              <object
+                data={`${post.media_urls[0]}#toolbar=0&navpanes=0&scrollbar=0&view=FitH`}
+                type="application/pdf"
+                className="absolute inset-0 w-full h-full pointer-events-none"
               >
-                <div className="flex flex-col items-center justify-center h-full p-6 text-center space-y-4">
-                  <p className="text-gray-400">Your browser does not support inline PDFs.</p>
-                  <a href={post.media_urls[0]} target="_blank" rel="noreferrer" className="px-4 py-2 bg-[hsl(var(--primary))] text-white rounded-lg font-medium hover:bg-[hsl(var(--primary)/0.9)] transition-colors">
-                    Download PDF
-                  </a>
-                </div>
+                <div className="flex items-center justify-center h-full text-gray-400 text-sm">PDF attachment</div>
               </object>
-            </div>
+              <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/80 to-transparent flex items-center justify-center gap-2 text-white text-xs font-semibold">
+                <FileText className="w-4 h-4" />
+                Tap to open full PDF
+              </div>
+            </button>
           ) : (
-            <img src={post.media_urls[0]} alt="" loading="lazy" decoding="async" className="w-full object-contain max-h-[600px] bg-black/40" />
+            <button
+              type="button"
+              onClick={() => setLightboxSrc(post.media_urls![0])}
+              className="w-full cursor-zoom-in"
+              title="Click to view full size"
+            >
+              <img src={post.media_urls[0]} alt="" loading="lazy" decoding="async" className="w-full object-contain max-h-[600px] bg-black/40" />
+            </button>
           )}
         </div>
       )}
@@ -355,6 +369,8 @@ export function PostCard({ post, onLikeToggle, onDelete, style, userRole, curren
 
         <div className="flex-1" />
       </div>
+
+      {lightboxSrc && <MediaLightbox src={lightboxSrc} onClose={() => setLightboxSrc(null)} />}
 
       {/* Comments */}
       {showComments && (
