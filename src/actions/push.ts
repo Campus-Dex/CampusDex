@@ -64,7 +64,7 @@ export async function sendPushNotificationToUsers(
 ) {
   if (!ensureVapidConfig()) {
     console.error('Cannot send push notification: VAPID details could not be configured.')
-    return
+    return { error: 'Server is missing VAPID keys', sent: 0, failed: 0, total: 0 }
   }
 
   const supabase = await createClient()
@@ -75,9 +75,12 @@ export async function sendPushNotificationToUsers(
     p_user_ids: targetIds,
   })
 
-  if (error || !subscriptions || subscriptions.length === 0) {
-    if (error) console.error('Failed to fetch targeted push subscriptions via RPC:', error)
-    return
+  if (error) {
+    console.error('Failed to fetch targeted push subscriptions via RPC:', error)
+    return { error: error.message, sent: 0, failed: 0, total: 0 }
+  }
+  if (!subscriptions || subscriptions.length === 0) {
+    return { error: 'No subscribed devices', sent: 0, failed: 0, total: 0 }
   }
 
   const payload = JSON.stringify({
@@ -87,22 +90,45 @@ export async function sendPushNotificationToUsers(
     icon: '/icon-512x512.png',
   })
 
-  const sendPromises = subscriptions.map((sub: any) => {
-    const pushSubscription = {
-      endpoint: sub.endpoint,
-      keys: {
-        auth: sub.auth,
-        p256dh: sub.p256dh,
-      },
-    }
-    return webpush.sendNotification(pushSubscription, payload).catch(async (err: any) => {
-      console.error('Error sending push to endpoint:', sub.endpoint, err)
-      // Clean up expired subscriptions (HTTP 410 Gone / HTTP 404 Not Found)
-      if (err.statusCode === 410 || err.statusCode === 404) {
-        await supabase.from('push_subscriptions').delete().eq('endpoint', sub.endpoint)
+  const results = await Promise.all(
+    subscriptions.map((sub: any) => {
+      const pushSubscription = {
+        endpoint: sub.endpoint,
+        keys: {
+          auth: sub.auth,
+          p256dh: sub.p256dh,
+        },
       }
+      return webpush
+        .sendNotification(pushSubscription, payload)
+        .then(() => true)
+        .catch(async (err: any) => {
+          console.error('Error sending push:', sub.endpoint, err?.statusCode, err?.body || err?.message)
+          // Clean up expired subscriptions (HTTP 410 Gone / HTTP 404 Not Found)
+          if (err.statusCode === 410 || err.statusCode === 404) {
+            await supabase.from('push_subscriptions').delete().eq('endpoint', sub.endpoint)
+          }
+          return String(err?.statusCode || err?.message || 'send failed')
+        })
     })
-  })
+  )
 
-  await Promise.all(sendPromises)
+  const failures = results.filter(r => r !== true) as string[]
+  return {
+    total: results.length,
+    sent: results.length - failures.length,
+    failed: failures.length,
+    ...(failures.length ? { error: failures[0] } : {}),
+  }
+}
+
+/**
+ * Sends a push to the caller's own devices and reports what actually happened —
+ * the only way to tell "no subscription on this phone" apart from "server has no
+ * VAPID keys" apart from "FCM rejected it" from a phone.
+ */
+export async function sendTestPushToSelf() {
+  const user = await getSessionUser()
+  if (!user) return { error: 'Not authenticated', sent: 0, failed: 0, total: 0 }
+  return sendPushNotificationToUsers([user.id], 'CampusDex', 'Push notifications are working on this device.', '/notifications')
 }

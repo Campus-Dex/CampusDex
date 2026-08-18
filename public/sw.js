@@ -12,7 +12,9 @@ self.addEventListener('push', function(event) {
       icon: data.icon || '/icon-512x512.png',
       badge: '/icon-192x192.png',
       vibrate: [100, 50, 100],
-      tag: data.tag || 'campusdex-notification',
+      // Unique per push: a shared tag makes each notification replace the last,
+      // so a burst of announcements would leave only one on the lock screen.
+      tag: data.tag || 'campusdex-' + Date.now(),
       renotify: true,
       data: {
         dateOfArrival: Date.now(),

@@ -1,5 +1,7 @@
 'use server'
 
+import { after } from 'next/server'
+
 import { createClient } from '@/lib/supabase/server'
 import { getSessionUser, getSessionProfile } from '@/lib/auth'
 import { POSTS_PER_PAGE, XP_REWARDS } from '@/lib/constants'
@@ -37,7 +39,10 @@ export async function createPost(formData: FormData) {
   const postTitle = `New Post by ${profile.full_name || 'Someone'}`
   const postPreview = content.length > 50 ? content.substring(0, 47) + '...' : content
 
-  Promise.all([
+  // after() keeps this alive past the response. On Cloudflare Workers a bare
+  // floating promise is torn down when the response finishes, which is enough
+  // time for the notification INSERT but not for signing + POSTing web pushes.
+  after(() => Promise.all([
     extractAndSaveHashtags(data.id, content),
     supabase.rpc('increment_xp', {
       target_user_id: user.id,
@@ -65,7 +70,7 @@ export async function createPost(formData: FormData) {
       metadata: { category },
       description: `Created a new ${category} post`,
     }),
-  ]).catch(console.error)
+  ]).catch(console.error))
 
   return { data }
 }

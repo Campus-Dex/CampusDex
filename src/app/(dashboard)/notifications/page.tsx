@@ -7,7 +7,8 @@ import {
   Smartphone, Trash2, CheckCheck, ExternalLink, ArrowLeft 
 } from 'lucide-react'
 import { fetchNotifications, markAsRead, markAllAsRead, clearAllNotifications } from '@/actions/notifications'
-import { savePushSubscription } from '@/actions/push'
+import { savePushSubscription, sendTestPushToSelf } from '@/actions/push'
+import { pushSupported, registerAndSubscribe } from '@/lib/push-client'
 import { useSessionUserId } from '@/providers/session-provider'
 import { formatRelativeTime } from '@/lib/utils'
 import Link from 'next/link'
@@ -21,6 +22,7 @@ export default function NotificationsPage() {
   const [pushPermission, setPushPermission] = useState<NotificationPermission>('default')
   const [isEnablingPush, setIsEnablingPush] = useState(false)
   const [isClearing, setIsClearing] = useState(false)
+  const [isTestingPush, setIsTestingPush] = useState(false)
 
   useEffect(() => {
     if (typeof window !== 'undefined' && 'Notification' in window) {
@@ -81,7 +83,7 @@ export default function NotificationsPage() {
   }
 
   async function subscribeToPush() {
-    if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+    if (!pushSupported()) {
       toast.error('Push notifications are not supported in this browser.')
       return
     }
@@ -90,42 +92,46 @@ export default function NotificationsPage() {
     try {
       const permission = await Notification.requestPermission()
       setPushPermission(permission)
-      
-      if (permission === 'granted') {
-        const registration = await navigator.serviceWorker.register('/sw.js')
-        await navigator.serviceWorker.ready
 
-        const publicVapidKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY
-        if (!publicVapidKey) {
-          toast.error('VAPID public key is missing in environment.')
-          return
-        }
+      if (permission !== 'granted') {
+        toast.error('Notifications are blocked. Allow them for this site in your browser settings.')
+        return
+      }
 
-        const padding = '='.repeat((4 - publicVapidKey.length % 4) % 4)
-        const base64 = (publicVapidKey + padding).replace(/\-/g, '+').replace(/_/g, '/')
-        const rawData = window.atob(base64)
-        const outputArray = new Uint8Array(rawData.length)
-        for (let i = 0; i < rawData.length; ++i) {
-          outputArray[i] = rawData.charCodeAt(i)
-        }
-
-        const subscription = await registration.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: outputArray
-        })
-
-        const result = await savePushSubscription(JSON.parse(JSON.stringify(subscription)))
-        if (result?.error) {
-          toast.error('Failed to save push subscription.')
-        } else {
-          toast.success('Native push notifications enabled! 🎉')
-        }
+      const subscription = await registerAndSubscribe()
+      const result = await savePushSubscription(JSON.parse(JSON.stringify(subscription)))
+      if (result?.error) {
+        toast.error('Failed to save push subscription.')
+      } else {
+        toast.success('Native push notifications enabled! 🎉')
       }
     } catch (err) {
       console.error('Failed to subscribe to push:', err)
       toast.error('Could not enable push notifications.')
     } finally {
       setIsEnablingPush(false)
+    }
+  }
+
+  async function handleTestPush() {
+    setIsTestingPush(true)
+    try {
+      // Make sure this device is registered before asking the server to push to it.
+      if (pushSupported() && Notification.permission === 'granted') {
+        const subscription = await registerAndSubscribe()
+        await savePushSubscription(JSON.parse(JSON.stringify(subscription)))
+      }
+      const result = await sendTestPushToSelf()
+      if (result?.sent) {
+        toast.success(`Test push sent to ${result.sent} device${result.sent > 1 ? 's' : ''}.`)
+      } else {
+        toast.error(result?.error ? `Push failed: ${result.error}` : 'Push failed.')
+      }
+    } catch (err) {
+      console.error('Test push failed:', err)
+      toast.error('Could not send a test notification.')
+    } finally {
+      setIsTestingPush(false)
     }
   }
 
@@ -210,7 +216,7 @@ export default function NotificationsPage() {
       </div>
 
       {/* Native Push Notification Banner */}
-      {pushPermission === 'default' && (
+      {pushPermission !== 'granted' && (
         <motion.div
           initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
@@ -223,7 +229,9 @@ export default function NotificationsPage() {
             <div className="min-w-0">
               <h3 className="text-sm font-bold text-[hsl(var(--foreground))]">Enable Native Push Notifications</h3>
               <p className="text-xs text-[hsl(var(--muted-foreground))] mt-0.5 leading-normal">
-                Receive instant alerts on your lock screen for post likes and campus announcements.
+                {pushPermission === 'denied'
+                  ? 'Notifications are blocked for this site. Allow them in your browser settings, then tap below.'
+                  : 'Receive instant alerts on your lock screen for post likes and campus announcements.'}
               </p>
             </div>
           </div>
@@ -235,6 +243,17 @@ export default function NotificationsPage() {
             {isEnablingPush ? 'Enabling...' : 'Enable Notifications'}
           </button>
         </motion.div>
+      )}
+
+      {pushPermission === 'granted' && (
+        <button
+          onClick={handleTestPush}
+          disabled={isTestingPush}
+          className="w-full sm:w-auto px-4 py-2.5 rounded-2xl bg-[hsl(var(--card))] border border-[hsl(var(--border))] text-xs font-bold text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted))] transition-all shadow-sm disabled:opacity-50 flex items-center gap-2"
+        >
+          <Smartphone className="w-4 h-4 text-blue-500" />
+          {isTestingPush ? 'Sending…' : 'Send a test notification to this device'}
+        </button>
       )}
 
       {/* Notifications List Feed */}
