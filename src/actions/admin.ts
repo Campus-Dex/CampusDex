@@ -46,7 +46,15 @@ export async function getDashboardStats() {
 
 const USERS_PER_PAGE = 50
 
-export async function fetchAllUsers(search?: string, page = 1) {
+/** Role filter groups for the admin user list. 'admins' spans both admin tiers. */
+const USER_ROLE_FILTERS: Record<string, string[]> = {
+  students: ['student', 'user'],
+  faculty: ['faculty'],
+  club_leaders: ['club_leader'],
+  admins: ['admin', 'superadmin', 'super_admin'],
+}
+
+export async function fetchAllUsers(search?: string, page = 1, roleFilter?: string) {
   const isAdmin = await verifyAdmin()
   if (!isAdmin) return { error: 'Unauthorized', users: [], total: 0 }
 
@@ -60,6 +68,11 @@ export async function fetchAllUsers(search?: string, page = 1) {
     .select('*', { count: 'exact' })
     .order('created_at', { ascending: false })
     .range(from, to)
+
+  // Filtering server-side, not on the fetched page: the list is paginated, so a
+  // client-side filter would only ever search the 50 rows already on screen.
+  const roles = roleFilter ? USER_ROLE_FILTERS[roleFilter] : undefined
+  if (roles) query = query.in('role', roles)
 
   if (search) {
     const s = sanitizeFilterValue(search)

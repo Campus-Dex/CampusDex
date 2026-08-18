@@ -41,6 +41,14 @@ const adminTabs = [
   { value: 'logs', label: 'Logs', icon: ScrollText },
 ]
 
+const USER_FILTERS = [
+  { value: '', label: 'All' },
+  { value: 'students', label: 'Students' },
+  { value: 'faculty', label: 'Faculty' },
+  { value: 'club_leaders', label: 'Club Leaders' },
+  { value: 'admins', label: 'Admins' },
+]
+
 // Extra tabs shown ONLY to superadmins — platform-level (multi-tenant) controls.
 // Regular admins never see these; the underlying RPCs are DB-guarded too.
 const superAdminTabs = [
@@ -125,6 +133,7 @@ export default function AdminPage() {
   const [clubs, setClubs] = useState<any[]>([])
   const [events, setEvents] = useState<any[]>([])
   const [search, setSearch] = useState('')
+  const [roleFilter, setRoleFilter] = useState('')
   const [loading, setLoading] = useState(true)
   const [isSearching, setIsSearching] = useState(false)
   const [assigningClubLeaderToUserId, setAssigningClubLeaderToUserId] = useState<string | null>(null)
@@ -148,7 +157,7 @@ export default function AdminPage() {
         const s = await getDashboardStats()
         setStats(s)
       } else if (activeTab === 'users') {
-        const r = await fetchAllUsers(search || undefined, usersPage)
+        const r = await fetchAllUsers(search || undefined, usersPage, roleFilter || undefined)
         setUsers(r.users || [])
         setUsersTotal(r.total || 0)
       } else if (activeTab === 'clubs') {
@@ -163,22 +172,22 @@ export default function AdminPage() {
     load()
   }, [activeTab])
 
-  // A new search always starts from the first page
-  useEffect(() => { setUsersPage(1) }, [search])
+  // A new search or role filter always starts from the first page
+  useEffect(() => { setUsersPage(1) }, [search, roleFilter])
 
   // Handle user search/pagination in background without unmounting the list or flashing skeleton
   useEffect(() => {
     if (activeTab !== 'users') return
     async function performSearch() {
       setIsSearching(true)
-      const r = await fetchAllUsers(search || undefined, usersPage)
+      const r = await fetchAllUsers(search || undefined, usersPage, roleFilter || undefined)
       setUsers(r.users || [])
       setUsersTotal(r.total || 0)
       setIsSearching(false)
     }
     const timer = setTimeout(performSearch, 250)
     return () => clearTimeout(timer)
-  }, [search, usersPage])
+  }, [search, usersPage, roleFilter])
 
   // Fetch the caller's role once on mount
   useEffect(() => {
@@ -352,6 +361,23 @@ export default function AdminPage() {
                 {isSearching && (
                   <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-blue-500 animate-spin" />
                 )}
+              </div>
+
+              <div className="flex items-center gap-2 overflow-x-auto scrollbar-thin pb-0.5">
+                {USER_FILTERS.map(f => (
+                  <button
+                    key={f.value}
+                    onClick={() => setRoleFilter(f.value)}
+                    className={cn(
+                      'px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap border transition-all',
+                      roleFilter === f.value
+                        ? 'gradient-primary text-white border-transparent shadow-sm'
+                        : 'bg-[hsl(var(--card))] text-[hsl(var(--muted-foreground))] border-[hsl(var(--border))] hover:bg-[hsl(var(--muted))]'
+                    )}
+                  >
+                    {f.label}
+                  </button>
+                ))}
               </div>
 
               <div className="glass rounded-2xl overflow-hidden">
