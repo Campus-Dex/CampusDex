@@ -7,7 +7,7 @@ import { CommentSection } from './comment-section'
 import { formatRelativeTime, getInitials, cn } from '@/lib/utils'
 import { getStageTitle } from '@/lib/constants'
 import { isAdmin } from '@/lib/roles'
-import { Heart, MessageCircle, Trash2, BadgeCheck, FileText } from 'lucide-react'
+import { Heart, MessageCircle, Trash2, BadgeCheck, FileText, Share2 } from 'lucide-react'
 import { toast } from 'sonner'
 import Link from 'next/link'
 import type { PostWithAuthor } from '@/types/database'
@@ -183,6 +183,19 @@ export function PostCard({ post, onLikeToggle, onDelete, style, userRole, curren
     } else {
       toast.success('Post deleted successfully')
       onDelete(post.id)
+    }
+  }
+
+  function handleShare() {
+    const url = `${window.location.origin}/posts/${post.id}`
+    const text = post.content.length > 120 ? post.content.slice(0, 117) + '...' : post.content
+    if (navigator.share) {
+      // Opens the OS share sheet — WhatsApp, Instagram, Gmail, whatever is installed.
+      // A cancelled sheet rejects with AbortError, which is not an error worth showing.
+      navigator.share({ title: `Post by ${post.profiles?.full_name || 'CampusDex'}`, text, url }).catch(() => {})
+    } else {
+      navigator.clipboard.writeText(url)
+      toast.success('Link copied to clipboard!')
     }
   }
 
@@ -367,7 +380,14 @@ export function PostCard({ post, onLikeToggle, onDelete, style, userRole, curren
 
         <div className="flex-1" />
 
-        <div className="flex-1" />
+        <button
+          onClick={handleShare}
+          className="flex items-center gap-1.5 text-sm text-[hsl(var(--muted-foreground))] transition-all duration-200 py-1.5 px-2 rounded-lg hover:bg-[hsl(var(--muted))] hover:text-[hsl(var(--foreground))]"
+          title="Share this post"
+        >
+          <Share2 className="w-4 h-4" />
+          <span className="text-xs font-medium">Share</span>
+        </button>
       </div>
 
       {lightboxSrc && <MediaLightbox src={lightboxSrc} onClose={() => setLightboxSrc(null)} />}
