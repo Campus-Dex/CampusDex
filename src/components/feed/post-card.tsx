@@ -12,7 +12,8 @@ import { toast } from 'sonner'
 import Link from 'next/link'
 import type { PostWithAuthor } from '@/types/database'
 import { VerifiedBadge } from '@/components/ui/verified-badge'
-import { MediaLightbox, isPdfUrl, pdfThumbnailUrl } from '@/components/ui/media-lightbox'
+import { MediaLightbox } from '@/components/ui/media-lightbox'
+import { isPdfUrl, pdfThumbnailUrl } from '@/lib/media'
 
 interface PostWithStatus extends PostWithAuthor {
   user_has_saved?: boolean

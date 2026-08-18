@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { clampZoom, isPdfUrl, pdfThumbnailUrl, MIN_ZOOM, MAX_ZOOM } from '@/components/ui/media-lightbox'
+import { clampZoom, MIN_ZOOM, MAX_ZOOM } from '@/components/ui/media-lightbox'
+import { isPdfUrl, pdfThumbnailUrl, postOgImage } from '@/lib/media'
 
 describe('clampZoom', () => {
   it('never goes below fit-to-screen or above the cap', () => {
@@ -29,5 +30,26 @@ describe('pdfThumbnailUrl', () => {
     expect(pdfThumbnailUrl('https://ik.imagekit.io/x/notice.pdf', 3, 800)).toBe(
       'https://ik.imagekit.io/x/notice.pdf/ik-thumbnail.jpg?tr=w-800,pg-3'
     )
+  })
+})
+
+describe('postOgImage', () => {
+  it('has no thumbnail for text-only and poll posts', () => {
+    expect(postOgImage(undefined)).toBeUndefined()
+    expect(postOgImage([])).toBeUndefined()
+  })
+
+  it('fits an image post to a 1.91:1 jpg card', () => {
+    expect(postOgImage(['https://ik.imagekit.io/x/photo.png'])).toBe(
+      'https://ik.imagekit.io/x/photo.png?tr=w-1200,h-630,cm-pad_resize,f-jpg,q-70'
+    )
+  })
+
+  it('renders page 1 for a pdf post without repeating the width', () => {
+    const url = postOgImage(['https://ik.imagekit.io/x/notice.pdf'])!
+    expect(url).toBe(
+      'https://ik.imagekit.io/x/notice.pdf/ik-thumbnail.jpg?tr=w-1200,pg-1,h-630,cm-pad_resize,f-jpg,q-70'
+    )
+    expect(url.match(/w-1200/g)).toHaveLength(1)
   })
 })

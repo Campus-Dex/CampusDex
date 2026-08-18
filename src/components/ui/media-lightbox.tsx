@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { X, ZoomIn, ZoomOut } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { isPdfUrl, pdfThumbnailUrl } from '@/lib/media'
 
 export const MIN_ZOOM = 1
 export const MAX_ZOOM = 5
@@ -12,15 +13,6 @@ const MAX_PDF_PAGES = 50
 export function clampZoom(z: number) {
   return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.round(z * 100) / 100))
 }
-
-export const isPdfUrl = (url: string) => url.split('?')[0].toLowerCase().endsWith('.pdf')
-
-/**
- * ImageKit rasterises one page of a document at this path. Pages past the end
- * return 400, which is how the viewer below discovers the page count.
- */
-export const pdfThumbnailUrl = (url: string, page = 1, width = 1200) =>
-  `${url.split('?')[0]}/ik-thumbnail.jpg?tr=w-${width},pg-${page}`
 
 const touchDistance = (touches: React.TouchList) =>
   Math.hypot(touches[0].clientX - touches[1].clientX, touches[0].clientY - touches[1].clientY)
