@@ -5,7 +5,7 @@ import { getSessionUser, getSessionRole } from '@/lib/auth'
 import { createClient as createAdminClient } from '@supabase/supabase-js'
 import { XP_REWARDS } from '@/lib/constants'
 import { sanitizeFilterValue } from '@/lib/sanitize'
-import { isAdmin, isClubLeader } from '@/lib/roles'
+import { isAdmin, isClubLeader, isStaff } from '@/lib/roles'
 import { awardXP, awardCC } from './gamification'
 import { logActivity, logView } from './activity-logs'
 
@@ -964,23 +964,26 @@ export async function updateVolunteerAccess(volunteerId: string, canScan: boolea
 
 export async function awardAttendanceXP(eventId: string, targetUserId: string) {
   const supabase = await createClient()
-  const { data: profile } = await supabase.from('profiles').select('event_streak, last_event_date').eq('id', targetUserId).single()
+  const { data: profile } = await supabase.from('profiles').select('role, event_streak, last_event_date').eq('id', targetUserId).maybeSingle()
   
+  // Guard: Staff (faculty & admins) never earn XP or event streaks
+  if (!profile || isStaff((profile as any)?.role)) {
+    return
+  }
+
   let newStreak = 1
   let bonusXp = 0
   
-  if (profile) {
-    const lastDate = profile.last_event_date ? new Date(profile.last_event_date) : null
-    const now = new Date()
+  const lastDate = profile.last_event_date ? new Date(profile.last_event_date) : null
+  const now = new Date()
+  
+  // If they attended an event within the last 14 days, increment streak
+  if (lastDate && (now.getTime() - lastDate.getTime()) <= 14 * 24 * 60 * 60 * 1000) {
+    newStreak = ((profile as any).event_streak || 0) + 1
     
-    // If they attended an event within the last 14 days, increment streak
-    if (lastDate && (now.getTime() - lastDate.getTime()) <= 14 * 24 * 60 * 60 * 1000) {
-      newStreak = ((profile as any).event_streak || 0) + 1
-      
-      // Bonus XP for streaks
-      if (newStreak >= 3) {
-        bonusXp = 50 * newStreak // 150 XP for 3 streak, 200 for 4 streak, etc.
-      }
+    // Bonus XP for streaks
+    if (newStreak >= 3) {
+      bonusXp = 50 * newStreak // 150 XP for 3 streak, 200 for 4 streak, etc.
     }
   }
 

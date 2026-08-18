@@ -3,10 +3,18 @@
 import { createClient } from '@/lib/supabase/server'
 import { getSessionUser } from '@/lib/auth'
 import { logActivity } from './activity-logs'
+import { isStaff } from '@/lib/roles'
 
-// Core XP increment RPC is defined in 001_initial_schema.sql
+// Core XP increment RPC is defined in 001_initial_schema.sql / 169_disable_xp_and_xp_notifications_for_staff.sql
 export async function awardXP(userId: string, amount: number, reason: string, sourceType: string, sourceId?: string) {
   const supabase = await createClient()
+
+  // Guard: Faculty and administrators never earn XP
+  const { data: profile } = await supabase.from('profiles').select('role').eq('id', userId).maybeSingle()
+  if (isStaff((profile as any)?.role)) {
+    return
+  }
+
   await supabase.rpc('increment_xp', {
     target_user_id: userId,
     xp_amount: amount,
@@ -14,6 +22,7 @@ export async function awardXP(userId: string, amount: number, reason: string, so
     xp_source_type: sourceType,
     xp_source_id: sourceId || null,
   } as any)
+
   logActivity({
     userId,
     action: 'xp.grant',
@@ -26,11 +35,19 @@ export async function awardXP(userId: string, amount: number, reason: string, so
 
 export async function awardCC(userId: string, amount: number, reason: string) {
   const supabase = await createClient()
+
+  // Guard: Faculty and administrators never earn automated reward coins
+  const { data: profile } = await supabase.from('profiles').select('role').eq('id', userId).maybeSingle()
+  if (isStaff((profile as any)?.role)) {
+    return
+  }
+
   await supabase.rpc('increment_cc', {
     target_user_id: userId,
     cc_amount: amount,
     cc_reason: reason,
   } as any)
+
   logActivity({
     userId,
     action: 'cc.grant',

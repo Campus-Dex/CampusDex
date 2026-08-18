@@ -3,6 +3,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { getSessionUser } from '@/lib/auth'
 import { logActivity, logView } from './activity-logs'
+import { isStaff } from '@/lib/roles'
 
 export async function updateProfile(formData: FormData) {
   const supabase = await createClient()
@@ -223,13 +224,18 @@ export async function fetchUserActivity(userId: string) {
   const user = await getSessionUser()
   if (!user || user.id !== userId) return { activities: [] }
 
+  const { data: profile } = await supabase.from('profiles').select('role').eq('id', userId).maybeSingle()
+  const userIsStaff = isStaff(profile?.role)
+
   const [xpTx, coinTx, eventRegs] = await Promise.all([
-    supabase
-      .from('xp_transactions')
-      .select('id, amount, reason, source_type, created_at')
-      .eq('user_id', userId)
-      .order('created_at', { ascending: false })
-      .limit(20),
+    userIsStaff
+      ? Promise.resolve({ data: [] })
+      : supabase
+          .from('xp_transactions')
+          .select('id, amount, reason, source_type, created_at')
+          .eq('user_id', userId)
+          .order('created_at', { ascending: false })
+          .limit(20),
     supabase
       .from('coin_transactions')
       .select('id, amount, reason, created_at')
@@ -246,7 +252,7 @@ export async function fetchUserActivity(userId: string) {
 
   const activities: any[] = []
 
-  if (xpTx.data) {
+  if (!userIsStaff && xpTx.data) {
     xpTx.data.forEach((tx: any) => {
       activities.push({
         id: tx.id,
