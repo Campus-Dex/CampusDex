@@ -393,11 +393,11 @@ export function SettingsView({ userRole }: { userRole: string | null }) {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-xs font-semibold mb-1.5 text-[hsl(var(--muted-foreground))]">Year</label>
-                      <input name="year" type="number" min={1} max={6} defaultValue={profile.year || ''} className="w-full px-3 py-2 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm" />
+                      <input name="year" type="number" min={1} max={4} defaultValue={profile.year || ''} placeholder="1-4" className="w-full px-3 py-2 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm" />
                     </div>
                     <div>
                       <label className="block text-xs font-semibold mb-1.5 text-[hsl(var(--muted-foreground))]">Semester</label>
-                      <input name="semester" type="number" min={1} max={12} defaultValue={profile.semester || ''} className="w-full px-3 py-2 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm" />
+                      <input name="semester" type="number" min={1} max={8} defaultValue={profile.semester || ''} placeholder="1-8" className="w-full px-3 py-2 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm" />
                     </div>
                   </div>
                 )}

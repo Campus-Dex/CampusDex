@@ -653,10 +653,11 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
                   {profile.roll_no_updated && <span className="text-xs text-amber-500 font-semibold bg-amber-500/10 px-2 py-0.5 rounded-full">Locked</span>}
                 </label>
                 <input 
-                  name="roll_no" 
-                  defaultValue={profile.roll_no} 
+                  name="roll_no"
+                  defaultValue={profile.roll_no}
                   disabled={profile.roll_no_updated || false}
-                  required 
+                  required
+                  placeholder="e.g. 24010001903 or GE/2026/417"
                   title={profile.roll_no_updated ? "You have already changed your Roll No once." : "You can only change this once!"}
                   className={cn(
                     "w-full px-3 py-2 rounded-xl border border-transparent outline-none transition-all text-sm",
@@ -708,7 +709,7 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
           )}
           <div>
             <label className="block text-sm font-medium mb-1.5 text-[hsl(var(--muted-foreground))]">Full Name</label>
-            <input name="full_name" defaultValue={profile.full_name} required className="w-full px-3 py-2 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm" />
+            <input name="full_name" defaultValue={profile.full_name} required placeholder="Your full name, as on college records" className="w-full px-3 py-2 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm" />
           </div>
           <div>
             <label className="block text-sm font-medium mb-1.5 text-[hsl(var(--muted-foreground))]">Username</label>
@@ -730,7 +731,7 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
           </div>
           <div>
             <label className="block text-sm font-medium mb-1.5 text-[hsl(var(--muted-foreground))]">Bio</label>
-            <textarea name="bio" defaultValue={profile.bio || ''} rows={3} className="w-full px-3 py-2 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm resize-none" />
+            <textarea name="bio" defaultValue={profile.bio || ''} rows={3} placeholder="A line or two about yourself — what you study, what you're into." className="w-full px-3 py-2 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm resize-none" />
           </div>
           {profile.role === 'faculty' && (
             <div>
@@ -832,11 +833,11 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium mb-1.5 text-[hsl(var(--muted-foreground))]">Year</label>
-                <input name="year" type="number" min={1} max={6} defaultValue={profile.year || ''} className="w-full px-3 py-2 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm" />
+                <input name="year" type="number" min={1} max={4} defaultValue={profile.year || ''} placeholder="1-4" className="w-full px-3 py-2 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm" />
               </div>
               <div>
                 <label className="block text-sm font-medium mb-1.5 text-[hsl(var(--muted-foreground))]">Semester</label>
-                <input name="semester" type="number" min={1} max={12} defaultValue={profile.semester || ''} className="w-full px-3 py-2 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm" />
+                <input name="semester" type="number" min={1} max={8} defaultValue={profile.semester || ''} placeholder="1-8" className="w-full px-3 py-2 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm" />
               </div>
             </div>
           )}
@@ -856,7 +857,7 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
           </div>
           <div>
             <label className="block text-sm font-medium mb-1.5 text-[hsl(var(--muted-foreground))]">Skills (comma separated)</label>
-            <input name="skills" defaultValue={profile.skills?.join(', ') || ''} className="w-full px-3 py-2 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm" />
+            <input name="skills" defaultValue={profile.skills?.join(', ') || ''} placeholder="e.g. Python, Figma, Public Speaking" className="w-full px-3 py-2 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm" />
           </div>
 
           <div className="pt-4 border-t border-[hsl(var(--border))] mt-4">

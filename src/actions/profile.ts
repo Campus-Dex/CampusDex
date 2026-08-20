@@ -21,6 +21,9 @@ export async function updateProfile(formData: FormData) {
   const email = formData.get('email') as string | null
   const year = parseInt(formData.get('year') as string) || null
   const semester = parseInt(formData.get('semester') as string) || null
+  // The forms cap these with min/max, which is client-side only.
+  if (year !== null && (year < 1 || year > 4)) return { error: 'Year must be between 1 and 4.' }
+  if (semester !== null && (semester < 1 || semester > 8)) return { error: 'Semester must be between 1 and 8.' }
   const skillsStr = formData.get('skills') as string
   const skills = skillsStr ? skillsStr.split(',').map(s => s.trim()).filter(Boolean) : []
   const instagram_url = formData.get('instagram_url') as string | null
