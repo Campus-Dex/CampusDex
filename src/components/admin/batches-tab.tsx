@@ -17,21 +17,26 @@ export function BatchesTab() {
   const [students, setStudents] = useState<any[]>([])
   const [searching, setSearching] = useState(false)
 
-  async function load() {
-    const res = await fetchBatches()
-    if (res.error) toast.error(res.error)
-    setBatches(res.batches)
-    setLoading(false)
-  }
+  // Bumped by every mutation to re-run the loader below.
+  const [tick, setTick] = useState(0)
+  const reload = () => setTick(t => t + 1)
 
-  useEffect(() => { load() }, [])
+  useEffect(() => {
+    async function load() {
+      const res = await fetchBatches()
+      if (res.error) toast.error(res.error)
+      setBatches(res.batches)
+      setLoading(false)
+    }
+    load()
+  }, [tick])
 
   async function onCreate(e: React.FormEvent) {
     e.preventDefault()
     setBusy('create')
     const res = await createBatch(newBatch)
     if (res.error) toast.error(res.error)
-    else { toast.success(res.success!); setNewBatch(''); await load() }
+    else { toast.success(res.success!); setNewBatch(''); reload() }
     setBusy(null)
   }
 
@@ -39,7 +44,7 @@ export function BatchesTab() {
     setBusy(b.id)
     const res = await deleteBatch(b.id, b.name)
     if (res.error) toast.error(res.error)
-    else { toast.success(res.success!); await load() }
+    else { toast.success(res.success!); reload() }
     setBusy(null)
   }
 
@@ -56,7 +61,7 @@ export function BatchesTab() {
     const next = b.status === 'active' ? 'graduated' : 'active'
     const res = await setBatchStatus(b.id, b.name, next)
     if (res.error) toast.error(res.error)
-    else { toast.success(res.success!); await load() }
+    else { toast.success(res.success!); reload() }
     setBusy(null)
   }
 
@@ -75,7 +80,7 @@ export function BatchesTab() {
     else {
       toast.success(res.success!)
       setStudents(prev => prev.map(s => (s.id === userId ? { ...s, batch } : s)))
-      load()
+      reload()
     }
   }
 
