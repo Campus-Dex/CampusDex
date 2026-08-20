@@ -8,6 +8,7 @@ import { getPortfolio, updatePortfolio, getPortfolioSlug } from '@/actions/portf
 import { getInitials, capitalizeFirstLetter } from '@/lib/utils'
 import { getLevelFromXP, getXPProgress, getXPForNextLevel, getStageTitle, DEPARTMENTS, COLLEGE_DEPARTMENTS_COURSES, resolveCollegeKey, getShortDepartment } from '@/lib/constants'
 import { fetchUserActivity } from '@/actions/profile'
+import { fetchBatches } from '@/actions/batches'
 import { LevelIndicator } from '@/components/gamification/level-indicator'
 import { StreakWidget } from '@/components/gamification/streak-widget'
 import {
@@ -47,13 +48,22 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
   const availableDepts = collegeKey ? Object.keys(COLLEGE_DEPARTMENTS_COURSES[collegeKey] || {}) : []
   const availableCourses = collegeKey && selectedDepartment ? (COLLEGE_DEPARTMENTS_COURSES[collegeKey] as any)[selectedDepartment] || [] : []
 
+  const [batchOptions, setBatchOptions] = useState<string[]>([])
+  const [selectedBatch, setSelectedBatch] = useState<string>('')
+
   useEffect(() => {
     if (profile) {
       setSelectedCollege(profile.college || '')
       setSelectedDepartment(profile.department || '')
       setSelectedCourse(profile.course || '')
+      setSelectedBatch(profile.batch || '')
     }
   }, [profile])
+
+  // Batch names an admin has published, so students pick instead of typing.
+  useEffect(() => {
+    fetchBatches().then(res => setBatchOptions(res.batches.map(b => b.name)))
+  }, [])
 
   const isFacultyUser = isFaculty(profile.role)
   const isStaffUser = isStaff(profile.role)
@@ -677,26 +687,30 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
                   Batch
                   {profile.batch_updated && <span className="text-xs text-amber-500 font-semibold bg-amber-500/10 px-2 py-0.5 rounded-full">Locked</span>}
                 </label>
-                <input 
-                  name="batch" 
-                  defaultValue={profile.batch || ''} 
+                <select
+                  name="batch"
+                  value={selectedBatch}
+                  onChange={(e) => setSelectedBatch(e.target.value)}
                   disabled={profile.batch_updated || false}
-                  required 
-                  maxLength={9}
-                  placeholder="2026-2030"
-                  pattern="^\d{4}-\d{4}$"
-                  onInput={(e) => { e.currentTarget.value = e.currentTarget.value.replace(/[^0-9-]/g, '') }}
-                  title={profile.batch_updated ? "You have already changed your Batch once." : "Format must be YYYY-YYYY (e.g. 2026-2030). You can only change this once!"}
+                  required
+                  title={profile.batch_updated ? "You have already changed your Batch once." : "You can only change this once!"}
                   className={cn(
-                    "w-full px-3 py-2 rounded-xl border border-transparent outline-none transition-all text-sm",
-                    profile.batch_updated 
-                      ? "bg-[hsl(var(--muted)/0.5)] text-[hsl(var(--muted-foreground))] cursor-not-allowed" 
+                    "w-full px-3 py-2 rounded-xl border border-transparent outline-none transition-all text-sm font-medium",
+                    profile.batch_updated
+                      ? "bg-[hsl(var(--muted)/0.5)] text-[hsl(var(--muted-foreground))] cursor-not-allowed"
                       : "bg-[hsl(var(--muted))] focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)]"
-                  )} 
-                />
+                  )}
+                >
+                  <option value="">Select Batch...</option>
+                  {/* Their own value stays selectable even if an admin dropped it from the list. */}
+                  {profile.batch && !batchOptions.includes(profile.batch) && (
+                    <option value={profile.batch}>{profile.batch}</option>
+                  )}
+                  {batchOptions.map(b => <option key={b} value={b}>{b}</option>)}
+                </select>
                 {!profile.batch_updated && (
                   <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1.5 flex items-center gap-1">
-                    <Shield className="w-3 h-3 text-amber-500" /> Format: YYYY-YYYY (e.g. 2026-2030). You can only change your Batch once.
+                    <Shield className="w-3 h-3 text-amber-500" /> You can only change your Batch once.
                   </p>
                 )}
               </div>

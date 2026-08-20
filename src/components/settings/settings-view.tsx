@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { useTheme } from 'next-themes'
 import { signOut, changePassword } from '@/actions/auth'
 import { updateProfile, uploadAvatar } from '@/actions/profile'
+import { fetchBatches } from '@/actions/batches'
 import { createClient } from '@/lib/supabase/client'
 import { useSessionProfile } from '@/providers/session-provider'
 import { DashboardContainer } from '@/components/ui/dashboard-container'
@@ -41,6 +42,8 @@ export function SettingsView({ userRole }: { userRole: string | null }) {
   const [selectedCollege, setSelectedCollege] = useState<string>('')
   const [selectedDepartment, setSelectedDepartment] = useState<string>('')
   const [selectedCourse, setSelectedCourse] = useState<string>('')
+  const [selectedBatch, setSelectedBatch] = useState<string>('')
+  const [batchOptions, setBatchOptions] = useState<string[]>([])
 
   const [changingPassword, setChangingPassword] = useState(false)
   const [showPasswordForm, setShowPasswordForm] = useState(false)
@@ -75,9 +78,15 @@ export function SettingsView({ userRole }: { userRole: string | null }) {
       setSelectedCollege(sessionProfile.college || '')
       setSelectedDepartment(sessionProfile.department || '')
       setSelectedCourse(sessionProfile.course || '')
+      setSelectedBatch(sessionProfile.batch || '')
     }
     setProfileLoading(false)
   }, [sessionProfile])
+
+  // Batch names an admin has published, so students pick instead of typing.
+  useEffect(() => {
+    fetchBatches().then(res => setBatchOptions(res.batches.map(b => b.name)))
+  }, [])
 
   async function handleProfileSave(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -232,26 +241,30 @@ export function SettingsView({ userRole }: { userRole: string | null }) {
                         Batch
                         {profile.batch_updated && <span className="text-[10px] text-amber-500 font-bold bg-amber-500/10 px-2 py-0.5 rounded-full">Locked</span>}
                       </label>
-                      <input 
-                        name="batch" 
-                        defaultValue={profile.batch || ''} 
+                      <select
+                        name="batch"
+                        value={selectedBatch}
+                        onChange={(e) => setSelectedBatch(e.target.value)}
                         disabled={profile.batch_updated || false}
-                        required 
-                        maxLength={9}
-                        placeholder="2026-2030"
-                        pattern="^\d{4}-\d{4}$"
-                        onInput={(e) => { e.currentTarget.value = e.currentTarget.value.replace(/[^0-9-]/g, '') }}
-                        title={profile.batch_updated ? "You have already changed your Batch once." : "Format must be YYYY-YYYY (e.g. 2026-2030). You can only change this once!"}
+                        required
+                        title={profile.batch_updated ? "You have already changed your Batch once." : "You can only change this once!"}
                         className={cn(
-                          "w-full px-3 py-2 rounded-xl border border-transparent outline-none transition-all text-sm",
-                          profile.batch_updated 
-                            ? "bg-[hsl(var(--muted)/0.5)] text-[hsl(var(--muted-foreground))] cursor-not-allowed" 
+                          "w-full px-3 py-2 rounded-xl border border-transparent outline-none transition-all text-sm font-medium",
+                          profile.batch_updated
+                            ? "bg-[hsl(var(--muted)/0.5)] text-[hsl(var(--muted-foreground))] cursor-not-allowed"
                             : "bg-[hsl(var(--muted))] focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)]"
-                        )} 
-                      />
+                        )}
+                      >
+                        <option value="">Select Batch...</option>
+                        {/* Their own value stays selectable even if an admin dropped it from the list. */}
+                        {profile.batch && !batchOptions.includes(profile.batch) && (
+                          <option value={profile.batch}>{profile.batch}</option>
+                        )}
+                        {batchOptions.map(b => <option key={b} value={b}>{b}</option>)}
+                      </select>
                       {!profile.batch_updated && (
                         <p className="text-[10px] text-[hsl(var(--muted-foreground))] mt-1 flex items-center gap-1">
-                          <Shield className="w-3 h-3 text-amber-500" /> Format: YYYY-YYYY (e.g. 2026-2030). You can only change this once.
+                          <Shield className="w-3 h-3 text-amber-500" /> You can only change this once.
                         </p>
                       )}
                     </div>
