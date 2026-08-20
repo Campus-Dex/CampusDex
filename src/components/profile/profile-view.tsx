@@ -8,7 +8,7 @@ import { getPortfolio, updatePortfolio, getPortfolioSlug } from '@/actions/portf
 import { getInitials, capitalizeFirstLetter } from '@/lib/utils'
 import { getLevelFromXP, getXPProgress, getXPForNextLevel, getStageTitle, DEPARTMENTS, COLLEGE_DEPARTMENTS_COURSES, resolveCollegeKey, getShortDepartment } from '@/lib/constants'
 import { fetchUserActivity } from '@/actions/profile'
-import { fetchBatches } from '@/actions/batches'
+import { fetchBatchNames } from '@/actions/batches'
 import { LevelIndicator } from '@/components/gamification/level-indicator'
 import { StreakWidget } from '@/components/gamification/streak-widget'
 import {
@@ -62,7 +62,7 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
 
   // Batch names an admin has published, so students pick instead of typing.
   useEffect(() => {
-    fetchBatches().then(res => setBatchOptions(res.batches.map(b => b.name)))
+    fetchBatchNames().then(setBatchOptions)
   }, [])
 
   const isFacultyUser = isFaculty(profile.role)

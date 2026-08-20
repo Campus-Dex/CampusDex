@@ -305,3 +305,7 @@ export function getShortDepartment(department?: string): string {
 
   return department
 }
+
+/** Bucket label for students whose course field is blank, shared by the batches
+ *  admin tab and the action that fetches a course roster. */
+export const NO_COURSE = 'No course set'

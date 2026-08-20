@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { getSessionUser, getSessionRole } from '@/lib/auth'
 import { isAdmin as isAdminRole } from '@/lib/roles'
 import { logActivity } from './activity-logs'
+import { NO_COURSE } from '@/lib/constants'
 
 async function verifyAdmin() {
   const user = await getSessionUser()
@@ -17,34 +18,80 @@ export type BatchRow = {
   name: string
   status: 'active' | 'graduated'
   students: number
+  courses: { name: string; students: number }[]
 }
 
-/** The batch list plus how many students sit in each. Readable by anyone — the
- *  profile and settings dropdowns need it. */
+/** Just the names, for the profile and settings dropdowns. Deliberately separate
+ *  from fetchBatches: the dropdowns do not need counts, and computing those means
+ *  reading every profile row on a page every student loads. */
+export async function fetchBatchNames(): Promise<string[]> {
+  const supabase = await createClient()
+  const { data } = await supabase
+    .from('student_batches')
+    .select('name')
+    .order('name', { ascending: false })
+  return ((data || []) as any[]).map(b => b.name)
+}
+
+/** The batch list plus per-course headcounts. Used by the admin tab only. */
 export async function fetchBatches(): Promise<{ batches: BatchRow[]; error?: string }> {
   const supabase = await createClient()
 
   const [{ data: batches, error }, { data: profiles }] = await Promise.all([
     supabase.from('student_batches').select('id, name, status').order('name', { ascending: false }),
-    supabase.from('profiles').select('batch'),
+    supabase.from('profiles').select('batch, course'),
   ])
 
   if (error) return { batches: [], error: error.message }
 
   const counts = new Map<string, number>()
+  const byCourse = new Map<string, Map<string, number>>()
+
   for (const p of (profiles || []) as any[]) {
     const key = (p.batch || '').trim()
-    if (key) counts.set(key, (counts.get(key) || 0) + 1)
+    if (!key) continue
+    counts.set(key, (counts.get(key) || 0) + 1)
+
+    const course = (p.course || '').trim() || NO_COURSE
+    const bucket = byCourse.get(key) || new Map<string, number>()
+    bucket.set(course, (bucket.get(course) || 0) + 1)
+    byCourse.set(key, bucket)
   }
 
   return {
-    batches: ((batches || []) as any[]).map(b => ({
-      id: b.id,
-      name: b.name,
-      status: b.status,
-      students: counts.get(b.name.trim()) || 0,
-    })),
+    batches: ((batches || []) as any[]).map(b => {
+      const key = b.name.trim()
+      return {
+        id: b.id,
+        name: b.name,
+        status: b.status,
+        students: counts.get(key) || 0,
+        courses: [...(byCourse.get(key) || new Map())]
+          .map(([name, students]) => ({ name, students: students as number }))
+          .sort((a, b) => b.students - a.students),
+      }
+    }),
   }
+}
+
+/** Roster for one course inside one batch. Admin-only — it is a name list. */
+export async function fetchBatchCourseStudents(batch: string, course: string) {
+  const user = await verifyAdmin()
+  if (!user) return { students: [], error: 'Unauthorized' }
+
+  const supabase = await createClient()
+  const query = supabase
+    .from('profiles')
+    .select('id, full_name, roll_no')
+    .eq('batch', batch)
+    .order('full_name', { ascending: true })
+
+  const { data, error } = course === NO_COURSE
+    ? await query.or('course.is.null,course.eq.')
+    : await query.eq('course', course)
+
+  if (error) return { students: [], error: error.message }
+  return { students: (data || []) as { id: string; full_name: string; roll_no: string | null }[] }
 }
 
 export async function createBatch(name: string) {

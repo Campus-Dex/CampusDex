@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import { useTheme } from 'next-themes'
 import { signOut, changePassword } from '@/actions/auth'
 import { updateProfile, uploadAvatar } from '@/actions/profile'
-import { fetchBatches } from '@/actions/batches'
+import { fetchBatchNames } from '@/actions/batches'
 import { createClient } from '@/lib/supabase/client'
 import { useSessionProfile } from '@/providers/session-provider'
 import { DashboardContainer } from '@/components/ui/dashboard-container'
@@ -85,7 +85,7 @@ export function SettingsView({ userRole }: { userRole: string | null }) {
 
   // Batch names an admin has published, so students pick instead of typing.
   useEffect(() => {
-    fetchBatches().then(res => setBatchOptions(res.batches.map(b => b.name)))
+    fetchBatchNames().then(setBatchOptions)
   }, [])
 
   async function handleProfileSave(e: React.FormEvent<HTMLFormElement>) {
