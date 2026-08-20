@@ -41,91 +41,6 @@ async function extractSkillsFromCertificate(
   }
 }
 
-// ─── AI Chat Sessions ───────────────────────────────────────────────
-
-export async function createChatSession(contextType: string = 'general') {
-  const supabase = await createClient()
-  const user = await getSessionUser()
-  if (!user) throw new Error('Not authenticated')
-
-  const { data, error } = await supabase
-    .from('ai_chat_sessions')
-    .insert({
-      user_id: user.id,
-      context_type: contextType,
-      messages: [],
-    })
-    .select()
-    .single()
-
-  if (error) throw error
-
-  logActivity({
-    userId: user.id,
-    action: 'ai.session_create',
-    entityType: 'ai',
-    entityId: (data as any)?.id,
-    metadata: { contextType },
-    description: `Started an AI chat session (${contextType})`,
-  })
-
-  return data
-}
-
-export async function getChatSessions() {
-  const supabase = await createClient()
-  const user = await getSessionUser()
-  if (!user) throw new Error('Not authenticated')
-
-  const { data, error } = await supabase
-    .from('ai_chat_sessions')
-    .select('id, title, context_type, created_at, updated_at')
-    .eq('user_id', user.id)
-    .order('updated_at', { ascending: false })
-    .limit(50)
-
-  if (error) throw error
-  return data || []
-}
-
-export async function getChatSession(sessionId: string) {
-  const supabase = await createClient()
-  const user = await getSessionUser()
-  if (!user) throw new Error('Not authenticated')
-
-  const { data, error } = await supabase
-    .from('ai_chat_sessions')
-    .select('*')
-    .eq('id', sessionId)
-    .eq('user_id', user.id)
-    .single()
-
-  if (error) throw error
-  return data
-}
-
-export async function deleteChatSession(sessionId: string) {
-  const supabase = await createClient()
-  const user = await getSessionUser()
-  if (!user) throw new Error('Not authenticated')
-
-  const { error } = await supabase
-    .from('ai_chat_sessions')
-    .delete()
-    .eq('id', sessionId)
-    .eq('user_id', user.id)
-
-  if (error) throw error
-
-  logActivity({
-    userId: user.id,
-    action: 'ai.session_delete',
-    entityType: 'ai',
-    entityId: sessionId,
-    description: 'Deleted an AI chat session',
-  })
-}
-
 // ─── Event Reports ──────────────────────────────────────────────────
 
 export async function getEventReport(eventId: string) {
@@ -141,19 +56,6 @@ export async function getEventReport(eventId: string) {
 
   if (error && error.code !== 'PGRST116') throw error
   return data
-}
-
-export async function getEventFeedback(eventId: string) {
-  const supabase = await createClient()
-
-  const { data, error } = await supabase
-    .from('event_feedback')
-    .select('*, profiles(full_name, avatar_url)')
-    .eq('event_id', eventId)
-    .order('created_at', { ascending: false })
-
-  if (error) throw error
-  return data || []
 }
 
 export async function submitEventFeedback(eventId: string, feedback: {

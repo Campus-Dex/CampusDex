@@ -42,14 +42,6 @@ export function formatRelativeTime(dateString: string): string {
   return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 }
 
-export function generateUsername(fullName: string): string {
-  return fullName
-    .toLowerCase()
-    .replace(/[^a-z0-9\s]/g, '')
-    .replace(/\s+/g, '_')
-    + '_' + Math.random().toString(36).substring(2, 6)
-}
-
 export function getInitials(name: string): string {
   return name
     .split(' ')

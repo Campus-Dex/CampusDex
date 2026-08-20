@@ -118,75 +118,12 @@ export async function signUp(formData: FormData) {
   return { success: 'Check your email to confirm your account!' }
 }
 
-export async function signIn(formData: FormData) {
-  const supabase = await createClient()
-
-  const email = formData.get('email') as string
-  const password = formData.get('password') as string
-
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email,
-    password,
-  })
-
-  if (error) {
-    // Failed attempts are the point of an audit trail — log them when the
-    // email maps to a real account (unknown emails leave nothing to attribute).
-    const userId = await userIdForEmail(email)
-    if (userId) {
-      await logActivity({
-        userId,
-        action: 'auth.login_failed',
-        entityType: 'account',
-        entityId: userId,
-        metadata: { email, reason: error.message },
-        description: `Failed sign-in attempt (${error.message})`,
-      })
-    }
-    return { error: error.message }
-  }
-
-  if (data.user) {
-    await logActivity({
-      userId: data.user.id,
-      action: 'auth.login',
-      entityType: 'account',
-      entityId: data.user.id,
-      metadata: { email, method: 'password' },
-      description: 'Signed in with email and password',
-    })
-  }
-
-  redirect('/feed')
-}
-
 export async function getUserRole() {
   const supabase = await createClient()
   const user = await getSessionUser()
   if (!user) return null
   const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
   return profile?.role || 'student'
-}
-
-export async function signInWithGoogle() {
-  const supabase = await createClient()
-  const headersList = await headers()
-  const origin = headersList.get('origin')
-
-  const { data, error } = await supabase.auth.signInWithOAuth({
-    provider: 'google',
-    options: {
-      redirectTo: `${origin}/callback`,
-    },
-  })
-
-  if (error) {
-    return { error: error.message }
-  }
-
-  if (data.url) {
-    redirect(data.url)
-  }
 }
 
 async function getRootLandingUrl(): Promise<string> {

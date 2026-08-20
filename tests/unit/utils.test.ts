@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { cn, formatRelativeTime, generateUsername, getInitials } from '@/lib/utils'
+import { cn, formatRelativeTime, getInitials } from '@/lib/utils'
 
 describe('cn', () => {
   it('merges conflicting tailwind classes, last one wins', () => {
@@ -36,19 +36,6 @@ describe('formatRelativeTime', () => {
   })
 })
 
-describe('generateUsername', () => {
-  it('lowercases, strips specials, joins with underscores, appends a suffix', () => {
-    const username = generateUsername("Ragha V. O'Neil")
-    expect(username).toMatch(/^ragha_v_oneil_[a-z0-9]{1,4}$/)
-  })
-
-  it('produces different suffixes across calls (collision resistance)', () => {
-    const a = generateUsername('Same Name')
-    const b = generateUsername('Same Name')
-    // Random 4-char suffix: overwhelmingly likely to differ.
-    expect(a).not.toBe(b)
-  })
-})
 
 describe('getInitials', () => {
   it('takes the first letters of the first two words, uppercased', () => {

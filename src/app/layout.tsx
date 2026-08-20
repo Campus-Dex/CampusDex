@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next"
 import { Inter } from "next/font/google"
 import { ThemeProvider } from "@/providers/theme-provider"
-import { QueryProvider } from "@/providers/query-provider"
 import { Toaster } from "sonner"
 import "./globals.css"
 
@@ -123,7 +122,6 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen antialiased">
         <ThemeProvider>
-          <QueryProvider>
             {children}
             <Toaster
               position="bottom-right"
@@ -135,7 +133,6 @@ export default function RootLayout({
                 },
               }}
             />
-          </QueryProvider>
         </ThemeProvider>
       </body>
     </html>

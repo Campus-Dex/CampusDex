@@ -27,15 +27,12 @@
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
   },
   "dependencies": {
-    "@fontsource/nunito": "^5.2.7",
     "@google/generative-ai": "^0.24.1",
     "@imagekit/nodejs": "^7.9.1",
     "@supabase/ssr": "^0.10.3",
     "@supabase/supabase-js": "^2.107.0",
-    "@tanstack/react-query": "^5.101.0",
     "@yudiel/react-qr-scanner": "^2.6.0",
     "chart.js": "^4.5.1",
-    "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "date-fns": "^4.4.0",
     "docx": "^9.7.1",
@@ -51,8 +48,7 @@
     "react-markdown": "^10.1.0",
     "sonner": "^2.0.7",
     "tailwind-merge": "^3.6.0",
-    "web-push": "^3.6.7",
-    "zustand": "^5.0.14"
+    "web-push": "^3.6.7"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.12.1",
