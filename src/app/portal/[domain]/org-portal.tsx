@@ -121,10 +121,23 @@ export function OrgPortal({
   async function onSignIn(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const formData = new FormData(e.currentTarget)
-    setLoading(true); setError(null)
+    setLoading(true); setError(null); setSuccess(null)
     try {
       const res = await portalSignIn(formData)
-      if (res?.error) setError(res.error)
+      if (res?.error) {
+        // Signed up but never entered the code: sign-in is a dead end (signing up
+        // again only says "already registered"), so send them back to verification.
+        if (/not confirmed/i.test(res.error)) {
+          const email = String(formData.get('email') || '')
+          setVerifyEmail(email)
+          setTab('verify')
+          const resend = await portalResendOtp(email)
+          if (resend?.error) setError(resend.error)
+          else setSuccess('We sent a new verification code to your email. Enter it below.')
+          return
+        }
+        setError(res.error)
+      }
     } catch (err: any) {
       // A successful sign-in redirects, which surfaces here as NEXT_REDIRECT —
       // hand it back to the router instead of rendering it as an error.
