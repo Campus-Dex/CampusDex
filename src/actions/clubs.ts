@@ -439,20 +439,24 @@ export async function processApplication(applicationId: string, status: 'approve
     .update({ status, updated_at: new Date().toISOString() })
     .eq('id', applicationId)
     .select()
-    .single()
+    .maybeSingle()
 
   if (updateErr) return { error: updateErr.message }
+  // RLS filters the update to 0 rows rather than erroring when the caller cannot
+  // manage this club — without this the UI showed a raw PostgREST coercion error.
+  if (!app) return { error: 'You do not have permission to process this application, or it no longer exists.' }
 
   const { data: club } = await supabase.from('clubs').select('name').eq('id', app.club_id).single()
 
   if (status === 'approved') {
     // Add to members
-    await (supabase.from('club_members') as any).insert({
+    const { error: memberErr } = await (supabase.from('club_members') as any).insert({
       club_id: app.club_id,
       user_id: app.user_id,
       role: 'member'
     })
-    
+    if (memberErr) return { error: memberErr.message }
+
     // Award Gamification Points
     await awardXP(app.user_id, 20, 'Joined a Club', 'club', app.club_id)
     await awardCC(app.user_id, 20, 'Joined a Club')
