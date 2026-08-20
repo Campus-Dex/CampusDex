@@ -9,8 +9,9 @@ import { useSessionProfile } from '@/providers/session-provider'
 import { DashboardContainer } from '@/components/ui/dashboard-container'
 import { 
   Settings, Moon, Sun, Monitor, Bell, Shield, LogOut, Check, ChevronRight, 
-  User, ChevronDown, Loader2, UploadCloud, ArrowLeft, KeyRound, Eye, EyeOff, Lock
+  User, ChevronDown, Loader2, UploadCloud, ArrowLeft, KeyRound, Eye, EyeOff, Lock, LifeBuoy
 } from 'lucide-react'
+import Link from 'next/link'
 import { cn, getInitials } from '@/lib/utils'
 import { toast } from 'sonner'
 import { DEPARTMENTS, COLLEGE_DEPARTMENTS_COURSES, resolveCollegeKey } from '@/lib/constants'
@@ -801,6 +802,23 @@ export function SettingsView({ userRole }: { userRole: string | null }) {
                 </button>
               )
             })}
+
+            {/* Not a tab — the problem form lives on its own page. */}
+            <Link
+              href="/help"
+              className="w-full text-left glass rounded-3xl p-5 sm:p-6 border border-[hsl(var(--border)/0.5)] hover:bg-[hsl(var(--muted)/0.5)] transition-all flex items-center justify-between shadow-md hover:scale-[1.01]"
+            >
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 rounded-2xl bg-blue-500/10 flex items-center justify-center text-blue-500 shrink-0">
+                  <LifeBuoy className="w-6 h-6" />
+                </div>
+                <div>
+                  <h4 className="font-black text-base text-[hsl(var(--foreground))]">Help &amp; Support</h4>
+                  <p className="text-xs sm:text-sm text-[hsl(var(--muted-foreground))] mt-0.5">Report a problem or send us feedback.</p>
+                </div>
+              </div>
+              <ChevronRight className="w-5 h-5 text-[hsl(var(--muted-foreground))] shrink-0" />
+            </Link>
           </div>
         ) : (
           /* Sub-tab detailed settings panel */
