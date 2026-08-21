@@ -6,8 +6,20 @@ import { handleEventReportDocx } from './routes/event-report-docx'
 import { handleIssueCertificates } from './routes/issue-certificates'
 import { handleExtractSkills } from './routes/extract-skills'
 import { handleAttendanceCsv } from './routes/attendance-csv'
+import { settleEventRewards } from './routes/settle-event-rewards'
 
 export default {
+  // Hourly: pay out XP/CC for events that have ended (migration 176).
+  // ctx is typed structurally: the root tsconfig also compiles this file and
+  // does not load @cloudflare/workers-types, so ExecutionContext is not global there.
+  async scheduled(_event: unknown, _env: unknown, ctx: { waitUntil(p: Promise<unknown>): void }): Promise<void> {
+    ctx.waitUntil(
+      settleEventRewards()
+        .then((n) => n > 0 && console.log(`settle_event_rewards: settled ${n} event(s)`))
+        .catch((e) => console.error('settle_event_rewards:', e instanceof Error ? e.message : e)),
+    )
+  },
+
   async fetch(request: Request): Promise<Response> {
     const { pathname } = new URL(request.url)
     const { method } = request

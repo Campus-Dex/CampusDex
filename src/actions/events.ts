@@ -5,8 +5,7 @@ import { getSessionUser, getSessionRole } from '@/lib/auth'
 import { createClient as createAdminClient } from '@supabase/supabase-js'
 import { XP_REWARDS } from '@/lib/constants'
 import { sanitizeFilterValue } from '@/lib/sanitize'
-import { isAdmin, isClubLeader, isStaff, canCreateEvents } from '@/lib/roles'
-import { awardXP, awardCC } from './gamification'
+import { isAdmin, isClubLeader, canCreateEvents } from '@/lib/roles'
 import { logActivity, logView } from './activity-logs'
 
 export async function fetchEvents(filter?: string) {
@@ -966,49 +965,6 @@ export async function updateVolunteerAccess(volunteerId: string, canScan: boolea
 }
 
 
-export async function awardAttendanceXP(eventId: string, targetUserId: string) {
-  const supabase = await createClient()
-  const { data: profile } = await supabase.from('profiles').select('role, event_streak, last_event_date').eq('id', targetUserId).maybeSingle()
-  
-  // Guard: Staff (faculty & admins) never earn XP or event streaks
-  if (!profile || isStaff((profile as any)?.role)) {
-    return
-  }
-
-  let newStreak = 1
-  let bonusXp = 0
-  
-  const lastDate = profile.last_event_date ? new Date(profile.last_event_date) : null
-  const now = new Date()
-  
-  // If they attended an event within the last 14 days, increment streak
-  if (lastDate && (now.getTime() - lastDate.getTime()) <= 14 * 24 * 60 * 60 * 1000) {
-    newStreak = ((profile as any).event_streak || 0) + 1
-    
-    // Bonus XP for streaks
-    if (newStreak >= 3) {
-      bonusXp = 50 * newStreak // 150 XP for 3 streak, 200 for 4 streak, etc.
-    }
-  }
-
-  // Update profile streak
-  await (supabase.from('profiles') as any)
-    .update({ 
-      event_streak: newStreak,
-      last_event_date: new Date().toISOString()
-    })
-    .eq('id', targetUserId)
-
-  // Base event attendance reward
-  await awardXP(targetUserId, 30, 'Attended an event (Present)', 'event', eventId)
-  await awardCC(targetUserId, 30, 'Event Attendance Reward')
-
-  if (bonusXp > 0) {
-    await awardXP(targetUserId, bonusXp, `Event Streak x${newStreak}!`, 'event', eventId)
-    await awardCC(targetUserId, bonusXp, `Event Streak x${newStreak}!`)
-  }
-}
-
 export async function checkInAttendee(eventId: string, targetUserId: string) {
   const supabase = await createClient()
   
@@ -1031,10 +987,8 @@ export async function checkInAttendee(eventId: string, targetUserId: string) {
     p_link: `/events/${eventId}`
   })
 
-  // Award XP if checkin_only is true; otherwise XP is awarded on check-out/completion
-  if (isCheckinOnly) {
-    await awardAttendanceXP(eventId, targetUserId)
-  }
+  // No XP/CC here — settle_event_rewards() pays attendees once the event ends
+  // (migration 176).
 
   const actor = await getSessionUser()
   if (actor) {
@@ -1379,9 +1333,7 @@ export async function markDailyCheckIn(eventId: string, targetUserId: string, da
 
   await (supabase.from('event_attendees') as any).upsert(attendeeData, { onConflict: 'event_id, user_id' })
 
-  if (isCheckinOnly) {
-    await awardAttendanceXP(eventId, targetUserId)
-  }
+  // No XP/CC here — settle_event_rewards() pays out once the event ends (migration 176).
 
   logActivity({
     userId: user.id,
@@ -1458,10 +1410,7 @@ export async function processVolunteerScan(eventId: string, targetUserId: string
 
     if (error) return { error: error.message }
 
-    if (isCheckinOnly) {
-      await awardXP(targetUserId, 50, 'Volunteered at event', 'event', eventId)
-      await awardCC(targetUserId, 50, 'Volunteer Reward')
-    }
+    // No XP/CC here — settle_event_rewards() pays volunteers once the event ends.
 
     const scanner = await getSessionUser()
     if (scanner) {
@@ -1491,10 +1440,7 @@ export async function processVolunteerScan(eventId: string, targetUserId: string
 
     if (error) return { error: error.message }
 
-    if (!isCheckinOnly) {
-      await awardXP(targetUserId, 50, 'Volunteered at event', 'event', eventId)
-      await awardCC(targetUserId, 50, 'Volunteer Reward')
-    }
+    // No XP/CC here — settle_event_rewards() pays volunteers once the event ends.
 
     const scanner = await getSessionUser()
     if (scanner) {
@@ -1530,10 +1476,7 @@ export async function markVolunteerCheckIn(volunteerId: string) {
 
   if (error) return { error: error.message }
 
-  if ((vol as any).events?.checkin_only) {
-    await awardXP(vol.user_id, 50, 'Volunteered at event', 'event', vol.event_id)
-    await awardCC(vol.user_id, 50, 'Volunteer Reward')
-  }
+  // No XP/CC here — settle_event_rewards() pays out once the event ends (migration 176).
 
   const actor = await getSessionUser()
   if (actor) {
@@ -1568,10 +1511,7 @@ export async function markVolunteerCheckOut(volunteerId: string) {
 
   if (error) return { error: error.message }
 
-  if (!(vol as any).events?.checkin_only) {
-    await awardXP(vol.user_id, 50, 'Volunteered at event', 'event', vol.event_id)
-    await awardCC(vol.user_id, 50, 'Volunteer Reward')
-  }
+  // No XP/CC here — settle_event_rewards() pays out once the event ends (migration 176).
 
   const actor = await getSessionUser()
   if (actor) {
@@ -1675,9 +1615,7 @@ export async function processSmartScan(eventId: string, targetUserId: string, da
         check_out_time: now
       }).eq('event_id', eventId).eq('user_id', targetUserId)
 
-      if (!isCheckinOnly) {
-        await awardAttendanceXP(eventId, targetUserId)
-      }
+      // No XP/CC here — settle_event_rewards() pays out once the event ends (migration 176).
 
       // The 'in' path is already logged by checkInAttendee above; only the
       // check-out branch needs its own entry.

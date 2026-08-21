@@ -4,6 +4,8 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-08-06",
   "compatibility_flags": ["nodejs_compat", "nodejs_compat_populate_process_env"],
+  // Hourly sweep that pays out XP/CC for events that have ended.
+  "triggers": { "crons": ["0 * * * *"] },
   // Cloudflare only allows a wildcard at the end of a path, so /api/* takes
   // every API route — the main app has none left.
   "routes": [
