@@ -391,7 +391,7 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
                 <div className="flex items-center flex-wrap gap-2 mb-1">
                   <span className="font-extrabold text-xl sm:text-xl lg:text-2xl tracking-tight truncate flex items-center gap-1.5">
                     {profile.full_name}
-                    {profile.is_verified && <VerifiedBadge type={profile.verification_type} size="md" />}
+                    {profile.is_verified && <VerifiedBadge type={profile.verification_type} iconClassName="w-7 h-7" />}
                   </span>
                   {isOwnProfile && (
                     <button
