@@ -7,6 +7,7 @@ import { fetchActiveUsers } from '@/actions/admin'
 import { DashboardContainer } from '@/components/ui/dashboard-container'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ListSkeleton } from '@/components/ui/skeleton'
+import { Pagination } from '@/components/ui/pagination'
 import { getInitials, formatRelativeTime, cn } from '@/lib/utils'
 
 const WINDOWS = [
@@ -15,14 +16,33 @@ const WINDOWS = [
   { label: '30 days', days: 30 },
 ]
 
+const PER_PAGE = 25
+
+/** One row of active_users_detail() — see migrations/175_active_users_detail.sql */
+type ActiveUser = {
+  id: string
+  full_name: string
+  username: string | null
+  avatar_url: string | null
+  role: string | null
+  department: string | null
+  college: string | null
+  roll_no: string | null
+  actions: number
+  last_active: string
+  last_action: string | null
+}
+
 export default function ActiveUsersPage() {
   const [days, setDays] = useState(7)
-  const [users, setUsers] = useState<any[]>([])
+  const [users, setUsers] = useState<ActiveUser[]>([])
   const [loading, setLoading] = useState(true)
+  const [page, setPage] = useState(1)
 
+  // The window buttons set `loading`/`page` themselves — doing it here would be a
+  // setState inside the effect body, which cascades renders.
   useEffect(() => {
     let stale = false
-    setLoading(true)
     fetchActiveUsers(days).then(res => {
       if (stale) return
       setUsers(res.users || [])
@@ -30,6 +50,15 @@ export default function ActiveUsersPage() {
     })
     return () => { stale = true }
   }, [days])
+
+  function switchWindow(next: number) {
+    if (next === days) return
+    setLoading(true)
+    setPage(1)
+    setDays(next)
+  }
+
+  const pageUsers = users.slice((page - 1) * PER_PAGE, page * PER_PAGE)
 
   return (
     <DashboardContainer
@@ -46,7 +75,7 @@ export default function ActiveUsersPage() {
           {WINDOWS.map(w => (
             <button
               key={w.days}
-              onClick={() => setDays(w.days)}
+              onClick={() => switchWindow(w.days)}
               className={cn(
                 "px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors",
                 days === w.days
@@ -70,8 +99,9 @@ export default function ActiveUsersPage() {
       ) : users.length === 0 ? (
         <EmptyState icon={Activity} title="No activity yet" description="Nobody used the app in this window." />
       ) : (
+        <>
         <div className="glass rounded-2xl overflow-hidden">
-          {users.map(user => (
+          {pageUsers.map(user => (
             <Link
               key={user.id}
               href={`/profile/${user.username || user.roll_no || user.id}`}
@@ -105,6 +135,13 @@ export default function ActiveUsersPage() {
             </Link>
           ))}
         </div>
+        <Pagination
+          page={page}
+          total={users.length}
+          perPage={PER_PAGE}
+          onChange={p => { setPage(p); window.scrollTo({ top: 0, behavior: 'smooth' }) }}
+        />
+        </>
       )}
     </DashboardContainer>
   )
