@@ -7,9 +7,10 @@ interface StatCardProps {
   icon: LucideIcon
   colorClass: string
   delay?: number
+  subtitle?: string
 }
 
-export function StatCard({ title, value, icon: Icon, colorClass, delay = 0 }: StatCardProps) {
+export function StatCard({ title, value, icon: Icon, colorClass, delay = 0, subtitle }: StatCardProps) {
   return (
     <div 
       className="glass rounded-2xl p-5 card-hover animate-fade-in flex flex-col"
@@ -20,6 +21,7 @@ export function StatCard({ title, value, icon: Icon, colorClass, delay = 0 }: St
       </div>
       <p className="text-3xl font-black tracking-tight">{value}</p>
       <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1 font-medium uppercase tracking-wider">{title}</p>
+      {subtitle && <p className="text-xs text-[hsl(var(--muted-foreground))]/70 mt-1.5">{subtitle}</p>}
     </div>
   )
 }

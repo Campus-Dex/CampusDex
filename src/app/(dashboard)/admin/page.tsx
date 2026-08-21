@@ -127,7 +127,7 @@ function Pagination({ page, total, perPage, onChange }: { page: number; total: n
 
 export default function AdminPage() {
   const [activeTab, setActiveTab] = useState('overview')
-  const [stats, setStats] = useState({ totalUsers: 0, totalClubs: 0, totalEvents: 0, totalPosts: 0 })
+  const [stats, setStats] = useState({ totalUsers: 0, totalClubs: 0, totalEvents: 0, totalPosts: 0, activeDay: 0, activeWeek: 0, activeMonth: 0 })
   const [users, setUsers] = useState<any[]>([])
   const [usersTotal, setUsersTotal] = useState(0)
   const [usersPage, setUsersPage] = useState(1)
@@ -345,20 +345,22 @@ export default function AdminPage() {
           {/* Overview */}
           {activeTab === 'overview' && (
             <>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 animate-fade-in">
+              <div className="grid grid-cols-2 md:grid-cols-5 gap-4 animate-fade-in">
                 {[
                   { label: 'Total Users', value: stats.totalUsers, icon: Users, color: 'text-blue-400' },
+                  { label: 'Active Users', value: stats.activeWeek, icon: Activity, color: 'text-emerald-400', subtitle: `${stats.activeDay} today · ${stats.activeMonth} this month` },
                   { label: 'Active Clubs', value: stats.totalClubs, icon: Users, color: 'text-sky-400' },
                   { label: 'Total Events', value: stats.totalEvents, icon: CalendarDays, color: 'text-cyan-400' },
                   { label: 'Total Posts', value: stats.totalPosts, icon: Newspaper, color: 'text-amber-400' },
                 ].map((stat, i) => (
-                  <StatCard 
-                    key={stat.label} 
-                    title={stat.label} 
-                    value={stat.value} 
-                    icon={stat.icon} 
-                    colorClass={stat.color} 
-                    delay={(i + 1) * 0.05} 
+                  <StatCard
+                    key={stat.label}
+                    title={stat.label}
+                    value={stat.value}
+                    icon={stat.icon}
+                    colorClass={stat.color}
+                    subtitle={stat.subtitle}
+                    delay={(i + 1) * 0.05}
                   />
                 ))}
               </div>

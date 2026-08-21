@@ -29,18 +29,26 @@ export async function getDashboardStats() {
 
   const supabase = await createClient() as any
 
-  const [users, clubs, events, posts] = await Promise.all([
+  const [users, clubs, events, posts, active] = await Promise.all([
     supabase.from('profiles').select('id', { count: 'exact', head: true }),
     supabase.from('clubs').select('id', { count: 'exact', head: true }),
     supabase.from('events').select('id', { count: 'exact', head: true }),
     supabase.from('posts').select('id', { count: 'exact', head: true }),
+    // count(distinct user_id) is not expressible in PostgREST — see
+    // migrations/174_active_user_counts.sql
+    supabase.rpc('active_user_counts'),
   ])
+
+  const activeCounts = active.data?.[0]
 
   return {
     totalUsers: users.count || 0,
     totalClubs: clubs.count || 0,
     totalEvents: events.count || 0,
     totalPosts: posts.count || 0,
+    activeDay: activeCounts?.day || 0,
+    activeWeek: activeCounts?.week || 0,
+    activeMonth: activeCounts?.month || 0,
   }
 }
 
