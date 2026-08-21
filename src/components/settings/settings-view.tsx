@@ -336,7 +336,6 @@ export function SettingsView({ userRole }: { userRole: string | null }) {
                         className="w-full px-3 py-2 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm appearance-none font-medium text-[hsl(var(--foreground))]"
                       >
                         <option value="" className="bg-[hsl(var(--card))]">Select College...</option>
-                        <option value="Gateway Education (GE)" className="bg-[hsl(var(--card))]">Gateway Education (GE)</option>
                         <option value="Gateway Institute of Engineering & Technology (GIET)" className="bg-[hsl(var(--card))]">Gateway Institute of Engineering & Technology (GIET)</option>
                         <option value="Gateway College of Architecture (GCAD)" className="bg-[hsl(var(--card))]">Gateway College of Architecture (GCAD)</option>
                         <option value="Gateway College of Pharmacy (GCP)" className="bg-[hsl(var(--card))]">Gateway College of Pharmacy (GCP)</option>
