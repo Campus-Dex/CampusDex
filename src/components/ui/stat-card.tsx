@@ -10,12 +10,13 @@ interface StatCardProps {
   delay?: number
   subtitle?: string
   href?: string
+  onClick?: () => void
 }
 
-export function StatCard({ title, value, icon: Icon, colorClass, delay = 0, subtitle, href }: StatCardProps) {
+export function StatCard({ title, value, icon: Icon, colorClass, delay = 0, subtitle, href, onClick }: StatCardProps) {
   const className = cn(
     "glass rounded-2xl p-5 card-hover animate-fade-in flex flex-col",
-    href && "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring))]"
+    (href || onClick) && "cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--ring))]"
   )
   const style = { animationDelay: `${delay}s`, opacity: 0 }
 
@@ -30,7 +31,7 @@ export function StatCard({ title, value, icon: Icon, colorClass, delay = 0, subt
     </>
   )
 
-  return href
-    ? <Link href={href} className={className} style={style}>{body}</Link>
-    : <div className={className} style={style}>{body}</div>
+  if (href) return <Link href={href} className={className} style={style}>{body}</Link>
+  if (onClick) return <button type="button" onClick={onClick} className={className} style={style}>{body}</button>
+  return <div className={className} style={style}>{body}</div>
 }

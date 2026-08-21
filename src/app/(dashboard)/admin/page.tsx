@@ -347,11 +347,11 @@ export default function AdminPage() {
             <>
               <div className="grid grid-cols-2 md:grid-cols-5 gap-4 animate-fade-in">
                 {[
-                  { label: 'Total Users', value: stats.totalUsers, icon: Users, color: 'text-blue-400' },
+                  { label: 'Total Users', value: stats.totalUsers, icon: Users, color: 'text-blue-400', onClick: () => setActiveTab('users') },
                   { label: 'Active Users', value: stats.activeWeek, icon: Activity, color: 'text-emerald-400', subtitle: `${stats.activeDay} today · ${stats.activeMonth} this month`, href: '/admin/active-users' },
-                  { label: 'Active Clubs', value: stats.totalClubs, icon: Users, color: 'text-sky-400' },
-                  { label: 'Total Events', value: stats.totalEvents, icon: CalendarDays, color: 'text-cyan-400' },
-                  { label: 'Total Posts', value: stats.totalPosts, icon: Newspaper, color: 'text-amber-400' },
+                  { label: 'Active Clubs', value: stats.totalClubs, icon: Users, color: 'text-sky-400', onClick: () => setActiveTab('clubs') },
+                  { label: 'Total Events', value: stats.totalEvents, icon: CalendarDays, color: 'text-cyan-400', onClick: () => setActiveTab('events') },
+                  { label: 'Total Posts', value: stats.totalPosts, icon: Newspaper, color: 'text-amber-400', href: '/feed' },
                 ].map((stat, i) => (
                   <StatCard
                     key={stat.label}
@@ -361,6 +361,7 @@ export default function AdminPage() {
                     colorClass={stat.color}
                     subtitle={stat.subtitle}
                     href={stat.href}
+                    onClick={stat.onClick}
                     delay={(i + 1) * 0.05}
                   />
                 ))}
