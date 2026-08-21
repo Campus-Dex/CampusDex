@@ -368,7 +368,7 @@ export function PostCard({ post, onLikeToggle, onDelete, style, userRole, curren
               animateLike && 'animate-heart-beat'
             )}
           />
-          <span className="text-xs font-medium">{post.likes_count}</span>
+          <span className="text-xs font-medium">{post.like_count}</span>
         </button>
 
         <button
@@ -376,7 +376,7 @@ export function PostCard({ post, onLikeToggle, onDelete, style, userRole, curren
           className="flex items-center gap-1.5 text-sm text-[hsl(var(--muted-foreground))] transition-all duration-200 py-1.5 px-2 rounded-lg hover:bg-[hsl(var(--muted))] hover:text-[hsl(var(--foreground))]"
         >
           <MessageCircle className="w-4 h-4" />
-          <span className="text-xs font-medium">{post.comments_count}</span>
+          <span className="text-xs font-medium">{post.comment_count}</span>
         </button>
 
         <div className="flex-1" />

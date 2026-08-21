@@ -81,8 +81,8 @@ export interface Post {
   category?: string
   image_url?: string
   media_urls?: string[]
-  likes_count: number
-  comments_count: number
+  like_count: number
+  comment_count: number
   created_at: string
   club_id?: string | null
   poll_options?: string[] | null

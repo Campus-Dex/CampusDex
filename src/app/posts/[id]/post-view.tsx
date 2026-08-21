@@ -22,7 +22,7 @@ export function PostView({ post: initialPost, userRole, currentUserId }: {
       onLikeToggle={(_id, liked) => setPost(prev => ({
         ...prev,
         user_has_liked: liked,
-        likes_count: Math.max(0, (prev.likes_count || 0) + (liked ? 1 : -1)),
+        like_count: Math.max(0, (prev.like_count || 0) + (liked ? 1 : -1)),
       }))}
       onDelete={() => router.push('/feed')}
       userRole={userRole}
