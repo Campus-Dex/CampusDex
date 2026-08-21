@@ -348,7 +348,7 @@ export default function AdminPage() {
               <div className="grid grid-cols-2 md:grid-cols-5 gap-4 animate-fade-in">
                 {[
                   { label: 'Total Users', value: stats.totalUsers, icon: Users, color: 'text-blue-400' },
-                  { label: 'Active Users', value: stats.activeWeek, icon: Activity, color: 'text-emerald-400', subtitle: `${stats.activeDay} today · ${stats.activeMonth} this month` },
+                  { label: 'Active Users', value: stats.activeWeek, icon: Activity, color: 'text-emerald-400', subtitle: `${stats.activeDay} today · ${stats.activeMonth} this month`, href: '/admin/active-users' },
                   { label: 'Active Clubs', value: stats.totalClubs, icon: Users, color: 'text-sky-400' },
                   { label: 'Total Events', value: stats.totalEvents, icon: CalendarDays, color: 'text-cyan-400' },
                   { label: 'Total Posts', value: stats.totalPosts, icon: Newspaper, color: 'text-amber-400' },
@@ -360,6 +360,7 @@ export default function AdminPage() {
                     icon={stat.icon}
                     colorClass={stat.color}
                     subtitle={stat.subtitle}
+                    href={stat.href}
                     delay={(i + 1) * 0.05}
                   />
                 ))}

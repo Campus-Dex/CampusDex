@@ -52,6 +52,18 @@ export async function getDashboardStats() {
   }
 }
 
+/** One row per user active in the window, newest activity first. */
+export async function fetchActiveUsers(days = 7) {
+  const isAdmin = await verifyAdmin()
+  if (!isAdmin) return { error: 'Unauthorized', users: [] }
+
+  const supabase = await createClient() as any
+  const { data, error } = await supabase.rpc('active_users_detail', { days })
+
+  if (error) return { error: error.message, users: [] }
+  return { users: data || [] }
+}
+
 const USERS_PER_PAGE = 50
 
 /** Role filter groups for the admin user list. 'admins' spans both admin tiers. */
