@@ -43,11 +43,11 @@ export function VerifiedBadge({ type = 'student', className, iconClassName, size
   const sizeClass = SIZE_MAP[size] || SIZE_MAP.md
 
   return (
-    <span className={cn("group relative inline-flex items-center justify-center", className)}>
+    <span className={cn("group/badge relative inline-flex items-center justify-center", className)}>
       <BadgeCheck className={cn("text-white", style.color, sizeClass, iconClassName)} />
       
       {/* Tooltip */}
-      <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1 bg-[hsl(var(--foreground))] text-[hsl(var(--background))] text-[11px] font-bold rounded-lg shadow-lg opacity-0 scale-95 group-hover:opacity-100 group-hover:scale-100 transition-all pointer-events-none whitespace-nowrap z-50 origin-bottom">
+      <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2.5 py-1 bg-[hsl(var(--foreground))] text-[hsl(var(--background))] text-[11px] font-bold rounded-lg shadow-lg opacity-0 scale-95 group-hover/badge:opacity-100 group-hover/badge:scale-100 transition-all pointer-events-none whitespace-nowrap z-50 origin-bottom">
         {style.label}
         {/* Tooltip Arrow */}
         <span className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-[hsl(var(--foreground))]"></span>

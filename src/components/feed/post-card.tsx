@@ -138,6 +138,7 @@ function PollWidget({ postId, options, votes, currentUserId }: PollWidgetProps) 
 
 export function PostCard({ post, onLikeToggle, onDelete, style, userRole, currentUserId }: PostCardProps) {
   const [showComments, setShowComments] = useState(false)
+  const [commentCount, setCommentCount] = useState(post.comment_count || 0)
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null)
   const [animateLike, setAnimateLike] = useState(false)
   const [deleteLoading, setDeleteLoading] = useState(false)
@@ -145,6 +146,10 @@ export function PostCard({ post, onLikeToggle, onDelete, style, userRole, curren
   // per card. The session context already knows who this is.
   const sessionUserId = useSessionUserId()
   const activeUserId = currentUserId || sessionUserId
+
+  useEffect(() => {
+    setCommentCount(post.comment_count || 0)
+  }, [post.comment_count])
 
   const isAuthor = Boolean(activeUserId && (post.author_id === activeUserId || post.profiles?.id === activeUserId))
   const canDelete = isAdmin(userRole) || isAuthor
@@ -376,7 +381,7 @@ export function PostCard({ post, onLikeToggle, onDelete, style, userRole, curren
           className="flex items-center gap-1.5 text-sm text-[hsl(var(--muted-foreground))] transition-all duration-200 py-1.5 px-2 rounded-lg hover:bg-[hsl(var(--muted))] hover:text-[hsl(var(--foreground))]"
         >
           <MessageCircle className="w-4 h-4" />
-          <span className="text-xs font-medium">{post.comment_count}</span>
+          <span className="text-xs font-medium">{commentCount}</span>
         </button>
 
         <div className="flex-1" />
@@ -395,7 +400,12 @@ export function PostCard({ post, onLikeToggle, onDelete, style, userRole, curren
 
       {/* Comments */}
       {showComments && (
-        <CommentSection postId={post.id} />
+        <CommentSection
+          postId={post.id}
+          currentUserId={activeUserId || undefined}
+          userRole={userRole}
+          onCommentCountChange={(delta) => setCommentCount(prev => Math.max(0, prev + delta))}
+        />
       )}
     </article>
   )

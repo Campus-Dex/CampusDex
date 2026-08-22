@@ -45,8 +45,7 @@ export function isAdmin(role?: string | null): boolean {
     role === PROFILE_ROLES.SUPERADMIN ||
     role === 'super_admin' ||
     role === 'organization_admin' ||
-    role === 'institution_admin' ||
-    role.toLowerCase().includes('admin')
+    role === 'institution_admin'
   )
 }
 

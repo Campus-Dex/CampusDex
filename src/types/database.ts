@@ -161,7 +161,8 @@ export type PostWithStatus = PostWithAuthor
 export interface CommentWithAuthor {
   id: string
   post_id: string
-  author_id: string
+  user_id?: string
+  author_id?: string
   content: string
   created_at?: string
   profiles?: Profile | null

@@ -1,25 +1,36 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { addComment, fetchComments, fetchCommentById } from '@/actions/posts'
+import { addComment, fetchComments, fetchCommentById, deleteComment } from '@/actions/posts'
 import { createClient } from '@/lib/supabase/client'
 import { formatRelativeTime, getInitials } from '@/lib/utils'
 import { getStageTitle } from '@/lib/constants'
-import { Send, Loader2, BadgeCheck } from 'lucide-react'
+import { Send, Loader2, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import Link from 'next/link'
 import type { CommentWithAuthor } from '@/types/database'
 import { VerifiedBadge } from '@/components/ui/verified-badge'
+import { useSessionUserId, useSessionProfile } from '@/providers/session-provider'
+import { isAdmin } from '@/lib/roles'
 
 interface CommentSectionProps {
   postId: string
+  currentUserId?: string
+  userRole?: string
+  onCommentCountChange?: (delta: number) => void
 }
 
-export function CommentSection({ postId }: CommentSectionProps) {
+export function CommentSection({ postId, currentUserId, userRole, onCommentCountChange }: CommentSectionProps) {
   const [comments, setComments] = useState<CommentWithAuthor[]>([])
   const [newComment, setNewComment] = useState('')
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
+  const [deletingId, setDeletingId] = useState<string | null>(null)
+
+  const sessionUserId = useSessionUserId()
+  const sessionProfile = useSessionProfile()
+  const activeUserId = currentUserId || sessionUserId
+  const activeRole = userRole || sessionProfile?.role
 
   useEffect(() => {
     async function load() {
@@ -70,9 +81,38 @@ export function CommentSection({ postId }: CommentSectionProps) {
     } else if (result.data) {
       setComments(prev => [...prev, result.data as CommentWithAuthor])
       setNewComment('')
+      onCommentCountChange?.(1)
       toast.success('+5 XP! 💬')
     }
     setSubmitting(false)
+  }
+
+  async function handleDelete(commentId: string) {
+    if (!window.confirm('Are you sure you want to delete this comment?')) return
+    if (deletingId) return
+
+    setDeletingId(commentId)
+    try {
+      const result = await deleteComment(commentId)
+      if (result.error) {
+        toast.error(result.error)
+      } else {
+        setComments(prev => prev.filter(c => c.id !== commentId))
+        onCommentCountChange?.(-1)
+        toast.success('Comment deleted')
+      }
+    } catch (err) {
+      toast.error('Failed to delete comment')
+    } finally {
+      setDeletingId(null)
+    }
+  }
+
+  function canDelete(comment: CommentWithAuthor) {
+    if (!activeUserId) return false
+    const isAuthor = comment.user_id === activeUserId || comment.author_id === activeUserId || comment.profiles?.id === activeUserId
+    const isUserAdmin = isAdmin(activeRole)
+    return Boolean(isAuthor || isUserAdmin)
   }
 
   return (
@@ -84,7 +124,7 @@ export function CommentSection({ postId }: CommentSectionProps) {
       ) : (
         <>
           {comments.map(comment => (
-            <div key={comment.id} className="flex gap-2.5 animate-fade-in">
+            <div key={comment.id} className="flex gap-2.5 animate-fade-in group">
               <Link href={`/profile/${comment.profiles?.username || comment.profiles?.roll_no || comment.profiles?.id}`}>
                 <div className="w-7 h-7 rounded-full gradient-primary flex items-center justify-center text-white text-[10px] font-semibold flex-shrink-0">
                   {comment.profiles?.avatar_url ? (
@@ -94,15 +134,33 @@ export function CommentSection({ postId }: CommentSectionProps) {
                   )}
                 </div>
               </Link>
-              <div className="flex-1 bg-[hsl(var(--muted))] rounded-xl px-3 py-2">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-semibold flex items-center gap-1">
-                    {comment.profiles?.full_name}
-                    {comment.profiles?.is_verified && <VerifiedBadge type={comment.profiles?.verification_type} iconClassName="w-3.5 h-3.5" />}
-                  </span>
-                  <span className="text-[10px] text-[hsl(var(--muted-foreground))]">{formatRelativeTime(comment.created_at || new Date().toISOString())}</span>
+              <div className="flex-1 bg-[hsl(var(--muted))] rounded-xl px-3 py-2 relative group/comment">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-semibold flex items-center gap-1">
+                      {comment.profiles?.full_name}
+                      {comment.profiles?.is_verified && <VerifiedBadge type={comment.profiles?.verification_type} iconClassName="w-3.5 h-3.5" />}
+                    </span>
+                    <span className="text-[10px] text-[hsl(var(--muted-foreground))]">{formatRelativeTime(comment.created_at || new Date().toISOString())}</span>
+                  </div>
+                  {canDelete(comment) && (
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(comment.id)}
+                      disabled={deletingId === comment.id}
+                      className="text-[hsl(var(--muted-foreground))] hover:text-rose-500 p-1 rounded-md transition-colors opacity-70 hover:opacity-100 disabled:opacity-50"
+                      title="Delete comment"
+                      aria-label="Delete comment"
+                    >
+                      {deletingId === comment.id ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin text-rose-500" />
+                      ) : (
+                        <Trash2 className="w-3.5 h-3.5" />
+                      )}
+                    </button>
+                  )}
                 </div>
-                <p className="text-xs text-[hsl(var(--foreground)/0.9)] mt-0.5">{comment.content}</p>
+                <p className="text-xs text-[hsl(var(--foreground)/0.9)] mt-0.5 whitespace-pre-wrap break-words">{comment.content}</p>
               </div>
             </div>
           ))}

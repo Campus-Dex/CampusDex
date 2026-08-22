@@ -399,31 +399,41 @@ export async function deletePost(postId: string) {
 export async function deleteComment(commentId: string) {
   const supabase = await createClient()
   const user = await getSessionUser()
+  if (!user) return { error: 'Not authenticated' }
 
-  // Captured before the delete so the log can record what was removed
-  const { data: comment } = await supabase
-    .from('post_comments')
-    .select('post_id, user_id, content')
-    .eq('id', commentId)
-    .maybeSingle()
+  // Check authorization in action as well
+  const [commentRes, profileRes] = await Promise.all([
+    supabase.from('post_comments').select('post_id, user_id, content').eq('id', commentId).maybeSingle(),
+    supabase.from('profiles').select('role').eq('id', user.id).single()
+  ])
+
+  const comment = commentRes.data
+  const profile = profileRes.data
+
+  if (!comment) return { error: 'Comment not found' }
+
+  const isAuthor = comment.user_id === user.id
+  const isAdminUser = profile?.role === 'admin' || profile?.role === 'superadmin'
+
+  if (!isAuthor && !isAdminUser) {
+    return { error: 'You do not have permission to delete this comment.' }
+  }
 
   const { error } = await supabase.from('post_comments').delete().eq('id', commentId)
   if (error) return { error: error.message }
 
-  if (user) {
-    logActivity({
-      userId: user.id,
-      action: 'comment.delete',
-      entityType: 'post',
-      entityId: (comment as any)?.post_id ?? undefined,
-      metadata: {
-        commentId,
-        content: (comment as any)?.content ?? null,
-        commentAuthorId: (comment as any)?.user_id ?? null,
-      },
-      description: 'Deleted a comment',
-    })
-  }
+  logActivity({
+    userId: user.id,
+    action: 'comment.delete',
+    entityType: 'post',
+    entityId: (comment as any)?.post_id ?? undefined,
+    metadata: {
+      commentId,
+      content: (comment as any)?.content ?? null,
+      commentAuthorId: (comment as any)?.user_id ?? null,
+    },
+    description: 'Deleted a comment',
+  })
 
   return { success: true }
 }
