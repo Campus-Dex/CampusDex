@@ -46,10 +46,10 @@ function Field({ label, icon: Icon, type = 'text', name, placeholder, required, 
   }, [persist, name])
 
   return (
-    <div className="space-y-1 text-left">
-      <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-gray-400">{label}</label>
-      <div className="relative rounded-xl border border-gray-200 focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500 transition-all">
-        {Icon && <Icon size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />}
+    <div className="space-y-1.5 text-left">
+      <label className="block text-[10px] font-black uppercase tracking-[0.2em] text-slate-700/90 drop-shadow-[0_1px_0_rgba(255,255,255,0.8)]">{label}</label>
+      <div className="group relative rounded-2xl bg-white/60 hover:bg-white/80 focus-within:bg-white/95 backdrop-blur-md border border-white/80 hover:border-blue-400/80 focus-within:border-blue-500 shadow-[0_2px_10px_rgba(0,0,0,0.03),inset_0_1px_1px_rgba(255,255,255,0.95)] focus-within:ring-4 focus-within:ring-blue-500/15 transition-all duration-200">
+        {Icon && <Icon size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-600 transition-colors" />}
         <input
           ref={inputRef}
           type={isPw ? (show ? 'text' : 'password') : type}
@@ -67,11 +67,11 @@ function Field({ label, icon: Icon, type = 'text', name, placeholder, required, 
             // Save the (filtered) value so a refresh doesn't lose it
             if (persist && typeof window !== 'undefined') sessionStorage.setItem(DRAFT_PREFIX + name, e.currentTarget.value)
           }}
-          className="w-full pl-9 pr-9 py-2 bg-white text-gray-900 text-base sm:text-sm rounded-xl placeholder-gray-400 focus:outline-none font-medium"
+          className="w-full pl-9 pr-9 py-2.5 bg-transparent text-slate-900 text-base sm:text-sm rounded-2xl placeholder:text-slate-400 focus:outline-none font-semibold selection:bg-blue-100"
           {...rest}
         />
         {isPw && (
-          <button type="button" onClick={() => setShow(s => !s)} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
+          <button type="button" onClick={() => setShow(s => !s)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 transition-colors cursor-pointer">
             {show ? <EyeOff size={14} /> : <Eye size={14} />}
           </button>
         )}
@@ -85,8 +85,9 @@ function SubmitButton({ loading, label, disabled }: { loading: boolean; label: s
     <button
       type="submit"
       disabled={loading || disabled}
-      className="group w-full flex items-center justify-center gap-2 disabled:opacity-50 text-white font-black text-xs sm:text-sm py-2.5 sm:py-3 rounded-2xl transition-all shadow-lg bg-blue-600 hover:bg-blue-500 shadow-blue-500/20 mt-1 disabled:cursor-not-allowed"
+      className="group relative overflow-hidden w-full flex items-center justify-center gap-2 disabled:opacity-50 text-white font-black text-xs sm:text-sm py-3 rounded-2xl transition-all duration-200 shadow-lg bg-gradient-to-r from-blue-600 via-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 shadow-blue-500/30 hover:shadow-blue-500/40 border border-white/20 active:scale-[0.99] mt-1.5 disabled:cursor-not-allowed cursor-pointer"
     >
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out" />
       {loading ? (
         <Loader2 className="w-4 h-4 animate-spin" />
       ) : (
@@ -300,55 +301,64 @@ export function OrgPortal({
           </div>
         )}
 
-        {/* Authentication Card */}
-        <div className={`w-full space-y-2.5 p-4 sm:p-5 rounded-3xl ${
+        {/* Authentication Card with Premium Glassmorphism */}
+        <div className={`relative overflow-hidden w-full space-y-3 p-5 sm:p-6 rounded-[28px] sm:rounded-[32px] transition-all duration-300 ${
           isGateway
-            ? 'bg-white/95 backdrop-blur-md shadow-2xl border border-white/50'
-            : 'bg-white border border-gray-200 shadow-xl'
+            ? 'bg-white/75 backdrop-blur-2xl backdrop-saturate-[180%] border border-white/70 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.18),0_10px_24px_-6px_rgba(0,0,0,0.08),inset_0_1px_1px_rgba(255,255,255,0.95)]'
+            : 'bg-white/85 backdrop-blur-xl border border-white/80 shadow-[0_20px_50px_rgba(0,0,0,0.08),inset_0_1px_1px_rgba(255,255,255,0.95)]'
         }`}>
+          {/* Glass Specular Glare & Ambient Glow */}
+          <div className="pointer-events-none absolute -top-24 -left-24 w-72 h-72 bg-gradient-to-br from-white/60 via-white/20 to-transparent rounded-full blur-2xl" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent" />
 
-        {error && <div className="bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 text-xs text-rose-600 font-semibold">{error}</div>}
+        {error && (
+          <div className="relative z-10 bg-rose-50/85 backdrop-blur-md border border-rose-200/80 rounded-2xl px-3.5 py-2.5 text-xs text-rose-700 font-semibold shadow-xs">
+            {error}
+          </div>
+        )}
         {success && (
-          <div className="bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 text-xs text-emerald-600 font-semibold flex items-start gap-2">
-            <CheckCircle2 size={15} className="shrink-0 mt-0.5" /> <span>{success}</span>
+          <div className="relative z-10 bg-emerald-50/85 backdrop-blur-md border border-emerald-200/80 rounded-2xl px-3.5 py-2.5 text-xs text-emerald-700 font-semibold flex items-start gap-2 shadow-xs">
+            <CheckCircle2 size={15} className="shrink-0 mt-0.5 text-emerald-600" /> <span>{success}</span>
           </div>
         )}
 
         {!college && sortedInstitutions.length > 1 ? (
           /* ---- College picker if multiple institutions exist ---- */
-          <div className="space-y-2">
-            <p className="text-center text-xs font-semibold text-gray-500 uppercase tracking-wider">Choose your college</p>
+          <div className="relative z-10 space-y-2">
+            <p className="text-center text-[10px] font-black uppercase tracking-[0.18em] text-slate-500">Choose your college</p>
             {sortedInstitutions.map((inst) => (
               <button
                 key={inst.id}
                 onClick={() => { setCollege(inst); setError(null); setSuccess(null) }}
-                className="w-full flex items-center gap-3 rounded-2xl border border-gray-200 bg-white p-3 text-left hover:border-blue-400 hover:bg-blue-50/40 transition-all shadow-sm"
+                className="w-full flex items-center gap-3 rounded-2xl border border-white/80 bg-white/65 hover:bg-white/90 backdrop-blur-md p-3 text-left hover:border-blue-400 shadow-[0_2px_8px_rgba(0,0,0,0.03),inset_0_1px_1px_rgba(255,255,255,0.8)] hover:shadow-md transition-all cursor-pointer"
               >
-                <div className="hidden sm:flex w-9 h-9 rounded-xl bg-gray-100 items-center justify-center overflow-hidden shrink-0">
+                <div className="hidden sm:flex w-9 h-9 rounded-xl bg-white/80 border border-white items-center justify-center overflow-hidden shrink-0 shadow-xs">
                   {inst.logoUrl
                     // eslint-disable-next-line @next/next/no-img-element
                     ? <img src={inst.logoUrl} alt="" className="w-full h-full object-cover" />
-                    : <Building2 className="w-4 h-4 text-gray-400" />}
+                    : <Building2 className="w-4 h-4 text-slate-400" />}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="font-bold text-[12px] sm:text-sm leading-tight sm:leading-snug">{inst.name}</div>
-                  <div className="text-[11px] sm:text-xs text-gray-400">{inst.code}</div>
+                  <div className="font-bold text-[12px] sm:text-sm leading-tight sm:leading-snug text-slate-900">{inst.name}</div>
+                  <div className="text-[11px] sm:text-xs text-slate-400">{inst.code}</div>
                 </div>
-                <ChevronRight size={15} className="text-gray-300 shrink-0" />
+                <ChevronRight size={15} className="text-slate-400 shrink-0" />
               </button>
             ))}
           </div>
         ) : (
           /* ---- Unified Authentication Portal ---- */
-          <>
-            <div className="flex gap-1 p-1 bg-gray-100 border border-gray-200 rounded-2xl">
+          <div className="relative z-10 space-y-3">
+            <div className="relative flex gap-1 p-1 bg-slate-900/[0.04] backdrop-blur-md border border-white/60 rounded-2xl shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)]">
               {(['signin', 'signup'] as const).map(t => (
                 <button
                   key={t}
                   type="button"
                   onClick={() => { setTab(t); setError(null); setSuccess(null) }}
-                  className={`flex-1 py-1.5 sm:py-2 text-xs font-bold rounded-xl transition-all ${
-                    tab === t ? 'bg-white shadow-sm border border-gray-200 text-gray-900' : 'text-gray-500 hover:text-gray-700'
+                  className={`flex-1 py-1.5 sm:py-2 text-xs font-bold rounded-xl transition-all duration-200 cursor-pointer ${
+                    tab === t
+                      ? 'bg-white/90 text-slate-900 shadow-[0_2px_8px_rgba(0,0,0,0.08),inset_0_1px_0_rgba(255,255,255,0.95)] border border-white/80 backdrop-blur-md'
+                      : 'text-slate-500 hover:text-slate-800 hover:bg-white/40'
                   }`}
                 >
                   {t === 'signin' ? 'Sign In' : 'Create Account'}
@@ -358,7 +368,7 @@ export function OrgPortal({
 
             {tab === 'signin' ? (
               /* Single Unified Sign In Form */
-              <form onSubmit={onSignIn} className="space-y-2 sm:space-y-2.5">
+              <form onSubmit={onSignIn} className="space-y-2.5">
                 {college && <input type="hidden" name="institutionId" value={college.id} />}
                 <Field label="Email Address" icon={Mail} type="email" name="email" placeholder="you@gateway.edu.in" required />
                 <div>
@@ -367,7 +377,7 @@ export function OrgPortal({
                     <button
                       type="button"
                       onClick={() => { setTab('forgot'); setError(null); setSuccess(null) }}
-                      className="text-xs font-semibold text-blue-600 hover:text-blue-700 hover:underline transition-all"
+                      className="text-xs font-semibold text-blue-600 hover:text-blue-700 hover:underline transition-all drop-shadow-[0_1px_1px_rgba(255,255,255,0.8)] cursor-pointer"
                     >
                       Forgot password?
                     </button>
@@ -379,8 +389,8 @@ export function OrgPortal({
               /* Forgot Password Reset Request Form */
               <form onSubmit={onResetPasswordRequest} className="space-y-2.5">
                 <div className="text-left py-0.5">
-                  <h3 className="text-sm font-bold text-gray-900">Reset your password</h3>
-                  <p className="text-xs text-gray-500 mt-0.5">
+                  <h3 className="text-sm font-bold text-slate-900">Reset your password</h3>
+                  <p className="text-xs text-slate-500 mt-0.5">
                     Enter your email address below to receive a password reset link.
                   </p>
                 </div>
@@ -389,7 +399,7 @@ export function OrgPortal({
                 <button
                   type="button"
                   onClick={() => { setTab('signin'); setError(null); setSuccess(null) }}
-                  className="w-full text-center text-xs font-semibold text-gray-500 hover:text-gray-800 transition-colors pt-1"
+                  className="w-full text-center text-xs font-semibold text-slate-500 hover:text-slate-800 transition-colors pt-1 cursor-pointer"
                 >
                   ← Back to Sign In
                 </button>
@@ -398,9 +408,9 @@ export function OrgPortal({
               /* Email OTP Verification Step (post-signup) */
               <form onSubmit={onVerify} className="space-y-2.5">
                 <div className="text-left py-0.5">
-                  <h3 className="text-sm font-bold text-gray-900">Verify your email</h3>
-                  <p className="text-xs text-gray-500 mt-0.5">
-                    Enter the code we sent to <strong className="text-gray-700">{verifyEmail}</strong>.
+                  <h3 className="text-sm font-bold text-slate-900">Verify your email</h3>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Enter the code we sent to <strong className="text-slate-700">{verifyEmail}</strong>.
                   </p>
                 </div>
                 <input type="hidden" name="email" value={verifyEmail} />
@@ -410,14 +420,14 @@ export function OrgPortal({
                   <button
                     type="button"
                     onClick={() => { setTab('signup'); setError(null); setSuccess(null) }}
-                    className="text-xs font-semibold text-gray-500 hover:text-gray-800 transition-colors"
+                    className="text-xs font-semibold text-slate-500 hover:text-slate-800 transition-colors cursor-pointer"
                   >
                     ← Back
                   </button>
                   <button
                     type="button"
                     onClick={onResendOtp}
-                    className="text-xs font-semibold text-blue-600 hover:text-blue-700 hover:underline transition-all"
+                    className="text-xs font-semibold text-blue-600 hover:text-blue-700 hover:underline transition-all cursor-pointer"
                   >
                     Resend code
                   </button>
@@ -469,7 +479,7 @@ export function OrgPortal({
                 <PasswordStrengthMeter password={signUpPassword} />
 
                 {signUpConfirmPassword && signUpPassword !== signUpConfirmPassword && (
-                  <p className="text-[11px] font-semibold text-red-500 text-left pt-0.5">
+                  <p className="text-[11px] font-semibold text-rose-500 text-left pt-0.5">
                     ❌ Passwords do not match.
                   </p>
                 )}
@@ -489,18 +499,26 @@ export function OrgPortal({
               <button
                 type="button"
                 onClick={() => { setCollege(null); setError(null); setSuccess(null) }}
-                className="w-full inline-flex items-center justify-center gap-1.5 text-xs font-bold text-gray-400 hover:text-gray-700 pt-1"
+                className="w-full inline-flex items-center justify-center gap-1.5 text-xs font-bold text-slate-400 hover:text-slate-700 pt-1 cursor-pointer transition-colors"
               >
                 <ArrowLeft size={13} /> Choose a different college
               </button>
             )}
-          </>
+          </div>
         )}
         </div>
 
         {/* Footer Navigation Link */}
-        <div className="text-center pt-0.5">
-          <a href="/portal" onClick={handleGoRoot('/portal')} className={`inline-flex items-center gap-1.5 text-xs font-bold ${isGateway ? 'text-white/80 hover:text-white drop-shadow-sm' : 'text-gray-400 hover:text-gray-700'} cursor-pointer`}>
+        <div className="text-center pt-1">
+          <a
+            href="/portal"
+            onClick={handleGoRoot('/portal')}
+            className={`inline-flex items-center gap-1.5 text-xs font-bold ${
+              isGateway
+                ? 'text-slate-700 hover:text-slate-900 bg-white/60 hover:bg-white/85 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/70 shadow-[0_2px_8px_rgba(0,0,0,0.05),inset_0_1px_0_rgba(255,255,255,0.9)]'
+                : 'text-gray-400 hover:text-gray-700'
+            } transition-all cursor-pointer`}
+          >
             <ArrowLeft size={13} /> Change campus
           </a>
         </div>
