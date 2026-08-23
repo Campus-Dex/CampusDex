@@ -41,7 +41,10 @@ export function ProfileCompletionModal({ profile }: ProfileCompletionModalProps)
     const missingRoll = isStudent && (!profile.roll_no || profile.roll_no.trim() === '')
     const missingBatch = isStudent && (!profile.batch || profile.batch.trim() === '')
 
-    const isIncomplete = missingDept || missingPhone || missingRoll || missingBatch
+    const isFresher = profile.year === 1 || ['2026-2030', '2026-2029', '2026-2028'].includes(profile.batch || '')
+    const invalidFresherRoll = isStudent && isFresher && profile.roll_no && !/^GE\/2026\/\d{2,4}$/i.test(profile.roll_no.trim())
+
+    const isIncomplete = missingDept || missingPhone || missingRoll || missingBatch || invalidFresherRoll
 
     if (isIncomplete) {
       setIsOpen(true)
@@ -53,11 +56,17 @@ export function ProfileCompletionModal({ profile }: ProfileCompletionModalProps)
   // Build missing fields checklist
   const missingFields: { key: string; label: string }[] = []
 
+  const isFresher = profile.year === 1 || ['2026-2030', '2026-2029', '2026-2028'].includes(profile.batch || '')
+  const invalidFresherRoll = isStudent && isFresher && profile.roll_no && !/^GE\/2026\/\d{2,4}$/i.test(profile.roll_no.trim())
+
   if (!profile.department || profile.department.trim() === '') {
     missingFields.push({ key: 'department', label: isFaculty ? 'Department Name' : 'Department / Branch' })
   }
-  if (isStudent && (!profile.roll_no || profile.roll_no.trim() === '')) {
-    missingFields.push({ key: 'roll_no', label: 'Roll Number / Student ID' })
+  if (isStudent && (!profile.roll_no || profile.roll_no.trim() === '' || invalidFresherRoll)) {
+    missingFields.push({ 
+      key: 'roll_no', 
+      label: isFresher ? 'Roll Number in GE/2026/000 format' : 'Roll Number / Student ID' 
+    })
   }
   if (isStudent && (!profile.batch || profile.batch.trim() === '')) {
     missingFields.push({ key: 'batch', label: 'Batch / Graduation Year' })
