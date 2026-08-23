@@ -233,3 +233,82 @@ export async function sendClubMembershipStatusEmail(data: {
     html,
   })
 }
+
+/**
+ * Send Profile Completion Reminder Email
+ */
+export async function sendProfileReminderEmail(data: {
+  toEmail: string
+  toName: string
+  profileUrl?: string
+}) {
+  const profileUrl = data.profileUrl || 'https://ge.campusdex.com/profile'
+  const html = `
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f0f4f9; color: #334155; margin: 0; padding: 24px 16px; -webkit-font-smoothing: antialiased; }
+        .wrapper { max-width: 580px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 25px -5px rgba(0, 50, 150, 0.08); }
+        .header-banner { width: 100%; display: block; line-height: 0; background: #ffffff; }
+        .header-banner img { width: 100%; max-width: 100%; height: auto; display: block; border-top-left-radius: 15px; border-top-right-radius: 15px; }
+        .content { padding: 36px 32px 32px; font-size: 15px; line-height: 1.65; color: #334155; }
+        .greeting { font-size: 20px; font-weight: 800; color: #0f172a; margin-bottom: 14px; letter-spacing: -0.3px; }
+        .greeting span { color: #0066ff; }
+        .card { background: #f0f7ff; border: 1px solid #bfdbfe; border-radius: 12px; padding: 22px 20px; margin: 24px 0; }
+        .card-title { font-size: 15px; font-weight: 700; color: #0052cc; margin-top: 0; margin-bottom: 12px; display: flex; align-items: center; }
+        .checklist { margin: 0; padding-left: 20px; }
+        .checklist li { margin-bottom: 9px; color: #1e293b; font-size: 14px; }
+        .checklist li:last-child { margin-bottom: 0; }
+        .checklist li strong { color: #0f172a; }
+        .btn-container { text-align: center; margin: 32px 0 20px; }
+        .btn { display: inline-block; background: linear-gradient(135deg, #0066ff 0%, #0047cc 100%); color: #ffffff !important; text-decoration: none; padding: 14px 38px; border-radius: 10px; font-weight: 700; font-size: 15px; letter-spacing: 0.2px; box-shadow: 0 4px 14px 0 rgba(0, 102, 255, 0.38); }
+        .note { font-size: 13px; color: #64748b; text-align: center; margin-top: 20px; }
+        .footer { padding: 24px; text-align: center; font-size: 12px; color: #64748b; border-top: 1px solid #e2e8f0; background: #f8fafc; }
+        .footer a { color: #0066ff; text-decoration: none; }
+      </style>
+    </head>
+    <body>
+      <div class="wrapper">
+        <div class="header-banner">
+          <img src="https://ik.imagekit.io/campusdex1/email-assets/campusdex-email-header-banner-v2.png" alt="CampusDex" width="580" style="width: 100%; max-width: 100%; height: auto; display: block; border-top-left-radius: 15px; border-top-right-radius: 15px;" />
+        </div>
+        <div class="content">
+          <div class="greeting">Hi <span>${data.toName || 'Student'}</span>, 👋</div>
+          <p>We noticed your <strong>CampusDex Student Profile</strong> is still missing key academic details. To ensure your verified student badge is active and you have full access to campus events, clubs, attendance check-ins, and digital certificates, please complete your profile setup.</p>
+          
+          <div class="card">
+            <div class="card-title">📝 Quick Details Required:</div>
+            <ul class="checklist">
+              <li><strong>Official University Roll Number</strong> (e.g. 24010001000 or GE/2026/000)</li>
+              <li><strong>Department & Degree Program</strong> (e.g. B.Tech CSE, BCA, BBA, B.Pharma)</li>
+              <li><strong>Admission Batch & Current Semester</strong></li>
+            </ul>
+          </div>
+
+          <div class="btn-container">
+            <a href="${profileUrl}" class="btn" target="_blank">Complete Profile Now →</a>
+          </div>
+
+          <p class="note">
+            ⚡ It takes less than 60 seconds to update!
+          </p>
+        </div>
+        <div class="footer">
+          <p>© 2026 CampusDex · Gateway Education Campus Portal</p>
+          <p>If you have already updated your details, you can safely ignore this email.</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `
+
+  return sendEmail({
+    to: { email: data.toEmail, name: data.toName },
+    subject: 'Action Required: Complete Your CampusDex Student Profile',
+    html,
+  })
+}
+
