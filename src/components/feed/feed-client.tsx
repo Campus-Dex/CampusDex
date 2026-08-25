@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useInView } from 'react-intersection-observer'
 import { fetchPosts } from '@/actions/posts'
+import { isStaleDeploymentError, recoverFromStaleDeployment } from '@/lib/stale-deploy'
 import { useSessionUserId } from '@/providers/session-provider'
 import dynamic from 'next/dynamic'
 import { PostCard } from '@/components/feed/post-card'
@@ -89,13 +90,21 @@ export function FeedClient({ initialPosts, initialUserRole }: FeedClientProps) {
       // ungated, every backgrounded tab kept firing them all day, stacking
       // concurrent renders into one isolate's shared 128 MB until it 1102'd.
       if (document.visibilityState !== 'visible') return
-      const result = await fetchPosts(undefined, activeCategory)
-      if (!result.posts) return
-      setPosts(prev => {
-        const newOnes = (result.posts as PostWithAuthor[]).filter(p => !prev.some(existing => existing.id === p.id))
-        if (newOnes.length === 0) return prev
-        return [...newOnes, ...prev]
-      })
+      try {
+        const result = await fetchPosts(undefined, activeCategory)
+        if (!result.posts) return
+        setPosts(prev => {
+          const newOnes = (result.posts as PostWithAuthor[]).filter(p => !prev.some(existing => existing.id === p.id))
+          if (newOnes.length === 0) return prev
+          return [...newOnes, ...prev]
+        })
+      } catch (err) {
+        // Throwing here escapes React entirely (async, outside render), so no
+        // error boundary sees it and the tab would just stop updating forever.
+        // A tab open across a deploy is exactly how that happens: the Server
+        // Action ID it holds no longer exists in the new build.
+        if (isStaleDeploymentError(err)) recoverFromStaleDeployment()
+      }
     }, 120_000)
 
     return () => clearInterval(interval)
