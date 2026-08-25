@@ -9,7 +9,9 @@ import http from 'k6/http'
 import { check, sleep } from 'k6'
 import { Rate } from 'k6/metrics'
 
-const BASE_URL = __ENV.BASE_URL || 'https://campusdex.com'
+// Default to localhost to protect live production Cloudflare quotas.
+// To test staging/production intentionally, pass: -e BASE_URL=https://your-domain.com
+const BASE_URL = __ENV.BASE_URL || 'http://localhost:3000'
 const pageErrors = new Rate('page_errors')
 
 export const options = {
