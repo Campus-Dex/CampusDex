@@ -20,7 +20,7 @@
     "lighthouse": "npx --yes @lhci/cli autorun",
     "typecheck": "tsc --noEmit",
     "preview": "npm run build:cf && npx @opennextjs/cloudflare preview",
-    "deploy": "npm run build:cf && wrangler deploy",
+    "deploy": "npm run build:cf && wrangler deploy --minify",
     "deploy:api": "cd api-worker && npm run deploy",
     "deploy:all": "npm run deploy && npm run deploy:api",
     "dev:api": "cd api-worker && npm run dev",

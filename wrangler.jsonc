@@ -8,19 +8,14 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
+  // enabled is the master switch — with it false, Workers Logs records nothing
+  // no matter what the nested logs block says, and the Observability tab stays
+  // empty. redact_query_string is not a field this wrangler version accepts.
   "observability": {
-    "enabled": false,
+    "enabled": true,
     "head_sampling_rate": 1,
-    "redact_query_string": false,
     "logs": {
-      "enabled": true,
-      "head_sampling_rate": 1,
-      "persist": true,
-      "invocation_logs": true
-    },
-    "traces": {
-      "enabled": false,
-      "persist": true,
+      "invocation_logs": true,
       "head_sampling_rate": 1
     }
   },

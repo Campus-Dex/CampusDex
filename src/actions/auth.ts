@@ -277,8 +277,10 @@ export async function requestPasswordReset(formData: FormData) {
 }
 
 export async function resetPasswordWithSession(formData: FormData) {
-  const newPassword = (formData.get('newPassword') as string || '').trim()
-  const confirmPassword = (formData.get('confirmPassword') as string || '').trim()
+  // No .trim() — signup and sign-in both send the password verbatim, so trimming
+  // here would store something the user can never type back at the login box.
+  const newPassword = (formData.get('newPassword') as string || '')
+  const confirmPassword = (formData.get('confirmPassword') as string || '')
 
   if (!newPassword || !confirmPassword) {
     return { error: 'Please fill in all password fields.' }

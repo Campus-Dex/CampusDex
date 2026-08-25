@@ -5,9 +5,9 @@ import { getDashboardStats, fetchAllUsers, updateUserRole, toggleUserVerified } 
 import { getUserRole } from '@/actions/auth'
 import { fetchClubs } from '@/actions/clubs'
 import { fetchEvents } from '@/actions/events'
-import { deleteClubAdmin, deleteEventAdmin, updateUserDesignation, adminChangeUserEmail, updateFacultyGrant } from '@/actions/admin'
+import { deleteClubAdmin, deleteEventAdmin, updateUserDesignation, adminChangeUserEmail, adminResetUserPassword, updateFacultyGrant } from '@/actions/admin'
 import { getInitials, cn } from '@/lib/utils'
-import { Shield, Users, CalendarDays, Newspaper, Zap, Search, ChevronDown, Trash2, Loader2, Image as ImageIcon, BadgeCheck, Globe, Building2, Activity, ScrollText, UserPlus, Mail, GraduationCap, Settings } from 'lucide-react'
+import { Shield, Users, CalendarDays, Newspaper, Zap, Search, ChevronDown, Trash2, Loader2, Image as ImageIcon, BadgeCheck, Globe, Building2, Activity, ScrollText, UserPlus, Mail, GraduationCap, Settings, KeyRound, RefreshCw, Copy, Check } from 'lucide-react'
 import { toast } from 'sonner'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
@@ -29,7 +29,9 @@ import { isAdmin, isSuperAdmin, canManageAdmins } from '@/lib/roles'
 import { SuperAdminPanels } from '@/components/admin/superadmin-panels'
 import { AdminInstitutionPanel } from '@/components/admin/institution-panel'
 import { ActivityLogsTab } from '@/components/admin/activity-logs-tab'
-import { CreateUserTab } from '@/components/admin/create-user-tab'
+import { CreateUserTab, generatePassword } from '@/components/admin/create-user-tab'
+import { PasswordStrengthMeter } from '@/components/ui/password-strength'
+import { evaluatePasswordStrength } from '@/lib/password-validator'
 import { BatchesTab } from '@/components/admin/batches-tab'
 
 const adminTabs = [
@@ -79,6 +81,12 @@ export default function AdminPage() {
   const [emailTarget, setEmailTarget] = useState<any | null>(null)
   const [emailValue, setEmailValue] = useState('')
   const [savingEmail, setSavingEmail] = useState(false)
+  const [pwTarget, setPwTarget] = useState<any | null>(null)
+  const [pwValue, setPwValue] = useState('')
+  const [savingPw, setSavingPw] = useState(false)
+  // Set once the reset lands, so the admin can copy the credentials out.
+  const [pwDone, setPwDone] = useState<{ email: string; password: string } | null>(null)
+  const [pwCopied, setPwCopied] = useState(false)
   const [callerRole, setCallerRole] = useState<string | null>(null)
 
   // Superadmin-only tabs (each manages its own data/loading).
@@ -213,6 +221,26 @@ export default function AdminPage() {
       setUsers(prev => prev.map(u => u.id === emailTarget.id ? { ...u, email: result.email } : u))
       toast.success('Email changed. The user can sign in with it immediately.')
       setEmailTarget(null)
+    }
+  }
+
+  function openPasswordReset(user: any) {
+    setPwTarget(user)
+    setPwValue(generatePassword())
+    setPwDone(null)
+    setPwCopied(false)
+  }
+
+  async function handlePasswordSave(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    if (!pwTarget) return
+    setSavingPw(true)
+    const result = await adminResetUserPassword(pwTarget.id, pwValue)
+    setSavingPw(false)
+    if (result.error) toast.error(result.error)
+    else {
+      setPwDone({ email: result.email || pwTarget.email || '', password: pwValue })
+      toast.success('Password reset. Share the credentials below.')
     }
   }
 
@@ -372,6 +400,13 @@ export default function AdminPage() {
                         title={`Change email (${user.email || 'none'})`}
                       >
                         <Mail className="w-5 h-5" />
+                      </button>
+                      <button
+                        onClick={() => openPasswordReset(user)}
+                        className="p-1.5 rounded-lg text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted))] transition-colors"
+                        title="Reset password"
+                      >
+                        <KeyRound className="w-5 h-5" />
                       </button>
                       <button
                         onClick={() => handleToggleVerified(user.id, !!user.is_verified)}
@@ -576,6 +611,96 @@ export default function AdminPage() {
             </button>
           </div>
         </form>
+      </Modal>
+
+      <Modal
+        isOpen={!!pwTarget}
+        onClose={() => setPwTarget(null)}
+        title={`Reset Password — ${pwTarget?.full_name || ''}`}
+      >
+        {pwDone ? (
+          <div className="space-y-4">
+            <div className="rounded-xl bg-[hsl(var(--muted))] p-3 space-y-1">
+              <p className="text-sm break-all font-mono">
+                <span className="text-[hsl(var(--muted-foreground))] font-sans">Email:</span> {pwDone.email}
+              </p>
+              <p className="text-sm break-all font-mono">
+                <span className="text-[hsl(var(--muted-foreground))] font-sans">Password:</span> {pwDone.password}
+              </p>
+            </div>
+            <p className="text-xs text-amber-500">
+              This is the only time the password is shown. Hand it over now.
+            </p>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={async () => {
+                  await navigator.clipboard.writeText(`Email: ${pwDone.email}
+Password: ${pwDone.password}`)
+                  setPwCopied(true)
+                  toast.success('Credentials copied')
+                }}
+                className="px-4 py-2 rounded-xl bg-[hsl(var(--muted))] text-sm font-semibold hover:bg-[hsl(var(--muted)/0.7)] transition-colors flex items-center gap-2"
+              >
+                {pwCopied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                Copy
+              </button>
+              <button
+                type="button"
+                onClick={() => setPwTarget(null)}
+                className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold transition-colors"
+              >
+                Done
+              </button>
+            </div>
+          </div>
+        ) : (
+          <form onSubmit={handlePasswordSave} className="space-y-4">
+            <p className="text-xs text-[hsl(var(--muted-foreground))]">
+              Signs in as <span className="font-semibold">{pwTarget?.email || 'no email'}</span>
+            </p>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                required
+                value={pwValue}
+                onChange={e => setPwValue(e.target.value)}
+                placeholder="Type one or generate"
+                className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm font-mono"
+              />
+              <button
+                type="button"
+                onClick={() => setPwValue(generatePassword())}
+                className="px-3 py-2 rounded-xl bg-[hsl(var(--muted))] text-sm font-semibold hover:bg-[hsl(var(--muted)/0.7)] transition-colors flex items-center gap-2 shrink-0"
+              >
+                <RefreshCw className="w-4 h-4" />
+                New
+              </button>
+            </div>
+            <PasswordStrengthMeter password={pwValue} />
+            <p className="text-xs text-amber-500">
+              No email is sent — note the password down and pass it to the user yourself.
+              Any device they are already signed in on stays signed in.
+            </p>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setPwTarget(null)}
+                className="px-4 py-2 rounded-xl bg-[hsl(var(--muted))] text-sm font-semibold hover:bg-[hsl(var(--muted)/0.7)] transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={savingPw || !evaluatePasswordStrength(pwValue).isStrong}
+                className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-semibold transition-colors flex items-center gap-2"
+              >
+                {savingPw && <Loader2 className="w-4 h-4 animate-spin" />}
+                Reset Password
+              </button>
+            </div>
+          </form>
+        )}
       </Modal>
 
       <AssignClubLeaderModal

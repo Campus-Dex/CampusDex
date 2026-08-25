@@ -18,6 +18,17 @@ export default function ResetPasswordPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
+  // Set when /callback could not verify the link at all — there is no recovery
+  // session, so showing the form would only lead to a second failure.
+  const [linkDead, setLinkDead] = useState(false)
+
+  useEffect(() => {
+    const fromCallback = new URLSearchParams(window.location.search).get('error')
+    if (fromCallback) {
+      setError(fromCallback)
+      setLinkDead(true)
+    }
+  }, [])
 
   useEffect(() => {
     const supabase = createClient()
@@ -116,7 +127,7 @@ export default function ResetPasswordPage() {
                 {success} Redirecting you to the feed...
               </p>
             </div>
-          ) : (
+          ) : linkDead ? null : (
             <form onSubmit={handleSubmit} className="space-y-3.5">
               {/* New Password Input */}
               <div className="space-y-1 text-left">
