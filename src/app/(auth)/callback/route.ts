@@ -3,6 +3,12 @@ import { NextResponse } from 'next/server'
 import { type EmailOtpType } from '@supabase/supabase-js'
 import { logActivity } from '@/actions/activity-logs'
 
+// /portal renders no error banner, so a failed link is explained on the
+// reset-password page instead, which does (and hides its form when it sees one).
+const LINK_DEAD = `/reset-password?error=${encodeURIComponent(
+  'This link has expired or was already used. Please request a new reset link from your college sign-in page.'
+)}`
+
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url)
   const code = searchParams.get('code')
@@ -12,24 +18,28 @@ export async function GET(request: Request) {
 
   const supabase = await createClient()
 
+  // Anything we were asked to verify must actually verify. Falling through to
+  // `next` on failure used to drop the visitor on /reset-password still holding
+  // whatever session the browser already had — and that session's password got
+  // changed instead of theirs.
   if (code) {
     const { data, error } = await supabase.auth.exchangeCodeForSession(code)
-    if (!error) {
-      if (data.user) {
-        await logActivity({
-          userId: data.user.id,
-          action: 'auth.login',
-          entityType: 'account',
-          entityId: data.user.id,
-          metadata: {
-            email: data.user.email,
-            method: data.user.app_metadata?.provider || 'oauth',
-          },
-          description: `Signed in via ${data.user.app_metadata?.provider || 'OAuth'}`,
-        })
-      }
-      return NextResponse.redirect(`${origin}${next}`)
+    if (error) return NextResponse.redirect(`${origin}${LINK_DEAD}`)
+
+    if (data.user) {
+      await logActivity({
+        userId: data.user.id,
+        action: 'auth.login',
+        entityType: 'account',
+        entityId: data.user.id,
+        metadata: {
+          email: data.user.email,
+          method: data.user.app_metadata?.provider || 'oauth',
+        },
+        description: `Signed in via ${data.user.app_metadata?.provider || 'OAuth'}`,
+      })
     }
+    return NextResponse.redirect(`${origin}${next}`)
   }
 
   if (token_hash && type) {
@@ -37,26 +47,26 @@ export async function GET(request: Request) {
       type,
       token_hash,
     })
-    if (!error) {
-      if (data.user) {
-        await logActivity({
-          userId: data.user.id,
-          action: 'auth.otp_verified',
-          entityType: 'account',
-          entityId: data.user.id,
-          metadata: { email: data.user.email, otp_type: type },
-          description: `Verified ${type} email link`,
-        })
-      }
-      return NextResponse.redirect(`${origin}${next}`)
+    if (error) return NextResponse.redirect(`${origin}${LINK_DEAD}`)
+
+    if (data.user) {
+      await logActivity({
+        userId: data.user.id,
+        action: 'auth.otp_verified',
+        entityType: 'account',
+        entityId: data.user.id,
+        metadata: { email: data.user.email, otp_type: type },
+        description: `Verified ${type} email link`,
+      })
     }
+    return NextResponse.redirect(`${origin}${next}`)
   }
 
-  // If next is specified (e.g. /reset-password), redirect to next so client-side hash fragments can be processed
+  // No code and no token_hash: an implicit-flow link that carries its tokens in
+  // the URL hash, which only the browser can read. Hand it to the page.
   if (next && next !== '/feed') {
     return NextResponse.redirect(`${origin}${next}`)
   }
 
   return NextResponse.redirect(`${origin}/portal?error=Could not authenticate`)
 }
-

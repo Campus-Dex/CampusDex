@@ -449,6 +449,64 @@ export async function adminChangeUserEmail(userId: string, newEmail: string) {
   return { success: true, email }
 }
 
+/**
+ * Sets a user's password directly and hands the admin the new credentials.
+ *
+ * The self-serve reset emails a link, which dead-ends for anyone who opens it
+ * in a different browser than the one that requested it (the PKCE verifier
+ * cookie is not there). This is the manual way back in for those users.
+ */
+export async function adminResetUserPassword(userId: string, newPassword: string) {
+  const isAdmin = await verifyAdmin()
+  if (!isAdmin) return { error: 'Unauthorized' }
+
+  const passwordError = validatePasswordSecurity(newPassword)
+  if (passwordError) return { error: passwordError }
+
+  // Writing a password without the user's current one needs the admin API.
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    return { error: 'SUPABASE_SERVICE_ROLE_KEY is not configured on the server, so passwords cannot be reset here.' }
+  }
+
+  const supabase = await createClient() as any
+
+  const { data: targetProfile } = await supabase
+    .from('profiles').select('email, role').eq('id', userId).single()
+
+  if (!targetProfile) return { error: 'That user no longer exists.' }
+  if (isSuperAdmin(targetProfile.role)) {
+    return { error: 'Cannot modify a Super Admin account' }
+  }
+
+  const service = createServiceClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY
+  )
+
+  const { error } = await service.auth.admin.updateUserById(userId, {
+    password: newPassword,
+    // An unconfirmed account is locked out even with the right password, and
+    // these resets exist precisely because the email never reached them.
+    email_confirm: true,
+  })
+
+  if (error) return { error: error.message }
+
+  const caller = await getSessionUser()
+  if (caller) {
+    logActivity({
+      userId: caller.id,
+      action: 'admin.password_reset',
+      entityType: 'profile',
+      entityId: userId,
+      metadata: { targetUserId: userId, targetEmail: targetProfile.email },
+      description: `Reset the password for ${targetProfile.email ?? 'unknown'}`,
+    })
+  }
+
+  return { success: true, email: targetProfile.email as string | null }
+}
+
 export interface Breakdown { label: string; count: number }
 export interface InstitutionAnalytics {
   institution: string
