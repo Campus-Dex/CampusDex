@@ -11,10 +11,10 @@
   // empty. redact_query_string is not a field this wrangler version accepts.
   "observability": {
     "enabled": true,
-    "head_sampling_rate": 1,
+    "head_sampling_rate": 0.05,
     "logs": {
       "invocation_logs": true,
-      "head_sampling_rate": 1
+      "head_sampling_rate": 0.05
     }
   },
   // Cloudflare only allows a wildcard at the end of a path, so /api/* takes

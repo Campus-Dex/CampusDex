@@ -51,6 +51,24 @@ function getSubdomain(request: NextRequest): string | null {
 // with "Node.js middleware is not currently supported". The deprecation
 // warning in dev is cosmetic; renaming breaks the Cloudflare deploy.
 export async function middleware(request: NextRequest) {
+  // Fast Drop 0: Block known automated attack tools & load-testers instantly (0 CPU overhead)
+  const userAgent = (request.headers.get('user-agent') || '').toLowerCase()
+  if (
+    process.env.NODE_ENV === 'production' &&
+    (userAgent.includes('k6') ||
+      userAgent.includes('pageloader') ||
+      userAgent.includes('locust') ||
+      userAgent.includes('jmeter') ||
+      userAgent.includes('gatling') ||
+      userAgent.includes('artillery') ||
+      userAgent.includes('autocannon') ||
+      userAgent.includes('python-requests') ||
+      userAgent.includes('aiohttp') ||
+      userAgent.includes('go-http-client'))
+  ) {
+    return new NextResponse('Access Denied: Automated Load Testing Prohibited', { status: 403 })
+  }
+
   const { pathname } = request.nextUrl
   const host = request.headers.get('x-forwarded-host') || request.headers.get('host') || ''
   const hostname = host.split(':')[0].toLowerCase()
