@@ -24,21 +24,37 @@ export function CreateEventView({ clubs }: CreateEventViewProps) {
   async function handleSubmit(formData: FormData) {
     setLoading(true)
 
-    // Parse local datetime strings to ISO UTC strings based on user's timezone
-    const startDateStr = formData.get('start_date') as string
-    const endDateStr = formData.get('end_date') as string
-    if (startDateStr) formData.set('start_date', new Date(startDateStr).toISOString())
-    if (endDateStr) formData.set('end_date', new Date(endDateStr).toISOString())
+    try {
+      // Parse local datetime strings to ISO UTC strings based on user's timezone
+      const startDateStr = formData.get('start_date') as string
+      const endDateStr = formData.get('end_date') as string
+      if (startDateStr) {
+        const d = new Date(startDateStr)
+        if (!isNaN(d.getTime())) {
+          formData.set('start_date', d.toISOString())
+        }
+      }
+      if (endDateStr) {
+        const d = new Date(endDateStr)
+        if (!isNaN(d.getTime())) {
+          formData.set('end_date', d.toISOString())
+        }
+      }
 
-    const result = await createEvent(formData)
-    setLoading(false)
+      const result = await createEvent(formData)
 
-    if (result?.error) {
-      toast.error(result.error)
-    } else {
-      toast.success('Event created successfully! 🎉')
-      router.push('/events')
-      router.refresh()
+      if (result?.error) {
+        toast.error(result.error)
+      } else {
+        toast.success('Event created successfully! 🎉')
+        router.push('/events')
+        router.refresh()
+      }
+    } catch (err: any) {
+      console.error('Error submitting event:', err)
+      toast.error(err?.message || 'Something went wrong creating the event.')
+    } finally {
+      setLoading(false)
     }
   }
 

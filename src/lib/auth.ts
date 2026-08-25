@@ -35,6 +35,10 @@ import type { User } from '@supabase/supabase-js'
 /** The verified auth user, or null when signed out. Usually zero round trips. */
 export const getSessionUser = cache(async (): Promise<User | null> => {
   const supabase = await createClient()
+  try {
+    const { data: { user } } = await supabase.auth.getUser()
+    if (user) return user
+  } catch {}
   const { data } = await supabase.auth.getSession()
   return data?.session?.user ?? null
 })

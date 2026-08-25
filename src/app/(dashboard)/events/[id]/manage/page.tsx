@@ -21,6 +21,7 @@ import ReactMarkdown from 'react-markdown'
 import { CertificateConfig } from '@/components/events/certificate-config'
 import { DocxReportModal } from '@/components/events/docx-report-modal'
 import { useSessionUserId } from '@/providers/session-provider'
+import { isAdmin } from '@/lib/roles'
 
 export default function ManageEventPage() {
   const params = useParams()
@@ -118,19 +119,29 @@ export default function ManageEventPage() {
       let isScan = false
 
       if (user && !isOrg) {
-        const { data: vol } = await supabase
-          .from('event_volunteers')
-          .select('can_scan, role')
-          .eq('event_id', eventId)
-          .eq('user_id', user.id)
-          .eq('status', 'approved')
+        const { data: userProfile } = await supabase
+          .from('profiles')
+          .select('role')
+          .eq('id', user.id)
           .maybeSingle()
-          
-        if (vol) {
-          if (vol.role === 'coordinator') {
-            isOrg = true
-          } else if (vol.can_scan) {
-            isScan = true
+
+        if (isAdmin(userProfile?.role)) {
+          isOrg = true
+        } else {
+          const { data: vol } = await supabase
+            .from('event_volunteers')
+            .select('can_scan, role')
+            .eq('event_id', eventId)
+            .eq('user_id', user.id)
+            .eq('status', 'approved')
+            .maybeSingle()
+            
+          if (vol) {
+            if (vol.role === 'coordinator') {
+              isOrg = true
+            } else if (vol.can_scan) {
+              isScan = true
+            }
           }
         }
       }

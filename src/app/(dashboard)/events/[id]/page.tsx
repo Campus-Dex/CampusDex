@@ -15,6 +15,7 @@ import { getEventAnnouncements } from '@/actions/communications'
 import { TeamRegistrationModal } from '@/components/events/team-registration-modal'
 import { EventFeedbackModal } from '@/components/events/event-feedback-modal'
 import { useSessionUserId } from '@/providers/session-provider'
+import { isAdmin } from '@/lib/roles'
 
 export default function EventDetailPage() {
   const params = useParams()
@@ -28,6 +29,7 @@ export default function EventDetailPage() {
   const [loading, setLoading] = useState(true)
   const [actionLoading, setActionLoading] = useState(false)
   const [userId, setUserId] = useState<string | null>(null)
+  const [userRole, setUserRole] = useState<string | null>(null)
   const [winners, setWinners] = useState<any[]>([])
   const [announcements, setAnnouncements] = useState<any[]>([])
   const [userAttendanceLogs, setUserAttendanceLogs] = useState<any[]>([])
@@ -91,6 +93,10 @@ export default function EventDetailPage() {
       if (!active) return
       if (user) {
         setUserId(user.id)
+        const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle()
+        if (!active) return
+        if (profile?.role) setUserRole(profile.role)
+
         const { data: vol } = await supabase.from('event_volunteers').select('*').eq('event_id', eventId).eq('user_id', user.id).maybeSingle()
         if (!active) return
         if (vol) {
@@ -209,7 +215,7 @@ export default function EventDetailPage() {
   const isPast = new Date(event.end_date) < new Date()
   const isFull = event.max_attendees ? event.registered_count >= event.max_attendees : false
   const capacityPercent = event.max_attendees ? (event.registered_count / event.max_attendees) * 100 : 0
-  const isOrganizer = userId === event.organizer_id
+  const isOrganizer = userId === event.organizer_id || isAdmin(userRole)
 
   const userRegistration = attendees.find(a => a.user_id === userId)
   const userTeam = userRegistration?.event_teams

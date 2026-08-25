@@ -7,7 +7,7 @@ import { fetchClubs } from '@/actions/clubs'
 import { fetchEvents } from '@/actions/events'
 import { deleteClubAdmin, deleteEventAdmin, updateUserDesignation, adminChangeUserEmail, updateFacultyGrant } from '@/actions/admin'
 import { getInitials, cn } from '@/lib/utils'
-import { Shield, Users, CalendarDays, Newspaper, Zap, Search, ChevronDown, Trash2, Loader2, Image as ImageIcon, BadgeCheck, Globe, Building2, Activity, ScrollText, UserPlus, Mail, GraduationCap } from 'lucide-react'
+import { Shield, Users, CalendarDays, Newspaper, Zap, Search, ChevronDown, Trash2, Loader2, Image as ImageIcon, BadgeCheck, Globe, Building2, Activity, ScrollText, UserPlus, Mail, GraduationCap, Settings } from 'lucide-react'
 import { toast } from 'sonner'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
@@ -492,7 +492,7 @@ export default function AdminPage() {
             <div className="glass rounded-2xl overflow-hidden animate-fade-in">
               {events.map((event: any) => (
                 <div key={event.id} className="flex items-center justify-between gap-4 px-5 py-3 border-b border-[hsl(var(--border)/0.3)] last:border-0 hover:bg-[hsl(var(--muted)/0.3)] transition-colors">
-                  <div className="flex items-center gap-4 flex-1 min-w-0">
+                  <Link href={`/events/${event.id}`} className="flex items-center gap-4 flex-1 min-w-0 hover:opacity-80 transition-opacity">
                     <div className="w-10 h-10 rounded-xl gradient-accent flex items-center justify-center text-white shrink-0">
                       <CalendarDays className="w-5 h-5" />
                     </div>
@@ -500,13 +500,23 @@ export default function AdminPage() {
                       <p className="text-sm font-medium truncate">{event.title}</p>
                       <p className="text-xs text-[hsl(var(--muted-foreground))] truncate">{new Date(event.start_date).toLocaleDateString()} · {event.registered_count} registered</p>
                     </div>
+                  </Link>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <Link
+                      href={`/events/${event.id}/manage`}
+                      className="px-3 py-1.5 rounded-lg bg-blue-500/10 hover:bg-blue-500/20 text-blue-500 text-xs font-semibold transition-colors flex items-center gap-1.5"
+                    >
+                      <Settings className="w-3.5 h-3.5" />
+                      Manage
+                    </Link>
+                    <button
+                      onClick={() => handleDeleteEvent(event.id)}
+                      className="p-2 shrink-0 rounded-lg hover:bg-red-500/10 text-[hsl(var(--muted-foreground))] hover:text-red-400 transition-colors"
+                      title="Delete event"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
                   </div>
-                  <button
-                    onClick={() => handleDeleteEvent(event.id)}
-                    className="p-2 shrink-0 rounded-lg hover:bg-red-500/10 text-[hsl(var(--muted-foreground))] hover:text-red-400 transition-colors"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
                 </div>
               ))}
               {events.length === 0 && (

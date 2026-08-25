@@ -110,8 +110,8 @@ export default function LeaderboardPage() {
                   className="w-full bg-[hsl(var(--muted)/0.3)] border border-[hsl(var(--border)/0.5)] rounded-xl py-1.5 px-2.5 text-xs font-semibold outline-none focus:border-blue-500 transition-all text-[hsl(var(--foreground))]"
                 >
                   <option value="" className="bg-[hsl(var(--card))]">All Colleges</option>
-                  <option value="Gateway Education" className="bg-[hsl(var(--card))]">Gateway Education (GE)</option>
-                  <option value="Gateway Institute of Engineering & Technology" className="bg-[hsl(var(--card))]">GIET (Engineering & Tech)</option>
+                  <option value="Gateway Institute of Engineering & Technology (GIET)" className="bg-[hsl(var(--card))]">GIET (Engineering & Tech)</option>
+                  <option value="Gateway College of Architecture (GCAD)" className="bg-[hsl(var(--card))]">GCAD (Architecture)</option>
                   <option value="Gateway College of Pharmacy (GCP)" className="bg-[hsl(var(--card))]">GCP (Pharmacy)</option>
                 </select>
               </div>

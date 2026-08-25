@@ -169,13 +169,25 @@ async function getClientForEvent(eventId: string, userId: string) {
   
   // 1. Check if admin
   const { data: profile } = await supabase.from('profiles').select('role').eq('id', userId).single()
-  if (profile?.role === 'admin' || profile?.role === 'superadmin') {
+  if (isAdmin(profile?.role)) {
+    if (process.env.SUPABASE_SERVICE_ROLE_KEY) {
+      return createAdminClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.SUPABASE_SERVICE_ROLE_KEY
+      )
+    }
     return supabase
   }
 
   // 2. Check if main organizer
   const { data: event } = await supabase.from('events').select('organizer_id').eq('id', eventId).single()
   if (event?.organizer_id === userId) {
+    if (process.env.SUPABASE_SERVICE_ROLE_KEY) {
+      return createAdminClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.SUPABASE_SERVICE_ROLE_KEY
+      )
+    }
     return supabase
   }
 
@@ -549,11 +561,21 @@ export async function createEvent(formData: FormData) {
     banner_file_id = uploadResult.data!.fileId
   }
 
-  const { data, error } = await supabase
+  let clientToUse = supabase
+  if (process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    clientToUse = createAdminClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.SUPABASE_SERVICE_ROLE_KEY
+    )
+  }
+
+  const cleanClubId = club_id && club_id !== 'null' && club_id !== 'undefined' && club_id.trim() !== '' ? club_id.trim() : null
+
+  const { data, error } = await clientToUse
     .from('events')
     .insert({
       title, description, location, start_date, end_date,
-      club_id, organizer_id: user.id, max_attendees,
+      club_id: cleanClubId, organizer_id: user.id, max_attendees,
       organizer_name, banner_url, banner_file_id,
       is_team_event, min_team_size, max_team_size, is_club_only, is_faculty_only, checkin_only,
       require_daily_attendance, faculty_coordinators, student_coordinators,
@@ -582,16 +604,6 @@ export async function createEvent(formData: FormData) {
         can_scan: true
       }))
 
-      let clientToUse = supabase
-      if (process.env.SUPABASE_SERVICE_ROLE_KEY) {
-        clientToUse = createAdminClient(
-          process.env.NEXT_PUBLIC_SUPABASE_URL!,
-          process.env.SUPABASE_SERVICE_ROLE_KEY
-        )
-      } else {
-        console.warn("SUPABASE_SERVICE_ROLE_KEY is not defined. Using user client for volunteer creation.")
-      }
-
       const { error: upsertError } = await clientToUse
         .from('event_volunteers')
         .upsert(volunteersToInsert, { onConflict: 'event_id, user_id' })
@@ -603,13 +615,17 @@ export async function createEvent(formData: FormData) {
   }
 
   // Award XP
-  await supabase.rpc('increment_xp', {
-    target_user_id: user.id,
-    xp_amount: XP_REWARDS.CREATE_EVENT,
-    xp_reason: 'Created an event',
-    xp_source_type: 'event',
-    xp_source_id: (data as any).id,
-  } as any)
+  try {
+    await supabase.rpc('increment_xp', {
+      target_user_id: user.id,
+      xp_amount: XP_REWARDS.CREATE_EVENT,
+      xp_reason: 'Created an event',
+      xp_source_type: 'event',
+      xp_source_id: (data as any).id,
+    } as any)
+  } catch (xpErr) {
+    console.error('Failed to increment XP for event creation:', xpErr)
+  }
 
   logActivity({
     userId: user.id,
@@ -634,11 +650,19 @@ export async function deleteEvent(eventId: string) {
     supabase.from('events').select('organizer_id').eq('id', eventId).single()
   ])
   
-  if (profileRes.data?.role !== 'admin' && eventRes.data?.organizer_id !== user.id) {
+  if (!isAdmin(profileRes.data?.role) && eventRes.data?.organizer_id !== user.id) {
     return { error: 'Unauthorized to delete this event' }
   }
 
-  const { error } = await supabase.from('events').delete().eq('id', eventId)
+  let clientToUse = supabase
+  if (process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    clientToUse = createAdminClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.SUPABASE_SERVICE_ROLE_KEY
+    )
+  }
+
+  const { error } = await clientToUse.from('events').delete().eq('id', eventId)
   if (error) return { error: error.message }
 
   logActivity({
@@ -1744,7 +1768,7 @@ export async function grantFacultyAccess(eventId: string, identifier: string) {
     supabase.from('events').select('organizer_id').eq('id', eventId).single()
   ])
   
-  if (profileRes.data?.role !== 'admin' && eventRes.data?.organizer_id !== user.id) {
+  if (!isAdmin(profileRes.data?.role) && eventRes.data?.organizer_id !== user.id) {
     return { error: 'Unauthorized' }
   }
 
@@ -1817,7 +1841,7 @@ export async function grantCoordinatorAccess(eventId: string, identifier: string
     if (vol?.role === 'coordinator') isCo = true
   }
 
-  if (profileRes.data?.role !== 'admin' && eventRes.data?.organizer_id !== user.id && !isCo) {
+  if (!isAdmin(profileRes.data?.role) && eventRes.data?.organizer_id !== user.id && !isCo) {
     return { error: 'Unauthorized' }
   }
 
