@@ -82,7 +82,7 @@ export async function fetchPosts(cursor?: string, category?: string) {
   // Build posts query
   let query = supabase
     .from('posts')
-    .select('*, profiles(*), clubs(name, logo_url), poll_votes(*)')
+    .select('*, profiles(id, full_name, username, avatar_url, is_verified, verification_type, roll_no), clubs(name, logo_url), poll_votes(id, user_id, option_index)')
     .order('created_at', { ascending: false })
     .limit(POSTS_PER_PAGE)
 
@@ -162,7 +162,7 @@ export async function fetchUserPosts(userId: string) {
 
     const { data: posts, error } = await supabase
       .from('posts')
-      .select('*, profiles(*), clubs(name, logo_url), poll_votes(*)')
+      .select('*, profiles(id, full_name, username, avatar_url, is_verified, verification_type, roll_no), clubs(name, logo_url), poll_votes(id, user_id, option_index)')
       .eq('author_id', userId)
       .order('created_at', { ascending: false })
 
@@ -206,7 +206,7 @@ export async function fetchPostById(id: string) {
 
   const { data: post, error } = await supabase
     .from('posts')
-    .select('*, profiles(*), clubs(name, logo_url), poll_votes(*)')
+    .select('*, profiles(id, full_name, username, avatar_url, is_verified, verification_type, roll_no), clubs(name, logo_url), poll_votes(id, user_id, option_index)')
     .eq('id', id)
     .single()
 

@@ -85,6 +85,10 @@ export function FeedClient({ initialPosts, initialUserRole }: FeedClientProps) {
   // Supabase free tier's 200 concurrent Realtime connection cap fast.
   useEffect(() => {
     const interval = setInterval(async () => {
+      // Each call is a full server-action invocation (~120-250ms CPU). Left
+      // ungated, every backgrounded tab kept firing them all day, stacking
+      // concurrent renders into one isolate's shared 128 MB until it 1102'd.
+      if (document.visibilityState !== 'visible') return
       const result = await fetchPosts(undefined, activeCategory)
       if (!result.posts) return
       setPosts(prev => {
@@ -92,7 +96,7 @@ export function FeedClient({ initialPosts, initialUserRole }: FeedClientProps) {
         if (newOnes.length === 0) return prev
         return [...newOnes, ...prev]
       })
-    }, 30_000)
+    }, 120_000)
 
     return () => clearInterval(interval)
   }, [activeCategory])
