@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { useParams, useRouter } from 'next/navigation'
-import { fetchEvent, fetchEventVolunteers, processVolunteer, fetchEventAttendees, checkInAttendee, fetchEventTeamsWithMembers, fetchAllEventRegistrations, fetchEventWinners, markEventWinner, removeEventWinner, publishEventFeedback, fetchDailyAttendanceLogs, fetchAllDailyAttendanceLogs, markDailyCheckIn, markDailyCheckOut, updateEventCategory, updateVolunteerAccess, updateEventBanner, processSmartScan, deleteEvent, fetchEventSchedule, upsertScheduleDay, deleteScheduleDay, updateEventTiming, grantFacultyAccess, grantCoordinatorAccess, updateEventDetails, markVolunteerCheckIn, markVolunteerCheckOut } from '@/actions/events'
+import { fetchEvent, fetchEventVolunteers, processVolunteer, fetchEventAttendees, checkInAttendee, fetchEventTeamsWithMembers, fetchAllEventRegistrations, fetchEventWinners, markEventWinner, removeEventWinner, publishEventFeedback, fetchDailyAttendanceLogs, fetchAllDailyAttendanceLogs, markDailyCheckIn, markDailyCheckOut, updateEventCategory, updateVolunteerAccess, updateEventBanner, processSmartScan, deleteEvent, fetchEventSchedule, upsertScheduleDay, deleteScheduleDay, updateEventTiming, grantFacultyAccess, grantCoordinatorAccess, updateEventDetails, markVolunteerCheckIn, markVolunteerCheckOut, renameEventTeam, deleteEventTeam } from '@/actions/events'
 import { fetchEventCertificates, issueCertificate, resetEventCertificates } from '@/actions/certificates'
 import { sendEventBroadcast, getEventBroadcasts } from '@/actions/communications'
 import { getEventReport } from '@/actions/ai'
@@ -986,6 +986,28 @@ export default function ManageEventPage() {
       setIsEditingSchedule(false)
       setScheduleForm({ date: '', day_title: '', description: '', speaker: '', start_time: '', end_time: '', faculty_coordinators: '', student_coordinators: '' })
       fetchEventSchedule(eventId).then(r => setSchedule(r.schedule || []))
+    }
+  }
+
+  async function handleRenameTeam(team: any) {
+    const name = window.prompt('New team name', team.name)
+    if (!name || name.trim() === team.name) return
+    const res = await renameEventTeam(eventId, team.id, name)
+    if (res.error) toast.error(res.error)
+    else {
+      toast.success('Team renamed!')
+      fetchEventTeamsWithMembers(eventId).then(r => setTeams(r.teams || []))
+    }
+  }
+
+  async function handleDeleteTeam(team: any) {
+    if (!window.confirm(`Remove team "${team.name}"? This also cancels the registration of all its members and cannot be undone.`)) return
+    const res = await deleteEventTeam(eventId, team.id)
+    if (res.error) toast.error(res.error)
+    else {
+      toast.success('Team removed!')
+      fetchEventTeamsWithMembers(eventId).then(r => setTeams(r.teams || []))
+      fetchEventWinners(eventId).then(r => setWinners(r.winners || []))
     }
   }
 
@@ -2256,6 +2278,10 @@ export default function ManageEventPage() {
               <div className="space-y-6">
                 {teams.map(team => (
                   <div key={team.id} className="rounded-2xl border border-[hsl(var(--border))] overflow-hidden bg-[hsl(var(--background))] transition-all">
+                    <div className="flex justify-end gap-2 px-4 pt-3 bg-[hsl(var(--muted)/0.3)]">
+                      <button onClick={() => handleRenameTeam(team)} className="text-xs px-2.5 py-1 rounded-lg bg-[hsl(var(--background))] border border-[hsl(var(--border))] hover:bg-[hsl(var(--muted))]">Rename</button>
+                      <button onClick={() => handleDeleteTeam(team)} className="text-xs px-2.5 py-1 rounded-lg bg-red-500/10 text-red-500 hover:bg-red-500/20 flex items-center gap-1"><Trash2 className="w-3.5 h-3.5" /> Remove</button>
+                    </div>
                     <button 
                       onClick={() => setExpandedTeamId(expandedTeamId === team.id ? null : team.id)}
                       className="w-full p-4 bg-[hsl(var(--muted)/0.3)] hover:bg-[hsl(var(--muted)/0.6)] transition-colors border-b border-[hsl(var(--border))] flex items-center justify-between flex-wrap gap-4 text-left"

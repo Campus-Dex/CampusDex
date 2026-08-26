@@ -1003,6 +1003,78 @@ export async function fetchEventTeamsWithMembers(eventId: string) {
   return { teams: data || [] }
 }
 
+export async function renameEventTeam(eventId: string, teamId: string, name: string) {
+  const supabaseUser = await createClient()
+  const { data: { user } } = await supabaseUser.auth.getUser()
+  if (!user) return { error: 'Not authenticated' }
+
+  const trimmed = name.trim()
+  if (!trimmed) return { error: 'Team name is required' }
+
+  let client;
+  try {
+    client = await getClientForEvent(eventId, user.id)
+  } catch (e: any) {
+    return { error: e.message || 'Unauthorized' }
+  }
+
+  const { data: team, error } = await (client.from('event_teams') as any)
+    .update({ name: trimmed })
+    .eq('id', teamId)
+    .eq('event_id', eventId)
+    .select('id, name')
+    .maybeSingle()
+
+  if (error) return { error: error.message }
+  if (!team) return { error: 'Team not found for this event' }
+
+  logActivity({
+    userId: user.id,
+    action: 'event.team_rename',
+    entityType: 'event',
+    entityId: eventId,
+    metadata: { teamId, name: trimmed },
+    description: `Renamed a team to "${trimmed}"`,
+  })
+
+  return { success: true }
+}
+
+export async function deleteEventTeam(eventId: string, teamId: string) {
+  const supabaseUser = await createClient()
+  const { data: { user } } = await supabaseUser.auth.getUser()
+  if (!user) return { error: 'Not authenticated' }
+
+  let client;
+  try {
+    client = await getClientForEvent(eventId, user.id)
+  } catch (e: any) {
+    return { error: e.message || 'Unauthorized' }
+  }
+
+  // Cascades to the members' registrations (and any winner entry for the team).
+  const { data: team, error } = await (client.from('event_teams') as any)
+    .delete()
+    .eq('id', teamId)
+    .eq('event_id', eventId)
+    .select('id, name')
+    .maybeSingle()
+
+  if (error) return { error: error.message }
+  if (!team) return { error: 'Team not found for this event' }
+
+  logActivity({
+    userId: user.id,
+    action: 'event.team_delete',
+    entityType: 'event',
+    entityId: eventId,
+    metadata: { teamId, name: team.name },
+    description: `Removed the team "${team.name}"`,
+  })
+
+  return { success: true }
+}
+
 export async function processVolunteer(volunteerId: string, status: 'approved' | 'rejected') {
   const supabaseUser = await createClient()
   const { data: { user } } = await supabaseUser.auth.getUser()
