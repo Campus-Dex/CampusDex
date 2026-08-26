@@ -835,6 +835,9 @@ export default function ManageEventPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ eventId, userPrompt: reportInstructions })
       })
+      if (res.status === 429) {
+        throw new Error(`Too many requests. Try again in ${res.headers.get('Retry-After') || '10'} seconds.`)
+      }
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || 'Failed to generate report')
       

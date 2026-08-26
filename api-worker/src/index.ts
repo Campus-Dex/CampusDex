@@ -7,6 +7,7 @@ import { handleIssueCertificates } from './routes/issue-certificates'
 import { handleExtractSkills } from './routes/extract-skills'
 import { handleAttendanceCsv } from './routes/attendance-csv'
 import { settleEventRewards } from './routes/settle-event-rewards'
+import { rateLimit } from './rate-limit'
 
 export default {
   // Hourly: pay out XP/CC for events that have ended (migration 176).
@@ -23,6 +24,9 @@ export default {
   async fetch(request: Request): Promise<Response> {
     const { pathname } = new URL(request.url)
     const { method } = request
+
+    const limited = rateLimit(request, pathname)
+    if (limited) return limited
 
     if (method === 'GET' && pathname === '/api/imagekit-auth') {
       return handleImagekitAuth(request)

@@ -417,7 +417,17 @@ export function SettingsView({ userRole }: { userRole: string | null }) {
                     </div>
                     <div>
                       <label className="block text-xs font-semibold mb-1.5 text-[hsl(var(--muted-foreground))]">Semester</label>
-                      <input name="semester" type="number" min={1} max={8} defaultValue={profile.semester || ''} placeholder="1-8" className="w-full px-3 py-2 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm" />
+                      <select name="semester" defaultValue={profile.semester || ''} className="w-full px-3 py-2 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm">
+                        <option value="">Select...</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                        <option value="6">6</option>
+                        <option value="7">7</option>
+                        <option value="8">8</option>
+                      </select>
                     </div>
                   </div>
                 )}
