@@ -4,18 +4,21 @@ import React, { useState, useEffect } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
 import { AlertCircle, ArrowRight, ShieldAlert, X, Settings } from 'lucide-react'
 import type { Profile } from '@/types/database'
+import { getMissingProfileFields } from '@/lib/profile-completion'
 
 interface ProfileCompletionModalProps {
   profile: Profile | null
+  /** Force the prompt open (e.g. blocked from registering), ignoring dismissal. */
+  force?: boolean
+  onClose?: () => void
 }
 
-export function ProfileCompletionModal({ profile }: ProfileCompletionModalProps) {
+export function ProfileCompletionModal({ profile, force = false, onClose }: ProfileCompletionModalProps) {
   const router = useRouter()
   const pathname = usePathname()
   const [isOpen, setIsOpen] = useState(false)
 
   const isFaculty = profile?.role === 'faculty'
-  const isStudent = profile?.role === 'student' || !profile?.role
 
   useEffect(() => {
     // Exclude Admin, Super Admin, and Org Admins completely
@@ -23,68 +26,35 @@ export function ProfileCompletionModal({ profile }: ProfileCompletionModalProps)
       profile &&
       ['admin', 'superadmin', 'super_admin', 'organization_admin', 'institution_admin'].includes(profile.role)
 
-    if (!profile || isAdminRole || pathname?.startsWith('/settings')) {
+    if (!profile || isAdminRole || (!force && pathname?.startsWith('/settings'))) {
       setIsOpen(false)
       return
     }
 
     // Check if dismissed in current browser session
     const dismissed = typeof window !== 'undefined' && sessionStorage.getItem('campusdex_dismissed_profile_prompt')
-    if (dismissed === 'true') {
+    if (!force && dismissed === 'true') {
       setIsOpen(false)
       return
     }
 
-    // Check missing fields based on role
-    const missingDept = !profile.department || profile.department.trim() === ''
-    const missingPhone = !profile.phone && !(profile as any).mobile_number
-    const missingRoll = isStudent && (!profile.roll_no || profile.roll_no.trim() === '')
-    const missingBatch = isStudent && (!profile.batch || profile.batch.trim() === '')
-
-    const isFresher = profile.year === 1 || ['2026-2030', '2026-2029', '2026-2028'].includes(profile.batch || '')
-    const invalidFresherRoll = isStudent && isFresher && profile.roll_no && !/^GE\/2026\/\d{2,4}$/i.test(profile.roll_no.trim())
-
-    const isIncomplete = missingDept || missingPhone || missingRoll || missingBatch || invalidFresherRoll
-
-    if (isIncomplete) {
-      setIsOpen(true)
-    }
-  }, [profile, pathname, isFaculty, isStudent])
+    setIsOpen(getMissingProfileFields(profile).length > 0)
+  }, [profile, pathname, force])
 
   if (!isOpen || !profile) return null
 
-  // Build missing fields checklist
-  const missingFields: { key: string; label: string }[] = []
-
-  const isFresher = profile.year === 1 || ['2026-2030', '2026-2029', '2026-2028'].includes(profile.batch || '')
-  const invalidFresherRoll = isStudent && isFresher && profile.roll_no && !/^GE\/2026\/\d{2,4}$/i.test(profile.roll_no.trim())
-
-  if (!profile.department || profile.department.trim() === '') {
-    missingFields.push({ key: 'department', label: isFaculty ? 'Department Name' : 'Department / Branch' })
-  }
-  if (isStudent && (!profile.roll_no || profile.roll_no.trim() === '' || invalidFresherRoll)) {
-    missingFields.push({ 
-      key: 'roll_no', 
-      label: isFresher ? 'Roll Number in GE/2026/000 format' : 'Roll Number / Student ID' 
-    })
-  }
-  if (isStudent && (!profile.batch || profile.batch.trim() === '')) {
-    missingFields.push({ key: 'batch', label: 'Batch / Graduation Year' })
-  }
-  if (!profile.phone && !(profile as any).mobile_number) {
-    missingFields.push({ key: 'mobile', label: 'Mobile Number' })
-  }
-
-  // If no missing fields for this role, return early
+  const missingFields = getMissingProfileFields(profile)
   if (missingFields.length === 0) return null
 
   const handleGoToSettings = () => {
     setIsOpen(false)
+    onClose?.()
     router.push('/settings')
   }
 
   const handleDismiss = () => {
     setIsOpen(false)
+    onClose?.()
     if (typeof window !== 'undefined') {
       sessionStorage.setItem('campusdex_dismissed_profile_prompt', 'true')
     }
