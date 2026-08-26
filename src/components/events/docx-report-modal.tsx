@@ -73,6 +73,9 @@ export function DocxReportModal({ eventId, open, onClose }: DocxReportModalProps
     })
       .then(async (res) => {
         if (!res.ok) {
+          if (res.status === 429) {
+            throw new Error(`Too many requests. Try again in ${res.headers.get('Retry-After') || '10'} seconds.`)
+          }
           const err = await res.json().catch(() => ({}))
           throw new Error(err.error || 'Failed to fetch event data')
         }
@@ -237,6 +240,9 @@ export function DocxReportModal({ eventId, open, onClose }: DocxReportModalProps
       })
 
       if (!res.ok) {
+        if (res.status === 429) {
+          throw new Error(`Too many requests. Try again in ${res.headers.get('Retry-After') || '10'} seconds.`)
+        }
         const errData = await res.json().catch(() => ({}))
         throw new Error(errData.error || 'Failed to generate DOCX report')
       }
