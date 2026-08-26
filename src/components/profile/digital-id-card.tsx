@@ -12,6 +12,7 @@ interface DigitalIDCardProps {
 function getShortCollege(college?: string) {
   if (!college) return 'GE'
   const upper = college.toUpperCase()
+  if (upper.includes('BMIET') || upper.includes('BHAGWAN MAHAVIR')) return 'BMIET'
   if (upper.includes('ENGINEERING') || upper.includes('GIET')) return 'GIET'
   if (upper.includes('HOTEL') || upper.includes('GIHM')) return 'GIHM'
   if (upper.includes('PHARMACY') || upper.includes('GIP') || upper.includes('GCP')) return 'GCP'

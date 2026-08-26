@@ -268,14 +268,23 @@ export const COLLEGE_DEPARTMENTS_COURSES = {
   GCP: {
     'Dept of Pharmacy (DP)': ['B.Pharma', 'D.Pharma'],
   },
+  BMIET: {
+    'Dept of Computer Science (DCS)': ['B.Tech CSE', 'B.Tech CST', 'B.Tech CSE (AI/ML)', 'B.Tech CSE (DS)', 'B.Tech IT'],
+    'Dept of Computer Applications (DCA)': ['BCA', 'MCA'],
+    'Dept of Management Studies (DMS)': ['BBA', 'MBA'],
+    'Dept of Electronics & Communication (ECE)': ['B.Tech ECE'],
+    'Dept of Mechanical Engineering (ME)': ['B.Tech ME'],
+    'Dept of Civil Engineering (CE)': ['B.Tech CE'],
+  },
   GE: {
     'General / Administration': ['General'],
   },
 } as const
 
-export function resolveCollegeKey(collegeName?: string): 'GIET' | 'GCAD' | 'GCP' | 'GE' | null {
+export function resolveCollegeKey(collegeName?: string): 'GIET' | 'GCAD' | 'GCP' | 'BMIET' | 'GE' | null {
   if (!collegeName) return null
   const upper = collegeName.toUpperCase()
+  if (upper.includes('BMIET') || upper.includes('BHAGWAN MAHAVIR')) return 'BMIET'
   if (upper.includes('GIET') || upper.includes('ENGINEERING')) return 'GIET'
   if (upper.includes('GCAD') || upper.includes('ARCHITECTURE')) return 'GCAD'
   if (upper.includes('GCP') || upper.includes('PHARMACY')) return 'GCP'

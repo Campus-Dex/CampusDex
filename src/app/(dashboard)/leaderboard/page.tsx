@@ -113,6 +113,7 @@ export default function LeaderboardPage() {
                   <option value="Gateway Institute of Engineering & Technology (GIET)" className="bg-[hsl(var(--card))]">GIET (Engineering & Tech)</option>
                   <option value="Gateway College of Architecture (GCAD)" className="bg-[hsl(var(--card))]">GCAD (Architecture)</option>
                   <option value="Gateway College of Pharmacy (GCP)" className="bg-[hsl(var(--card))]">GCP (Pharmacy)</option>
+                  <option value="Bhagwan Mahavir Institute of Engineering & Technology (BMIET)" className="bg-[hsl(var(--card))]">BMIET (Engineering & Tech)</option>
                 </select>
               </div>
 

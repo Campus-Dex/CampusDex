@@ -781,6 +781,7 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
                   <option value="Gateway Institute of Engineering & Technology (GIET)" className="bg-[hsl(var(--card))]">Gateway Institute of Engineering & Technology (GIET)</option>
                   <option value="Gateway College of Architecture (GCAD)" className="bg-[hsl(var(--card))]">Gateway College of Architecture (GCAD)</option>
                   <option value="Gateway College of Pharmacy (GCP)" className="bg-[hsl(var(--card))]">Gateway College of Pharmacy (GCP)</option>
+                  <option value="Bhagwan Mahavir Institute of Engineering & Technology (BMIET)" className="bg-[hsl(var(--card))]">Bhagwan Mahavir Institute of Engineering & Technology (BMIET)</option>
                 </select>
                 <span className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-[hsl(var(--muted-foreground))] text-[10px]">▼</span>
               </div>
