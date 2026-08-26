@@ -14,13 +14,16 @@ import { fetchEvent, registerForEvent, unregisterFromEvent, volunteerForEvent, t
 import { getEventAnnouncements } from '@/actions/communications'
 import { TeamRegistrationModal } from '@/components/events/team-registration-modal'
 import { EventFeedbackModal } from '@/components/events/event-feedback-modal'
-import { useSessionUserId } from '@/providers/session-provider'
+import { useSessionUserId, useSessionProfile } from '@/providers/session-provider'
+import { ProfileCompletionModal } from '@/components/profile/profile-completion-modal'
+import { getMissingProfileFields } from '@/lib/profile-completion'
 import { isAdmin } from '@/lib/roles'
 
 export default function EventDetailPage() {
   const params = useParams()
   const router = useRouter()
   const sessionUserId = useSessionUserId()
+  const sessionProfile = useSessionProfile()
   const eventId = params.id as string
 
   const [event, setEvent] = useState<any>(null)
@@ -50,6 +53,7 @@ export default function EventDetailPage() {
   const [showQR, setShowQR] = useState(false)
   const [showTeamModal, setShowTeamModal] = useState(false)
   const [showFeedbackModal, setShowFeedbackModal] = useState(false)
+  const [showProfileGate, setShowProfileGate] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -127,6 +131,12 @@ export default function EventDetailPage() {
   }, [eventId, router, sessionUserId])
 
   async function handleRegister() {
+    // Registration needs a complete profile; prompt for it instead of failing.
+    if (getMissingProfileFields(sessionProfile).length > 0) {
+      setShowProfileGate(true)
+      return
+    }
+
     if (event.is_team_event) {
       setShowTeamModal(true)
       return
@@ -222,6 +232,14 @@ export default function EventDetailPage() {
 
   return (
     <div className="max-w-3xl mx-auto space-y-3">
+      {showProfileGate && (
+        <ProfileCompletionModal
+          profile={sessionProfile}
+          force
+          onClose={() => setShowProfileGate(false)}
+        />
+      )}
+
       {showTeamModal && (
         <TeamRegistrationModal
           eventId={eventId}

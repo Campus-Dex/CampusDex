@@ -7,6 +7,22 @@ import { XP_REWARDS } from '@/lib/constants'
 import { sanitizeFilterValue } from '@/lib/sanitize'
 import { isAdmin, isClubLeader, canCreateEvents } from '@/lib/roles'
 import { logActivity, logView } from './activity-logs'
+import { getMissingProfileFields, INCOMPLETE_PROFILE_ERROR } from '@/lib/profile-completion'
+
+/**
+ * Registration is gated on a complete profile: attendance sheets, certificates
+ * and organiser exports all read these columns, so a half-filled profile makes
+ * the registration useless downstream. Enforced here, not just in the UI,
+ * because server actions are callable directly.
+ */
+async function profileIncomplete(supabase: any, userId: string) {
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('role, department, roll_no, batch, phone, year')
+    .eq('id', userId)
+    .maybeSingle()
+  return getMissingProfileFields(profile).length > 0
+}
 
 export async function fetchEvents(filter?: string) {
   const supabase = await createClient()
@@ -239,6 +255,10 @@ export async function registerForEvent(eventId: string) {
   const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated' }
 
+  if (await profileIncomplete(supabase, user.id)) {
+    return { error: INCOMPLETE_PROFILE_ERROR }
+  }
+
   // Check capacity
   const { data: event } = await supabase
     .from('events')
@@ -338,6 +358,10 @@ export async function registerForTeamEvent(
   const supabase = await createClient()
   const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated' }
+
+  if (await profileIncomplete(supabase, user.id)) {
+    return { error: INCOMPLETE_PROFILE_ERROR }
+  }
 
   // Check event capacity
   const { data: event } = await supabase
