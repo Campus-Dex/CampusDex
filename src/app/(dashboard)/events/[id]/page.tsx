@@ -28,6 +28,8 @@ export default function EventDetailPage() {
 
   const [event, setEvent] = useState<any>(null)
   const [isRegistered, setIsRegistered] = useState(false)
+  const [userTeam, setUserTeam] = useState<any>(null)
+  const [teamMembers, setTeamMembers] = useState<any[]>([])
   const [attendees, setAttendees] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const [actionLoading, setActionLoading] = useState(false)
@@ -67,6 +69,8 @@ export default function EventDetailPage() {
       setIsRegistered(result.isRegistered || false)
       setIsBookmarked(result.isBookmarked || false)
       setIsReminded(result.isReminded || false)
+      setUserTeam(result.userTeam || null)
+      setTeamMembers(result.teamMembers || [])
       setAttendees(result.attendees || [])
       
       const winnersRes = await fetchEventWinners(eventId)
@@ -154,10 +158,17 @@ export default function EventDetailPage() {
     setActionLoading(false)
   }
 
-  function handleTeamRegistrationSuccess() {
+  async function handleTeamRegistrationSuccess() {
     setIsRegistered(true)
-    setEvent((e: any) => e ? { ...e, registered_count: e.registered_count + 1 } : e)
     setShowQR(true)
+    const result = await fetchEvent(eventId)
+    if (result?.event) {
+      setEvent(result.event)
+      setIsRegistered(result.isRegistered || false)
+      setUserTeam(result.userTeam || null)
+      setTeamMembers(result.teamMembers || [])
+      setAttendees(result.attendees || [])
+    }
     router.refresh()
   }
 
@@ -167,8 +178,15 @@ export default function EventDetailPage() {
     if (result.error) toast.error(result.error)
     else {
       setIsRegistered(false)
-      setEvent((e: any) => e ? { ...e, registered_count: e.registered_count - 1 } : e)
+      setUserTeam(null)
+      setTeamMembers([])
+      setEvent((e: any) => e ? { ...e, registered_count: Math.max(0, e.registered_count - 1) } : e)
       toast.success('Unregistered from event')
+      const refreshed = await fetchEvent(eventId)
+      if (refreshed?.event) {
+        setEvent(refreshed.event)
+        setAttendees(refreshed.attendees || [])
+      }
     }
     setActionLoading(false)
   }
@@ -228,7 +246,10 @@ export default function EventDetailPage() {
   const isOrganizer = userId === event.organizer_id || isAdmin(userRole)
 
   const userRegistration = attendees.find(a => a.user_id === userId)
-  const userTeam = userRegistration?.event_teams
+  const displayTeam = userTeam || userRegistration?.event_teams
+  const displayTeamMembers = teamMembers.length > 0
+    ? teamMembers
+    : attendees.filter(a => a.team_id === displayTeam?.id)
 
   return (
     <div className="max-w-3xl mx-auto space-y-3">
@@ -454,22 +475,22 @@ export default function EventDetailPage() {
             </p>
           </div>
 
-          {isRegistered && event.is_team_event && userTeam && (
+          {isRegistered && event.is_team_event && displayTeam && (
             <div className="glass rounded-3xl p-5 sm:p-6 border-l-4 border-l-blue-500 border border-[hsl(var(--border)/0.5)] shadow-sm">
               <h2 className="text-base font-extrabold mb-4 flex items-center gap-2">
                 <Users className="w-4 h-4 text-blue-500" />
-                Your Team: {userTeam.name}
+                Your Team: {displayTeam.name}
               </h2>
               <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
                 <div>
                   <p className="text-xs text-[hsl(var(--muted-foreground))] mb-1.5">Share this code with your teammates to join:</p>
                   <div className="flex items-center gap-3">
                     <span className="font-mono text-base tracking-widest font-bold bg-[hsl(var(--muted))] px-3 py-1.5 rounded-xl border border-[hsl(var(--border))]">
-                      {userTeam.code}
+                      {displayTeam.code}
                     </span>
                     <button
                       onClick={() => {
-                        navigator.clipboard.writeText(userTeam.code)
+                        navigator.clipboard.writeText(displayTeam.code)
                         toast.success('Team code copied to clipboard!')
                       }}
                       className="text-xs text-blue-500 font-bold hover:underline cursor-pointer"
@@ -482,7 +503,7 @@ export default function EventDetailPage() {
                   <div className="text-right">
                     <p className="text-xs text-[hsl(var(--muted-foreground))]">Team Capacity</p>
                     <p className="font-bold text-sm">
-                      {attendees.filter(a => a.team_id === userTeam.id).length} / {event.max_team_size} Members
+                      {displayTeamMembers.length} / {event.max_team_size} Members
                     </p>
                   </div>
                 )}
@@ -491,7 +512,7 @@ export default function EventDetailPage() {
               <div className="mt-5 pt-5 border-t border-[hsl(var(--border)/0.5)]">
                 <p className="text-xs text-[hsl(var(--muted-foreground))] mb-2.5">Team Members</p>
                 <div className="flex flex-wrap gap-2.5">
-                  {attendees.filter(a => a.team_id === userTeam.id).map((member) => (
+                  {displayTeamMembers.map((member: any) => (
                     <Link key={member.id} href={`/profile/${member.profiles?.username || member.profiles?.roll_no || member.profiles?.id}`} className="flex items-center gap-2 bg-[hsl(var(--background))] hover:bg-[hsl(var(--muted)/0.5)] transition-colors px-2.5 py-1.5 rounded-lg border border-[hsl(var(--border)/0.5)]">
                       <div className="w-6 h-6 rounded-full bg-[hsl(var(--muted))] flex items-center justify-center overflow-hidden shrink-0">
                         {member.profiles?.avatar_url ? (
@@ -510,6 +531,27 @@ export default function EventDetailPage() {
                     </Link>
                   ))}
                 </div>
+              </div>
+            </div>
+          )}
+
+          {isRegistered && event.is_team_event && !displayTeam && (
+            <div className="glass rounded-3xl p-5 sm:p-6 border border-amber-500/30 bg-amber-500/5 shadow-sm">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div>
+                  <h3 className="text-sm font-bold text-amber-500 flex items-center gap-2">
+                    <Users className="w-4 h-4" /> Team Required
+                  </h3>
+                  <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1">
+                    You are registered for this event, but you have not joined or created a team yet.
+                  </p>
+                </div>
+                <button
+                  onClick={() => setShowTeamModal(true)}
+                  className="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-xl text-xs font-bold transition-colors cursor-pointer shrink-0"
+                >
+                  Join or Create Team
+                </button>
               </div>
             </div>
           )}
@@ -729,9 +771,9 @@ export default function EventDetailPage() {
                     </div>
                   ))}
 
-                  {attendees.length > 7 && (
+                  {((event.registered_count || attendees.length) > 7) && (
                     <div className="w-11 h-11 rounded-full ring-2 ring-[hsl(var(--card))] bg-blue-500/10 text-blue-600 dark:text-blue-400 text-xs sm:text-sm font-black flex items-center justify-center shrink-0 shadow-md">
-                      +{attendees.length - 7}
+                      +{Math.max(0, (event.registered_count || attendees.length) - 7)}
                     </div>
                   )}
                 </div>

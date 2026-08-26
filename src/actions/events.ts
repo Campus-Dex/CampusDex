@@ -142,22 +142,39 @@ export async function fetchEvent(eventId: string) {
   let isRegistered = false
   let isBookmarked = false
   let isReminded = false
+  let userRegistration: any = null
+  let userTeam: any = null
+  let teamMembers: any[] = []
 
   if (user) {
     const { data: reg } = await supabase
       .from('event_registrations')
-      .select('id')
+      .select('*, event_teams(*)')
       .eq('event_id', eventId)
       .eq('user_id', user.id)
-      .single()
-    isRegistered = !!reg
+      .maybeSingle()
+    
+    if (reg) {
+      isRegistered = true
+      userRegistration = reg
+      userTeam = reg.event_teams || null
+
+      if (reg.team_id) {
+        const { data: members } = await supabase
+          .from('event_registrations')
+          .select('*, profiles(*)')
+          .eq('team_id', reg.team_id)
+          .order('registered_at', { ascending: true })
+        teamMembers = members || []
+      }
+    }
 
     const { data: bmk } = await (supabase as any)
       .from('event_bookmarks')
       .select('id')
       .eq('event_id', eventId)
       .eq('user_id', user.id)
-      .single()
+      .maybeSingle()
     isBookmarked = !!bmk
 
     const { data: rem } = await (supabase as any)
@@ -165,11 +182,11 @@ export async function fetchEvent(eventId: string) {
       .select('id')
       .eq('event_id', eventId)
       .eq('user_id', user.id)
-      .single()
+      .maybeSingle()
     isReminded = !!rem
   }
 
-  // Fetch attendees
+  // Fetch attendees (for avatar preview / general attendee list)
   const { data: attendees } = await supabase
     .from('event_registrations')
     .select('*, profiles(*), event_teams(*)')
@@ -177,7 +194,16 @@ export async function fetchEvent(eventId: string) {
     .order('registered_at', { ascending: true })
     .limit(50)
 
-  return { event, isRegistered, isBookmarked, isReminded, attendees: attendees || [] }
+  return {
+    event,
+    isRegistered,
+    isBookmarked,
+    isReminded,
+    userRegistration,
+    userTeam,
+    teamMembers,
+    attendees: attendees || []
+  }
 }
 
 async function getClientForEvent(eventId: string, userId: string) {
@@ -400,7 +426,8 @@ export async function registerForTeamEvent(
   let teamId: string
 
   if (type === 'create') {
-    if (!payload.teamName) return { error: 'Team name is required' }
+    const teamName = payload.teamName?.trim()
+    if (!teamName) return { error: 'Team name is required' }
     
     // Generate unique code
     let code = ''
@@ -419,7 +446,7 @@ export async function registerForTeamEvent(
       .from('event_teams')
       .insert({
         event_id: eventId,
-        name: payload.teamName,
+        name: teamName,
         code,
         creator_id: user.id
       } as any)
@@ -430,12 +457,13 @@ export async function registerForTeamEvent(
     teamId = (newTeam as any).id
 
   } else if (type === 'join') {
-    if (!payload.teamCode) return { error: 'Team code is required' }
+    const teamCode = payload.teamCode?.trim().toUpperCase()
+    if (!teamCode) return { error: 'Team code is required' }
 
     const { data: team, error: teamErr } = await supabase
       .from('event_teams')
       .select('id, event_id')
-      .eq('code', payload.teamCode)
+      .eq('code', teamCode)
       .single()
 
     if (teamErr || !team) return { error: 'Invalid team code' }
@@ -458,15 +486,71 @@ export async function registerForTeamEvent(
     return { error: 'Invalid registration type' }
   }
 
-  // Register user with team_id
-  const { error } = await supabase
+  // Check if user is already registered for this event
+  const { data: existingReg } = await supabase
     .from('event_registrations')
-    .insert({ event_id: eventId, user_id: user.id, team_id: teamId } as any)
+    .select('id, team_id')
+    .eq('event_id', eventId)
+    .eq('user_id', user.id)
+    .maybeSingle()
 
-  if (error) {
-    if (error.code === '23505') return { error: 'Already registered' }
-    return { error: error.message }
+  let finalRegistrationId: string | undefined
+
+  if (existingReg) {
+    if (existingReg.team_id && existingReg.team_id === teamId) {
+      return { success: true, teamId }
+    }
+    if (existingReg.team_id) {
+      return { error: 'You are already registered in a team for this event. Please unregister first if you wish to switch teams.' }
+    }
+    // Attach existing solo registration to this team
+    const { error: updateErr } = await supabase
+      .from('event_registrations')
+      .update({ team_id: teamId } as any)
+      .eq('id', existingReg.id)
+
+    if (updateErr) return { error: updateErr.message }
+    finalRegistrationId = existingReg.id
+  } else {
+    // Register user with team_id
+    const { data: insertedReg, error: insertErr } = await supabase
+      .from('event_registrations')
+      .insert({ event_id: eventId, user_id: user.id, team_id: teamId } as any)
+      .select('id')
+      .single()
+
+    if (insertErr) {
+      if (insertErr.code === '23505') return { error: 'Already registered' }
+      return { error: insertErr.message }
+    }
+    finalRegistrationId = (insertedReg as any)?.id
   }
+
+  // Dispatch transactional ticket email asynchronously via Resend
+  (async () => {
+    try {
+      const [{ data: eventDetails }, { data: profileDetails }, { data: teamDetails }] = await Promise.all([
+        supabase.from('events').select('title, start_time, location').eq('id', eventId).maybeSingle(),
+        supabase.from('profiles').select('email, full_name').eq('id', user.id).maybeSingle(),
+        supabase.from('event_teams').select('name, code').eq('id', teamId).maybeSingle(),
+      ])
+
+      const userEmail = profileDetails?.email || user.email
+      if (userEmail && eventDetails?.title) {
+        const { sendEventRegistrationTicketEmail } = await import('@/lib/email')
+        await sendEventRegistrationTicketEmail({
+          toEmail: userEmail,
+          toName: profileDetails?.full_name || 'Student',
+          eventTitle: `${eventDetails.title}${teamDetails?.name ? ` (Team: ${teamDetails.name})` : ''}`,
+          eventDate: eventDetails.start_time ? new Date(eventDetails.start_time).toLocaleString() : undefined,
+          eventLocation: eventDetails.location || undefined,
+          ticketId: finalRegistrationId,
+        })
+      }
+    } catch (err) {
+      console.error('Failed to send team registration ticket email:', err)
+    }
+  })()
 
   logActivity({
     userId: user.id,
@@ -476,11 +560,11 @@ export async function registerForTeamEvent(
     metadata: {
       teamId,
       mode: type,
-      teamName: payload.teamName ?? null,
-      teamCode: payload.teamCode ?? null,
+      teamName: payload.teamName?.trim() ?? null,
+      teamCode: payload.teamCode?.trim().toUpperCase() ?? null,
     },
     description: type === 'create'
-      ? `Created team "${payload.teamName}" and registered for an event`
+      ? `Created team "${payload.teamName?.trim()}" and registered for an event`
       : 'Joined a team and registered for an event',
   })
 
