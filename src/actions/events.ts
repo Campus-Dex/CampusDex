@@ -1075,6 +1075,64 @@ export async function deleteEventTeam(eventId: string, teamId: string) {
   return { success: true }
 }
 
+/**
+ * Team creators manage their own roster: removing a member detaches them from
+ * the team but keeps their event registration, so they can create or join
+ * another team. Needs the service-role client because public.event_registrations
+ * has no UPDATE policy — the caller is verified as the team creator here.
+ */
+export async function removeTeamMember(eventId: string, teamId: string, targetUserId: string) {
+  const supabase = await createClient()
+  const user = await getSessionUser()
+  if (!user) return { error: 'Not authenticated' }
+  if (targetUserId === user.id) return { error: 'You cannot remove yourself. Unregister from the event instead.' }
+
+  const { data: team } = await supabase
+    .from('event_teams')
+    .select('id, name, creator_id, event_id')
+    .eq('id', teamId)
+    .maybeSingle()
+
+  if (!team || (team as any).event_id !== eventId) return { error: 'Team not found for this event' }
+  if ((team as any).creator_id !== user.id) return { error: 'Only the team creator can remove members' }
+
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return { error: 'Server is not configured to remove members' }
+  const admin = createAdminClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY
+  )
+
+  const { data: removed, error } = await (admin.from('event_registrations') as any)
+    .update({ team_id: null })
+    .eq('event_id', eventId)
+    .eq('team_id', teamId)
+    .eq('user_id', targetUserId)
+    .select('id')
+    .maybeSingle()
+
+  if (error) return { error: error.message }
+  if (!removed) return { error: 'That member is not in this team' }
+
+  await supabase.rpc('create_notification', {
+    p_user_id: targetUserId,
+    p_type: 'announcement',
+    p_title: 'Removed from team',
+    p_message: `You were removed from the team "${(team as any).name}". You are still registered — create or join another team.`,
+    p_link: `/events/${eventId}`
+  })
+
+  logActivity({
+    userId: user.id,
+    action: 'event.team_member_remove',
+    entityType: 'event',
+    entityId: eventId,
+    metadata: { teamId, targetUserId },
+    description: `Removed a member from the team "${(team as any).name}"`,
+  })
+
+  return { success: true }
+}
+
 export async function processVolunteer(volunteerId: string, status: 'approved' | 'rejected') {
   const supabaseUser = await createClient()
   const { data: { user } } = await supabaseUser.auth.getUser()

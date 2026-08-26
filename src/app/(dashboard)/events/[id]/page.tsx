@@ -10,7 +10,7 @@ import { MapPin, Calendar, Users, UserPlus, UserMinus, ArrowLeft, ChevronLeft, L
 import { QRCodeCanvas } from 'qrcode.react'
 import { toast } from 'sonner'
 import Link from 'next/link'
-import { fetchEvent, registerForEvent, unregisterFromEvent, volunteerForEvent, toggleEventBookmark, toggleEventReminder, fetchEventWinners, fetchEventSchedule } from '@/actions/events'
+import { fetchEvent, registerForEvent, unregisterFromEvent, volunteerForEvent, toggleEventBookmark, toggleEventReminder, fetchEventWinners, fetchEventSchedule, removeTeamMember } from '@/actions/events'
 import { getEventAnnouncements } from '@/actions/communications'
 import { TeamRegistrationModal } from '@/components/events/team-registration-modal'
 import { EventFeedbackModal } from '@/components/events/event-feedback-modal'
@@ -56,6 +56,7 @@ export default function EventDetailPage() {
   const [showTeamModal, setShowTeamModal] = useState(false)
   const [showFeedbackModal, setShowFeedbackModal] = useState(false)
   const [showProfileGate, setShowProfileGate] = useState(false)
+  const [removingMemberId, setRemovingMemberId] = useState<string | null>(null)
 
   useEffect(() => {
     let active = true
@@ -156,6 +157,20 @@ export default function EventDetailPage() {
       setShowQR(true)
     }
     setActionLoading(false)
+  }
+
+  async function handleRemoveTeamMember(teamId: string, member: any) {
+    if (!window.confirm(`Remove ${member.profiles?.full_name || 'this member'} from your team? They stay registered for the event but will need to join another team.`)) return
+    setRemovingMemberId(member.user_id)
+    const res = await removeTeamMember(eventId, teamId, member.user_id)
+    setRemovingMemberId(null)
+    if (res.error) { toast.error(res.error); return }
+    toast.success('Member removed from team')
+    const result = await fetchEvent(eventId)
+    if (result?.event) {
+      setTeamMembers(result.teamMembers || [])
+      setAttendees(result.attendees || [])
+    }
   }
 
   async function handleTeamRegistrationSuccess() {
@@ -513,7 +528,8 @@ export default function EventDetailPage() {
                 <p className="text-xs text-[hsl(var(--muted-foreground))] mb-2.5">Team Members</p>
                 <div className="flex flex-wrap gap-2.5">
                   {displayTeamMembers.map((member: any) => (
-                    <Link key={member.id} href={`/profile/${member.profiles?.username || member.profiles?.roll_no || member.profiles?.id}`} className="flex items-center gap-2 bg-[hsl(var(--background))] hover:bg-[hsl(var(--muted)/0.5)] transition-colors px-2.5 py-1.5 rounded-lg border border-[hsl(var(--border)/0.5)]">
+                    <div key={member.id} className="flex items-center bg-[hsl(var(--background))] rounded-lg border border-[hsl(var(--border)/0.5)]">
+                    <Link href={`/profile/${member.profiles?.username || member.profiles?.roll_no || member.profiles?.id}`} className="flex items-center gap-2 hover:bg-[hsl(var(--muted)/0.5)] transition-colors px-2.5 py-1.5 rounded-lg">
                       <div className="w-6 h-6 rounded-full bg-[hsl(var(--muted))] flex items-center justify-center overflow-hidden shrink-0">
                         {member.profiles?.avatar_url ? (
                           <img src={member.profiles.avatar_url} alt="" className="w-full h-full object-cover" />
@@ -529,6 +545,17 @@ export default function EventDetailPage() {
                         {member.user_id === userId && <span className="text-[9px] ml-1.5 text-[hsl(var(--muted-foreground))]">(You)</span>}
                       </div>
                     </Link>
+                    {displayTeam.creator_id === userId && member.user_id !== userId && (
+                      <button
+                        onClick={() => handleRemoveTeamMember(displayTeam.id, member)}
+                        disabled={removingMemberId === member.user_id}
+                        title="Remove from team"
+                        className="p-1 mr-1 rounded-md text-red-500 hover:bg-red-500/10 disabled:opacity-50 cursor-pointer"
+                      >
+                        {removingMemberId === member.user_id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <X className="w-3.5 h-3.5" />}
+                      </button>
+                    )}
+                    </div>
                   ))}
                 </div>
               </div>
