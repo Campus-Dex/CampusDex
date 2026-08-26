@@ -1014,8 +1014,16 @@ export async function renameEventTeam(eventId: string, teamId: string, name: str
   let client;
   try {
     client = await getClientForEvent(eventId, user.id)
-  } catch (e: any) {
-    return { error: e.message || 'Unauthorized' }
+  } catch {
+    // Not an organiser — the team's own creator may rename it (RLS allows it).
+    const { data: own } = await supabaseUser
+      .from('event_teams')
+      .select('creator_id')
+      .eq('id', teamId)
+      .eq('event_id', eventId)
+      .maybeSingle()
+    if ((own as any)?.creator_id !== user.id) return { error: 'Unauthorized' }
+    client = supabaseUser
   }
 
   const { data: team, error } = await (client.from('event_teams') as any)

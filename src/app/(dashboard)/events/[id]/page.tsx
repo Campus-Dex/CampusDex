@@ -10,7 +10,7 @@ import { MapPin, Calendar, Users, UserPlus, UserMinus, ArrowLeft, ChevronLeft, L
 import { QRCodeCanvas } from 'qrcode.react'
 import { toast } from 'sonner'
 import Link from 'next/link'
-import { fetchEvent, registerForEvent, unregisterFromEvent, volunteerForEvent, toggleEventBookmark, toggleEventReminder, fetchEventWinners, fetchEventSchedule, removeTeamMember } from '@/actions/events'
+import { fetchEvent, registerForEvent, unregisterFromEvent, volunteerForEvent, toggleEventBookmark, toggleEventReminder, fetchEventWinners, fetchEventSchedule, removeTeamMember, renameEventTeam } from '@/actions/events'
 import { getEventAnnouncements } from '@/actions/communications'
 import { TeamRegistrationModal } from '@/components/events/team-registration-modal'
 import { EventFeedbackModal } from '@/components/events/event-feedback-modal'
@@ -157,6 +157,19 @@ export default function EventDetailPage() {
       setShowQR(true)
     }
     setActionLoading(false)
+  }
+
+  async function handleRenameOwnTeam(team: any) {
+    const name = window.prompt('New team name', team.name)
+    if (!name || name.trim() === team.name) return
+    const res = await renameEventTeam(eventId, team.id, name)
+    if (res.error) { toast.error(res.error); return }
+    toast.success('Team renamed!')
+    const result = await fetchEvent(eventId)
+    if (result?.event) {
+      setUserTeam(result.userTeam || null)
+      setAttendees(result.attendees || [])
+    }
   }
 
   async function handleRemoveTeamMember(teamId: string, member: any) {
@@ -495,6 +508,14 @@ export default function EventDetailPage() {
               <h2 className="text-base font-extrabold mb-4 flex items-center gap-2">
                 <Users className="w-4 h-4 text-blue-500" />
                 Your Team: {displayTeam.name}
+                {displayTeam.creator_id === userId && (
+                  <button
+                    onClick={() => handleRenameOwnTeam(displayTeam)}
+                    className="text-[11px] font-bold text-blue-500 hover:underline cursor-pointer"
+                  >
+                    Rename
+                  </button>
+                )}
               </h2>
               <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
                 <div>
