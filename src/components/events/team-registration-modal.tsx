@@ -30,7 +30,13 @@ export function TeamRegistrationModal({ eventId, open, onClose, onSuccess }: Tea
     e.preventDefault()
     setLoading(true)
     
-    const result = await registerForTeamEvent(eventId, tab, { teamName, teamCode })
+    const cleanName = teamName.trim()
+    const cleanCode = teamCode.trim().toUpperCase()
+
+    const result = await registerForTeamEvent(eventId, tab, {
+      teamName: cleanName,
+      teamCode: cleanCode
+    })
     setLoading(false)
 
     if (result?.error) {
@@ -88,7 +94,7 @@ export function TeamRegistrationModal({ eventId, open, onClose, onSuccess }: Tea
                 <Key className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[hsl(var(--muted-foreground))]" />
                 <input
                   value={teamCode}
-                  onChange={(e) => setTeamCode(e.target.value.toUpperCase())}
+                  onChange={(e) => setTeamCode(e.target.value.toUpperCase().replace(/\s/g, ''))}
                   required={tab === 'join'}
                   placeholder="e.g. X7Y2B9"
                   maxLength={6}
@@ -111,7 +117,7 @@ export function TeamRegistrationModal({ eventId, open, onClose, onSuccess }: Tea
             </button>
             <button
               type="submit"
-              disabled={loading || (tab === 'create' && !teamName) || (tab === 'join' && teamCode.length !== 6)}
+              disabled={loading || (tab === 'create' && !teamName.trim()) || (tab === 'join' && teamCode.trim().length !== 6)}
               className="px-5 py-2.5 rounded-xl font-medium text-sm bg-blue-500 hover:bg-blue-600 text-white transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {loading && <Loader2 className="w-4 h-4 animate-spin" />}
