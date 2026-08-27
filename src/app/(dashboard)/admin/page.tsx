@@ -5,7 +5,7 @@ import { getDashboardStats, fetchAllUsers, updateUserRole, toggleUserVerified } 
 import { getUserRole } from '@/actions/auth'
 import { fetchClubs } from '@/actions/clubs'
 import { fetchEvents } from '@/actions/events'
-import { deleteClubAdmin, deleteEventAdmin, updateUserDesignation, adminChangeUserEmail, adminResetUserPassword, updateFacultyGrant } from '@/actions/admin'
+import { deleteClubAdmin, deleteEventAdmin, updateUserDesignation, adminChangeUserEmail, adminResetUserPassword, updateFacultyGrant, adminDeleteUser } from '@/actions/admin'
 import { getInitials, cn } from '@/lib/utils'
 import { Shield, Users, CalendarDays, Newspaper, Zap, Search, ChevronDown, Trash2, Loader2, Image as ImageIcon, BadgeCheck, Globe, Building2, Activity, ScrollText, UserPlus, Mail, GraduationCap, Settings, KeyRound, RefreshCw, Copy, Check } from 'lucide-react'
 import { toast } from 'sonner'
@@ -87,6 +87,9 @@ export default function AdminPage() {
   // Set once the reset lands, so the admin can copy the credentials out.
   const [pwDone, setPwDone] = useState<{ email: string; password: string } | null>(null)
   const [pwCopied, setPwCopied] = useState(false)
+  const [deleteTarget, setDeleteTarget] = useState<any | null>(null)
+  const [deleteConfirm, setDeleteConfirm] = useState('')
+  const [deleting, setDeleting] = useState(false)
   const [callerRole, setCallerRole] = useState<string | null>(null)
 
   // Superadmin-only tabs (each manages its own data/loading).
@@ -241,6 +244,21 @@ export default function AdminPage() {
     else {
       setPwDone({ email: result.email || pwTarget.email || '', password: pwValue })
       toast.success('Password reset. Share the credentials below.')
+    }
+  }
+
+  async function handleDeleteUser(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    if (!deleteTarget) return
+    setDeleting(true)
+    const result = await adminDeleteUser(deleteTarget.id)
+    setDeleting(false)
+    if (result.error) toast.error(result.error)
+    else {
+      setUsers(prev => prev.filter(u => u.id !== deleteTarget.id))
+      setUsersTotal(t => Math.max(0, t - 1))
+      toast.success('Account deleted permanently')
+      setDeleteTarget(null)
     }
   }
 
@@ -476,6 +494,15 @@ export default function AdminPage() {
                         {!isAdmin(user.role) && <option value="club_leader">Club Leader</option>}
                         {canManageAdmins(callerRole) && <option value="admin">Admin</option>}
                       </select>
+                      {!isSuperAdmin(user.role) && (!isAdmin(user.role) || canManageAdmins(callerRole)) && (
+                        <button
+                          onClick={() => { setDeleteTarget(user); setDeleteConfirm('') }}
+                          className="p-1.5 rounded-lg text-[hsl(var(--muted-foreground))] hover:bg-red-500/10 hover:text-red-400 transition-colors"
+                          title="Delete this account permanently"
+                        >
+                          <Trash2 className="w-5 h-5" />
+                        </button>
+                      )}
                     </div>
                   </div>
                 ))}
@@ -572,6 +599,45 @@ export default function AdminPage() {
           )}
         </>
       )}
+
+      <Modal
+        isOpen={!!deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        title={`Delete Account — ${deleteTarget?.full_name || ''}`}
+      >
+        <form onSubmit={handleDeleteUser} className="space-y-4">
+          <p className="text-sm text-[hsl(var(--muted-foreground))]">
+            This permanently removes <span className="font-semibold text-[hsl(var(--foreground))]">{deleteTarget?.email || deleteTarget?.full_name}</span> and
+            everything attached to the account — posts, certificates, registrations, XP. It cannot be undone.
+          </p>
+          <label className="block text-xs font-semibold">
+            Type <span className="font-mono text-red-400">{deleteTarget?.email || deleteTarget?.username}</span> to confirm
+            <input
+              value={deleteConfirm}
+              onChange={e => setDeleteConfirm(e.target.value)}
+              autoComplete="off"
+              className="mt-1.5 w-full px-3 py-2 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm font-medium"
+            />
+          </label>
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setDeleteTarget(null)}
+              className="px-4 py-2 rounded-xl bg-[hsl(var(--muted))] text-sm font-semibold hover:bg-[hsl(var(--muted)/0.7)] transition-colors"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={deleting || deleteConfirm !== (deleteTarget?.email || deleteTarget?.username || '')}
+              className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-semibold transition-colors flex items-center gap-2"
+            >
+              {deleting && <Loader2 className="w-4 h-4 animate-spin" />}
+              Delete Permanently
+            </button>
+          </div>
+        </form>
+      </Modal>
 
       <Modal
         isOpen={!!emailTarget}

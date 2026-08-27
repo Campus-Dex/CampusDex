@@ -663,3 +663,54 @@ export async function adminCreateUser(formData: FormData) {
 
   return { success: true, email }
 }
+
+/**
+ * Permanently deletes a user's account. `profiles` cascades off `auth.users`,
+ * so removing the auth user takes the whole graph with it.
+ *
+ * Guards, in order: only admins; never a superadmin; never yourself; and only
+ * a superadmin may delete another administrator.
+ */
+export async function adminDeleteUser(userId: string) {
+  const callerRole = await getCallerRole()
+  if (!isAdminRole(callerRole)) return { error: 'Unauthorized' }
+
+  const caller = await getSessionUser()
+  if (!caller) return { error: 'Unauthorized' }
+  if (caller.id === userId) return { error: 'You cannot delete your own account here.' }
+
+  // Deleting an auth user requires the admin API.
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    return { error: 'SUPABASE_SERVICE_ROLE_KEY is not configured on the server, so accounts cannot be deleted here.' }
+  }
+
+  const supabase = await createClient() as any
+  const { data: target } = await supabase
+    .from('profiles').select('email, full_name, role').eq('id', userId).single()
+
+  if (!target) return { error: 'That user no longer exists.' }
+  if (isSuperAdmin(target.role)) return { error: 'Cannot delete a Super Admin account' }
+  if (isAdminRole(target.role) && !canManageAdmins(callerRole)) {
+    return { error: 'Only a Super Admin can delete an administrator account' }
+  }
+
+  const service = createServiceClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY
+  )
+
+  const { error } = await service.auth.admin.deleteUser(userId)
+  if (error) return { error: error.message }
+
+  logActivity({
+    userId: caller.id,
+    action: 'admin.user_delete',
+    entityType: 'profile',
+    entityId: userId,
+    metadata: { targetUserId: userId, email: target.email, role: target.role },
+    before: { email: target.email, full_name: target.full_name, role: target.role },
+    description: `Permanently deleted the account for ${target.email ?? target.full_name ?? userId}`,
+  })
+
+  return { success: true }
+}
