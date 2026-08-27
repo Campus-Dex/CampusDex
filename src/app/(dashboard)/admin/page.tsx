@@ -65,6 +65,39 @@ const superAdminTabs = [
 const SUPER_TABS = superAdminTabs.map(t => t.value)
 
 
+// Opens the user's public profile. Unconfirmed accounts have no profile page
+// (it 404s by design), so those rows stay unclickable rather than dead-linking.
+function AdminUserIdentity({ user }: { user: any }) {
+  const body = (
+    <>
+      <div className="w-10 h-10 rounded-full gradient-primary flex items-center justify-center text-white text-sm font-semibold shrink-0">
+        {user.avatar_url ? <img src={user.avatar_url} alt="" className="w-full h-full rounded-full object-cover" /> : getInitials(user.full_name)}
+      </div>
+      <div className="flex-1 min-w-0">
+        <p className="text-sm font-medium truncate">{user.full_name}</p>
+        <p className="text-xs text-[hsl(var(--muted-foreground))] truncate">
+          {user.username ? `@${user.username} · ` : ''}
+          {user.roll_no ? `Roll No: ${user.roll_no} · ` : ''}
+          {user.department || 'No dept'}
+        </p>
+      </div>
+    </>
+  )
+
+  if (!user.email_confirmed) {
+    return <div className="flex items-center gap-4 min-w-0" title="Unverified — no profile page until the email is confirmed">{body}</div>
+  }
+
+  return (
+    <Link
+      href={`/profile/${user.username || user.roll_no || user.id}`}
+      className="flex items-center gap-4 min-w-0 rounded-xl hover:opacity-80 transition-opacity"
+    >
+      {body}
+    </Link>
+  )
+}
+
 export default function AdminPage() {
   const [activeTab, setActiveTab] = useState('overview')
   const [stats, setStats] = useState({ totalUsers: 0, totalClubs: 0, totalEvents: 0, totalPosts: 0, activeDay: 0, activeWeek: 0, activeMonth: 0 })
@@ -394,19 +427,7 @@ export default function AdminPage() {
               <div className="glass rounded-2xl overflow-hidden">
                 {users.map(user => (
                   <div key={user.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-5 py-3 border-b border-[hsl(var(--border)/0.3)] last:border-0 hover:bg-[hsl(var(--muted)/0.3)] transition-colors">
-                    <div className="flex items-center gap-4">
-                      <div className="w-10 h-10 rounded-full gradient-primary flex items-center justify-center text-white text-sm font-semibold shrink-0">
-                        {user.avatar_url ? <img src={user.avatar_url} alt="" className="w-full h-full rounded-full object-cover" /> : getInitials(user.full_name)}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium truncate">{user.full_name}</p>
-                        <p className="text-xs text-[hsl(var(--muted-foreground))] truncate">
-                          {user.username ? `@${user.username} · ` : ''}
-                          {user.roll_no ? `Roll No: ${user.roll_no} · ` : ''}
-                          {user.department || 'No dept'}
-                        </p>
-                      </div>
-                    </div>
+                    <AdminUserIdentity user={user} />
                     <div className="flex flex-wrap items-center justify-start sm:justify-end gap-2 w-full sm:w-auto mt-2 sm:mt-0">
                       {user.role !== 'admin' && user.role !== 'faculty' ? (
                         <span className="text-xs text-blue-400 font-medium whitespace-nowrap">{user.xp_points} XP</span>
