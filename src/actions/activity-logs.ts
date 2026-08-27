@@ -62,6 +62,12 @@ export async function logActivity(params: {
   /** Field values after an update — diffed against `before` into metadata.changes */
   after?: Record<string, any> | null
 }) {
+  // Read the request context NOW, while the request scope is guaranteed alive.
+  // `write` below runs inside `after()`, after the response has been sent, and
+  // headers() is not reliably available there — which is why view logs written
+  // from deferred/metadata paths were landing with a null IP and user agent.
+  const context = await requestContext()
+
   const write = async () => {
     try {
       const metadata: Record<string, any> = { ...(params.metadata || {}) }
@@ -79,7 +85,7 @@ export async function logActivity(params: {
         entity_id: params.entityId || null,
         metadata,
         description: params.description,
-        ...(await requestContext()),
+        ...context,
       })
     } catch {
       // Silently swallow — logging should never break the primary action

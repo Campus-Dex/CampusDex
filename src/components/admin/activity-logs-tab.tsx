@@ -3,13 +3,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { fetchActivityLogs, exportActivityLogsJson } from '@/actions/activity-logs'
 import { createClient } from '@/lib/supabase/client'
-import {
-  Search, Filter, RefreshCw, Loader2, ChevronDown,
-  FileText, Calendar, Users, Zap, Coins, UserCog, Award,
-  Shield, Plus, Trash2, Edit, Eye, CheckCircle, XCircle,
-  ArrowUpDown, Clock, Download,
-  UserPlus, LogIn, LogOut, KeyRound, Mail, Heart, Bookmark, MessageSquare,
-} from 'lucide-react'
+import { Search, Filter, RefreshCw, Loader2, ChevronDown, FileText, Calendar, Users, Zap, Coins, UserCog, Award, Shield, Plus, Trash2, Edit, Eye, CheckCircle, XCircle, ArrowUpDown, Clock, Download, UserPlus, LogIn, LogOut, KeyRound, Mail, Heart, Bookmark, MessageSquare, Globe, Monitor, Smartphone, Tablet } from 'lucide-react'
 import { toast } from 'sonner'
 import { cn, getInitials } from '@/lib/utils'
 import { formatDistanceToNow, format } from 'date-fns'
@@ -152,6 +146,10 @@ const ACTION_CONFIG: Record<string, { icon: any; color: string; bg: string }> = 
 }
 
 const DEFAULT_CONFIG = { icon: Eye, color: 'text-gray-500', bg: 'bg-gray-500/10' }
+
+import { parseUserAgent } from '@/lib/user-agent'
+
+const DEVICE_ICONS = { mobile: Smartphone, tablet: Tablet, desktop: Monitor } as const
 
 const ENTITY_FILTERS = [
   { value: '', label: 'All Types' },
@@ -489,6 +487,28 @@ export function ActivityLogsTab() {
                     <span className="text-[hsl(var(--muted-foreground))]"> — </span>
                     <span>{log.description}</span>
                   </p>
+
+                  {/* Where the action came from */}
+                  {(log.ip_address || log.user_agent) && (() => {
+                    const ua = parseUserAgent(log.user_agent)
+                    const DeviceIcon = DEVICE_ICONS[ua.device]
+                    return (
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-[10px] text-[hsl(var(--muted-foreground))]">
+                        {log.ip_address && (
+                          <span className="inline-flex items-center gap-1 font-mono" title={`IP address: ${log.ip_address}`}>
+                            <Globe size={11} />
+                            {log.ip_address}
+                          </span>
+                        )}
+                        {log.user_agent && (
+                          <span className="inline-flex items-center gap-1 font-medium" title={log.user_agent}>
+                            <DeviceIcon size={11} />
+                            {ua.label}
+                          </span>
+                        )}
+                      </div>
+                    )
+                  })()}
 
                   {/* Metadata pills */}
                   {log.metadata && Object.keys(log.metadata).length > 0 && (
