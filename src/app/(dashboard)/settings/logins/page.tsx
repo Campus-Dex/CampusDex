@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
 import { getSessionUser } from '@/lib/auth'
 import { DashboardContainer } from '@/components/ui/dashboard-container'
-import { SecurityPanel } from '@/components/settings/security-panel'
+import { LoginHistory } from '@/components/settings/login-history'
 
 /**
  * A user's own sign-in history.
@@ -20,7 +20,7 @@ export default async function LoginHistoryPage() {
   return (
     <DashboardContainer
       title="Where you've logged in"
-      subtitle="Your devices and sign-in activity"
+      subtitle="Devices currently signed in to your account"
       className="max-w-3xl"
       backButton={
         <Link
@@ -33,7 +33,10 @@ export default async function LoginHistoryPage() {
       }
     >
       <div className="glass rounded-3xl p-5 sm:p-6 border border-[hsl(var(--border)/0.5)] animate-fade-in">
-        <SecurityPanel />
+        <p className="text-xs text-[hsl(var(--muted-foreground))] mb-4">
+          Where you are signed in right now. Sign out any device you don&apos;t recognise.
+        </p>
+        <LoginHistory />
       </div>
     </DashboardContainer>
   )

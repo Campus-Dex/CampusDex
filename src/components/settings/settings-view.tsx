@@ -789,6 +789,23 @@ export function SettingsView({ userRole }: { userRole: string | null }) {
             </div>
 
             <div className="pt-4 border-t border-[hsl(var(--border)/0.5)]">
+              <Link
+                href="/settings/signin-activity"
+                className="flex items-center justify-between gap-4 group cursor-pointer"
+              >
+                <div>
+                  <p className="font-semibold text-sm">Sign-in activity</p>
+                  <p className="text-xs text-[hsl(var(--muted-foreground))] mt-0.5">
+                    See every successful and failed attempt to sign in to your account.
+                  </p>
+                </div>
+                <span className="w-9 h-9 rounded-xl bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] flex items-center justify-center shrink-0 group-hover:bg-blue-500/10 group-hover:text-blue-500 transition-colors">
+                  <ChevronRight className="w-4 h-4" />
+                </span>
+              </Link>
+            </div>
+
+            <div className="pt-4 border-t border-[hsl(var(--border)/0.5)]">
               <button
                 onClick={() => signOut()}
                 className="w-full sm:w-auto px-6 py-3 rounded-xl bg-red-500/10 text-red-500 font-bold hover:bg-red-500/20 transition-colors flex items-center justify-center gap-2"
