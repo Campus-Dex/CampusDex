@@ -8,10 +8,7 @@ import { fetchBatchNames } from '@/actions/batches'
 import { createClient } from '@/lib/supabase/client'
 import { useSessionProfile } from '@/providers/session-provider'
 import { DashboardContainer } from '@/components/ui/dashboard-container'
-import { 
-  Settings, Moon, Sun, Monitor, Bell, Shield, LogOut, Check, ChevronRight, 
-  User, ChevronDown, Loader2, UploadCloud, ArrowLeft, KeyRound, Eye, EyeOff, Lock, LifeBuoy
-} from 'lucide-react'
+import { Settings, Moon, Sun, Monitor, Bell, Shield, LogOut, Check, ChevronRight, User, ChevronDown, Loader2, UploadCloud, ArrowLeft, KeyRound, Eye, EyeOff, Lock, LifeBuoy } from 'lucide-react'
 import Link from 'next/link'
 import { cn, getInitials } from '@/lib/utils'
 import { toast } from 'sonner'
@@ -774,6 +771,23 @@ export function SettingsView({ userRole }: { userRole: string | null }) {
               )}
             </div>
             
+            <div className="pt-4 border-t border-[hsl(var(--border)/0.5)]">
+              <Link
+                href="/settings/logins"
+                className="flex items-center justify-between gap-4 group cursor-pointer"
+              >
+                <div>
+                  <p className="font-semibold text-sm">See where you&apos;ve logged in</p>
+                  <p className="text-xs text-[hsl(var(--muted-foreground))] mt-0.5">
+                    Review the devices and locations that have signed in to your account.
+                  </p>
+                </div>
+                <span className="w-9 h-9 rounded-xl bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] flex items-center justify-center shrink-0 group-hover:bg-blue-500/10 group-hover:text-blue-500 transition-colors">
+                  <ChevronRight className="w-4 h-4" />
+                </span>
+              </Link>
+            </div>
+
             <div className="pt-4 border-t border-[hsl(var(--border)/0.5)]">
               <button
                 onClick={() => signOut()}
