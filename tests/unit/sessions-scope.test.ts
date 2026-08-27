@@ -70,3 +70,41 @@ describe('session actions never accept a user identifier', () => {
     expect(rpcCalls).toHaveLength(0)
   })
 })
+
+// --- sign-in activity -------------------------------------------------------
+// This one reads a table (not an RPC), and activity_logs SELECT policies are
+// OR'd — the admin policy grants every row. The action must therefore pin
+// user_id itself rather than leaning on the narrow policy alone.
+describe('getMySignInActivity is pinned to the caller', () => {
+  it('filters on the session user and on auth.* only', async () => {
+    const calls: Array<[string, ...any[]]> = []
+    vi.resetModules()
+    vi.doMock('@/lib/auth', () => ({
+      getSessionUser: async () => ({ id: 'admin-999' }),
+      getSessionRole: async () => 'admin',
+    }))
+    vi.doMock('@/lib/supabase/server', () => ({
+      createClient: async () => {
+        const b: any = {
+          then: (r: any) => r({ data: [], error: null }),
+          select: () => b,
+          eq: (...a: any[]) => (calls.push(['eq', ...a]), b),
+          like: (...a: any[]) => (calls.push(['like', ...a]), b),
+          order: () => b,
+          limit: (...a: any[]) => (calls.push(['limit', ...a]), b),
+        }
+        return { from: () => b }
+      },
+    }))
+    vi.doMock('@/actions/activity-logs', () => ({ logActivity: vi.fn() }))
+
+    const mod = await import('@/actions/sessions')
+    await mod.getMySignInActivity()
+
+    // An admin can read every row under the admin policy — the action itself
+    // is what keeps their settings page showing only their own sign-ins.
+    expect(calls).toContainEqual(['eq', 'user_id', 'admin-999'])
+    expect(calls).toContainEqual(['like', 'action', 'auth.%'])
+    expect(calls.find(c => c[0] === 'limit')?.[1]).toBe(50)
+  })
+})

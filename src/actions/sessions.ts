@@ -85,3 +85,54 @@ export async function revokeOtherSessions() {
 
   return { success: true, count }
 }
+
+/**
+ * The user's own sign-in attempts — successes and failures alike.
+ *
+ * Reads with the session-scoped client so the RLS policy from migration 182 is
+ * the thing enforcing scope: it exposes only rows where user_id = auth.uid()
+ * AND action LIKE 'auth.%'. No user id is passed from here, so this action
+ * cannot be aimed at another account even if the policy were widened.
+ */
+export interface SignInAttempt {
+  id: string
+  createdAt: string
+  action: string
+  description: string
+  ip: string | null
+  userAgent: string | null
+  /** Supabase's message for a failure, e.g. "Invalid login credentials". */
+  reason: string | null
+}
+
+export async function getMySignInActivity(limit = 50): Promise<{ error?: string; attempts: SignInAttempt[] }> {
+  const user = await getSessionUser()
+  if (!user) return { error: 'Not authenticated', attempts: [] }
+
+  const supabase = await createClient() as any
+  const { data, error } = await supabase
+    .from('activity_logs')
+    .select('id, created_at, action, description, ip_address, user_agent, metadata')
+    // Explicit, even though the policy from migration 182 says the same thing:
+    // SELECT policies are OR'd, and the admin policy grants every row. Without
+    // this an admin opening their own settings would see the whole campus's
+    // sign-ins here instead of their own.
+    .eq('user_id', user.id)
+    .like('action', 'auth.%')
+    .order('created_at', { ascending: false })
+    .limit(Math.min(Math.max(1, limit), 100))
+
+  if (error) return { error: error.message, attempts: [] }
+
+  return {
+    attempts: (data || []).map((row: any) => ({
+      id: row.id,
+      createdAt: row.created_at,
+      action: row.action,
+      description: row.description,
+      ip: row.ip_address,
+      userAgent: row.user_agent,
+      reason: row.metadata?.reason ?? null,
+    })),
+  }
+}
