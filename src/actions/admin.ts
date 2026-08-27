@@ -91,8 +91,15 @@ export async function fetchAllUsers(search?: string, page = 1, roleFilter?: stri
 
   // Filtering server-side, not on the fetched page: the list is paginated, so a
   // client-side filter would only ever search the 50 rows already on screen.
-  const roles = roleFilter ? USER_ROLE_FILTERS[roleFilter] : undefined
-  if (roles) query = query.in('role', roles)
+  // Accounts that never confirmed their email are hidden everywhere else in the
+  // app; this list is the only place they surface, and only when asked for.
+  if (roleFilter === 'unverified') {
+    query = query.eq('email_confirmed', false)
+  } else {
+    query = query.eq('email_confirmed', true)
+    const roles = roleFilter ? USER_ROLE_FILTERS[roleFilter] : undefined
+    if (roles) query = query.in('role', roles)
+  }
 
   if (search) {
     const s = sanitizeFilterValue(search)

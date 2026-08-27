@@ -23,6 +23,7 @@ export async function globalSearch(query: string) {
   const { data: users } = await supabase
     .from('profiles')
     .select('*')
+    .eq('email_confirmed', true)
     .or(`full_name.ilike.%${q}%,roll_no.ilike.%${q}%,username.ilike.%${q}%`)
     .limit(20)
 
@@ -131,6 +132,7 @@ export async function searchUsersForMentions(query: string) {
   let queryBuilder = supabase
     .from('profiles')
     .select('id, full_name, username, avatar_url, roll_no, role')
+    .eq('email_confirmed', true)
     .limit(20)
 
   if (query.trim()) {

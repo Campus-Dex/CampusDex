@@ -52,6 +52,7 @@ const USER_FILTERS = [
   { value: 'faculty', label: 'Faculty' },
   { value: 'club_leaders', label: 'Club Leaders' },
   { value: 'admins', label: 'Admins' },
+  { value: 'unverified', label: 'Unverified' },
 ]
 
 // Extra tabs shown ONLY to superadmins — platform-level (multi-tenant) controls.

@@ -20,7 +20,8 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
     ? await supabase.from('profiles').select('*').or(`id.eq."${ident}",username.eq."${ident}",roll_no.eq."${ident}"`).maybeSingle()
     : await supabase.from('profiles').select('*').or(`roll_no.eq."${ident}",username.eq."${ident}"`).maybeSingle()
 
-  if (!profile) notFound()
+  // An unconfirmed signup has no public presence until it verifies the address.
+  if (!profile || !(profile as any).email_confirmed) notFound()
 
   const p = profile as any
   const isOwnProfile = user?.id === p.id
