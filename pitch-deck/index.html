@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampusDex ERP — Startup Pitch Deck</title>
+  <meta name="description" content="CampusDex Institutional Startup Pitch Deck — The 360° AI-Powered University ERP & Campus Operating System.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- TOP DECK CONTROL BAR -->
+  <header class="deck-header">
+    <div class="header-left">
+      <div class="deck-brand">
+        <div class="brand-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </div>
+        <span class="brand-name">Campus<span class="text-blue">Dex</span></span>
+        <span class="brand-tag">ERP PITCH</span>
+      </div>
+      <div class="deck-divider"></div>
+      <span class="deck-topic" id="deck-topic">Slide 01: Executive Vision</span>
+    </div>
+
+    <div class="header-right">
+      <select id="slide-jump-select" class="slide-select" onchange="goToSlide(parseInt(this.value, 10))">
+        <option value="1">01. Title & Executive Vision</option>
+        <option value="2">02. The Fragmented Campus Problem</option>
+        <option value="3">03. 360° Platform Architecture</option>
+        <option value="4">04. Academics & OBE Curriculum</option>
+        <option value="5">05. Fees & Financial Governance</option>
+        <option value="6">06. Smart Hostel & Mess Management</option>
+        <option value="7">07. Smart Library & Digital Hub</option>
+        <option value="8">08. Transport & Fleet GPS Live Tracking</option>
+        <option value="9">09. Faculty HRMS & Scopus Research Hub</option>
+        <option value="10">10. Facilities, Venues & Maintenance SLA</option>
+        <option value="11">11. Events, Clubs & Campus Life Hub</option>
+        <option value="12">12. 1-Click AI NAAC/NBA Automation</option>
+        <option value="13">13. Verifiable Digital Credentials</option>
+        <option value="14">14. Student & Parent Super-App</option>
+        <option value="15">15. Executive Leadership HUD</option>
+        <option value="16">16. Enterprise Security & SLA</option>
+        <option value="17">17. Financial Business Case & ROI</option>
+        <option value="18">18. 30-Day Campus Pilot & Next Steps</option>
+      </select>
+
+      <button class="deck-btn" id="btn-notes" title="Toggle Presenter Script (N)" onclick="toggleSpeakerNotes()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        Notes [N]
+      </button>
+
+      <button class="deck-btn" id="btn-fullscreen" title="Fullscreen (F)" onclick="toggleFullscreen()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- PROGRESS BAR -->
+  <div class="deck-progress-track">
+    <div class="deck-progress-bar" id="deck-progress-bar"></div>
+  </div>
+
+  <!-- MAIN PRESENTATION STAGE -->
+  <main class="deck-stage" id="deck-stage">
+
+    <!-- ========================================================================= -->
+    <!-- SLIDE 01: TITLE & EXECUTIVE VISION                                        -->
+    <!-- ========================================================================= -->
+    <section class="slide active" data-slide="1" data-topic="Executive Vision">
+      <div class="slide-canvas hero-canvas">
+        <div class="slide-top-meta">
+          <span class="section-tag tag-blue">Startup Pitch · Institutional Series</span>
+          <span class="slide-confidential">Strictly Confidential</span>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <h1 class="hero-title-main">
+            One Unified Platform.<br>
+            <span>Every Campus Operation.</span>
+          </h1>
+          <p class="hero-desc">
+            The Next-Generation AI-Powered University ERP & Student Life Super-App.<br>
+            Unifying Academics, Finance, Hostels, Transport, Facilities, and 100% Audit-Ready NAAC/NBA Accreditation.
+          </p>
+        </div>
+
+        <div class="hero-quad-graphic">
+          <div class="hero-metric-tile">
+            <span class="hero-metric-num text-blue">9-in-1</span>
+            <span class="hero-metric-title">Full ERP Modules Unified</span>
+            <span class="hero-metric-sub">Replaces 6+ fragmented tools</span>
+          </div>
+
+          <div class="hero-metric-tile">
+            <span class="hero-metric-num text-emerald">90%</span>
+            <span class="hero-metric-title">Faster NAAC/IQAC Audits</span>
+            <span class="hero-metric-sub">1-Click official DOCX generation</span>
+          </div>
+
+          <div class="hero-metric-tile">
+            <span class="hero-metric-num text-purple">100%</span>
+            <span class="hero-metric-title">Anti-Proxy Verifiable IDs</span>
+            <span class="hero-metric-sub">Cryptographic verification links</span>
+          </div>
+
+          <div class="hero-metric-tile">
+            <span class="hero-metric-num text-amber">&lt; 48 Hrs</span>
+            <span class="hero-metric-title">Zero-Hardware Rollout</span>
+            <span class="hero-metric-sub">Cloud-native multi-tenant SLA</span>
+          </div>
+        </div>
+
+        <div style="font-size: 0.8rem; color: #94a3b8;">
+          Use <strong>&rarr;</strong> / <strong>Space</strong> to navigate slides
+        </div>
+      </div>
+      <div class="speaker-note-text" hidden>
+        <strong>Speaker Script:</strong> "Good morning esteemed leadership and members of the board. Today we present CampusDex — the comprehensive Campus Operating System. For years, universities have struggled with fractured software: one vendor for fees, another for exams, paper for hostels, and WhatsApp for events. CampusDex unifies the entire institution into one intelligent, secure cloud platform."
+      </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- SLIDE 02: THE FRAGMENTED CAMPUS PROBLEM                                   -->
+    <!-- ========================================================================= -->
+    <section class="slide" data-slide="2" data-topic="The Institutional Problem">
+      <div class="slide-canvas">
+        <div>
+          <div class="slide-top-meta">
+            <span class="section-tag tag-red">The Core Dilemma</span>
+            <span class="slide-confidential">Problem Statement</span>
+          </div>
+          <h2 class="slide-heading">The High Cost of the <span class="text-red">"Fragmented Campus"</span></h2>
+          <p class="slide-subheading">Universities don't suffer from a lack of software — they suffer from an overwhelming chaos of disconnected tools.</p>
+        </div>
+
+        <div class="slide-body">
+          <div class="problem-grid-4">
+            <div class="problem-card">
+              <div class="problem-icon-wrap">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              </div>
+              <div class="problem-text">
+                <h4>1. Accreditation & IQAC Nightmare</h4>
+                <p>Faculty spend 60+ days before NAAC/NBA audits manually collecting paper attendance, geotagged event photos, and guest records.</p>
+                <span class="problem-tag">500+ Faculty Hours Wasted/Yr</span>
+              </div>
+            </div>
+
+            <div class="problem-card">
+              <div class="problem-icon-wrap">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              </div>
+              <div class="problem-text">
+                <h4>2. Financial Leakage & Defaulters</h4>
+                <p>Standalone fee gateways and manual receipt counters create reconciliation mismatches, long queues, and delayed cash collection.</p>
+                <span class="problem-tag">High Accounting Overheads</span>
+              </div>
+            </div>
+
+            <div class="problem-card">
+              <div class="problem-icon-wrap">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              </div>
+              <div class="problem-text">
+                <h4>3. WhatsApp & Paper Chaos</h4>
+                <p>Hostel leaves, transport schedules, and club circulars live in unmonitored WhatsApp groups and paper registers without tracking.</p>
+                <span class="problem-tag">Zero Institutional Oversight</span>
+              </div>
+            </div>
+
+            <div class="problem-card">
+              <div class="problem-icon-wrap">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </div>
+              <div class="problem-text">
+                <h4>4. Credential & Attendance Fraud</h4>
+                <p>Proxy sign-ins at lectures and forgeable PDF/paper certificates compromise the university's academic reputation during placements.</p>
+                <span class="problem-tag">Compromised Institutional Trust</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="speaker-note-text" hidden>
+        <strong>Speaker Script:</strong> "Every university leader recognizes this pain. When an accreditation audit approaches, teaching stops while faculty scramble to build binders. Meanwhile, finance teams spend weeks reconciling fee receipts, and students bypass official portals completely. This costs universities hundreds of thousands of dollars in lost productivity."
+      </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- SLIDE 03: 360° PLATFORM ARCHITECTURE                                      -->
+    <!-- ========================================================================= -->
+    <section class="slide" data-slide="3" data-topic="360° Platform Architecture">
+      <div class="slide-canvas">
+        <div>
+          <div class="slide-top-meta">
+            <span class="section-tag tag-blue">Enterprise Architecture</span>
+            <span class="slide-confidential">Unified Schema</span>
+          </div>
+          <h2 class="slide-heading">The <span class="text-blue">360° CampusDex Architecture</span></h2>
+          <p class="slide-subheading">Replacing 6+ fragmented vendor subscriptions with one cohesive, cloud-native ecosystem.</p>
+        </div>
+
+        <div class="slide-body">
+          <div class="arch-diagram">
+            <div class="arch-band band-executive">
+              <span class="arch-band-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                EXECUTIVE COMMAND & ANALYTICS TIER (Chancellors · Deans · Registrars · HoDs)
+              </span>
+              <span class="arch-band-items">Live Telemetry · Financial Forecasts · Early Warning Indicators</span>
+            </div>
+
+            <div class="arch-modules-grid">
+              <div class="arch-mod-item">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                1. Academics & OBE
+              </div>
+              <div class="arch-mod-item">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                2. Fees & Finance
+              </div>
+              <div class="arch-mod-item">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                3. Hostel & Mess
+              </div>
+              <div class="arch-mod-item">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                4. Smart Library (OPAC)
+              </div>
+              <div class="arch-mod-item">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                5. Transport & GPS
+              </div>
+              <div class="arch-mod-item">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                6. Faculty HRMS
+              </div>
+              <div class="arch-mod-item">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"/><line x1="9" y1="22" x2="9" y2="22"/><line x1="15" y1="22" x2="15" y2="22"/></svg>
+                7. Facilities & Assets
+              </div>
+              <div class="arch-mod-item">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                8. Events & Clubs
+              </div>
+              <div class="arch-mod-item mod-highlight">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                9. 1-Click AI Compliance
+              </div>
+            </div>
+
+            <div class="arch-band band-superapp">
+              <span class="arch-band-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                CAMPUS LIFE SUPER-APP (Students · Parents · Faculty · Alumni)
+              </span>
+              <span class="arch-band-items">Digital ID · Fee Checkout · Attendance · Passes · Bus Tracking</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="speaker-note-text" hidden>
+        <strong>Speaker Script:</strong> "Here is our 360-degree architecture. At the top, leadership gets real-time analytics. In the center, our 9 integrated modules handle all back-office workflows. And at the bottom, students and faculty use a beautiful Super-App. Everything connects to one single secure database."
+      </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- SLIDE 04: MODULE 01 - ACADEMICS & OBE (SPLIT WITH VISUAL MATRIX)          -->
+    <!-- ========================================================================= -->
+    <section class="slide" data-slide="4" data-topic="Module 01: Academics & OBE">
+      <div class="slide-canvas">
+        <div>
+          <div class="slide-top-meta">
+            <span class="section-tag tag-blue">Core ERP Module 01</span>
+            <span class="slide-confidential">Academic Lifecycle</span>
+          </div>
+          <h2 class="slide-heading">Academics, Examinations & <span class="text-blue">Outcome-Based Education</span></h2>
+          <p class="slide-subheading">Complete academic lifecycle with native Program Outcome (PO) and Course Outcome (CO) attainment for NBA.</p>
+        </div>
+
+        <div class="slide-body">
+          <div class="split-graphic-layout">
+            <div class="feature-list-col">
+              <div class="feat-item-row">
+                <div class="feat-icon-badge">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 9.17 4.24-4.24"/></svg>
+                </div>
+                <div>
+                  <h4>Outcome-Based Education (OBE) Mapping</h4>
+                  <p>Automates CO-PO attainment calculations for tests, assignments, and semester examinations.</p>
+                </div>
+              </div>
+
+              <div class="feat-item-row">
+                <div class="feat-icon-badge">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/></svg>
+                </div>
+                <div>
+                  <h4>Dynamic Conflict-Free Timetables</h4>
+                  <p>AI scheduling engine optimizes lecture hall seating, lab slots, and faculty load with zero overlapping periods.</p>
+                </div>
+              </div>
+
+              <div class="feat-item-row">
+                <div class="feat-icon-badge">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </div>
+                <div>
+                  <h4>Smart Attendance & Parent Alerts</h4>
+                  <p>Geo-fenced dynamic QR lecture attendance with automated WhatsApp/SMS warnings when attendance dips &lt;75%.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- VISUAL GRAPHIC WIDGET: OBE ATTAINMENT MATRIX -->
+            <div class="graphic-showcase-box">
+              <div style="font-size: 0.82rem; font-weight: 800; color: #0b1c30; margin-bottom: 8px; width: 100%; text-align: left;">
+                🎯 LIVE NBA PO/CO ATTAINMENT MATRIX
+              </div>
+              <div class="obe-matrix-graphic">
+                <div class="obe-matrix-row">
+                  <span><strong>CO1:</strong> Algorithmic Logic</span>
+                  <div class="obe-bar-track"><div class="obe-bar-fill" style="width: 92%;"></div></div>
+                  <span class="text-emerald" style="font-weight: 800;">92%</span>
+                </div>
+                <div class="obe-matrix-row">
+                  <span><strong>CO2:</strong> Data Structures</span>
+                  <div class="obe-bar-track"><div class="obe-bar-fill" style="width: 86%;"></div></div>
+                  <span class="text-emerald" style="font-weight: 800;">86%</span>
+                </div>
+                <div class="obe-matrix-row">
+                  <span><strong>CO3:</strong> System Design</span>
+                  <div class="obe-bar-track"><div class="obe-bar-fill" style="width: 94%;"></div></div>
+                  <span class="text-emerald" style="font-weight: 800;">94%</span>
+                </div>
+                <div class="obe-matrix-row">
+                  <span><strong>CO4:</strong> Ethics & Security</span>
+                  <div class="obe-bar-track"><div class="obe-bar-fill" style="width: 88%;"></div></div>
+                  <span class="text-emerald" style="font-weight: 800;">88%</span>
+                </div>
+              </div>
+              <div style="font-size: 0.72rem; color: #64748b; margin-top: 8px; text-align: left; width: 100%;">
+                ✓ Automated NBA Tier-I / Tier-II Criteria Calculation
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="speaker-note-text" hidden>
+        <strong>Speaker Script:</strong> "Our academic engine is built natively for Outcome-Based Education (OBE). Every internal test question is mapped to Course Outcomes for NBA accreditation automatically. No more manual Excel calculation sheets for faculty."
+      </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- SLIDE 05: MODULE 02 - FEES & FINANCE (SPLIT WITH RECEIPT MOCKUP)          -->
+    <!-- ========================================================================= -->
+    <section class="slide" data-slide="5" data-topic="Module 02: Fees & Finance">
+      <div class="slide-canvas">
+        <div>
+          <div class="slide-top-meta">
+            <span class="section-tag tag-emerald">Core ERP Module 02</span>
+            <span class="slide-confidential">Finance & Accounts</span>
+          </div>
+          <h2 class="slide-heading">Fees, Billing & <span class="text-emerald">Financial Governance</span></h2>
+          <p class="slide-subheading">Zero-touch online collections with multi-gateway checkout, automated dues recovery, and instant accounting sync.</p>
+        </div>
+
+        <div class="slide-body">
+          <div class="split-graphic-layout">
+            <div class="feature-list-col">
+              <div class="feat-item-row">
+                <div class="feat-icon-badge emerald">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                </div>
+                <div>
+                  <h4>Multi-Tier Quota Fee Structures</h4>
+                  <p>Custom fee heads by admission quota (Merit, Management, NRI), hostel residency, and installment plans.</p>
+                </div>
+              </div>
+
+              <div class="feat-item-row">
+                <div class="feat-icon-badge emerald">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                </div>
+                <div>
+                  <h4>Zero-Touch Online Payment Checkout</h4>
+                  <p>Students and parents pay via UPI, Net Banking, and Cards with instant digitally-signed receipts.</p>
+                </div>
+              </div>
+
+              <div class="feat-item-row">
+                <div class="feat-icon-badge emerald">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+                </div>
+                <div>
+                  <h4>1-Click Tally / SAP Ledger Sync</h4>
+                  <p>Export reconciled collection ledgers directly into standard formats for Tally ERP, SAP, and QuickBooks.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- VISUAL GRAPHIC WIDGET: DIGITAL INVOICE RECEIPT -->
+            <div class="graphic-showcase-box" style="background: #ffffff; border-left: 4px solid var(--emerald);">
+              <div style="display: flex; justify-content: space-between; width: 100%; font-size: 0.75rem; font-weight: 800; color: #0b1c30; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px;">
+                <span>💳 DIGITAL FEE RECEIPT</span>
+                <span class="text-emerald">PAID · VERIFIED</span>
+              </div>
+              <div style="width: 100%; display: flex; flex-direction: column; gap: 4px; padding: 8px 0; font-size: 0.76rem;">
+                <div style="display: flex; justify-content: space-between;">
+                  <span style="color: #64748b;">Student:</span>
+                  <strong>Rahul Verma (2026-CS-042)</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                  <span style="color: #64748b;">Tuition + Hostel:</span>
+                  <span>$4,250.00</span>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                  <span style="color: #64748b;">Payment Method:</span>
+                  <span>UPI / Net Banking</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; border-top: 1px dashed #cbd5e1; padding-top: 4px; font-weight: 800;">
+                  <span>Total Settled:</span>
+                  <span class="text-emerald">$4,250.00</span>
+                </div>
+              </div>
+              <div style="font-family: var(--font-mono); font-size: 0.65rem; color: #94a3b8; width: 100%; text-align: left;">
+                TXN: CDX-2026-FEE-88291 · Auto-Synced to Tally ERP
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="speaker-note-text" hidden>
+        <strong>Speaker Script:</strong> "On the finance side, CampusDex automates the entire payment lifecycle. Parents pay via UPI or Net Banking, digital receipts are issued instantly, and ledger reconciliations sync with your accounting software with zero manual entries."
+      </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- SLIDE 06: MODULE 03 - SMART HOSTEL & MESS (SPLIT WITH PIPELINE)           -->
+    <!-- ========================================================================= -->
+    <section class="slide" data-slide="6" data-topic="Module 03: Hostel & Mess">
+      <div class="slide-canvas">
+        <div>
+          <div class="slide-top-meta">
+            <span class="section-tag tag-purple">Core ERP Module 03</span>
+            <span class="slide-confidential">Housing & Safety</span>
+          </div>
+          <h2 class="slide-heading">Smart Hostel & <span class="text-purple">Mess Management</span></h2>
+          <p class="slide-subheading">Interactive room allotment, 4-way parent-approved digital out-passes, and mess food waste reduction.</p>
+        </div>
+
+        <div class="slide-body">
+          <div class="split-graphic-layout">
+            <div class="feature-list-col">
+              <div class="feat-item-row">
+                <div class="feat-icon-badge purple">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                </div>
+                <div>
+                  <h4>Visual Room & Bed Matrix</h4>
+                  <p>Interactive floor grid with roommate pairing, bed inventory tracking, and fee validation.</p>
+                </div>
+              </div>
+
+              <div class="feat-item-row">
+                <div class="feat-icon-badge purple">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </div>
+                <div>
+                  <h4>4-Way Digital Out-Pass Security</h4>
+                  <p>Replaces paper slips: parent SMS consent and instant gatekeeper QR scan verification.</p>
+                </div>
+              </div>
+
+              <div class="feat-item-row">
+                <div class="feat-icon-badge purple">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/></svg>
+                </div>
+                <div>
+                  <h4>Mess Attendance & Food Waste AI</h4>
+                  <p>QR meal check-ins with 7-day predictive consumption to cut food waste by up to 30%.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- VISUAL GRAPHIC WIDGET: OUT-PASS 4-STEP PIPELINE -->
+            <div class="graphic-showcase-box">
+              <div style="font-size: 0.82rem; font-weight: 800; color: #0b1c30; margin-bottom: 8px; width: 100%; text-align: left;">
+                🛡️ 4-WAY DIGITAL OUT-PASS WORKFLOW
+              </div>
+              <div class="outpass-pipeline-graphic">
+                <div class="outpass-step-item">
+                  <span class="outpass-step-num">1</span>
+                  <span>Student requests weekend leave on app</span>
+                </div>
+                <div class="outpass-step-item">
+                  <span class="outpass-step-num">2</span>
+                  <span>Warden reviews discipline record & approves</span>
+                </div>
+                <div class="outpass-step-item">
+                  <span class="outpass-step-num">3</span>
+                  <span>Parent receives SMS/App alert & verifies OTP</span>
+                </div>
+                <div class="outpass-step-item verified">
+                  <span class="outpass-step-num" style="background: #a7f3d0; color: #059669;">✓</span>
+                  <span>Security scans QR at gate · Exit Approved</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="speaker-note-text" hidden>
+        <strong>Speaker Script:</strong> "Student safety in hostels is critical. Our 4-way Digital Out-Pass replaces paper slips: parents get instant SMS consent requests on their phones, and security scans the QR code at the campus gate. Our mess forecasting cuts food waste by 30%."
+      </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- SLIDE 07: MODULE 04 - SMART LIBRARY & DIGITAL HUB                         -->
+    <!-- ========================================================================= -->
+    <section class="slide" data-slide="7" data-topic="Module 04: Smart Library">
+      <div class="slide-canvas">
+        <div>
+          <div class="slide-top-meta">
+            <span class="section-tag tag-amber">Core ERP Module 04</span>
+            <span class="slide-confidential">Academic Resources</span>
+          </div>
+          <h2 class="slide-heading">Smart Library & <span class="text-amber">Digital Knowledge Hub</span></h2>
+          <p class="slide-subheading">Marc21 / RFID self-checkout, 24/7 digital resource repository, and automated fine settlement.</p>
+        </div>
+
+        <div class="slide-body">
+          <div class="split-graphic-layout">
+            <div class="feature-list-col">
+              <div class="feat-item-row">
+                <div class="feat-icon-badge amber">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                </div>
+                <div>
+                  <h4>OPAC Search & RFID Self-Checkout</h4>
+                  <p>Search 100,000+ catalog titles with instant self-borrow/return via student digital ID cards.</p>
+                </div>
+              </div>
+
+              <div class="feat-item-row">
+                <div class="feat-icon-badge amber">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                </div>
+                <div>
+                  <h4>24/7 Digital e-Repository</h4>
+                  <p>Archive for past university question papers, faculty research publications, and lecture videos.</p>
+                </div>
+              </div>
+
+              <div class="feat-item-row">
+                <div class="feat-icon-badge amber">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                </div>
+                <div>
+                  <h4>Automated Wallet Fine Settlements</h4>
+                  <p>Push alerts for approaching due dates with micro-fine auto-deductions from student wallets.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- VISUAL GRAPHIC WIDGET: DIGITAL REPOSITORY PREVIEW -->
+            <div class="graphic-showcase-box" style="background: #ffffff;">
+              <div style="font-size: 0.82rem; font-weight: 800; color: #0b1c30; margin-bottom: 8px; width: 100%; text-align: left;">
+                📖 24/7 DIGITAL REPOSITORY
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 6px; width: 100%;">
+                <div style="border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; font-size: 0.76rem;">
+                  <span>📄 End-Sem Question Papers (2020-2025)</span>
+                  <span class="text-blue" style="font-weight: bold;">PDF</span>
+                </div>
+                <div style="border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; font-size: 0.76rem;">
+                  <span>🔬 Faculty Research Papers (IEEE/Scopus)</span>
+                  <span class="text-emerald" style="font-weight: bold;">DOCX</span>
+                </div>
+                <div style="border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; font-size: 0.76rem;">
+                  <span>🎥 Recorded Video Lectures & Labs</span>
+                  <span class="text-purple" style="font-weight: bold;">MP4</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="speaker-note-text" hidden>
+        <strong>Speaker Script:</strong> "Our library module transforms traditional library book stacks into a 24/7 digital hub with RFID self-checkout and a searchable repository of past question papers and faculty publications."
+      </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- SLIDE 08: MODULE 05 - TRANSPORT & FLEET GPS TRACKING                      -->
+    <!-- ========================================================================= -->
+    <section class="slide" data-slide="8" data-topic="Module 05: Transport & GPS">
+      <div class="slide-canvas">
+        <div>
+          <div class="slide-top-meta">
+            <span class="section-tag tag-blue">Core ERP Module 05</span>
+            <span class="slide-confidential">Fleet Logistics</span>
+          </div>
+          <h2 class="slide-heading">Smart Transport & <span class="text-blue">Fleet GPS Live Tracking</span></h2>
+          <p class="slide-subheading">Real-time bus tracking for parents, digital QR boarding passes, and AI route optimization.</p>
+        </div>
+
+        <div class="slide-body">
+          <div class="split-graphic-layout">
+            <div class="feature-list-col">
+              <div class="feat-item-row">
+                <div class="feat-icon-badge">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+                </div>
+                <div>
+                  <h4>Live GPS Bus Tracking on Mobile</h4>
+                  <p>Parents and students view live bus locations, speed, and real-time pickup/drop-off ETAs.</p>
+                </div>
+              </div>
+
+              <div class="feat-item-row">
+                <div class="feat-icon-badge">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                </div>
+                <div>
+                  <h4>Digital QR Boarding Passes</h4>
+                  <p>Driver scans student passes upon boarding to ensure authorized route travel and seat safety.</p>
+                </div>
+              </div>
+
+              <div class="feat-item-row">
+                <div class="feat-icon-badge">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="19" r="3"/><circle cx="18" cy="5" r="3"/><path d="M12 19h4.5a3.5 3.5 0 0 0 0-7h-8a3.5 3.5 0 0 1 0-7H12"/></svg>
+                </div>
+                <div>
+                  <h4>AI Route Optimization</h4>
+                  <p>Optimizes bus stops and paths to cut student transit duration and reduce fleet fuel costs by 15-20%.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- VISUAL GRAPHIC WIDGET: GPS MAP ROUTE WIREFRAME -->
+            <div class="graphic-showcase-box">
+              <div class="gps-map-wireframe">
+                <div class="map-beacon-row">
+                  <span>🚌 BUS ROUTE 04 · LIVE</span>
+                  <span class="text-emerald">SPEED: 34 KM/H</span>
+                </div>
+                <div class="map-route-visual">
+                  <div class="route-node"><div class="route-dot" style="background:#10b981;"></div><span>Stop 1</span></div>
+                  <div class="route-line-seg"></div>
+                  <div class="route-node"><div class="route-dot active-bus"></div><span class="text-blue">Stop 2 (ETA 4m)</span></div>
+                  <div class="route-line-seg"></div>
+                  <div class="route-node"><div class="route-dot"></div><span>Stop 3</span></div>
+                  <div class="route-line-seg"></div>
+                  <div class="route-node"><div class="route-dot"></div><span>Campus Gate</span></div>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 0.72rem; color: #64748b;">
+                  <span>Driver: M. Suresh (Verified)</span>
+                  <span>Occupancy: 38 / 42 Seats</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="speaker-note-text" hidden>
+        <strong>Speaker Script:</strong> "Transport tracking provides complete peace of mind for parents while giving administrators live visibility over bus capacity, driver compliance, and fuel efficiency."
+      </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- SLIDE 09: MODULE 06 - FACULTY HRMS & SCOPUS RESEARCH                      -->
+    <!-- ========================================================================= -->
+    <section class="slide" data-slide="9" data-topic="Module 06: Faculty HRMS">
+      <div class="slide-canvas">
+        <div>
+          <div class="slide-top-meta">
+            <span class="section-tag tag-blue">Core ERP Module 06</span>
+            <span class="slide-confidential">Faculty Governance</span>
+          </div>
+          <h2 class="slide-heading">Faculty HRMS & <span class="text-blue">Scopus Research Hub</span></h2>
+          <p class="slide-subheading">Teaching workload velocity, paperless leaves, 360° appraisals, and continuous NAAC Criteria 3 research feeds.</p>
+        </div>
+
+        <div class="slide-body">
+          <div class="feature-quad-grid">
+            <div class="feature-box">
+              <div class="feature-box-header">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <h4>Teaching Workload & Syllabus Pace</h4>
+              </div>
+              <p>Live tracking of weekly lecture hours, tutorial sessions, and syllabus completion velocity across all departments.</p>
+            </div>
+
+            <div class="feature-box">
+              <div class="feature-box-header">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg>
+                <h4>Paperless Leave & Substitute Delegation</h4>
+              </div>
+              <p>Geo-fenced mobile attendance, casual/duty leave approvals, and 1-click substitute delegation to prevent cancelled lectures.</p>
+            </div>
+
+            <div class="feature-box">
+              <div class="feature-box-header">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                <h4>Scopus / UGC Research Paper Log</h4>
+              </div>
+              <p>Centralized repository for publications, patents, and funded grants (Direct auto-feed for NAAC Criteria 3).</p>
+            </div>
+
+            <div class="feature-box">
+              <div class="feature-box-header">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                <h4>360° Appraisal & Student Feedback</h4>
+              </div>
+              <p>Automated anonymous student feedback collection at semester end with objective KPI performance scoring.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="speaker-note-text" hidden>
+        <strong>Speaker Script:</strong> "For faculty, CampusDex eliminates paperwork. Leaves, substitute allocation, and research publications are logged directly — automatically feeding NAAC Criteria 3 with zero manual effort."
+      </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- SLIDE 10: MODULE 07 - FACILITIES & VENUES                                 -->
+    <!-- ========================================================================= -->
+    <section class="slide" data-slide="10" data-topic="Module 07: Facilities & Assets">
+      <div class="slide-canvas">
+        <div>
+          <div class="slide-top-meta">
+            <span class="section-tag tag-emerald">Core ERP Module 07</span>
+            <span class="slide-confidential">Campus Infrastructure</span>
+          </div>
+          <h2 class="slide-heading">Facilities Management & <span class="text-emerald">Asset Maintenance</span></h2>
+          <p class="slide-subheading">Conflict-free auditorium and lab bookings, fixed asset tracking, and maintenance helpdesk with SLAs.</p>
+        </div>
+
+        <div class="slide-body">
+          <div class="feature-quad-grid">
+            <div class="feature-box">
+              <div class="feature-box-header">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+                <h4>Smart Venue & Lab Reservations</h4>
+              </div>
+              <p>Interactive schedule grid for auditoriums, seminar halls, and computer labs with multi-level faculty approval workflows.</p>
+            </div>
+
+            <div class="feature-box">
+              <div class="feature-box-header">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                <h4>Maintenance Helpdesk & SLAs</h4>
+              </div>
+              <p>Centralized ticketing for electrical, projector, IT, and plumbing repairs with automatic escalation to campus engineers.</p>
+            </div>
+
+            <div class="feature-box">
+              <div class="feature-box-header">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+                <h4>Fixed Asset Barcode Tagging</h4>
+              </div>
+              <p>QR inventory of campus machinery, lab equipment, and smartboards with warranty, service, and depreciation records.</p>
+            </div>
+
+            <div class="feature-box">
+              <div class="feature-box-header">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/></svg>
+                <h4>Energy & Venue Utilization</h4>
+              </div>
+              <p>Facility occupancy reports to optimize air conditioning schedules, lighting, and custodial staffing.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="speaker-note-text" hidden>
+        <strong>Speaker Script:</strong> "Facilities booking eliminates double-booked seminar halls and provides an SLA-driven ticketing system for fast repair of lab apparatus and projectors."
+      </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- SLIDE 11: MODULE 08 - EVENTS, CLUBS & GAMIFICATION                        -->
+    <!-- ========================================================================= -->
+    <section class="slide" data-slide="11" data-topic="Module 08: Events & Clubs">
+      <div class="slide-canvas">
+        <div>
+          <div class="slide-top-meta">
+            <span class="section-tag tag-purple">Core ERP Module 08</span>
+            <span class="slide-confidential">Student Life & Culture</span>
+          </div>
+          <h2 class="slide-heading">Events, Clubs & <span class="text-purple">Campus Life Hub</span></h2>
+          <p class="slide-subheading">The student engagement engine: verified campus notice board, club budgets, QR ticketing, and Karma XP.</p>
+        </div>
+
+        <div class="slide-body">
+          <div class="split-graphic-layout">
+            <div class="feature-list-col">
+              <div class="feat-item-row">
+                <div class="feat-icon-badge purple">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                </div>
+                <div>
+                  <h4>Official Verified Campus Feed</h4>
+                  <p>Centralized broadcast channel for fests, guest lectures, hackathons, and circulars.</p>
+                </div>
+              </div>
+
+              <div class="feat-item-row">
+                <div class="feat-icon-badge purple">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                </div>
+                <div>
+                  <h4>Club & Chapter Governance</h4>
+                  <p>Central hub for student bodies (IEEE, ACM, Rotaract) with budget approvals and member registries.</p>
+                </div>
+              </div>
+
+              <div class="feat-item-row">
+                <div class="feat-icon-badge purple">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                </div>
+                <div>
+                  <h4>Karma, XP & Skill Leaderboards</h4>
+                  <p>Gamified engagement rewarding volunteering, soft skills, and technical hackathon wins.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- VISUAL GRAPHIC WIDGET: DYNAMIC EVENT TICKET -->
+            <div class="graphic-showcase-box" style="background: #ffffff; border: 2px dashed #cbd5e1;">
+              <div style="font-size: 0.72rem; font-weight: 800; color: var(--purple); width: 100%; text-align: left;">
+                🎟️ DIGITAL EVENT PASS · ANTI-PROXY QR
+              </div>
+              <div style="font-size: 1.1rem; font-weight: 800; color: #0b1c30; margin: 4px 0;">
+                National AI Innovation Hackathon
+              </div>
+              <div style="font-size: 0.76rem; color: #64748b;">
+                Date: March 15, 2026 · Main Auditorium
+              </div>
+              <div style="width: 80px; height: 80px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 6px; margin: 8px 0; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: bold; color: #0b1c30;">
+                [LIVE QR]
+              </div>
+              <div style="display: flex; justify-content: space-between; width: 100%; font-size: 0.7rem; font-weight: 700;">
+                <span>Badge: VIP Participant</span>
+                <span class="text-emerald">+150 Karma XP</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="speaker-note-text" hidden>
+        <strong>Speaker Script:</strong> "This is where CampusDex truly shines for students. Clubs manage budgets, students register for hackathons with dynamic QR tickets, and earn verified XP and Karma points that build their digital extracurricular portfolio."
+      </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- SLIDE 12: 1-CLICK AI NAAC & NBA AUTOMATION (THE CROWN JEWEL)              -->
+    <!-- ========================================================================= -->
+    <section class="slide" data-slide="12" data-topic="1-Click AI NAAC Automation">
+      <div class="slide-canvas">
+        <div>
+          <div class="slide-top-meta">
+            <span class="section-tag tag-emerald">The Crown Jewel</span>
+            <span class="slide-confidential">Audit Automation</span>
+          </div>
+          <h2 class="slide-heading">1-Click <span class="text-emerald">AI NAAC & NBA Automation</span></h2>
+          <p class="slide-subheading">Convert daily operational data into audit-ready accreditation reports in seconds with zero manual pre-inspection panic.</p>
+        </div>
+
+        <div class="slide-body">
+          <div class="doc-gen-infographic">
+            <div class="doc-step-box">
+              <span class="doc-step-tag">01. INGESTION</span>
+              <h4>Daily Campus Actions</h4>
+              <p>Lectures held, events conducted, geotagged photos uploaded, attendee feedback logged.</p>
+            </div>
+
+            <div class="doc-step-arrow">➔</div>
+
+            <div class="doc-step-box">
+              <span class="doc-step-tag">02. AI PREFLIGHT</span>
+              <h4>Verification Engine</h4>
+              <p>AI validates photo geotags, attendee CSV counts, speaker profiles, and learning outcomes.</p>
+            </div>
+
+            <div class="doc-step-arrow">➔</div>
+
+            <div class="doc-step-box highlight">
+              <span class="doc-step-tag text-emerald">03. COMPLIANCE EXPORT</span>
+              <h4>1-Click DOCX / SSR Export</h4>
+              <p>Generates official, print-ready Word reports formatted to IQAC & NAAC/NBA criteria.</p>
+            </div>
+          </div>
+
+          <div class="compliance-kpi-bar">
+            <div class="comp-kpi-item">
+              <span class="comp-kpi-val">500+</span>
+              <span class="comp-kpi-lbl">Faculty Hours Saved per Cycle</span>
+            </div>
+            <div class="deck-divider"></div>
+            <div class="comp-kpi-item">
+              <span class="comp-kpi-val">100%</span>
+              <span class="comp-kpi-lbl">Geotagged & Verified Proof</span>
+            </div>
+            <div class="deck-divider"></div>
+            <div class="comp-kpi-item">
+              <span class="comp-kpi-val">A++</span>
+              <span class="comp-kpi-lbl">Accreditation Readiness Target</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="speaker-note-text" hidden>
+        <strong>Speaker Script:</strong> "This is our crowning feature. In traditional systems, NAAC reporting is a painful 60-day panic. In CampusDex, every event is continuously recorded with geotagged evidence. With one click, your IQAC team downloads standardized, perfectly formatted DOCX reports ready for the inspection committee."
+      </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- SLIDE 13: VERIFIABLE DIGITAL CREDENTIALS                                  -->
+    <!-- ========================================================================= -->
+    <section class="slide" data-slide="13" data-topic="Verifiable Digital Credentials">
+      <div class="slide-canvas">
+        <div>
+          <div class="slide-top-meta">
+            <span class="section-tag tag-purple">Placement Advantage</span>
+            <span class="slide-confidential">Anti-Fraud Credentials</span>
+          </div>
+          <h2 class="slide-heading">Tamper-Proof <span class="text-purple">Verifiable Credentials</span></h2>
+          <p class="slide-subheading">Elevate your university's prestige with cryptographically verifiable certificates that recruiters validate in one click.</p>
+        </div>
+
+        <div class="slide-body">
+          <div class="cert-showcase-grid">
+            <div class="cert-benefits-list">
+              <div class="cert-benefit-item">
+                <div class="cert-benefit-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                </div>
+                <div>
+                  <h4>Permanent Public Verification URLs</h4>
+                  <p>Every certificate issued gets an immutable verification link at <code>campusdex.com/verify/[id]</code>.</p>
+                </div>
+              </div>
+
+              <div class="cert-benefit-item">
+                <div class="cert-benefit-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                </div>
+                <div>
+                  <h4>Instant Recruiter QR Validation</h4>
+                  <p>Employers scan the certificate QR code on a student's resume to instantly validate institutional issuance.</p>
+                </div>
+              </div>
+
+              <div class="cert-benefit-item">
+                <div class="cert-benefit-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+                </div>
+                <div>
+                  <h4>1-Click LinkedIn Integration</h4>
+                  <p>Students share verified achievements on LinkedIn, amplifying your university brand to top hiring companies.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- VISUAL CERTIFICATE VECTOR MOCKUP -->
+            <div class="cert-vector-mockup">
+              <span class="cert-mock-inst">APEX UNIVERSITY OF TECHNOLOGY</span>
+              <span class="cert-mock-type">CERTIFICATE OF EXCELLENCE</span>
+              <span class="cert-mock-name">Aditya Sharma</span>
+              <span class="cert-mock-sub">For Outstanding Leadership as National Hackathon Coordinator</span>
+              <div class="cert-mock-footer">
+                <span>📱 Scan to Verify</span>
+                <span class="text-emerald">✓ Authenticated by IQAC</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="speaker-note-text" hidden>
+        <strong>Speaker Script:</strong> "When your students apply for jobs or higher studies abroad, recruiters can verify their achievements with a single scan. This gives your students a competitive edge and elevates your university's brand."
+      </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- SLIDE 14: STUDENT & PARENT SUPER-APP                                      -->
+    <!-- ========================================================================= -->
+    <section class="slide" data-slide="14" data-topic="Student & Parent Super-App">
+      <div class="slide-canvas">
+        <div>
+          <div class="slide-top-meta">
+            <span class="section-tag tag-blue">User Experience</span>
+            <span class="slide-confidential">Mobile First</span>
+          </div>
+          <h2 class="slide-heading">The Student & Parent <span class="text-blue">Campus Super-App</span></h2>
+          <p class="slide-subheading">A single intuitive interface replacing fragmented third-party apps for everything happening on campus.</p>
+        </div>
+
+        <div class="slide-body">
+          <div class="split-graphic-layout">
+            <div class="feature-list-col">
+              <div class="feat-item-row">
+                <div class="feat-icon-badge">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/></svg>
+                </div>
+                <div>
+                  <h4>Dynamic Digital Student ID</h4>
+                  <p>QR for campus gate entry, library checkout, hostel curfew, and mess dining.</p>
+                </div>
+              </div>
+
+              <div class="feat-item-row">
+                <div class="feat-icon-badge">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                </div>
+                <div>
+                  <h4>1-Click Online Fee Checkout</h4>
+                  <p>Single-click UPI, net banking, and card payments with instant PDF receipts.</p>
+                </div>
+              </div>
+
+              <div class="feat-item-row">
+                <div class="feat-icon-badge">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                </div>
+                <div>
+                  <h4>Dedicated Parent Portal</h4>
+                  <p>Real-time attendance percentage alerts, fee dues, and hostel out-pass authorizations.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- SMARTPHONE WIREFRAME VECTOR -->
+            <div style="display: flex; justify-content: center;">
+              <div class="phone-vector-frame">
+                <div class="phone-screen">
+                  <div class="phone-header-pill">
+                    <span>⚡ CampusDex</span>
+                    <span class="text-emerald">● Online</span>
+                  </div>
+                  <div class="phone-id-card">
+                    <strong>Aditya Sharma</strong>
+                    <span>Roll No: 2026-CS-014</span>
+                    <span>Dept: Computer Science</span>
+                    <div style="align-self: flex-end; font-size: 0.6rem; background: rgba(255,255,255,0.2); padding: 2px 6px; border-radius: 4px;">
+                      [Dynamic QR]
+                    </div>
+                  </div>
+                  <div class="phone-actions-grid">
+                    <div class="phone-action-btn">💳 Pay Fees</div>
+                    <div class="phone-action-btn">🏠 Out-Pass</div>
+                    <div class="phone-action-btn">🚌 Track Bus</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="speaker-note-text" hidden>
+        <strong>Speaker Script:</strong> "Instead of students avoiding the ERP, they use CampusDex daily. It's their digital ID, fee checkout, event hub, and grade card all in one place. Parents also get their own secure portal for out-pass approvals and attendance tracking."
+      </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- SLIDE 15: EXECUTIVE LEADERSHIP HUD                                        -->
+    <!-- ========================================================================= -->
+    <section class="slide" data-slide="15" data-topic="Executive Leadership HUD">
+      <div class="slide-canvas">
+        <div>
+          <div class="slide-top-meta">
+            <span class="section-tag tag-blue">Leadership Intelligence</span>
+            <span class="slide-confidential">Executive HUD</span>
+          </div>
+          <h2 class="slide-heading">Executive Command HUD for <span class="text-blue">Chancellors & Deans</span></h2>
+          <p class="slide-subheading">Real-time operational pulse across finance, academics, hostels, and accreditation readiness.</p>
+        </div>
+
+        <div class="slide-body">
+          <div class="hud-telemetry-quad">
+            <div class="hud-kpi-box">
+              <div class="hud-kpi-header">
+                <span>FEE REALIZATION</span>
+                <span class="text-emerald">+4.2%</span>
+              </div>
+              <span class="hud-kpi-val text-emerald">94.8%</span>
+              <div class="hud-kpi-bar"><div class="hud-kpi-fill emerald" style="width: 94.8%;"></div></div>
+              <span class="hud-kpi-sub">$2.84M collected of $3.0M total</span>
+            </div>
+
+            <div class="hud-kpi-box">
+              <div class="hud-kpi-header">
+                <span>STUDENT ATTENDANCE</span>
+                <span class="text-blue">Optimal</span>
+              </div>
+              <span class="hud-kpi-val text-blue">89.2%</span>
+              <div class="hud-kpi-bar"><div class="hud-kpi-fill blue" style="width: 89.2%;"></div></div>
+              <span class="hud-kpi-sub">3,122 of 3,500 on campus today</span>
+            </div>
+
+            <div class="hud-kpi-box">
+              <div class="hud-kpi-header">
+                <span>HOSTEL OCCUPANCY</span>
+                <span class="text-purple">96.4%</span>
+              </div>
+              <span class="hud-kpi-val text-purple">1,428</span>
+              <div class="hud-kpi-bar"><div class="hud-kpi-fill purple" style="width: 96.4%;"></div></div>
+              <span class="hud-kpi-sub">1,428 / 1,480 occupied beds</span>
+            </div>
+
+            <div class="hud-kpi-box">
+              <div class="hud-kpi-header">
+                <span>NAAC READINESS</span>
+                <span class="text-amber">A++ Target</span>
+              </div>
+              <span class="hud-kpi-val text-amber">92.5%</span>
+              <div class="hud-kpi-bar"><div class="hud-kpi-fill amber" style="width: 92.5%;"></div></div>
+              <span class="hud-kpi-sub">7 Criteria SSR auto-populated</span>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;">
+            <div class="feat-item-row" style="background: var(--bg-subtle);">
+              <div class="feat-icon-badge amber">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/></svg>
+              </div>
+              <div>
+                <h4>AI Proactive Early Warning System</h4>
+                <p>Proactively detects students at risk of dropout, low attendance (&lt;75%), or unpaid fee dues.</p>
+              </div>
+            </div>
+
+            <div class="feat-item-row" style="background: var(--bg-subtle);">
+              <div class="feat-icon-badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
+              </div>
+              <div>
+                <h4>Multi-Campus University Governance</h4>
+                <p>Consolidate multiple colleges and regional campuses under a single master university login.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="speaker-note-text" hidden>
+        <strong>Speaker Script:</strong> "As Chancellor or Vice-Chancellor, you open your phone and see the complete health of all your campuses in one glance: fee collections, attendance outliers, and live accreditation readiness scores."
+      </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- SLIDE 16: ENTERPRISE SECURITY & DATA SOVEREIGNTY                          -->
+    <!-- ========================================================================= -->
+    <section class="slide" data-slide="16" data-topic="Enterprise Security & SLA">
+      <div class="slide-canvas">
+        <div>
+          <div class="slide-top-meta">
+            <span class="section-tag tag-blue">Enterprise Security</span>
+            <span class="slide-confidential">Data Sovereignty</span>
+          </div>
+          <h2 class="slide-heading">Enterprise Security, Reliability & <span class="text-blue">Data Sovereignty</span></h2>
+          <p class="slide-subheading">Multi-tenant architecture ensuring complete data isolation, high availability, and role-based access.</p>
+        </div>
+
+        <div class="slide-body">
+          <div class="feature-quad-grid">
+            <div class="feature-box">
+              <div class="feature-box-header">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <h4>Zero-Trust Tenant Isolation</h4>
+              </div>
+              <p>Each institution gets dedicated database schema isolation via Row-Level Security (RLS). Institutional data is never co-mingled.</p>
+            </div>
+
+            <div class="feature-box">
+              <div class="feature-box-header">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                <h4>99.99% Cloudflare Edge SLA</h4>
+              </div>
+              <p>Distributed global edge network ensuring lightning-fast &lt;100ms response times anywhere on campus.</p>
+            </div>
+
+            <div class="feature-box">
+              <div class="feature-box-header">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                <h4>Role-Based Access Control (RBAC)</h4>
+              </div>
+              <p>Strict access tiers for Super Admins, Deans, HoDs, Finance Officers, Wardens, Faculty, and Students.</p>
+            </div>
+
+            <div class="feature-box">
+              <div class="feature-box-header">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/></svg>
+                <h4>Immutable Audit Logs</h4>
+              </div>
+              <p>Every grade modification, fee receipt, gate pass approval, and role edit is permanently logged with timestamp and user ID.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="speaker-note-text" hidden>
+        <strong>Speaker Script:</strong> "CampusDex is built to enterprise standards. Your data is isolated, encrypted, and backed by a 99.99% Cloudflare Edge SLA with complete audit trails for every administrative action."
+      </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- SLIDE 17: FINANCIAL BUSINESS CASE & ROI                                   -->
+    <!-- ========================================================================= -->
+    <section class="slide" data-slide="17" data-topic="Financial Business Case & ROI">
+      <div class="slide-canvas">
+        <div>
+          <div class="slide-top-meta">
+            <span class="section-tag tag-emerald">Financial Business Case</span>
+            <span class="slide-confidential">Cost Consolidation</span>
+          </div>
+          <h2 class="slide-heading">Save Up to <span class="text-emerald">45% in Direct IT & Operational Costs</span></h2>
+          <p class="slide-subheading">Consolidating fragmented point solutions into one unified institutional license.</p>
+        </div>
+
+        <div class="slide-body">
+          <div class="roi-visual-container">
+            <div class="roi-table-box">
+              <div class="roi-row-item header">
+                <span>Traditional Multi-Vendor Stack</span>
+                <span>Annual Cost</span>
+              </div>
+              <div class="roi-row-item">
+                <span>Academic & Examination ERP</span>
+                <span>$12,000 / yr</span>
+              </div>
+              <div class="roi-row-item">
+                <span>Fee Gateway & Accounting Module</span>
+                <span>$4,000 / yr</span>
+              </div>
+              <div class="roi-row-item">
+                <span>Hostel & Mess Management System</span>
+                <span>$3,500 / yr</span>
+              </div>
+              <div class="roi-row-item">
+                <span>Library Software (LMS)</span>
+                <span>$2,500 / yr</span>
+              </div>
+              <div class="roi-row-item">
+                <span>Fleet GPS Tracking Subscription</span>
+                <span>$4,000 / yr</span>
+              </div>
+              <div class="roi-row-item" style="font-weight: 800; background: var(--bg-subtle);">
+                <span>Total Multi-Vendor Spend:</span>
+                <span class="text-red">$43,000 / yr</span>
+              </div>
+            </div>
+
+            <div class="roi-highlight-banner">
+              <span class="roi-banner-tag">CAMPUSDEX UNIFIED CLOUD</span>
+              <span class="roi-banner-price">$24,000</span>
+              <span style="font-size: 0.8rem; color: #047857; font-weight: 600;">All-Inclusive Annual License</span>
+              <div class="deck-divider" style="width: 80%; margin: 6px 0;"></div>
+              <span class="roi-banner-savings">💰 Save ~$19,000+ / Year (45%)</span>
+              <span style="font-size: 0.75rem; color: #065f46;">+ 1,200 Faculty Hours Reclaimed</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="speaker-note-text" hidden>
+        <strong>Speaker Script:</strong> "From a purely financial standpoint, CampusDex pays for itself immediately. You eliminate separate vendor renewals and server maintenance, saving up to 45% in direct software spend while reclaiming over 1,200 hours of faculty time."
+      </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- SLIDE 18: 30-DAY CAMPUS PILOT & NEXT STEPS                                -->
+    <!-- ========================================================================= -->
+    <section class="slide" data-slide="18" data-topic="30-Day Campus Pilot">
+      <div class="slide-canvas hero-canvas">
+        <div class="slide-top-meta">
+          <span class="section-tag tag-blue">Action Plan</span>
+          <span class="slide-confidential">Implementation Roadmap</span>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <h2 class="hero-title-main">Partner with <span>CampusDex</span> Today</h2>
+          <p class="hero-desc">
+            Modernize your university operations, elevate student life, and automate accreditation.<br>
+            Experience the complete platform risk-free for 30 days.
+          </p>
+        </div>
+
+        <div class="hero-quad-graphic" style="grid-template-columns: repeat(3, 1fr); max-width: 980px;">
+          <div class="hero-metric-tile" style="align-items: flex-start; text-align: left; padding: 20px;">
+            <span class="hero-metric-num text-blue" style="font-size: 1.4rem;">STEP 01</span>
+            <span class="hero-metric-title">Custom Branded Instance</span>
+            <span class="hero-metric-sub">We configure <code>yourcollege.campusdex.com</code> with your logo and department structure within 48 hours.</span>
+          </div>
+
+          <div class="hero-metric-tile" style="align-items: flex-start; text-align: left; padding: 20px;">
+            <span class="hero-metric-num text-emerald" style="font-size: 1.4rem;">STEP 02</span>
+            <span class="hero-metric-title">30-Day Department Pilot</span>
+            <span class="hero-metric-sub">Test drive Academics, Hostels, Events, and 1-Click NAAC reports with zero upfront financial commitment.</span>
+          </div>
+
+          <div class="hero-metric-tile" style="align-items: flex-start; text-align: left; padding: 20px;">
+            <span class="hero-metric-num text-purple" style="font-size: 1.4rem;">STEP 03</span>
+            <span class="hero-metric-title">Leadership ROI Review</span>
+            <span class="hero-metric-sub">Review measured faculty time savings, student adoption metrics, and finalize your campus rollout roadmap.</span>
+          </div>
+        </div>
+
+        <div style="font-size: 0.82rem; color: #94a3b8;">
+          Thank you! Questions & Discussion.
+        </div>
+      </div>
+      <div class="speaker-note-text" hidden>
+        <strong>Speaker Script:</strong> "We invite you to begin with our risk-free 30-day campus pilot. We will configure a live instance with your university's branding within 48 hours. Let your faculty, finance team, and students experience the difference firsthand. Thank you, and we welcome your questions."
+      </div>
+    </section>
+
+  </main>
+
+  <!-- BOTTOM DECK CONTROLS BAR -->
+  <footer class="deck-footer">
+    <div class="footer-left">
+      <button class="deck-nav-btn" id="btn-prev" onclick="prevSlide()" title="Previous Slide (Left Arrow)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <span class="deck-counter" id="deck-counter">01 / 18</span>
+      <button class="deck-nav-btn" id="btn-next" onclick="nextSlide()" title="Next Slide (Right Arrow)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+
+    <div class="footer-center">
+      <div class="thumbnail-pips" id="thumbnail-pips">
+        <!-- Injected via JavaScript -->
+      </div>
+    </div>
+
+    <div class="footer-right">
+      <button class="notes-toggle-btn" onclick="toggleSpeakerNotes()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Presenter Script [N]
+      </button>
+    </div>
+  </footer>
+
+  <!-- FLOATING SPEAKER NOTES DRAWER -->
+  <div class="speaker-drawer" id="speaker-drawer">
+    <div class="drawer-header">
+      <span>🎙️ Presenter Script & Key Talking Points</span>
+      <button class="drawer-close" onclick="toggleSpeakerNotes()">✕</button>
+    </div>
+    <div class="drawer-content" id="drawer-content">
+      <!-- Injected via JavaScript -->
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

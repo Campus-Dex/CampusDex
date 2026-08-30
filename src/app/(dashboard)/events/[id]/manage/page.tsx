@@ -7,7 +7,8 @@ import { fetchEventCertificates, issueCertificate, resetEventCertificates } from
 import { sendEventBroadcast, getEventBroadcasts } from '@/actions/communications'
 import { getEventReport } from '@/actions/ai'
 import { getInitials } from '@/lib/utils'
-import { Shield, ClipboardCheck, HandHeart, Check, X, Award, Settings, ChevronLeft, ArrowLeft, QrCode, Users, ChevronDown, ChevronUp, Download, Loader2, Trophy, Megaphone, Send, Sparkles, ImagePlus, Printer, FileText, LogOut, Calendar, Plus, Trash2, Star, MessageSquare, LogIn } from 'lucide-react'
+import { Shield, ClipboardCheck, HandHeart, Check, X, Award, Settings, ChevronLeft, ArrowLeft, QrCode, Users, ChevronDown, ChevronUp, Download, Loader2, Trophy, Megaphone, Send, Sparkles, ImagePlus, Printer, FileText, LogOut, Calendar, Plus, Trash2, Star, MessageSquare, LogIn, FileSpreadsheet } from 'lucide-react'
+import * as XLSX from 'xlsx'
 import dynamic from 'next/dynamic'
 // Code-split the QR scanner (camera + decoding libs) — only mounts when
 // an organizer opens the scanner tab, so keep it off the initial bundle.
@@ -646,18 +647,29 @@ export default function ManageEventPage() {
     }
   }
 
-  async function handleExportCSV() {
+  async function handleExportExcel(teamsOnly = false) {
     setExporting(true)
     try {
-      const [{ registrations, attendees }, logsRes, schedRes, volsRes] = await Promise.all([
+      const [
+        { registrations, attendees },
+        logsRes,
+        schedRes,
+        volsRes,
+        teamsRes,
+        winnersRes
+      ] = await Promise.all([
         fetchAllEventRegistrations(eventId),
         fetchAllDailyAttendanceLogs(eventId),
         fetchEventSchedule(eventId),
-        fetchEventVolunteers(eventId)
+        fetchEventVolunteers(eventId),
+        event?.is_team_event ? fetchEventTeamsWithMembers(eventId) : Promise.resolve({ teams: [] }),
+        fetchEventWinners(eventId)
       ])
       
       const attendeesMap = new Map((attendees || []).map((a: any) => [a.user_id, a]))
       const vols = volsRes.volunteers || []
+      const eventTeams = teamsRes.teams || []
+      const eventWinners = winnersRes.winners || []
       
       // Group daily attendance logs by user_id
       const dailyLogsMap = new Map<string, any[]>()
@@ -670,35 +682,14 @@ export default function ManageEventPage() {
       
       const isCheckinOnly = !!event?.checkin_only
 
-      // --- Sheet 1: Participants ---
-      const baseParticipantHeaders = [
-        'Name', 
-        'Roll No', 
-        'Email', 
-        'Phone', 
-        'Department', 
-        'Course', 
-        'Semester', 
-        'Registered At', 
-        'Attendance Status',
-        'Check-In Time',
-        'Check-Out Time'
-      ]
-      let participantHeaders = event.is_team_event ? [...baseParticipantHeaders, 'Team Name', 'Team Code'] : baseParticipantHeaders
-
       let scheduleDates: string[] = []
       if (event?.require_daily_attendance) {
         scheduleDates = (schedRes.schedule || []).map((s: any) => s.date).sort()
-        scheduleDates.forEach((date, i) => {
-          participantHeaders.push(`Day ${i + 1} Check-In (${date})`, `Day ${i + 1} Check-Out (${date})`)
-        })
       }
-      
-      const participantRows = registrations.map((reg: any) => {
-        const p = reg.profiles || {}
-        const t = reg.event_teams || {}
-        const attendeeInfo = attendeesMap.get(reg.user_id)
-        const userLogs = dailyLogsMap.get(reg.user_id) || []
+
+      const helperAttendance = (userId: string) => {
+        const attendeeInfo = attendeesMap.get(userId)
+        const userLogs = dailyLogsMap.get(userId) || []
 
         let checkInTimeStr = 'N/A'
         let checkOutTimeStr = 'N/A'
@@ -725,102 +716,306 @@ export default function ManageEventPage() {
           : (checkInTimeStr !== 'N/A' && checkOutTimeStr !== 'N/A')
 
         const attendanceStatus = isPresent ? 'Present' : 'Absent'
-        
-        const baseRow = [
-          p.full_name || 'N/A',
-          p.roll_no || 'N/A',
-          p.email || 'N/A',
-          p.phone || 'N/A',
-          p.department || 'N/A',
-          p.course || 'N/A',
-          p.semester || 'N/A',
-          new Date(reg.registered_at).toLocaleString(),
-          attendanceStatus,
-          checkInTimeStr,
-          checkOutTimeStr
+        return { isPresent, attendanceStatus, checkInTimeStr, checkOutTimeStr, userLogs }
+      }
+
+      const wb = XLSX.utils.book_new()
+
+      const setAutoWidth = (ws: XLSX.WorkSheet, data: any[][]) => {
+        if (!data || data.length === 0) return
+        const colWidths = data[0].map((_, colIdx) => {
+          const maxLen = Math.max(
+            ...data.map(row => {
+              const val = row[colIdx]
+              return val ? String(val).length : 0
+            }),
+            10
+          )
+          return { wch: Math.min(maxLen + 3, 50) }
+        })
+        ws['!cols'] = colWidths
+      }
+
+      // ─── 1. TEAM DETAILS & TEAM MEMBERS SHEETS (For Team Events) ───
+      if (event?.is_team_event && eventTeams.length > 0) {
+        // --- Sheet 1: Teams Summary ---
+        const teamsSummaryHeaders = [
+          'S.No',
+          'Team Name',
+          'Team Code',
+          'Leader Name',
+          'Leader Roll No',
+          'Leader Email',
+          'Leader Mobile',
+          'Leader Department',
+          'Leader Course & Sem',
+          'Members Registered',
+          'Max Team Size',
+          'Team Members Roster (Names & Rolls)',
+          'Team Attendance Summary',
+          'Team Created Date'
         ]
 
-        let row = event.is_team_event ? [...baseRow, t.name || 'N/A', t.code || 'N/A'] : baseRow
+        const teamsSummaryRows = eventTeams.map((t: any, idx: number) => {
+          const members = t.event_registrations || []
+          const leaderReg = members.find((r: any) => r.user_id === t.creator_id) || members[0]
+          const leaderProf = leaderReg?.profiles || {}
+
+          let presentCount = 0
+          const memberListParts = members.map((r: any, mIdx: number) => {
+            const p = r.profiles || {}
+            const { isPresent } = helperAttendance(r.user_id)
+            if (isPresent) presentCount++
+            const isLeader = r.user_id === t.creator_id
+            return `${mIdx + 1}. ${p.full_name || 'Unknown'}${p.roll_no ? ` (${p.roll_no})` : ''}${isLeader ? ' [Leader]' : ''}`
+          })
+
+          const attendanceSummaryStr = `${presentCount} / ${members.length} Present`
+
+          return [
+            idx + 1,
+            t.name || 'N/A',
+            t.code || 'N/A',
+            leaderProf.full_name || 'N/A',
+            leaderProf.roll_no || 'N/A',
+            leaderProf.email || 'N/A',
+            leaderProf.phone || 'N/A',
+            leaderProf.department || 'N/A',
+            leaderProf.course ? `${leaderProf.course} ${leaderProf.semester ? `(Sem ${leaderProf.semester})` : ''}` : 'N/A',
+            members.length,
+            event.max_team_size || 'N/A',
+            memberListParts.join('; '),
+            attendanceSummaryStr,
+            t.created_at ? new Date(t.created_at).toLocaleString() : 'N/A'
+          ]
+        })
+
+        const wsTeamsSummary = XLSX.utils.aoa_to_sheet([teamsSummaryHeaders, ...teamsSummaryRows])
+        setAutoWidth(wsTeamsSummary, [teamsSummaryHeaders, ...teamsSummaryRows])
+        XLSX.utils.book_append_sheet(wb, wsTeamsSummary, 'Teams Summary')
+
+        // --- Sheet 2: Team Members Detailed Roster ---
+        const teamRosterHeaders = [
+          'S.No',
+          'Team Name',
+          'Team Code',
+          'Member Name',
+          'Team Role',
+          'Roll Number',
+          'Email Address',
+          'Mobile Number',
+          'Department',
+          'Course',
+          'Semester',
+          'Batch',
+          'Registration Date',
+          'Attendance Status',
+          'Check-In Time',
+          'Check-Out Time'
+        ]
 
         if (event?.require_daily_attendance) {
-          scheduleDates.forEach(date => {
-            const logForDay = userLogs.find(l => l.date === date)
-            const dayCheckIn = logForDay?.check_in_time ? new Date(logForDay.check_in_time).toLocaleTimeString() : 'N/A'
-            const dayCheckOut = logForDay?.check_out_time ? new Date(logForDay.check_out_time).toLocaleTimeString() : 'N/A'
-            row.push(dayCheckIn, dayCheckOut)
+          scheduleDates.forEach((date, i) => {
+            teamRosterHeaders.push(`Day ${i + 1} Check-In (${date})`, `Day ${i + 1} Check-Out (${date})`)
           })
         }
 
-        return row
-      })
+        const teamRosterRows: any[][] = []
+        let rosterCount = 0
 
-      // --- Sheet 2: Volunteers ---
-      const volunteerHeaders = [
-        'Name',
-        'Roll No',
-        'Email',
-        'Phone',
-        'Department',
-        'Course',
-        'Role',
-        'Status',
-        'Attendance Status',
-        'Check-In Time',
-        'Check-Out Time'
-      ]
+        eventTeams.forEach((t: any) => {
+          const members = (t.event_registrations || []).slice().sort((a: any, b: any) => {
+            if (a.user_id === t.creator_id) return -1
+            if (b.user_id === t.creator_id) return 1
+            return (a.profiles?.full_name || '').localeCompare(b.profiles?.full_name || '')
+          })
 
-      const volunteerRows = vols.map((v: any) => {
-        const p = v.profiles || {}
-        const checkInStr = v.check_in_time ? new Date(v.check_in_time).toLocaleString() : 'N/A'
-        const checkOutStr = v.check_out_time ? new Date(v.check_out_time).toLocaleString() : 'N/A'
-        
-        const isPresent = isCheckinOnly
-          ? !!v.check_in_time
-          : (!!v.check_in_time && !!v.check_out_time)
+          members.forEach((reg: any) => {
+            rosterCount++
+            const p = reg.profiles || {}
+            const isLeader = reg.user_id === t.creator_id
+            const { attendanceStatus, checkInTimeStr, checkOutTimeStr, userLogs } = helperAttendance(reg.user_id)
 
-        const attendanceStatus = isPresent ? 'Present' : 'Absent'
+            const baseMemberRow = [
+              rosterCount,
+              t.name || 'N/A',
+              t.code || 'N/A',
+              p.full_name || 'N/A',
+              isLeader ? 'Team Leader' : 'Member',
+              p.roll_no || 'N/A',
+              p.email || 'N/A',
+              p.phone || 'N/A',
+              p.department || 'N/A',
+              p.course || 'N/A',
+              p.semester || 'N/A',
+              p.batch || 'N/A',
+              reg.registered_at ? new Date(reg.registered_at).toLocaleString() : 'N/A',
+              attendanceStatus,
+              checkInTimeStr,
+              checkOutTimeStr
+            ]
 
-        return [
-          p.full_name || 'N/A',
-          p.roll_no || 'N/A',
-          p.email || 'N/A',
-          p.phone || 'N/A',
-          p.department || 'N/A',
-          p.course || 'N/A',
-          v.role || 'volunteer',
-          (v.status || 'pending').toUpperCase(),
-          attendanceStatus,
-          checkInStr,
-          checkOutStr
+            if (event?.require_daily_attendance) {
+              scheduleDates.forEach(date => {
+                const logForDay = userLogs.find((l: any) => l.date === date)
+                const dayCheckIn = logForDay?.check_in_time ? new Date(logForDay.check_in_time).toLocaleTimeString() : 'N/A'
+                const dayCheckOut = logForDay?.check_out_time ? new Date(logForDay.check_out_time).toLocaleTimeString() : 'N/A'
+                baseMemberRow.push(dayCheckIn, dayCheckOut)
+              })
+            }
+
+            teamRosterRows.push(baseMemberRow)
+          })
+        })
+
+        const wsTeamRoster = XLSX.utils.aoa_to_sheet([teamRosterHeaders, ...teamRosterRows])
+        setAutoWidth(wsTeamRoster, [teamRosterHeaders, ...teamRosterRows])
+        XLSX.utils.book_append_sheet(wb, wsTeamRoster, 'Team Members Roster')
+      }
+
+      // ─── 2. ALL PARTICIPANTS SHEET ───
+      if (!teamsOnly) {
+        const baseParticipantHeaders = [
+          'S.No',
+          'Name', 
+          'Roll No', 
+          'Email', 
+          'Phone', 
+          'Department', 
+          'Course', 
+          'Semester', 
+          'Batch',
+          'Registered At', 
+          'Attendance Status',
+          'Check-In Time',
+          'Check-Out Time'
         ]
-      })
+        let participantHeaders = event.is_team_event ? [...baseParticipantHeaders, 'Team Name', 'Team Code', 'Team Role'] : baseParticipantHeaders
 
-      const sanitizeCell = (val: string) => `"${String(val ?? '').replace(/"/g, '""')}"`
-      
-      const csvLines = [
-        '=== PARTICIPANTS ===',
-        participantHeaders.map(sanitizeCell).join(','),
-        ...participantRows.map(row => row.map(sanitizeCell).join(',')),
-        '',
-        '=== VOLUNTEERS ===',
-        volunteerHeaders.map(sanitizeCell).join(','),
-        ...volunteerRows.map(row => row.map(sanitizeCell).join(','))
-      ].join('\n')
+        if (event?.require_daily_attendance) {
+          scheduleDates.forEach((date, i) => {
+            participantHeaders.push(`Day ${i + 1} Check-In (${date})`, `Day ${i + 1} Check-Out (${date})`)
+          })
+        }
+        
+        const participantRows = registrations.map((reg: any, idx: number) => {
+          const p = reg.profiles || {}
+          const t = reg.event_teams || {}
+          const isLeader = t.creator_id === reg.user_id
+          const { attendanceStatus, checkInTimeStr, checkOutTimeStr, userLogs } = helperAttendance(reg.user_id)
+          
+          const baseRow = [
+            idx + 1,
+            p.full_name || 'N/A',
+            p.roll_no || 'N/A',
+            p.email || 'N/A',
+            p.phone || 'N/A',
+            p.department || 'N/A',
+            p.course || 'N/A',
+            p.semester || 'N/A',
+            p.batch || 'N/A',
+            new Date(reg.registered_at).toLocaleString(),
+            attendanceStatus,
+            checkInTimeStr,
+            checkOutTimeStr
+          ]
 
-      const blob = new Blob([csvLines], { type: 'text/csv;charset=utf-8;' })
-      const url = URL.createObjectURL(blob)
-      const a = document.createElement('a')
-      a.href = url
-      a.download = `${event.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_report.csv`
-      document.body.appendChild(a)
-      a.click()
-      document.body.removeChild(a)
-      URL.revokeObjectURL(url)
+          let row = event.is_team_event ? [...baseRow, t.name || 'N/A', t.code || 'N/A', isLeader ? 'Leader' : 'Member'] : baseRow
 
-      toast.success('Report exported successfully!')
+          if (event?.require_daily_attendance) {
+            scheduleDates.forEach(date => {
+              const logForDay = userLogs.find((l: any) => l.date === date)
+              const dayCheckIn = logForDay?.check_in_time ? new Date(logForDay.check_in_time).toLocaleTimeString() : 'N/A'
+              const dayCheckOut = logForDay?.check_out_time ? new Date(logForDay.check_out_time).toLocaleTimeString() : 'N/A'
+              row.push(dayCheckIn, dayCheckOut)
+            })
+          }
+
+          return row
+        })
+
+        const wsParticipants = XLSX.utils.aoa_to_sheet([participantHeaders, ...participantRows])
+        setAutoWidth(wsParticipants, [participantHeaders, ...participantRows])
+        XLSX.utils.book_append_sheet(wb, wsParticipants, 'All Participants')
+
+        // ─── 3. VOLUNTEERS SHEET ───
+        const volunteerHeaders = [
+          'S.No',
+          'Name',
+          'Roll No',
+          'Email',
+          'Phone',
+          'Department',
+          'Course',
+          'Role',
+          'Status',
+          'Attendance Status',
+          'Check-In Time',
+          'Check-Out Time'
+        ]
+
+        const volunteerRows = vols.map((v: any, idx: number) => {
+          const p = v.profiles || {}
+          const checkInStr = v.check_in_time ? new Date(v.check_in_time).toLocaleString() : 'N/A'
+          const checkOutStr = v.check_out_time ? new Date(v.check_out_time).toLocaleString() : 'N/A'
+          
+          const isPresent = isCheckinOnly
+            ? !!v.check_in_time
+            : (!!v.check_in_time && !!v.check_out_time)
+
+          const attendanceStatus = isPresent ? 'Present' : 'Absent'
+
+          return [
+            idx + 1,
+            p.full_name || 'N/A',
+            p.roll_no || 'N/A',
+            p.email || 'N/A',
+            p.phone || 'N/A',
+            p.department || 'N/A',
+            p.course || 'N/A',
+            v.role || 'volunteer',
+            (v.status || 'pending').toUpperCase(),
+            attendanceStatus,
+            checkInStr,
+            checkOutStr
+          ]
+        })
+
+        const wsVolunteers = XLSX.utils.aoa_to_sheet([volunteerHeaders, ...volunteerRows])
+        setAutoWidth(wsVolunteers, [volunteerHeaders, ...volunteerRows])
+        XLSX.utils.book_append_sheet(wb, wsVolunteers, 'Volunteers')
+
+        // ─── 4. WINNERS SHEET (If any) ───
+        if (eventWinners.length > 0) {
+          const winnerHeaders = ['Placement', 'Title', 'Team / Participant Name', 'Team Code / Roll No', 'Leader / Member Details', 'Announced At']
+          const winnerRows = eventWinners.map((w: any) => {
+            const placementStr = w.placement === 1 ? '1st Place' : w.placement === 2 ? '2nd Place' : w.placement === 3 ? '3rd Place' : `${w.placement}th`
+            return [
+              placementStr,
+              w.title || 'Winner',
+              w.team_name || w.profiles?.full_name || 'N/A',
+              w.team_code || w.profiles?.roll_no || 'N/A',
+              w.profiles?.full_name ? `${w.profiles.full_name} (${w.profiles.roll_no || w.profiles.email})` : 'N/A',
+              w.created_at ? new Date(w.created_at).toLocaleString() : 'N/A'
+            ]
+          })
+          const wsWinners = XLSX.utils.aoa_to_sheet([winnerHeaders, ...winnerRows])
+          setAutoWidth(wsWinners, [winnerHeaders, ...winnerRows])
+          XLSX.utils.book_append_sheet(wb, wsWinners, 'Winners')
+        }
+      }
+
+      // Write and download Excel workbook
+      const cleanTitle = event.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()
+      const fileName = teamsOnly 
+        ? `${cleanTitle}_teams_details.xlsx` 
+        : `${cleanTitle}_event_report.xlsx`
+
+      XLSX.writeFile(wb, fileName)
+      toast.success(teamsOnly ? 'Team details Excel sheet exported successfully!' : 'Event report Excel sheet exported successfully!')
     } catch (e) {
       console.error(e)
-      toast.error('Failed to export spreadsheet')
+      toast.error('Failed to export Excel spreadsheet')
     } finally {
       setExporting(false)
     }
@@ -1125,12 +1320,12 @@ export default function ManageEventPage() {
                   Generate DOCX
                 </button>
                 <button
-                  onClick={handleExportCSV}
+                  onClick={() => handleExportExcel(false)}
                   disabled={exporting}
                   className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-md shadow-emerald-500/10 hover:shadow-lg hover:shadow-emerald-500/20 active:scale-[0.98] disabled:opacity-50 cursor-pointer"
                 >
-                  {exporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
-                  Export CSV
+                  {exporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileSpreadsheet className="w-4 h-4" />}
+                  Export Excel Report
                 </button>
               </div>
             </div>
@@ -2261,11 +2456,24 @@ export default function ManageEventPage() {
 
         {activeTab === 'teams' && event.is_team_event && (
           <div className="space-y-4">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-bold">Registered Teams</h3>
-              <span className="text-sm px-3 py-1 bg-blue-500/10 text-blue-500 rounded-full font-medium">
-                {teams.length} Teams
-              </span>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+              <div>
+                <h3 className="text-lg font-bold">Registered Teams</h3>
+                <p className="text-xs text-[hsl(var(--muted-foreground))]">Manage team members, rosters, and export details</p>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => handleExportExcel(true)}
+                  disabled={exporting || teams.length === 0}
+                  className="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm active:scale-95 disabled:opacity-50 cursor-pointer"
+                >
+                  {exporting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FileSpreadsheet className="w-3.5 h-3.5" />}
+                  Export Teams (Excel)
+                </button>
+                <span className="text-sm px-3 py-1 bg-blue-500/10 text-blue-500 rounded-full font-medium">
+                  {teams.length} Teams
+                </span>
+              </div>
             </div>
             {loadingTeams ? (
               <div className="animate-pulse space-y-4">

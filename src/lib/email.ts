@@ -312,3 +312,98 @@ export async function sendProfileReminderEmail(data: {
   })
 }
 
+/**
+ * Send Roll Number Reminder Email (Category 1: Branch set, missing roll number)
+ */
+export async function sendRollNumberReminderEmail(data: {
+  toEmail: string
+  toName: string
+  department?: string
+  course?: string
+  batch?: string
+  settingsUrl?: string
+}) {
+  const settingsUrl = data.settingsUrl || 'https://ge.campusdex.com/settings'
+  const html = `
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>Action Required: Add Your Official Roll Number</title>
+      <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f0f4f9; color: #334155; margin: 0; padding: 24px 16px; -webkit-font-smoothing: antialiased; }
+        .wrapper { max-width: 580px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 25px -5px rgba(0, 50, 150, 0.08); }
+        .header-banner { width: 100%; display: block; line-height: 0; background: #ffffff; }
+        .header-banner img { width: 100%; max-width: 100%; height: auto; display: block; border-top-left-radius: 15px; border-top-right-radius: 15px; }
+        .content { padding: 36px 32px 32px; font-size: 15px; line-height: 1.65; color: #334155; }
+        .greeting { font-size: 20px; font-weight: 800; color: #0f172a; margin-bottom: 14px; letter-spacing: -0.3px; }
+        .greeting span { color: #0066ff; }
+        .card { background: #f0f7ff; border: 1px solid #bfdbfe; border-radius: 12px; padding: 20px; margin: 22px 0; }
+        .card-title { font-size: 15px; font-weight: 700; color: #0052cc; margin-top: 0; margin-bottom: 12px; }
+        .status-table { width: 100%; font-size: 14px; border-collapse: collapse; }
+        .status-table td { padding: 5px 0; }
+        .status-label { color: #64748b; width: 40%; }
+        .status-val { font-weight: 600; color: #0f172a; }
+        .status-missing { font-weight: 700; color: #dc2626; }
+        .btn-container { text-align: center; margin: 30px 0 18px; }
+        .btn { display: inline-block; background: linear-gradient(135deg, #0066ff 0%, #0047cc 100%); color: #ffffff !important; text-decoration: none; padding: 14px 38px; border-radius: 10px; font-weight: 700; font-size: 15px; letter-spacing: 0.2px; box-shadow: 0 4px 14px 0 rgba(0, 102, 255, 0.38); }
+        .tip { font-size: 13px; color: #64748b; text-align: center; margin-top: 16px; }
+        .tip code { background: #e2e8f0; padding: 2px 6px; border-radius: 4px; font-size: 12px; color: #0f172a; font-family: monospace; }
+        .footer { padding: 24px; text-align: center; font-size: 12px; color: #64748b; border-top: 1px solid #e2e8f0; background: #f8fafc; }
+      </style>
+    </head>
+    <body>
+      <div class="wrapper">
+        <div class="header-banner">
+          <img src="https://ik.imagekit.io/campusdex1/email-assets/campusdex-email-header-banner-v2.png" alt="CampusDex" width="580" style="width: 100%; max-width: 100%; height: auto; display: block; border-top-left-radius: 15px; border-top-right-radius: 15px;" />
+        </div>
+        <div class="content">
+          <div class="greeting">Hi <span>${data.toName || 'Student'}</span>, 👋</div>
+          <p>Your <strong>${data.course || 'Degree Program'}</strong> profile on CampusDex is almost ready! We noticed your <strong>Official Roll Number</strong> has not been added yet.</p>
+          
+          <p>A verified roll number is required to participate in official campus events, join clubs, record attendance check-ins, and receive verifiable digital certificates.</p>
+
+          <div class="card">
+            <div class="card-title">📋 Your Academic Profile Status:</div>
+            <table class="status-table">
+              <tr>
+                <td class="status-label">Department:</td>
+                <td class="status-val">${data.department || 'Dept of Computer Science (DCS)'}</td>
+              </tr>
+              <tr>
+                <td class="status-label">Program & Batch:</td>
+                <td class="status-val">${data.course || 'B.Tech CSE'} (${data.batch || '2026-2030'})</td>
+              </tr>
+              <tr>
+                <td class="status-label">Roll Number:</td>
+                <td class="status-missing">⚠️ Missing — Action Required</td>
+              </tr>
+            </table>
+          </div>
+
+          <div class="btn-container">
+            <a href="${settingsUrl}" class="btn" target="_blank">Add Roll Number in Settings →</a>
+          </div>
+
+          <p class="tip">
+            💡 <em>Freshers (2026 Batch): Please enter your roll number in the standard <code>GE/2026/XXX</code> format.</em>
+          </p>
+        </div>
+        <div class="footer">
+          <p style="margin: 0 0 6px;">© 2026 CampusDex · Gateway Education Student Community</p>
+          <p style="margin: 0;">If you have already updated your details, you can safely ignore this email.</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `
+
+  return sendEmail({
+    to: { email: data.toEmail, name: data.toName },
+    subject: 'Action Required: Add Your Official Roll Number on CampusDex',
+    html,
+  })
+}
+
+

@@ -16,7 +16,10 @@ export function getMissingProfileFields(
 
   const isFaculty = profile.role === 'faculty'
   const isStudent = profile.role === 'student' || !profile.role
-  const isFresher = profile.year === 1 || FRESHER_BATCHES.includes(profile.batch || '')
+  const isPharmacy =
+    (profile.department || '').toLowerCase().includes('pharmacy') ||
+    (profile.course || '').toLowerCase().includes('pharm')
+  const isFresher = !isPharmacy && (profile.year === 1 || FRESHER_BATCHES.includes(profile.batch || ''))
   const invalidFresherRoll =
     isStudent && isFresher && !!profile.roll_no && !/^GE\/2026\/\d{2,4}$/i.test(profile.roll_no.trim())
 
