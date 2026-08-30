@@ -8,7 +8,6 @@ import { sendEventBroadcast, getEventBroadcasts } from '@/actions/communications
 import { getEventReport } from '@/actions/ai'
 import { getInitials } from '@/lib/utils'
 import { Shield, ClipboardCheck, HandHeart, Check, X, Award, Settings, ChevronLeft, ArrowLeft, QrCode, Users, ChevronDown, ChevronUp, Download, Loader2, Trophy, Megaphone, Send, Sparkles, ImagePlus, Printer, FileText, LogOut, Calendar, Plus, Trash2, Star, MessageSquare, LogIn, FileSpreadsheet } from 'lucide-react'
-import * as XLSX from 'xlsx'
 import dynamic from 'next/dynamic'
 // Code-split the QR scanner (camera + decoding libs) — only mounts when
 // an organizer opens the scanner tab, so keep it off the initial bundle.
@@ -719,9 +718,10 @@ export default function ManageEventPage() {
         return { isPresent, attendanceStatus, checkInTimeStr, checkOutTimeStr, userLogs }
       }
 
+      const XLSX = await import('xlsx')
       const wb = XLSX.utils.book_new()
 
-      const setAutoWidth = (ws: XLSX.WorkSheet, data: any[][]) => {
+      const setAutoWidth = (ws: any, data: any[][]) => {
         if (!data || data.length === 0) return
         const colWidths = data[0].map((_, colIdx) => {
           const maxLen = Math.max(
