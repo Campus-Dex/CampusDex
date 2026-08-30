@@ -18,11 +18,7 @@ const nextConfig: NextConfig = {
       'date-fns',
       'chart.js',
       'react-chartjs-2',
-      'zustand',
-      '@radix-ui/react-icons',
-      '@radix-ui/react-dialog',
-      '@radix-ui/react-dropdown-menu',
-      '@radix-ui/react-tabs',
+      'xlsx',
     ],
   },
   images: {
