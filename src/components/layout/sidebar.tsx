@@ -41,7 +41,6 @@ const mainNavItems = [
   { href: '/events', label: 'Events', icon: CalendarDays },
   { href: '/clubs', label: 'Clubs', icon: CustomClubIcon },
   { href: '/leaderboard', label: 'Leaderboard', icon: Trophy },
-  { href: '/timetable', label: 'Timetable', icon: CalendarDays },
   { href: '/wallet', label: 'Wallet', icon: CreditCard },
   { href: '/settings', label: 'Settings', icon: Settings },
 ]

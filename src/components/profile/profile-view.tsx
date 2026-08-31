@@ -23,6 +23,7 @@ import type { Profile } from '@/types/database'
 import { Modal } from '@/components/ui/modal'
 import { createClient } from '@/lib/supabase/client'
 import { CertificatesTab } from '@/components/profile/certificates-tab'
+import { TimetableTab } from '@/components/profile/timetable-tab'
 import { FacultyPostsTab } from '@/components/profile/faculty-posts-tab'
 import { RankCard } from './rank-card'
 import { DigitalIDCard } from '@/components/profile/digital-id-card'
@@ -68,7 +69,7 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
   const isFacultyUser = isFaculty(profile.role)
   const isStaffUser = isStaff(profile.role)
   const isAdminOrFaculty = false
-  const [activeTab, setActiveTab] = useState<'activity' | 'overview' | 'certificates' | 'posts'>(isFacultyUser ? 'posts' : 'overview')
+  const [activeTab, setActiveTab] = useState<'activity' | 'overview' | 'certificates' | 'posts' | 'timetable'>(isFacultyUser ? 'posts' : 'overview')
   const [stats, setStats] = useState({ postsCount: 0, clubsCount: 0, eventsCount: 0 })
   const [badges, setBadges] = useState<any[]>([])
   const [streaks, setStreaks] = useState<any[]>([])
@@ -279,12 +280,15 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
   const nextLevelXP = getXPForNextLevel(level)
 
   // Tabs configuration. Faculty profiles display Posts (no Certificates or Overview).
+  // Timetable is own-profile only: it belongs to the class the viewer was put in,
+  // so it has no meaning on someone else's profile.
   const tabs = isFacultyUser ? [
     { id: 'posts', label: 'Posts' },
     ...(isOwnProfile ? [{ id: 'activity', label: 'Activity' }] : []),
   ] : [
     { id: 'overview', label: 'Overview' },
     { id: 'certificates', label: 'Certificates' },
+    ...(isOwnProfile ? [{ id: 'timetable', label: 'Timetable' }] : []),
     ...(isOwnProfile ? [{ id: 'activity', label: 'Activity' }] : []),
   ]
 
@@ -526,6 +530,8 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
           />
         ) : activeTab === 'certificates' ? (
           <CertificatesTab userId={profile.id} isOwnProfile={isOwnProfile} />
+        ) : activeTab === 'timetable' && isOwnProfile ? (
+          <TimetableTab />
         ) : activeTab === 'activity' && isOwnProfile ? (
           <div className="max-w-2xl mx-auto space-y-4">
             <h3 className="text-sm font-bold ml-2 text-[hsl(var(--muted-foreground))] uppercase tracking-wider">Activity Log</h3>
