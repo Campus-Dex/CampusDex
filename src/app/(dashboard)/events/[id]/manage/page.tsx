@@ -335,29 +335,39 @@ export default function ManageEventPage() {
   }
 
 
-  async function handleScan(text: string) {
+  // Students can present either the event ticket QR ({ eventId, userId }) or the
+  // Digital ID card QR ({ type: 'CAMPUS_ID', id }). Accept both.
+  function readScannedUserId(text: string): string | null {
+    let payload: any
     try {
-      const payload = JSON.parse(text)
-      if (payload.eventId === eventId && payload.userId) {
-        toast.info('Scanning ticket...')
-        const date = new Date().toISOString().split('T')[0]
-        const res = await processSmartScan(eventId, payload.userId, date, scannerMode)
-        if (res.error) {
-           toast.error(res.error)
-        } else {
-           if (res.status === 'checked_in') toast.success('Successfully checked in! ✅')
-           else if (res.status === 'checked_out') toast.success('Successfully checked out! 👋')
-           else if (res.status === 'already_completed') toast.warning('Attendance already completed for today!')
-           
-           fetchEventAttendees(eventId).then(r => setCheckedInList(r.checkedIn || []))
-           fetchDailyAttendanceLogs(eventId, date).then(r => setDailyLogs(r.logs || []))
-        }
-      } else {
-        toast.error('Invalid ticket for this event.')
-      }
-    } catch(e) {
-      toast.error('Invalid QR code format.')
+      payload = JSON.parse(text)
+    } catch {
+      return null
     }
+    if (payload?.eventId && payload.eventId !== eventId) return null
+    return payload?.userId || (payload?.type === 'CAMPUS_ID' ? payload.id : null) || null
+  }
+
+  async function handleScan(text: string) {
+    const scannedUserId = readScannedUserId(text)
+    if (!scannedUserId) {
+      toast.error('Unrecognized QR. Show the event ticket or CampusDex ID card.')
+      return
+    }
+
+    toast.info('Scanning ticket...')
+    const date = new Date().toISOString().split('T')[0]
+    const res = await processSmartScan(eventId, scannedUserId, date, scannerMode)
+    if (res.error) {
+      toast.error(res.error)
+      return
+    }
+    if (res.status === 'checked_in') toast.success('Successfully checked in! ✅')
+    else if (res.status === 'checked_out') toast.success('Successfully checked out! 👋')
+    else if (res.status === 'already_completed') toast.warning('Attendance already completed for today!')
+
+    fetchEventAttendees(eventId).then(r => setCheckedInList(r.checkedIn || []))
+    fetchDailyAttendanceLogs(eventId, date).then(r => setDailyLogs(r.logs || []))
   }
 
   async function handleIssueCertificate(userId: string, isVolunteer: boolean) {
@@ -2103,7 +2113,7 @@ export default function ManageEventPage() {
 
               <div className={`relative rounded-2xl overflow-hidden border-2 shadow-xl transition-colors duration-300 ${scannerMode === 'in' ? 'border-emerald-500/30 shadow-emerald-500/10' : 'border-amber-500/30 shadow-amber-500/10'}`}>
                 <Scanner 
-                  onScan={(result) => handleScan(result[0].rawValue)}
+                  onScan={(result) => { if (result[0]?.rawValue) handleScan(result[0].rawValue) }}
                   allowMultiple={false}
                   components={{ finder: false }}
                 >
