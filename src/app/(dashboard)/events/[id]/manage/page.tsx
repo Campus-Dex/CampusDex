@@ -335,25 +335,34 @@ export default function ManageEventPage() {
   }
 
 
-  // Students can present either the event ticket QR ({ eventId, userId }) or the
-  // Digital ID card QR ({ type: 'CAMPUS_ID', id }). Accept both.
-  function readScannedUserId(text: string): string | null {
+  // Students present either the event ticket QR ({ eventId, userId }) or the
+  // Digital ID card QR ({ type: 'CAMPUS_ID', id }). Accept both, and when we
+  // reject one say exactly why — a bare "invalid QR" is undebuggable in the field.
+  function readScannedUserId(text: string): { userId: string } | { reason: string } {
     let payload: any
     try {
       payload = JSON.parse(text)
     } catch {
-      return null
+      return { reason: `Not a CampusDex QR — ask them to open this event and tap Show Ticket. (read: "${text.slice(0, 40)}")` }
     }
-    if (payload?.eventId && payload.eventId !== eventId) return null
-    return payload?.userId || (payload?.type === 'CAMPUS_ID' ? payload.id : null) || null
+    if (payload?.eventId && payload.eventId !== eventId) {
+      return { reason: 'That ticket is for a different event — ask them to open this event and tap Show Ticket.' }
+    }
+    const userId = payload?.userId || (payload?.type === 'CAMPUS_ID' ? payload.id : null)
+    if (!userId) {
+      return { reason: 'Ticket has no user ID — ask them to reload the ticket and try again.' }
+    }
+    return { userId }
   }
 
   async function handleScan(text: string) {
-    const scannedUserId = readScannedUserId(text)
-    if (!scannedUserId) {
-      toast.error('Unrecognized QR. Show the event ticket or CampusDex ID card.')
+    const parsed = readScannedUserId(text)
+    if ('reason' in parsed) {
+      console.warn('[scan] rejected QR:', text)
+      toast.error(parsed.reason)
       return
     }
+    const scannedUserId = parsed.userId
 
     toast.info('Scanning ticket...')
     const date = new Date().toISOString().split('T')[0]
@@ -2114,6 +2123,7 @@ export default function ManageEventPage() {
               <div className={`relative rounded-2xl overflow-hidden border-2 shadow-xl transition-colors duration-300 ${scannerMode === 'in' ? 'border-emerald-500/30 shadow-emerald-500/10' : 'border-amber-500/30 shadow-amber-500/10'}`}>
                 <Scanner 
                   onScan={(result) => { if (result[0]?.rawValue) handleScan(result[0].rawValue) }}
+                  onError={(err: unknown) => toast.error(`Camera error — allow camera access and reload the page. (${err instanceof Error ? err.message : String(err)})`)}
                   allowMultiple={false}
                   components={{ finder: false }}
                 >
