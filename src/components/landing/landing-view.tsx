@@ -8,6 +8,7 @@ import {
   CheckCircle2, GraduationCap, TrendingUp, Mail, Briefcase, Lock
 } from 'lucide-react'
 import Image from 'next/image'
+import Link from 'next/link'
 
 /* THEME HOOK */
 function useTheme() {
@@ -709,8 +710,10 @@ export function LandingView() {
           <p className={`text-xs font-bold tracking-[0.2em] uppercase ${dark ? 'text-white/20' : 'text-gray-600'}`}>&copy; 2026 CampusDex</p>
           <div className="flex items-center gap-6">
             <div className={`flex items-center gap-6 text-xs font-bold uppercase tracking-widest ${dark ? 'text-white/20 hover:[&>a]:text-white' : 'text-gray-600 hover:[&>a]:text-gray-900'}`}>
-              <a href="#">Privacy</a>
-              <a href="#">Terms</a>
+              <Link href="/privacy">Privacy</Link>
+              <Link href="/terms">Terms</Link>
+              <Link href="/community-guidelines">Guidelines</Link>
+              <Link href="/grievance">Grievance</Link>
             </div>
             <div className="h-4 w-px bg-gray-200 dark:bg-white/10" />
             <div className={`flex items-center gap-4 ${dark ? 'text-white/40 hover:[&>a]:text-white' : 'text-gray-500 hover:[&>a]:text-gray-900'}`}>
