@@ -23,6 +23,10 @@ import { DocxReportModal } from '@/components/events/docx-report-modal'
 import { useSessionUserId } from '@/providers/session-provider'
 import { isAdmin } from '@/lib/roles'
 
+// Raw Postgres text that leaks through server actions. Matching it lets the
+// scanner show an actionable message instead of a constraint dump.
+const DB_NOISE = /row-level security|violates|duplicate key|permission denied|relation "|column "/i
+
 export default function ManageEventPage() {
   const params = useParams()
   const router = useRouter()
@@ -366,9 +370,21 @@ export default function ManageEventPage() {
 
     toast.info('Scanning ticket...')
     const date = new Date().toISOString().split('T')[0]
-    const res = await processSmartScan(eventId, scannedUserId, date, scannerMode)
+
+    let res
+    try {
+      res = await processSmartScan(eventId, scannedUserId, date, scannerMode)
+    } catch (e) {
+      toast.error(`Couldn't reach the server - check the connection and scan again. (${e instanceof Error ? e.message : String(e)})`)
+      return
+    }
+
     if (res.error) {
-      toast.error(res.error)
+      // processSmartScan hands back Postgres messages verbatim; nobody at a gate
+      // can act on "violates row-level security policy", so label those instead.
+      toast.error(DB_NOISE.test(res.error)
+        ? `Check-in failed on the server - send this to the organiser. (${res.error})`
+        : res.error)
       return
     }
     if (res.status === 'checked_in') toast.success('Successfully checked in! ✅')

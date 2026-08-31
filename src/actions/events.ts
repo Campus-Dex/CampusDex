@@ -950,9 +950,30 @@ export async function volunteerForEvent(eventId: string) {
   const { error } = await (supabase.from('event_volunteers') as any)
     .insert({ event_id: eventId, user_id: user.id })
 
+  if (error && error.code !== '23505') return { error: error.message }
+
+  // (event_id, user_id) is unique and a rejected application leaves its row
+  // behind, so re-applying collides. Reopen that row instead of blocking them.
+  // RLS only grants UPDATE on this table to organizers, hence the admin client;
+  // the row is still pinned to the caller's own user_id below.
   if (error) {
-    if (error.code === '23505') return { error: 'Already applied to volunteer' }
-    return { error: error.message }
+    if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
+      return { error: 'Could not reopen your application - the server is missing SUPABASE_SERVICE_ROLE_KEY.' }
+    }
+    const admin = createAdminClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.SUPABASE_SERVICE_ROLE_KEY
+    )
+    const { data: reopened, error: reopenErr } = await (admin.from('event_volunteers') as any)
+      .update({ status: 'pending', created_at: new Date().toISOString() })
+      .eq('event_id', eventId)
+      .eq('user_id', user.id)
+      .eq('status', 'rejected')
+      .select('id')
+      .maybeSingle()
+
+    if (reopenErr) return { error: reopenErr.message }
+    if (!reopened) return { error: 'Already applied to volunteer' }
   }
 
   // Notify organizer

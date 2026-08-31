@@ -225,6 +225,7 @@ export default function EventDetailPage() {
     if (result.error) toast.error(result.error)
     else {
       setIsVolunteering(true)
+      setVolunteerStatus('pending')
       toast.success('Volunteer application submitted!')
     }
     setActionLoading(false)
@@ -411,11 +412,11 @@ export default function EventDetailPage() {
                     </button>
                     <button
                       onClick={handleVolunteer}
-                      disabled={actionLoading || isVolunteering}
+                      disabled={actionLoading || (isVolunteering && volunteerStatus !== 'rejected')}
                       className="flex-1 sm:flex-none sm:px-6 py-2.5 rounded-xl font-medium text-sm transition-all flex items-center justify-center gap-2 bg-[hsl(var(--muted))] hover:bg-[hsl(var(--muted)/0.8)] border border-[hsl(var(--border))] cursor-pointer text-[hsl(var(--foreground))]"
                     >
                       {isVolunteering ? (
-                        volunteerStatus === 'rejected' ? <><X className="w-4 h-4 text-red-500" /> Rejected</> :
+                        volunteerStatus === 'rejected' ? <><HandHeart className="w-4 h-4 text-blue-400" /> Apply Again</> :
                         volunteerStatus === 'approved' ? <><Check className="w-4 h-4 text-green-500" /> Approved</> :
                         <><Clock className="w-4 h-4 text-yellow-500" /> Applied</>
                       ) : <><HandHeart className="w-4 h-4 text-blue-400" /> Volunteer</>}
@@ -435,11 +436,11 @@ export default function EventDetailPage() {
                   </button>
                   <button
                     onClick={handleVolunteer}
-                    disabled={actionLoading || isVolunteering}
+                    disabled={actionLoading || (isVolunteering && volunteerStatus !== 'rejected')}
                     className="w-full sm:w-auto sm:px-6 py-2.5 rounded-xl font-medium text-sm transition-all flex items-center justify-center gap-2 bg-[hsl(var(--muted))] hover:bg-[hsl(var(--muted)/0.8)] border border-[hsl(var(--border))] cursor-pointer text-[hsl(var(--foreground))]"
                   >
                     {isVolunteering ? (
-                      volunteerStatus === 'rejected' ? <><X className="w-4 h-4 text-red-500" /> Rejected</> :
+                      volunteerStatus === 'rejected' ? <><HandHeart className="w-4 h-4 text-blue-400" /> Apply Again</> :
                       volunteerStatus === 'approved' ? <><Check className="w-4 h-4 text-green-500" /> Approved</> :
                       <><Clock className="w-4 h-4 text-yellow-500" /> Applied</>
                     ) : <><HandHeart className="w-4 h-4 text-blue-400" /> Volunteer</>}

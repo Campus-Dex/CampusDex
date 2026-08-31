@@ -39,3 +39,18 @@ describe('readScannedUserId', () => {
     expect(r.reason).toContain('https://example.com/x')
   })
 })
+
+// Mirrors DB_NOISE in events/[id]/manage/page.tsx
+const DB_NOISE = /row-level security|violates|duplicate key|permission denied|relation "|column "/i
+
+describe('DB_NOISE', () => {
+  it('catches raw Postgres errors so the gate sees an actionable message', () => {
+    expect(DB_NOISE.test('new row violates row-level security policy for table "event_daily_attendance"')).toBe(true)
+    expect(DB_NOISE.test('duplicate key value violates unique constraint')).toBe(true)
+  })
+  it('leaves human-written errors alone', () => {
+    expect(DB_NOISE.test('Already checked in for today!')).toBe(false)
+    expect(DB_NOISE.test('Cannot check out before checking in!')).toBe(false)
+    expect(DB_NOISE.test('Check-out is not required for Check-In Only events.')).toBe(false)
+  })
+})
