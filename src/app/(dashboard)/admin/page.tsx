@@ -109,6 +109,9 @@ export default function AdminPage() {
   const [clubs, setClubs] = useState<any[]>([])
   const [events, setEvents] = useState<any[]>([])
   const [search, setSearch] = useState('')
+  // Only what the Search button (or Enter) has committed. Typing alone must not
+  // hit the server, so every fetch reads `query`, never `search`.
+  const [query, setQuery] = useState('')
   const [roleFilter, setRoleFilter] = useState('')
   const [loading, setLoading] = useState(true)
   const [isSearching, setIsSearching] = useState(false)
@@ -147,7 +150,7 @@ export default function AdminPage() {
         const s = await getDashboardStats()
         setStats(s)
       } else if (activeTab === 'users') {
-        const r = await fetchAllUsers(search || undefined, usersPage, roleFilter || undefined)
+        const r = await fetchAllUsers(query || undefined, usersPage, roleFilter || undefined)
         setUsers(r.users || [])
         setUsersTotal(r.total || 0)
       } else if (activeTab === 'clubs') {
@@ -163,21 +166,22 @@ export default function AdminPage() {
   }, [activeTab])
 
   // A new search or role filter always starts from the first page
-  useEffect(() => { setUsersPage(1) }, [search, roleFilter])
+  useEffect(() => { setUsersPage(1) }, [query, roleFilter])
 
-  // Handle user search/pagination in background without unmounting the list or flashing skeleton
+  async function runUserSearch() {
+    setIsSearching(true)
+    const r = await fetchAllUsers(query || undefined, usersPage, roleFilter || undefined)
+    setUsers(r.users || [])
+    setUsersTotal(r.total || 0)
+    setIsSearching(false)
+  }
+
+  // Refetch on a submitted search, a page change or a filter change - never on
+  // typing, so no debounce is needed here any more.
   useEffect(() => {
     if (activeTab !== 'users') return
-    async function performSearch() {
-      setIsSearching(true)
-      const r = await fetchAllUsers(search || undefined, usersPage, roleFilter || undefined)
-      setUsers(r.users || [])
-      setUsersTotal(r.total || 0)
-      setIsSearching(false)
-    }
-    const timer = setTimeout(performSearch, 250)
-    return () => clearTimeout(timer)
-  }, [search, usersPage, roleFilter])
+    runUserSearch()
+  }, [query, usersPage, roleFilter])
 
   // Fetch the caller's role once on mount
   useEffect(() => {
@@ -424,18 +428,35 @@ export default function AdminPage() {
           {/* Users Management */}
           {activeTab === 'users' && (
             <div className="space-y-4 animate-fade-in">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[hsl(var(--muted-foreground))]" />
-                <input
-                  value={search}
-                  onChange={e => setSearch(e.target.value)}
-                  placeholder="Search users by name, roll no, department, email..."
-                  className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-[hsl(var(--muted))] border border-transparent text-sm focus:outline-none focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] transition-all"
-                />
-                {isSearching && (
-                  <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-blue-500 animate-spin" />
-                )}
-              </div>
+              <form
+                onSubmit={e => {
+                  e.preventDefault()
+                  if (search === query) runUserSearch()
+                  else setQuery(search)
+                }}
+                className="flex items-center gap-2"
+              >
+                <div className="relative flex-1 min-w-0">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[hsl(var(--muted-foreground))]" />
+                  <input
+                    value={search}
+                    onChange={e => setSearch(e.target.value)}
+                    placeholder="Search users by name, roll no, department, email..."
+                    className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-[hsl(var(--muted))] border border-transparent text-sm focus:outline-none focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] transition-all"
+                  />
+                  {isSearching && (
+                    <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-blue-500 animate-spin" />
+                  )}
+                </div>
+                <button
+                  type="submit"
+                  disabled={isSearching}
+                  className="shrink-0 px-4 sm:px-5 py-2.5 rounded-xl gradient-primary text-white text-sm font-semibold shadow-sm disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center gap-2"
+                >
+                  <Search className="w-4 h-4" />
+                  <span className="hidden sm:inline">Search</span>
+                </button>
+              </form>
 
               <div className="flex items-center gap-2 overflow-x-auto scrollbar-thin pb-0.5">
                 {USER_FILTERS.map(f => (
