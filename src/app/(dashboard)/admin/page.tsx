@@ -34,6 +34,7 @@ import { CreateUserTab, generatePassword } from '@/components/admin/create-user-
 import { PasswordStrengthMeter } from '@/components/ui/password-strength'
 import { evaluatePasswordStrength } from '@/lib/password-validator'
 import { BatchesTab } from '@/components/admin/batches-tab'
+import { TimetableTab } from '@/components/admin/timetable-tab'
 
 const adminTabs = [
   { value: 'overview', label: 'Overview', icon: Shield },
@@ -44,6 +45,7 @@ const adminTabs = [
   { value: 'events', label: 'Events', icon: CalendarDays },
   { value: 'banners', label: 'Banners', icon: ImageIcon },
   { value: 'batches', label: 'Batches', icon: GraduationCap },
+  { value: 'timetable', label: 'Timetable', icon: CalendarDays },
   { value: 'logs', label: 'Logs', icon: ScrollText },
 ]
 
@@ -140,10 +142,10 @@ export default function AdminPage() {
   const tabs = isSuper ? [...adminTabs, ...superAdminTabs] : adminTabs
   const isSuperTab = SUPER_TABS.includes(activeTab)
   // Tabs whose components self-fetch (skip the page-level loading/skeleton).
-  const isPanelTab = isSuperTab || activeTab === 'institution' || activeTab === 'logs' || activeTab === 'create-user' || activeTab === 'batches'
+  const isPanelTab = isSuperTab || activeTab === 'institution' || activeTab === 'logs' || activeTab === 'create-user' || activeTab === 'batches' || activeTab === 'timetable'
 
   useEffect(() => {
-    if (SUPER_TABS.includes(activeTab) || activeTab === 'institution' || activeTab === 'logs' || activeTab === 'create-user' || activeTab === 'batches') { setLoading(false); return }
+    if (SUPER_TABS.includes(activeTab) || activeTab === 'institution' || activeTab === 'logs' || activeTab === 'create-user' || activeTab === 'batches' || activeTab === 'timetable') { setLoading(false); return }
     async function load() {
       setLoading(true)
       if (activeTab === 'overview') {
@@ -385,6 +387,9 @@ export default function AdminPage() {
 
       {/* Batch list, promotion, and per-student batch overrides */}
       {activeTab === 'batches' && <BatchesTab />}
+
+      {/* Classes, their timetable image, and who is in each one */}
+      {activeTab === 'timetable' && <TimetableTab />}
 
       {/* Superadmin-only platform panels (organizations / institutions / analytics) */}
       {isSuper && isSuperTab && <SuperAdminPanels tab={activeTab} />}
