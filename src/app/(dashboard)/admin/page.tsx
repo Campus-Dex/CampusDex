@@ -5,9 +5,10 @@ import { getDashboardStats, fetchAllUsers, updateUserRole, toggleUserVerified } 
 import { getUserRole } from '@/actions/auth'
 import { fetchClubs } from '@/actions/clubs'
 import { fetchEvents } from '@/actions/events'
-import { deleteClubAdmin, deleteEventAdmin, updateUserDesignation, adminChangeUserEmail, adminResetUserPassword, updateFacultyGrant, adminDeleteUser } from '@/actions/admin'
+import { deleteClubAdmin, deleteEventAdmin, updateUserDesignation, adminChangeUserEmail, adminResetUserPassword, updateFacultyGrant, adminDeleteUser, adminUpdateStudentDetails } from '@/actions/admin'
+import { fetchBatchNames } from '@/actions/batches'
 import { getInitials, cn } from '@/lib/utils'
-import { Shield, Users, CalendarDays, Newspaper, Zap, Search, ChevronDown, Trash2, Loader2, Image as ImageIcon, BadgeCheck, Globe, Building2, Activity, ScrollText, UserPlus, Mail, GraduationCap, Settings, KeyRound, RefreshCw, Copy, Check } from 'lucide-react'
+import { Shield, Users, CalendarDays, Newspaper, Zap, Search, ChevronDown, Trash2, Loader2, Image as ImageIcon, BadgeCheck, Globe, Building2, Activity, ScrollText, UserPlus, Mail, GraduationCap, Settings, KeyRound, RefreshCw, Copy, Check, IdCard } from 'lucide-react'
 import { toast } from 'sonner'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
@@ -25,7 +26,7 @@ import { StatCard } from '@/components/ui/stat-card'
 import { Pagination } from '@/components/ui/pagination'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ListSkeleton, CardGridSkeleton } from '@/components/ui/skeleton'
-import { isAdmin, isSuperAdmin, canManageAdmins } from '@/lib/roles'
+import { isAdmin, isSuperAdmin, canManageAdmins, isStaff } from '@/lib/roles'
 import { SuperAdminPanels } from '@/components/admin/superadmin-panels'
 import { AdminInstitutionPanel } from '@/components/admin/institution-panel'
 import { ActivityLogsTab } from '@/components/admin/activity-logs-tab'
@@ -121,6 +122,11 @@ export default function AdminPage() {
   // Set once the reset lands, so the admin can copy the credentials out.
   const [pwDone, setPwDone] = useState<{ email: string; password: string } | null>(null)
   const [pwCopied, setPwCopied] = useState(false)
+  const [detailsTarget, setDetailsTarget] = useState<any | null>(null)
+  const [rollValue, setRollValue] = useState('')
+  const [batchValue, setBatchValue] = useState('')
+  const [batchOptions, setBatchOptions] = useState<string[]>([])
+  const [savingDetails, setSavingDetails] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState<any | null>(null)
   const [deleteConfirm, setDeleteConfirm] = useState('')
   const [deleting, setDeleting] = useState(false)
@@ -258,6 +264,30 @@ export default function AdminPage() {
       setUsers(prev => prev.map(u => u.id === emailTarget.id ? { ...u, email: result.email } : u))
       toast.success('Email changed. The user can sign in with it immediately.')
       setEmailTarget(null)
+    }
+  }
+
+  function openDetails(user: any) {
+    setDetailsTarget(user)
+    setRollValue(user.roll_no || '')
+    setBatchValue(user.batch || '')
+    // Fetched on open rather than on mount: most admin visits never touch this.
+    if (batchOptions.length === 0) fetchBatchNames().then(setBatchOptions)
+  }
+
+  async function handleDetailsSave(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    if (!detailsTarget) return
+    setSavingDetails(true)
+    const result = await adminUpdateStudentDetails(detailsTarget.id, { roll_no: rollValue, batch: batchValue })
+    setSavingDetails(false)
+    if (result.error) toast.error(result.error)
+    else {
+      setUsers(prev => prev.map(u => u.id === detailsTarget.id
+        ? { ...u, roll_no: result.roll_no ?? u.roll_no, batch: result.batch ?? u.batch }
+        : u))
+      toast.success('Student details updated')
+      setDetailsTarget(null)
     }
   }
 
@@ -448,6 +478,15 @@ export default function AdminPage() {
                       >
                         <KeyRound className="w-5 h-5" />
                       </button>
+                      {!isStaff(user.role) && (
+                        <button
+                          onClick={() => openDetails(user)}
+                          className="p-1.5 rounded-lg text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted))] transition-colors"
+                          title={`Change details (Roll ${user.roll_no || 'none'} · Batch ${user.batch || 'none'})`}
+                        >
+                          <IdCard className="w-5 h-5" />
+                        </button>
+                      )}
                       <button
                         onClick={() => handleToggleVerified(user.id, !!user.is_verified)}
                         className={cn("p-1.5 rounded-lg transition-colors", user.is_verified ? "text-blue-500 hover:bg-blue-500/10" : "text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted))]")}
@@ -656,6 +695,73 @@ export default function AdminPage() {
             >
               {deleting && <Loader2 className="w-4 h-4 animate-spin" />}
               Delete Permanently
+            </button>
+          </div>
+        </form>
+      </Modal>
+
+      <Modal
+        isOpen={!!detailsTarget}
+        onClose={() => setDetailsTarget(null)}
+        title={`Change Details — ${detailsTarget?.full_name || ''}`}
+      >
+        <form onSubmit={handleDetailsSave} className="space-y-4">
+          <div>
+            <label className="block text-xs font-semibold mb-1.5">
+              Roll Number
+              <span className="ml-2 font-normal text-[hsl(var(--muted-foreground))]">
+                current: {detailsTarget?.roll_no || 'none'}
+              </span>
+            </label>
+            <input
+              value={rollValue}
+              onChange={e => setRollValue(e.target.value)}
+              autoComplete="off"
+              placeholder="e.g. GE/2026/1234"
+              className="w-full px-3 py-2 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm font-medium"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold mb-1.5">
+              Batch / Graduation Year
+              <span className="ml-2 font-normal text-[hsl(var(--muted-foreground))]">
+                current: {detailsTarget?.batch || 'none'}
+              </span>
+            </label>
+            <select
+              value={batchValue}
+              onChange={e => setBatchValue(e.target.value)}
+              className="w-full px-3 py-2 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm font-medium cursor-pointer"
+            >
+              <option value="">Select a batch</option>
+              {batchValue && !batchOptions.includes(batchValue) && (
+                <option value={batchValue}>{batchValue}</option>
+              )}
+              {batchOptions.map(b => <option key={b} value={b}>{b}</option>)}
+            </select>
+          </div>
+
+          <p className="text-xs text-amber-500">
+            Students can set each of these only once, then they lock. Changing them here
+            overrides that lock and does not give the student another self-serve edit.
+          </p>
+
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setDetailsTarget(null)}
+              className="px-4 py-2 rounded-xl bg-[hsl(var(--muted))] text-sm font-semibold hover:bg-[hsl(var(--muted)/0.7)] transition-colors"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={savingDetails}
+              className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-semibold transition-colors flex items-center gap-2"
+            >
+              {savingDetails && <Loader2 className="w-4 h-4 animate-spin" />}
+              Save Changes
             </button>
           </div>
         </form>

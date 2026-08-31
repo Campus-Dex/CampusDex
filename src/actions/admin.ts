@@ -463,6 +463,73 @@ export async function adminChangeUserEmail(userId: string, newEmail: string) {
  * in a different browser than the one that requested it (the PKCE verifier
  * cookie is not there). This is the manual way back in for those users.
  */
+/**
+ * Roll number and batch lock themselves the moment a student saves them once
+ * (roll_no_updated / batch_updated in updateProfile), which makes a typo
+ * permanent for that account. This is the admin override for those two fields;
+ * it deliberately ignores the lock flags rather than clearing them, so an admin
+ * correction does not hand the student a fresh self-serve edit.
+ */
+export async function adminUpdateStudentDetails(
+  userId: string,
+  updates: { roll_no?: string; batch?: string }
+) {
+  const isAdminCaller = await verifyAdmin()
+  if (!isAdminCaller) return { error: 'Unauthorized' }
+
+  const supabase = await createClient() as any
+
+  const { data: target } = await supabase
+    .from('profiles').select('roll_no, batch, role').eq('id', userId).single()
+
+  if (!target) return { error: 'User not found' }
+  if (isSuperAdmin(target.role)) return { error: 'Cannot modify a Super Admin account' }
+
+  const patch: any = {}
+
+  if (updates.roll_no !== undefined) {
+    const rollNo = updates.roll_no.trim()
+    if (!rollNo) return { error: 'Roll number cannot be empty.' }
+    if (rollNo !== target.roll_no) patch.roll_no = rollNo
+  }
+
+  if (updates.batch !== undefined) {
+    const batch = updates.batch.trim()
+    if (!batch) return { error: 'Batch cannot be empty.' }
+    if (batch !== target.batch) patch.batch = batch
+  }
+
+  if (Object.keys(patch).length === 0) return { error: 'Nothing to change.' }
+
+  const { error } = await (supabase.from('profiles') as any)
+    .update(patch)
+    .eq('id', userId)
+
+  if (error) {
+    // profiles.roll_no carries a UNIQUE constraint (profiles_roll_no_key).
+    if (error.code === '23505') {
+      return { error: `Roll number "${patch.roll_no}" already belongs to another student.` }
+    }
+    return { error: error.message }
+  }
+
+  const { data: { user: adminUser } } = await supabase.auth.getUser()
+  if (adminUser) {
+    logActivity({
+      userId: adminUser.id,
+      action: 'admin.student_details_change',
+      entityType: 'profile',
+      entityId: userId,
+      metadata: { targetUserId: userId, fields: Object.keys(patch) },
+      before: { roll_no: target.roll_no ?? null, batch: target.batch ?? null },
+      after: patch,
+      description: `Changed ${Object.keys(patch).join(' and ')} for a student`,
+    })
+  }
+
+  return { success: true, ...patch }
+}
+
 export async function adminResetUserPassword(userId: string, newPassword: string) {
   const isAdmin = await verifyAdmin()
   if (!isAdmin) return { error: 'Unauthorized' }
