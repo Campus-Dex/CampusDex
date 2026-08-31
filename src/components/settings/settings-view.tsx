@@ -3,12 +3,12 @@
 import { useState, useEffect } from 'react'
 import { useTheme } from 'next-themes'
 import { signOut, changePassword } from '@/actions/auth'
-import { updateProfile, uploadAvatar } from '@/actions/profile'
+import { updateProfile, uploadAvatar, updatePhone } from '@/actions/profile'
 import { fetchBatchNames } from '@/actions/batches'
 import { createClient } from '@/lib/supabase/client'
 import { useSessionProfile } from '@/providers/session-provider'
 import { DashboardContainer } from '@/components/ui/dashboard-container'
-import { Settings, Moon, Sun, Monitor, Bell, Shield, LogOut, Check, ChevronRight, User, ChevronDown, Loader2, UploadCloud, ArrowLeft, KeyRound, Eye, EyeOff, Lock, LifeBuoy } from 'lucide-react'
+import { Settings, Moon, Sun, Monitor, Bell, Shield, LogOut, Check, ChevronRight, User, ChevronDown, Loader2, UploadCloud, ArrowLeft, KeyRound, Eye, EyeOff, Lock, LifeBuoy, Phone } from 'lucide-react'
 import Link from 'next/link'
 import { cn, getInitials } from '@/lib/utils'
 import { toast } from 'sonner'
@@ -41,6 +41,10 @@ export function SettingsView({ userRole }: { userRole: string | null }) {
   const [selectedCourse, setSelectedCourse] = useState<string>('')
   const [selectedBatch, setSelectedBatch] = useState<string>('')
   const [batchOptions, setBatchOptions] = useState<string[]>([])
+
+  const [showPhoneForm, setShowPhoneForm] = useState(false)
+  const [phoneValue, setPhoneValue] = useState('')
+  const [savingPhone, setSavingPhone] = useState(false)
 
   const [changingPassword, setChangingPassword] = useState(false)
   const [showPasswordForm, setShowPasswordForm] = useState(false)
@@ -97,6 +101,20 @@ export function SettingsView({ userRole }: { userRole: string | null }) {
       setProfile(result.data)
       toast.success('Profile updated!')
       window.dispatchEvent(new Event('visibilitychange'))
+    }
+  }
+
+  async function handlePhoneSave(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    setSavingPhone(true)
+    const res = await updatePhone(phoneValue)
+    setSavingPhone(false)
+    if (res.error) {
+      toast.error(res.error)
+    } else {
+      setProfile((p: any) => p ? { ...p, phone: res.phone } : p)
+      toast.success('Mobile number updated!')
+      setShowPhoneForm(false)
     }
   }
 
@@ -647,6 +665,67 @@ export function SettingsView({ userRole }: { userRole: string | null }) {
                 <input type="checkbox" className="sr-only peer" checked={publicProfile} onChange={() => setPublicProfile(!publicProfile)} />
                 <div className="w-11 h-6 bg-[hsl(var(--muted))] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
               </label>
+            </div>
+
+            <div className="pt-4 border-t border-[hsl(var(--border)/0.5)]">
+              <div className="flex items-center justify-between gap-4">
+                <div className="min-w-0">
+                  <p className="font-semibold text-sm">Mobile Number</p>
+                  <p className="text-xs text-[hsl(var(--muted-foreground))] mt-0.5">
+                    {profileLoading ? 'Loading…' : profile?.phone ? `Currently ${profile.phone}` : 'No mobile number on file.'}
+                  </p>
+                </div>
+                {!showPhoneForm ? (
+                  <button
+                    type="button"
+                    onClick={() => { setPhoneValue(profile?.phone || ''); setShowPhoneForm(true) }}
+                    className="px-4 py-2 rounded-xl bg-blue-500/10 text-blue-500 font-semibold hover:bg-blue-500/20 transition-all flex items-center gap-2 text-xs cursor-pointer shrink-0"
+                  >
+                    <Phone className="w-4 h-4" />
+                    Change Number
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setShowPhoneForm(false)}
+                    className="px-3 py-1.5 rounded-lg bg-[hsl(var(--muted))] hover:bg-[hsl(var(--muted)/0.8)] text-[hsl(var(--muted-foreground))] font-semibold transition-all text-xs cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                )}
+              </div>
+
+              {showPhoneForm && (
+                <form onSubmit={handlePhoneSave} className="mt-4 p-4 rounded-2xl bg-[hsl(var(--muted)/0.3)] border border-[hsl(var(--border)/0.5)] space-y-3 max-w-md">
+                  <label className="block text-xs font-semibold text-[hsl(var(--muted-foreground))]">
+                    New Mobile Number
+                    <input
+                      value={phoneValue}
+                      onChange={e => setPhoneValue(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                      inputMode="numeric"
+                      autoComplete="tel-national"
+                      placeholder="10-digit number"
+                      className="mt-1.5 w-full px-3 py-2 rounded-xl bg-[hsl(var(--card))] border border-[hsl(var(--border)/0.6)] focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm font-medium tracking-wide"
+                    />
+                  </label>
+                  <button
+                    type="submit"
+                    disabled={savingPhone || phoneValue.length !== 10}
+                    className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-semibold transition-colors flex items-center gap-2"
+                  >
+                    {savingPhone && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                    Save Number
+                  </button>
+                </form>
+              )}
+
+              <p className="text-xs text-[hsl(var(--muted-foreground))] mt-2.5 flex items-start gap-1.5">
+                <Lock className="w-3.5 h-3.5 shrink-0 mt-0.5 opacity-70" />
+                <span>
+                  Your mobile number is used by administrators and the organisers of events
+                  you register for. It is never shown on your public profile.
+                </span>
+              </p>
             </div>
 
             {/* Separate Reset Password Button */}

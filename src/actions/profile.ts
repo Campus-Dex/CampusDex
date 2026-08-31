@@ -107,6 +107,51 @@ export async function updateProfile(formData: FormData) {
   return { data }
 }
 
+/**
+ * Mobile number is set at signup and was read-only on the profile form. This is
+ * the self-serve change. Format and uniqueness mirror the signup checks in
+ * portal.ts so a number edited here still satisfies what registration enforces.
+ */
+export async function updatePhone(phone: string) {
+  const supabase = await createClient()
+  const user = await getSessionUser()
+  if (!user) return { error: 'Not authenticated' }
+
+  const next = (phone || '').trim()
+  if (!/^\d{10}$/.test(next)) {
+    return { error: 'Enter a valid 10-digit mobile number.' }
+  }
+
+  const { data: current } = await supabase
+    .from('profiles').select('phone').eq('id', user.id).single()
+
+  if ((current as any)?.phone === next) return { error: 'That is already your mobile number.' }
+
+  // profiles.phone has no unique constraint, so the collision check is here -
+  // same as signup does.
+  const { data: taken } = await supabase
+    .from('profiles').select('id').eq('phone', next).neq('id', user.id).maybeSingle()
+  if (taken) return { error: 'This mobile number is already registered with another account.' }
+
+  const { error } = await (supabase.from('profiles') as any)
+    .update({ phone: next, updated_at: new Date().toISOString() })
+    .eq('id', user.id)
+
+  if (error) return { error: error.message }
+
+  logActivity({
+    userId: user.id,
+    action: 'profile.phone_change',
+    entityType: 'profile',
+    entityId: user.id,
+    before: { phone: (current as any)?.phone ?? null },
+    after: { phone: next },
+    description: 'Changed mobile number',
+  })
+
+  return { success: true, phone: next }
+}
+
 export async function uploadAvatar(formData: FormData) {
   const supabase = await createClient()
   const user = await getSessionUser()
