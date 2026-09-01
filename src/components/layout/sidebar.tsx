@@ -29,6 +29,7 @@ import {
   Home,
   Crown,
   Image as ImageIcon,
+  GraduationCap,
 } from 'lucide-react'
 import { useState } from 'react'
 import { isAdmin, isSuperAdmin, getRoleLabel, canCreateBanners } from '@/lib/roles'
@@ -42,6 +43,7 @@ const mainNavItems = [
   { href: '/clubs', label: 'Clubs', icon: CustomClubIcon },
   { href: '/leaderboard', label: 'Leaderboard', icon: Trophy },
   { href: '/wallet', label: 'Wallet', icon: CreditCard },
+  { href: '/academics', label: 'Academics', icon: GraduationCap },
   { href: '/settings', label: 'Settings', icon: Settings },
 ]
 
