@@ -121,6 +121,15 @@ export async function searchStudents(q: string) {
 // Desk mutations
 // ---------------------------------------------------------------------------
 
+/** Same rules whether the loan is being created or corrected. */
+function checkLoan(title: string, issuedOn: string, dueOn: string) {
+  if (!title) return 'Enter the book title.'
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(issuedOn)) return 'Pick an issue date.'
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dueOn)) return 'Pick a due date.'
+  if (dueOn < issuedOn) return 'The due date cannot be before the issue date.'
+  return null
+}
+
 export async function issueBook(studentId: string, bookTitle: string, bookCode: string, issuedOn: string, dueOn: string) {
   const user = await verifyLibrarian()
   if (!user) return { error: 'Unauthorized' }
@@ -128,10 +137,8 @@ export async function issueBook(studentId: string, bookTitle: string, bookCode: 
   const title = bookTitle.trim()
   const code = bookCode.trim() || null
   if (!studentId) return { error: 'Pick a student first.' }
-  if (!title) return { error: 'Enter the book title.' }
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(issuedOn)) return { error: 'Pick an issue date.' }
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(dueOn)) return { error: 'Pick a due date.' }
-  if (dueOn < issuedOn) return { error: 'The due date cannot be before the issue date.' }
+  const invalid = checkLoan(title, issuedOn, dueOn)
+  if (invalid) return { error: invalid }
 
   const supabase = await createClient()
   const { data, error } = await (supabase.from('library_issues') as any)
@@ -152,6 +159,53 @@ export async function issueBook(studentId: string, bookTitle: string, bookCode: 
   })
   revalidatePath('/library')
   return { success: `"${title}" issued, due ${dueOn}.` }
+}
+
+/** Correct a loan that is still out: title, code, or either date. The borrower
+ *  is deliberately not editable — a book in the wrong hands is a return plus a
+ *  fresh issue, which is what the log should show. */
+export async function updateIssue(
+  id: string, bookTitle: string, bookCode: string, issuedOn: string, dueOn: string,
+) {
+  const user = await verifyLibrarian()
+  if (!user) return { error: 'Unauthorized' }
+
+  const title = bookTitle.trim()
+  const code = bookCode.trim() || null
+  const invalid = checkLoan(title, issuedOn, dueOn)
+  if (invalid) return { error: invalid }
+
+  const supabase = await createClient()
+  const { data: before } = await supabase
+    .from('library_issues')
+    .select('book_title, book_code, issued_on, due_on, returned_on')
+    .eq('id', id)
+    .maybeSingle()
+  if (!before) return { error: 'Loan not found.' }
+  if ((before as any).returned_on) return { error: 'That book is already back.' }
+
+  const { error } = await (supabase.from('library_issues') as any)
+    .update({ book_title: title, book_code: code, issued_on: issuedOn, due_on: dueOn })
+    .eq('id', id)
+  if (error?.code === '23505') return { error: `Code ${code} is already out on loan.` }
+  if (error) return { error: error.message }
+
+  await logActivity({
+    userId: user.id,
+    action: 'library.update',
+    entityType: 'library_issue',
+    entityId: id,
+    before: {
+      book_title: (before as any).book_title,
+      book_code: (before as any).book_code,
+      issued_on: (before as any).issued_on,
+      due_on: (before as any).due_on,
+    },
+    after: { book_title: title, book_code: code, issued_on: issuedOn, due_on: dueOn },
+    description: `Edited the loan on "${title}"`,
+  })
+  revalidatePath('/library')
+  return { success: 'Loan updated.' }
 }
 
 export async function returnBook(id: string) {

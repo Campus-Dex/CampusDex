@@ -2,10 +2,10 @@
 
 import { useState, useEffect } from 'react'
 import {
-  fetchIssues, searchStudents, issueBook, returnBook, settleFine, type StaffIssue,
+  fetchIssues, searchStudents, issueBook, updateIssue, returnBook, settleFine, type StaffIssue,
 } from '@/actions/library'
 import { libraryFine, addDays } from '@/lib/constants'
-import { BookPlus, Loader2, Search, X, Undo2, IndianRupee } from 'lucide-react'
+import { BookPlus, Loader2, Search, X, Undo2, IndianRupee, Pencil } from 'lucide-react'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 
@@ -21,6 +21,7 @@ export function LibraryManager({ finePerDay, loanDays }: { finePerDay: number; l
   const [loading, setLoading] = useState(true)
   const [tick, setTick] = useState(0)
   const [busy, setBusy] = useState<string | null>(null)
+  const [editing, setEditing] = useState<string | null>(null)
 
   const [search, setSearch] = useState('')
   const [searching, setSearching] = useState(false)
@@ -178,10 +179,23 @@ export function LibraryManager({ finePerDay, loanDays }: { finePerDay: number; l
         {out.length === 0 ? (
           <p className="text-sm text-[hsl(var(--muted-foreground))]">Nothing is on loan.</p>
         ) : (
-          out.map(i => {
-            const fine = fineOf(i)
-            return (
-              <Row key={i.id} issue={i} fine={fine}>
+          out.map(i =>
+            editing === i.id ? (
+              <EditRow
+                key={i.id}
+                issue={i}
+                onCancel={() => setEditing(null)}
+                onSaved={() => { setEditing(null); reload() }}
+              />
+            ) : (
+              <Row key={i.id} issue={i} fine={fineOf(i)}>
+                <button
+                  onClick={() => setEditing(i.id)}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[hsl(var(--muted))] hover:bg-blue-500/10 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                >
+                  <Pencil className="w-3.5 h-3.5" />
+                  Edit
+                </button>
                 <Action
                   id={i.id}
                   label="Return"
@@ -193,7 +207,7 @@ export function LibraryManager({ finePerDay, loanDays }: { finePerDay: number; l
                 />
               </Row>
             )
-          })
+          )
         )}
       </section>
 
@@ -228,6 +242,63 @@ export function LibraryManager({ finePerDay, loanDays }: { finePerDay: number; l
           ))
         )}
       </section>
+    </div>
+  )
+}
+
+/** A loan being corrected: same fields as the issue form, minus the borrower. */
+function EditRow({ issue, onCancel, onSaved }: {
+  issue: StaffIssue; onCancel: () => void; onSaved: () => void
+}) {
+  const [title, setTitle] = useState(issue.book_title)
+  const [code, setCode] = useState(issue.book_code ?? '')
+  const [issuedOn, setIssuedOn] = useState(issue.issued_on)
+  const [dueOn, setDueOn] = useState(issue.due_on)
+  const [saving, setSaving] = useState(false)
+
+  async function save() {
+    setSaving(true)
+    const res = await updateIssue(issue.id, title, code, issuedOn, dueOn)
+    setSaving(false)
+    if (res.error) return toast.error(res.error)
+    toast.success(res.success!)
+    onSaved()
+  }
+
+  return (
+    <div className="p-4 rounded-2xl border border-blue-500/50 bg-[hsl(var(--card))] space-y-3">
+      <p className="text-xs text-[hsl(var(--muted-foreground))]">
+        Editing {issue.student_name}{issue.student_roll ? ` · ${issue.student_roll}` : ''}
+      </p>
+      <div className="flex flex-wrap items-end gap-3">
+        <input
+          value={title}
+          onChange={e => setTitle(e.target.value)}
+          placeholder="Book title"
+          className="flex-1 min-w-[14rem] px-4 py-2.5 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+        />
+        <input
+          value={code}
+          onChange={e => setCode(e.target.value)}
+          placeholder="Book code"
+          className="w-40 px-4 py-2.5 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+        />
+        <DateField label="Issue date" value={issuedOn} onChange={setIssuedOn} />
+        <DateField label="Due date" value={dueOn} min={issuedOn} onChange={setDueOn} />
+        <button
+          onClick={save}
+          disabled={!title.trim() || saving}
+          className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 text-white text-sm font-bold disabled:opacity-50 shadow-md active:scale-95 transition-all"
+        >
+          {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Save'}
+        </button>
+        <button
+          onClick={onCancel}
+          className="px-4 py-2.5 rounded-xl bg-[hsl(var(--muted))] text-sm font-semibold"
+        >
+          Cancel
+        </button>
+      </div>
     </div>
   )
 }
