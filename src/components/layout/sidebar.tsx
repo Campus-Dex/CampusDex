@@ -29,6 +29,7 @@ import {
   Home,
   Crown,
   Image as ImageIcon,
+  Library,
   GraduationCap,
 } from 'lucide-react'
 import { useState } from 'react'
@@ -44,6 +45,7 @@ const mainNavItems = [
   { href: '/leaderboard', label: 'Leaderboard', icon: Trophy },
   { href: '/wallet', label: 'Wallet', icon: CreditCard },
   { href: '/academics', label: 'Academics', icon: GraduationCap },
+  { href: '/library', label: 'Library', icon: Library },
   { href: '/settings', label: 'Settings', icon: Settings },
 ]
 
