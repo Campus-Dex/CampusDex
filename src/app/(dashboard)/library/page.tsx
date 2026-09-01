@@ -4,7 +4,7 @@ import { getSessionRole } from '@/lib/auth'
 import { isLibrarian } from '@/lib/roles'
 import { libraryFine } from '@/lib/constants'
 import { fetchMyIssuedBooks, fetchLibrarySettings } from '@/actions/library'
-import { LibraryManager } from '@/components/library/library-manager'
+import { LibraryManager, BookCode } from '@/components/library/library-manager'
 
 const fmt = (d: string) =>
   new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
@@ -46,8 +46,9 @@ export default async function LibraryPage() {
                 key={b.id}
                 className="flex flex-wrap items-center gap-x-6 gap-y-2 p-4 rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))]"
               >
-                <p className="font-semibold text-sm text-[hsl(var(--foreground))] flex-1 min-w-[12rem]">
+                <p className="font-semibold text-sm text-[hsl(var(--foreground))] flex-1 min-w-[12rem] flex items-center gap-2">
                   {b.book_title}
+                  {b.book_code && <BookCode code={b.book_code} />}
                 </p>
                 <div>
                   <p className="text-[10px] uppercase tracking-widest text-[hsl(var(--muted-foreground))]">Issued</p>

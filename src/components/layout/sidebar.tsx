@@ -49,13 +49,6 @@ const mainNavItems = [
   { href: '/settings', label: 'Settings', icon: Settings },
 ]
 
-// A librarian is staff for the library and nothing else — they get the desk and
-// their own settings, not the campus social app.
-const librarianNavItems = [
-  { href: '/library', label: 'Library', icon: Library },
-  { href: '/settings', label: 'Settings', icon: Settings },
-]
-
 function NavLink({ href, label, icon: Icon, isActive, collapsed, onClick, gradient }: {
   href: string, label: string, icon: any, isActive: boolean, collapsed: boolean, onClick?: () => void, gradient?: boolean
 }) {
@@ -159,8 +152,6 @@ export function Sidebar({ user, mobileOpen, setMobileOpen, collapsed, setCollaps
   const isCollapsed = collapsed && !mobileOpen
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + '/')
-
-  const navItems = isLibrarian(userRole) ? librarianNavItems : mainNavItems
 
   return (
     <>
@@ -280,7 +271,7 @@ export function Sidebar({ user, mobileOpen, setMobileOpen, collapsed, setCollaps
 
       {/* Navigation */}
       <nav className="flex-1 px-3 py-2 space-y-2 overflow-y-auto">
-        {navItems.map((item) => (
+        {mainNavItems.map((item) => (
           <NavLink key={item.href} {...item} isActive={isActive(item.href)} collapsed={isCollapsed}
             onClick={() => setMobileOpen?.(false)} />
         ))}

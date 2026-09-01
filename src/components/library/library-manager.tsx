@@ -4,15 +4,14 @@ import { useState, useEffect } from 'react'
 import {
   fetchIssues, searchStudents, issueBook, returnBook, settleFine, type StaffIssue,
 } from '@/actions/library'
-import { libraryFine } from '@/lib/constants'
+import { libraryFine, addDays } from '@/lib/constants'
 import { BookPlus, Loader2, Search, X, Undo2, IndianRupee } from 'lucide-react'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 
 type Student = { id: string; full_name: string; roll_no: string | null }
 
-const iso = (d: Date) => d.toISOString().slice(0, 10)
-const today = () => iso(new Date())
+const today = () => new Date().toLocaleDateString('en-CA')
 const fmt = (d: string) =>
   new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
 
@@ -28,6 +27,8 @@ export function LibraryManager({ finePerDay, loanDays }: { finePerDay: number; l
   const [results, setResults] = useState<Student[]>([])
   const [picked, setPicked] = useState<Student | null>(null)
   const [title, setTitle] = useState('')
+  const [code, setCode] = useState('')
+  const [issuedOn, setIssuedOn] = useState(today)
   const [dueOn, setDueOn] = useState('')
 
   const reload = () => setTick(t => t + 1)
@@ -40,12 +41,11 @@ export function LibraryManager({ finePerDay, loanDays }: { finePerDay: number; l
     })
   }, [tick])
 
-  // Default due date follows whatever loan length the admin has set.
+  // Default due date = issue date + whatever loan length the admin has set.
+  // Re-runs when the librarian backdates the issue, which is what they expect.
   useEffect(() => {
-    const d = new Date()
-    d.setDate(d.getDate() + loanDays)
-    setDueOn(iso(d))
-  }, [loanDays])
+    setDueOn(addDays(issuedOn, loanDays))
+  }, [issuedOn, loanDays])
 
   async function runSearch(e: React.FormEvent) {
     e.preventDefault()
@@ -61,11 +61,13 @@ export function LibraryManager({ finePerDay, loanDays }: { finePerDay: number; l
   async function onIssue() {
     if (!picked) return
     setBusy('issue')
-    const res = await issueBook(picked.id, title, dueOn)
+    const res = await issueBook(picked.id, title, code, issuedOn, dueOn)
     setBusy(null)
     if (res.error) return toast.error(res.error)
     toast.success(res.success!)
     setTitle('')
+    setCode('')
+    setIssuedOn(today())
     setPicked(null)
     setResults([])
     setSearch('')
@@ -145,7 +147,7 @@ export function LibraryManager({ finePerDay, loanDays }: { finePerDay: number; l
           </>
         )}
 
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap items-end gap-3">
           <input
             value={title}
             onChange={e => setTitle(e.target.value)}
@@ -153,15 +155,16 @@ export function LibraryManager({ finePerDay, loanDays }: { finePerDay: number; l
             className="flex-1 min-w-[14rem] px-4 py-2.5 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
           />
           <input
-            type="date"
-            value={dueOn}
-            min={today()}
-            onChange={e => setDueOn(e.target.value)}
-            className="px-4 py-2.5 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+            value={code}
+            onChange={e => setCode(e.target.value)}
+            placeholder="Book code"
+            className="w-40 px-4 py-2.5 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/50"
           />
+          <DateField label="Issue date" value={issuedOn} max={today()} onChange={setIssuedOn} />
+          <DateField label="Due date" value={dueOn} min={issuedOn} onChange={setDueOn} />
           <button
             onClick={onIssue}
-            disabled={!picked || !title.trim() || busy === 'issue'}
+            disabled={!picked || !title.trim() || !issuedOn || !dueOn || busy === 'issue'}
             className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 text-white text-sm font-bold disabled:opacity-50 shadow-md hover:shadow-lg active:scale-95 transition-all"
           >
             {busy === 'issue' ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Issue'}
@@ -229,11 +232,41 @@ export function LibraryManager({ finePerDay, loanDays }: { finePerDay: number; l
   )
 }
 
+/** The copy's code, the one string the desk and the borrower match on. */
+export function BookCode({ code }: { code: string }) {
+  return (
+    <span className="px-2 py-0.5 rounded-md bg-[hsl(var(--muted))] text-[11px] font-mono font-semibold tracking-wider text-[hsl(var(--muted-foreground))]">
+      {code}
+    </span>
+  )
+}
+
+function DateField({ label, value, min, max, onChange }: {
+  label: string; value: string; min?: string; max?: string; onChange: (v: string) => void
+}) {
+  return (
+    <label className="flex flex-col gap-1">
+      <span className="text-[10px] uppercase tracking-widest text-[hsl(var(--muted-foreground))]">{label}</span>
+      <input
+        type="date"
+        value={value}
+        min={min}
+        max={max}
+        onChange={e => onChange(e.target.value)}
+        className="px-4 py-2 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+      />
+    </label>
+  )
+}
+
 function Row({ issue, fine, children }: { issue: StaffIssue; fine: number; children: React.ReactNode }) {
   return (
     <div className="flex flex-wrap items-center gap-x-6 gap-y-2 p-4 rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))]">
       <div className="flex-1 min-w-[12rem]">
-        <p className="font-semibold text-sm">{issue.book_title}</p>
+        <p className="font-semibold text-sm flex items-center gap-2">
+          {issue.book_title}
+          {issue.book_code && <BookCode code={issue.book_code} />}
+        </p>
         <p className="text-xs text-[hsl(var(--muted-foreground))]">
           {issue.student_name}{issue.student_roll ? ` · ${issue.student_roll}` : ''}
         </p>

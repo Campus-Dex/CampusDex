@@ -11,6 +11,7 @@ import { logActivity } from './activity-logs'
 export type IssuedBook = {
   id: string
   book_title: string
+  book_code: string | null
   issued_on: string
   due_on: string
 }
@@ -60,7 +61,7 @@ export async function fetchMyIssuedBooks(): Promise<IssuedBook[]> {
   const supabase = await createClient()
   const { data } = await supabase
     .from('library_issues')
-    .select('id, book_title, issued_on, due_on')
+    .select('id, book_title, book_code, issued_on, due_on')
     .eq('student_id', user.id)
     .is('returned_on', null)
     .order('due_on', { ascending: true })
@@ -76,13 +77,14 @@ export async function fetchIssues(): Promise<{ issues: StaffIssue[]; error?: str
   const supabase = await createClient()
   const { data, error } = await supabase
     .from('library_issues')
-    .select('id, book_title, issued_on, due_on, returned_on, fine_paid, profiles:student_id(full_name, roll_no)')
+    .select('id, book_title, book_code, issued_on, due_on, returned_on, fine_paid, profiles:student_id(full_name, roll_no)')
     .order('due_on', { ascending: true })
   if (error) return { issues: [], error: error.message }
 
   const issues = ((data || []) as any[]).map(r => ({
     id: r.id,
     book_title: r.book_title,
+    book_code: r.book_code,
     issued_on: r.issued_on,
     due_on: r.due_on,
     returned_on: r.returned_on,
@@ -119,21 +121,25 @@ export async function searchStudents(q: string) {
 // Desk mutations
 // ---------------------------------------------------------------------------
 
-export async function issueBook(studentId: string, bookTitle: string, dueOn: string) {
+export async function issueBook(studentId: string, bookTitle: string, bookCode: string, issuedOn: string, dueOn: string) {
   const user = await verifyLibrarian()
   if (!user) return { error: 'Unauthorized' }
 
   const title = bookTitle.trim()
+  const code = bookCode.trim() || null
   if (!studentId) return { error: 'Pick a student first.' }
   if (!title) return { error: 'Enter the book title.' }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(issuedOn)) return { error: 'Pick an issue date.' }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dueOn)) return { error: 'Pick a due date.' }
-  if (dueOn < today()) return { error: 'The due date cannot be in the past.' }
+  if (dueOn < issuedOn) return { error: 'The due date cannot be before the issue date.' }
 
   const supabase = await createClient()
   const { data, error } = await (supabase.from('library_issues') as any)
-    .insert({ student_id: studentId, book_title: title, due_on: dueOn })
+    .insert({ student_id: studentId, book_title: title, book_code: code, issued_on: issuedOn, due_on: dueOn })
     .select('id')
     .maybeSingle()
+  // 23505 = the partial unique index: that copy is already out with someone.
+  if (error?.code === '23505') return { error: `Code ${code} is already out on loan.` }
   if (error) return { error: error.message }
 
   await logActivity({
@@ -141,8 +147,8 @@ export async function issueBook(studentId: string, bookTitle: string, dueOn: str
     action: 'library.issue',
     entityType: 'library_issue',
     entityId: data?.id,
-    after: { student_id: studentId, book_title: title, due_on: dueOn },
-    description: `Issued "${title}", due ${dueOn}`,
+    after: { student_id: studentId, book_title: title, book_code: code, issued_on: issuedOn, due_on: dueOn },
+    description: `Issued "${title}"${code ? ` (${code})` : ''} on ${issuedOn}, due ${dueOn}`,
   })
   revalidatePath('/library')
   return { success: `"${title}" issued, due ${dueOn}.` }

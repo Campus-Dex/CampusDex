@@ -6,7 +6,6 @@ import { MobileNav } from '@/components/layout/mobile-nav'
 import type { Profile } from '@/types/database'
 import { useState } from 'react'
 import { cn } from '@/lib/utils'
-import { isLibrarian } from '@/lib/roles'
 import { SessionProvider } from '@/providers/session-provider'
 import { ProfileCompletionModal } from '@/components/profile/profile-completion-modal'
 import { PushRegistrar } from '@/components/notifications/push-registrar'
@@ -41,8 +40,7 @@ export function DashboardShell({ profile, children }: DashboardShellProps) {
             </main>
           </div>
         </div>
-        {/* Every item in the bottom bar is a page a librarian cannot use. */}
-        {!isLibrarian(profile?.role) && <MobileNav />}
+        <MobileNav />
       </div>
     </SessionProvider>
   )

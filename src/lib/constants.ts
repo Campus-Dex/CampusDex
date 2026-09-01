@@ -333,3 +333,9 @@ export function libraryFine(dueOn: string, returnedOn: string | null, ratePerDay
   const days = Math.floor((Date.parse(end) - Date.parse(dueOn)) / 86_400_000)
   return days > 0 ? days * ratePerDay : 0
 }
+
+/** `date` (YYYY-MM-DD) shifted by n days. Parsed as UTC midnight like
+ *  libraryFine, so it never drifts a day in a non-UTC timezone. */
+export function addDays(date: string, n: number): string {
+  return new Date(Date.parse(date + 'T00:00:00Z') + n * 86_400_000).toISOString().slice(0, 10)
+}
