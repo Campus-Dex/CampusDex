@@ -339,3 +339,17 @@ export function libraryFine(dueOn: string, returnedOn: string | null, ratePerDay
 export function addDays(date: string, n: number): string {
   return new Date(Date.parse(date + 'T00:00:00Z') + n * 86_400_000).toISOString().slice(0, 10)
 }
+
+/** A YYYY-MM-DD date as `05 Sep 2026`. Parsed at local midnight so the day
+ *  shown is the day stored. */
+export function formatLoanDate(date: string): string {
+  return new Date(date + 'T00:00:00').toLocaleDateString('en-GB', {
+    day: '2-digit', month: 'short', year: 'numeric',
+  })
+}
+
+/** Today, in the viewer's own timezone. `toISOString()` would hand back
+ *  yesterday for anyone east of UTC before their morning offset. */
+export function localToday(): string {
+  return new Date().toLocaleDateString('en-CA')
+}

@@ -4,16 +4,12 @@ import { useState, useEffect } from 'react'
 import {
   fetchIssues, searchStudents, issueBook, updateIssue, returnBook, settleFine, type StaffIssue,
 } from '@/actions/library'
-import { libraryFine, addDays } from '@/lib/constants'
+import { libraryFine, addDays, formatLoanDate as fmt, localToday as today } from '@/lib/constants'
 import { BookPlus, Loader2, Search, X, Undo2, IndianRupee, Pencil } from 'lucide-react'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 
 type Student = { id: string; full_name: string; roll_no: string | null }
-
-const today = () => new Date().toLocaleDateString('en-CA')
-const fmt = (d: string) =>
-  new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
 
 /** The librarian's desk: issue a book, take it back, settle the fine. */
 export function LibraryManager({ finePerDay, loanDays }: { finePerDay: number; loanDays: number }) {

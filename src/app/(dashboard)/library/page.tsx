@@ -2,14 +2,9 @@ import { Library } from 'lucide-react'
 import { DashboardContainer } from '@/components/ui/dashboard-container'
 import { getSessionRole } from '@/lib/auth'
 import { isLibrarian } from '@/lib/roles'
-import { libraryFine } from '@/lib/constants'
+import { libraryFine, formatLoanDate as fmt, localToday as today } from '@/lib/constants'
 import { fetchMyIssuedBooks, fetchLibrarySettings } from '@/actions/library'
 import { LibraryManager, BookCode } from '@/components/library/library-manager'
-
-const fmt = (d: string) =>
-  new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
-
-const today = () => new Date().toISOString().slice(0, 10)
 
 export default async function LibraryPage() {
   const [role, settings] = await Promise.all([getSessionRole(), fetchLibrarySettings()])

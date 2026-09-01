@@ -4,10 +4,9 @@ import { useState, useEffect, useRef } from 'react'
 import { getWalletTransactions } from '@/actions/gamification'
 import { fetchActiveRewards, redeemReward, createReward, deleteReward, updateReward, fetchAdminRedemptions, updateRedemptionStatus, fetchStudentRedemptions, searchStudents, grantCoins } from '@/actions/wallet'
 import { Coins, ArrowUpRight, ArrowDownRight, History, Store, CreditCard, Shield, Gift, Loader2, Plus, Trash2, Check, X, Image as ImageIcon, Wallet, ArrowLeftRight, CalendarDays, Star, Users, FileText, Package, Upload, Bookmark, ShoppingBag, Pencil, Search, Send } from 'lucide-react'
-import { formatDistanceToNow } from 'date-fns'
 import { createClient } from '@/lib/supabase/client'
 import { toast } from 'sonner'
-import { cn } from '@/lib/utils'
+import { cn, formatRelativeTime } from '@/lib/utils'
 import { isAdmin } from '@/lib/roles'
 import { Modal } from '@/components/ui/modal'
 import { useSessionProfile } from '@/providers/session-provider'
@@ -474,7 +473,7 @@ function AdminWalletView() {
                       </div>
                       <div className="text-right">
                         <p className="text-[10px] text-[hsl(var(--muted-foreground))] uppercase font-bold tracking-wider">Date</p>
-                        <p className="mt-0.5 text-[hsl(var(--muted-foreground))]">{formatDistanceToNow(new Date(r.created_at), { addSuffix: true })}</p>
+                        <p className="mt-0.5 text-[hsl(var(--muted-foreground))]">{formatRelativeTime(r.created_at)}</p>
                       </div>
                     </div>
 
@@ -520,7 +519,7 @@ function AdminWalletView() {
                         </td>
                         <td className="py-3 font-medium">{r.rewards?.title || 'Unknown Reward'}</td>
                         <td className="py-3 text-blue-500 font-bold">{r.cost_at_redemption === 0 ? 'Free' : `${r.cost_at_redemption} CC`}</td>
-                        <td className="py-3 text-[hsl(var(--muted-foreground))]">{formatDistanceToNow(new Date(r.created_at), { addSuffix: true })}</td>
+                        <td className="py-3 text-[hsl(var(--muted-foreground))]">{formatRelativeTime(r.created_at)}</td>
                         <td className="py-3 text-right">
                           {r.status === 'pending' ? (
                             <div className="flex justify-end gap-2">
@@ -1158,7 +1157,7 @@ function StudentWalletView() {
                     <div>
                       <h4 className="font-bold text-sm leading-tight text-[hsl(var(--foreground))]">{r.rewards?.title || 'Unknown Reward'}</h4>
                       <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1">
-                        Redeemed {formatDistanceToNow(new Date(r.created_at), { addSuffix: true })}
+                        Redeemed {formatRelativeTime(r.created_at)}
                       </p>
                       <div className="flex items-center gap-2 mt-2">
                         <span className="text-[10px] bg-blue-500/10 text-blue-500 px-2 py-0.5 rounded-md font-bold">
@@ -1222,7 +1221,7 @@ function StudentWalletView() {
                     <div>
                       <p className="text-sm font-medium text-[hsl(var(--foreground))]">{tx.reason}</p>
                       <p className="text-xs text-[hsl(var(--muted-foreground))]">
-                        {formatDistanceToNow(new Date(tx.created_at), { addSuffix: true })}
+                        {formatRelativeTime(tx.created_at)}
                       </p>
                     </div>
                   </div>

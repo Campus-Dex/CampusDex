@@ -5,8 +5,8 @@ import { fetchActivityLogs, exportActivityLogsJson } from '@/actions/activity-lo
 import { createClient } from '@/lib/supabase/client'
 import { Search, Filter, RefreshCw, Loader2, ChevronDown, FileText, Calendar, Users, Zap, Coins, UserCog, Award, Shield, Plus, Trash2, Edit, Eye, CheckCircle, XCircle, ArrowUpDown, Clock, Download, UserPlus, LogIn, LogOut, KeyRound, Mail, Heart, Bookmark, MessageSquare, Globe, Monitor, Smartphone, Tablet } from 'lucide-react'
 import { toast } from 'sonner'
-import { cn, getInitials } from '@/lib/utils'
-import { formatDistanceToNow, format } from 'date-fns'
+import { cn, getInitials, formatRelativeTime } from '@/lib/utils'
+import { format } from 'date-fns'
 import { Modal } from '@/components/ui/modal'
 
 // Action → icon + color mapping
@@ -531,7 +531,7 @@ export function ActivityLogsTab() {
                     {format(new Date(log.created_at), 'dd MMM yyyy, hh:mm a')}
                   </p>
                   <p className="text-[10px] text-[hsl(var(--muted-foreground))] whitespace-nowrap">
-                    {formatDistanceToNow(new Date(log.created_at), { addSuffix: true })}
+                    {formatRelativeTime(log.created_at)}
                   </p>
                   <span className={cn(
                     'inline-block mt-1 px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider',

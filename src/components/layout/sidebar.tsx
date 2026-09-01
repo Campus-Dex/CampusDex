@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { cn } from '@/lib/utils'
+import { cn, getInitials } from '@/lib/utils'
 import { signOut } from '@/actions/auth'
 import { VerifiedBadge } from '@/components/ui/verified-badge'
 import {
@@ -143,11 +143,6 @@ interface SidebarProps {
 export function Sidebar({ user, mobileOpen, setMobileOpen, collapsed, setCollapsed }: SidebarProps) {
   const pathname = usePathname()
 
-  const getInitials = (name?: string) => {
-    if (!name) return '?'
-    return name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase()
-  }
-
   const userRole = user?.role
   const isCollapsed = collapsed && !mobileOpen
 
@@ -224,7 +219,7 @@ export function Sidebar({ user, mobileOpen, setMobileOpen, collapsed, setCollaps
                   transition={{ duration: 0.3, ease: 'easeInOut' }}
                   className="text-lg font-bold"
                 >
-                  {getInitials(user.full_name)}
+                  {user.full_name ? getInitials(user.full_name) : '?'}
                 </motion.span>
               )}
             </motion.div>

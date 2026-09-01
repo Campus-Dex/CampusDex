@@ -1,11 +1,11 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { formatDistanceToNow, format } from 'date-fns'
+import { format } from 'date-fns'
 import { Loader2, CheckCircle2, XCircle, Info, Globe, Monitor, Smartphone, Tablet } from 'lucide-react'
 import { getMySignInActivity, type SignInAttempt } from '@/actions/sessions'
 import { parseUserAgent } from '@/lib/user-agent'
-import { cn } from '@/lib/utils'
+import { cn, formatRelativeTime } from '@/lib/utils'
 
 const DEVICE_ICONS = { mobile: Smartphone, tablet: Tablet, desktop: Monitor } as const
 
@@ -132,7 +132,7 @@ export function SignInActivity() {
                   className="text-[10px] text-[hsl(var(--muted-foreground))] whitespace-nowrap shrink-0 mt-1"
                   title={format(new Date(attempt.createdAt), 'dd MMM yyyy, hh:mm a')}
                 >
-                  {formatDistanceToNow(new Date(attempt.createdAt), { addSuffix: true })}
+                  {formatRelativeTime(attempt.createdAt)}
                 </p>
               </div>
             )
