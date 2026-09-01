@@ -72,6 +72,7 @@ const USER_ROLE_FILTERS: Record<string, string[]> = {
   faculty: ['faculty'],
   club_leaders: ['club_leader'],
   admins: ['admin', 'superadmin', 'super_admin'],
+  librarians: ['librarian'],
 }
 
 export async function fetchAllUsers(search?: string, page = 1, roleFilter?: string) {
@@ -135,7 +136,7 @@ export async function updateUserRole(userId: string, role: string) {
   }
 
   const updates: any = { role }
-  if (role === 'admin' || role === 'superadmin' || role === 'faculty') {
+  if (role === 'admin' || role === 'superadmin' || role === 'faculty' || role === 'librarian') {
     updates.roll_no = null
   }
 

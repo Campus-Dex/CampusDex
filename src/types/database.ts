@@ -12,7 +12,7 @@ export interface Profile {
   username?: string
   is_verified?: boolean
   verification_type?: 'student' | 'faculty' | 'institution' | 'organization' | null
-  role: 'student' | 'faculty' | 'admin' | 'superadmin' | 'alumni' | 'club_leader' | 'user'
+  role: 'student' | 'faculty' | 'admin' | 'superadmin' | 'alumni' | 'club_leader' | 'user' | 'librarian'
   /** Admin-granted faculty capabilities (migration 170). */
   can_create_events?: boolean
   can_create_banners?: boolean

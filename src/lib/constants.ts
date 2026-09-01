@@ -318,3 +318,18 @@ export function getShortDepartment(department?: string): string {
 /** Bucket label for students whose course field is blank, shared by the batches
  *  admin tab and the action that fetches a course roster. */
 export const NO_COURSE = 'No course set'
+
+/**
+ * Fine owed on one loan, in rupees. Freezes at `returned_on` once the book is
+ * back. Both dates are YYYY-MM-DD, which Date.parse reads as UTC midnight —
+ * exact whole-day arithmetic with no DST drift. Deliberate; do not "fix" it.
+ *
+ * ponytail: the rate lives in library_settings, so editing it re-prices every
+ * unsettled loan. Add a per-loan rate column only if a rate ever needs
+ * grandfathering.
+ */
+export function libraryFine(dueOn: string, returnedOn: string | null, ratePerDay: number): number {
+  const end = returnedOn ?? new Date().toISOString().slice(0, 10)
+  const days = Math.floor((Date.parse(end) - Date.parse(dueOn)) / 86_400_000)
+  return days > 0 ? days * ratePerDay : 0
+}

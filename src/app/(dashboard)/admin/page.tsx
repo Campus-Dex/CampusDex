@@ -8,7 +8,7 @@ import { fetchEvents } from '@/actions/events'
 import { deleteClubAdmin, deleteEventAdmin, updateUserDesignation, adminChangeUserEmail, adminResetUserPassword, updateFacultyGrant, adminDeleteUser, adminUpdateStudentDetails } from '@/actions/admin'
 import { fetchBatchNames } from '@/actions/batches'
 import { getInitials, cn } from '@/lib/utils'
-import { Shield, Users, CalendarDays, Newspaper, Zap, Search, ChevronDown, Trash2, Loader2, Image as ImageIcon, BadgeCheck, Globe, Building2, Activity, ScrollText, UserPlus, Mail, GraduationCap, Settings, KeyRound, RefreshCw, Copy, Check, IdCard } from 'lucide-react'
+import { Shield, Users, CalendarDays, Newspaper, Zap, Search, ChevronDown, Trash2, Loader2, Image as ImageIcon, BadgeCheck, Globe, Building2, Activity, ScrollText, UserPlus, Mail, GraduationCap, Settings, KeyRound, RefreshCw, Copy, Check, IdCard, Library } from 'lucide-react'
 import { toast } from 'sonner'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
@@ -35,6 +35,7 @@ import { PasswordStrengthMeter } from '@/components/ui/password-strength'
 import { evaluatePasswordStrength } from '@/lib/password-validator'
 import { BatchesTab } from '@/components/admin/batches-tab'
 import { TimetableTab } from '@/components/admin/timetable-tab'
+import { LibrarySettingsTab } from '@/components/admin/library-settings-tab'
 
 const adminTabs = [
   { value: 'overview', label: 'Overview', icon: Shield },
@@ -46,6 +47,7 @@ const adminTabs = [
   { value: 'banners', label: 'Banners', icon: ImageIcon },
   { value: 'batches', label: 'Batches', icon: GraduationCap },
   { value: 'timetable', label: 'Timetable', icon: CalendarDays },
+  { value: 'library', label: 'Library', icon: Library },
   { value: 'logs', label: 'Logs', icon: ScrollText },
 ]
 
@@ -55,6 +57,7 @@ const USER_FILTERS = [
   { value: 'faculty', label: 'Faculty' },
   { value: 'club_leaders', label: 'Club Leaders' },
   { value: 'admins', label: 'Admins' },
+  { value: 'librarians', label: 'Librarians' },
   { value: 'unverified', label: 'Unverified' },
 ]
 
@@ -142,10 +145,10 @@ export default function AdminPage() {
   const tabs = isSuper ? [...adminTabs, ...superAdminTabs] : adminTabs
   const isSuperTab = SUPER_TABS.includes(activeTab)
   // Tabs whose components self-fetch (skip the page-level loading/skeleton).
-  const isPanelTab = isSuperTab || activeTab === 'institution' || activeTab === 'logs' || activeTab === 'create-user' || activeTab === 'batches' || activeTab === 'timetable'
+  const isPanelTab = isSuperTab || activeTab === 'institution' || activeTab === 'logs' || activeTab === 'create-user' || activeTab === 'batches' || activeTab === 'timetable' || activeTab === 'library'
 
   useEffect(() => {
-    if (SUPER_TABS.includes(activeTab) || activeTab === 'institution' || activeTab === 'logs' || activeTab === 'create-user' || activeTab === 'batches' || activeTab === 'timetable') { setLoading(false); return }
+    if (SUPER_TABS.includes(activeTab) || activeTab === 'institution' || activeTab === 'logs' || activeTab === 'create-user' || activeTab === 'batches' || activeTab === 'timetable' || activeTab === 'library') { setLoading(false); return }
     async function load() {
       setLoading(true)
       if (activeTab === 'overview') {
@@ -390,6 +393,7 @@ export default function AdminPage() {
 
       {/* Classes, their timetable image, and who is in each one */}
       {activeTab === 'timetable' && <TimetableTab />}
+      {activeTab === 'library' && <LibrarySettingsTab />}
 
       {/* Superadmin-only platform panels (organizations / institutions / analytics) */}
       {isSuper && isSuperTab && <SuperAdminPanels tab={activeTab} />}
@@ -578,6 +582,7 @@ export default function AdminPage() {
                         <option value="student">Student</option>
                         {/* <option value="alumni">Alumni</option> */}
                         <option value="faculty">Faculty</option>
+                        <option value="librarian">Librarian</option>
                         {!isAdmin(user.role) && <option value="club_leader">Club Leader</option>}
                         {canManageAdmins(callerRole) && <option value="admin">Admin</option>}
                       </select>

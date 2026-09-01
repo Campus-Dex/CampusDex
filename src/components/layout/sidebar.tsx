@@ -33,7 +33,7 @@ import {
   GraduationCap,
 } from 'lucide-react'
 import { useState } from 'react'
-import { isAdmin, isSuperAdmin, getRoleLabel, canCreateBanners } from '@/lib/roles'
+import { isAdmin, isSuperAdmin, isLibrarian, getRoleLabel, canCreateBanners } from '@/lib/roles'
 import { CustomClubIcon } from '@/components/icons/custom-club-icon'
 import { motion, AnimatePresence } from 'framer-motion'
 
@@ -45,6 +45,13 @@ const mainNavItems = [
   { href: '/leaderboard', label: 'Leaderboard', icon: Trophy },
   { href: '/wallet', label: 'Wallet', icon: CreditCard },
   { href: '/academics', label: 'Academics', icon: GraduationCap },
+  { href: '/library', label: 'Library', icon: Library },
+  { href: '/settings', label: 'Settings', icon: Settings },
+]
+
+// A librarian is staff for the library and nothing else — they get the desk and
+// their own settings, not the campus social app.
+const librarianNavItems = [
   { href: '/library', label: 'Library', icon: Library },
   { href: '/settings', label: 'Settings', icon: Settings },
 ]
@@ -153,6 +160,8 @@ export function Sidebar({ user, mobileOpen, setMobileOpen, collapsed, setCollaps
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + '/')
 
+  const navItems = isLibrarian(userRole) ? librarianNavItems : mainNavItems
+
   return (
     <>
       {/* Mobile Overlay */}
@@ -253,6 +262,8 @@ export function Sidebar({ user, mobileOpen, setMobileOpen, collapsed, setCollaps
                   {isSuperAdmin(user.role) && <Crown className="w-3 h-3 shrink-0" />}
                   {getRoleLabel(user.role)}
                 </span>
+              ) : isLibrarian(user.role) ? (
+                <span className="text-[11px] font-medium truncate text-primary uppercase tracking-widest mt-0.5 whitespace-nowrap">Librarian</span>
               ) : user.role === 'faculty' ? (
                 <span className="text-[11px] font-medium truncate text-primary uppercase tracking-widest mt-0.5 whitespace-nowrap">Faculty</span>
               // ) : user.role === 'alumni' ? (
@@ -269,7 +280,7 @@ export function Sidebar({ user, mobileOpen, setMobileOpen, collapsed, setCollaps
 
       {/* Navigation */}
       <nav className="flex-1 px-3 py-2 space-y-2 overflow-y-auto">
-        {mainNavItems.map((item) => (
+        {navItems.map((item) => (
           <NavLink key={item.href} {...item} isActive={isActive(item.href)} collapsed={isCollapsed}
             onClick={() => setMobileOpen?.(false)} />
         ))}

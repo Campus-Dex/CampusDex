@@ -1,13 +1,29 @@
 import { Library } from 'lucide-react'
 import { DashboardContainer } from '@/components/ui/dashboard-container'
-import { fetchMyIssuedBooks } from '@/actions/library'
+import { getSessionRole } from '@/lib/auth'
+import { isLibrarian } from '@/lib/roles'
+import { libraryFine } from '@/lib/constants'
+import { fetchMyIssuedBooks, fetchLibrarySettings } from '@/actions/library'
+import { LibraryManager } from '@/components/library/library-manager'
 
 const fmt = (d: string) =>
   new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
 
 const today = () => new Date().toISOString().slice(0, 10)
 
-export default async function AcademicsLibraryPage() {
+export default async function LibraryPage() {
+  const [role, settings] = await Promise.all([getSessionRole(), fetchLibrarySettings()])
+
+  // Same route, two audiences: the librarian gets the desk, everyone else gets
+  // their own loans. Saves a second route tree and a second layout guard.
+  if (isLibrarian(role)) {
+    return (
+      <DashboardContainer title="Library Desk">
+        <LibraryManager finePerDay={settings.finePerDay} loanDays={settings.loanDays} />
+      </DashboardContainer>
+    )
+  }
+
   const books = await fetchMyIssuedBooks()
 
   return (
@@ -24,6 +40,7 @@ export default async function AcademicsLibraryPage() {
         <div className="space-y-3">
           {books.map((b) => {
             const overdue = b.due_on < today()
+            const fine = libraryFine(b.due_on, null, settings.finePerDay)
             return (
               <div
                 key={b.id}
@@ -40,7 +57,11 @@ export default async function AcademicsLibraryPage() {
                   <p className="text-[10px] uppercase tracking-widest text-[hsl(var(--muted-foreground))]">Due</p>
                   <p className={`text-sm font-medium ${overdue ? 'text-red-500' : 'text-[hsl(var(--foreground))]'}`}>
                     {fmt(b.due_on)}
-                    {overdue && <span className="ml-2 text-[10px] font-bold uppercase">Overdue</span>}
+                    {overdue && (
+                      <span className="ml-2 text-[10px] font-bold uppercase">
+                        Overdue · ₹{fine} fine
+                      </span>
+                    )}
                   </p>
                 </div>
               </div>
