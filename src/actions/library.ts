@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { getSessionUser, getSessionRole } from '@/lib/auth'
-import { isLibrarian, isAdmin as isAdminRole } from '@/lib/roles'
+import { isLibrarian } from '@/lib/roles'
 import { sanitizeFilterValue } from '@/lib/sanitize'
 import { libraryFine } from '@/lib/constants'
 import { logActivity } from './activity-logs'
@@ -26,7 +26,7 @@ export type LibrarySettings = { finePerDay: number; loanDays: number }
 
 const today = () => new Date().toISOString().slice(0, 10)
 
-/** The desk is librarian-only: admins own the rate, not the counter. */
+/** The desk is librarian-only. */
 async function verifyLibrarian() {
   const user = await getSessionUser()
   if (!user) return null
@@ -207,35 +207,4 @@ export async function settleFine(id: string, waived: boolean) {
   })
   revalidatePath('/library')
   return { success: waived ? `₹${fine} fine waived.` : `₹${fine} fine collected.` }
-}
-
-// ---------------------------------------------------------------------------
-// Admin: the overdue rate is campus policy, so an admin owns it
-// ---------------------------------------------------------------------------
-
-export async function updateLibrarySettings(finePerDay: number, loanDays: number) {
-  const user = await getSessionUser()
-  if (!user || !isAdminRole(await getSessionRole())) return { error: 'Unauthorized' }
-
-  if (!Number.isFinite(finePerDay) || finePerDay < 0) return { error: 'Fine per day must be 0 or more.' }
-  if (!Number.isInteger(loanDays) || loanDays < 1 || loanDays > 365) {
-    return { error: 'Loan length must be between 1 and 365 days.' }
-  }
-
-  const supabase = await createClient()
-  const { error } = await (supabase.from('library_settings') as any)
-    .update({ fine_per_day: finePerDay, loan_days: loanDays, updated_by: user.id, updated_at: new Date().toISOString() })
-    .eq('id', true)
-  if (error) return { error: error.message }
-
-  await logActivity({
-    userId: user.id,
-    action: 'library.settings',
-    entityType: 'library_settings',
-    entityId: 'library',
-    after: { fine_per_day: finePerDay, loan_days: loanDays },
-    description: `Set the library fine to ₹${finePerDay}/day over a ${loanDays}-day loan`,
-  })
-  revalidatePath('/library')
-  return { success: 'Library settings saved.' }
 }
