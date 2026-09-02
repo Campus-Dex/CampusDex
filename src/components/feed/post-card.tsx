@@ -13,7 +13,7 @@ import Link from 'next/link'
 import type { PostWithAuthor } from '@/types/database'
 import { VerifiedBadge } from '@/components/ui/verified-badge'
 import { MediaLightbox } from '@/components/ui/media-lightbox'
-import { isPdfUrl, pdfThumbnailUrl } from '@/lib/media'
+import { isPdfUrl, isVideoUrl, mediaThumbnailUrl, pdfThumbnailUrl } from '@/lib/media'
 
 interface PostWithStatus extends PostWithAuthor {
   user_has_saved?: boolean
@@ -324,7 +324,17 @@ export function PostCard({ post, onLikeToggle, onDelete, style, userRole, curren
       {/* Media */}
       {post.media_urls && post.media_urls.length > 0 && (
         <div className="mb-4 rounded-xl overflow-hidden bg-black/20 border border-[hsl(var(--border)/0.5)]">
-          {isPdfUrl(post.media_urls[0]) ? (
+          {isVideoUrl(post.media_urls[0]) ? (
+            /* Native controls: they already give fullscreen, so videos skip the image lightbox */
+            <video
+              src={post.media_urls[0]}
+              poster={mediaThumbnailUrl(post.media_urls[0])}
+              controls
+              playsInline
+              preload="metadata"
+              className="w-full max-h-[600px] bg-black"
+            />
+          ) : isPdfUrl(post.media_urls[0]) ? (
             /* Page-1 image, not an embedded <object>: Android Chrome renders inline PDFs blank */
             <button
               type="button"

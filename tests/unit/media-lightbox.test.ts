@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { clampZoom, MIN_ZOOM, MAX_ZOOM } from '@/components/ui/media-lightbox'
-import { isPdfUrl, pdfThumbnailUrl, postOgImage } from '@/lib/media'
+import { isPdfUrl, isVideoUrl, mediaThumbnailUrl, pdfThumbnailUrl, postOgImage } from '@/lib/media'
 
 describe('clampZoom', () => {
   it('never goes below fit-to-screen or above the cap', () => {
@@ -51,5 +51,29 @@ describe('postOgImage', () => {
       'https://ik.imagekit.io/x/notice.pdf/ik-thumbnail.jpg?tr=w-1200,pg-1,h-630,cm-extract,fo-top,f-jpg,q-70'
     )
     expect(url.match(/w-1200/g)).toHaveLength(1)
+  })
+})
+
+describe('video media', () => {
+  it('detects videos regardless of case and query string', () => {
+    expect(isVideoUrl('https://cdn.test/a/Clip.MP4?tr=w-800')).toBe(true)
+    expect(isVideoUrl('https://cdn.test/a/clip.webm')).toBe(true)
+    expect(isVideoUrl('https://cdn.test/mp4/photo.jpg')).toBe(false)
+  })
+
+  it('thumbnails a video first frame, a pdf page 1, and passes images through', () => {
+    expect(mediaThumbnailUrl('https://ik.imagekit.io/x/clip.mp4')).toBe(
+      'https://ik.imagekit.io/x/clip.mp4/ik-thumbnail.jpg?tr=w-800'
+    )
+    expect(mediaThumbnailUrl('https://ik.imagekit.io/x/notice.pdf')).toBe(
+      'https://ik.imagekit.io/x/notice.pdf/ik-thumbnail.jpg?tr=w-800,pg-1'
+    )
+    expect(mediaThumbnailUrl('https://ik.imagekit.io/x/photo.jpg')).toBe('https://ik.imagekit.io/x/photo.jpg')
+  })
+
+  it('uses the poster frame for a video og:image', () => {
+    expect(postOgImage(['https://ik.imagekit.io/x/clip.mp4'])).toBe(
+      'https://ik.imagekit.io/x/clip.mp4/ik-thumbnail.jpg?tr=w-1200,h-630,cm-pad_resize,f-jpg,q-70'
+    )
   })
 })

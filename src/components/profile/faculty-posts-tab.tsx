@@ -8,6 +8,7 @@ import { Modal } from '@/components/ui/modal'
 import { Heart, MessageCircle, BarChart3, Image as ImageIcon, Plus } from 'lucide-react'
 import type { PostWithAuthor } from '@/types/database'
 import { toast } from 'sonner'
+import { mediaThumbnailUrl } from '@/lib/media'
 
 interface FacultyPostsTabProps {
   facultyId: string
@@ -138,7 +139,7 @@ export function FacultyPostsTab({ facultyId, isOwnProfile, facultyName }: Facult
               >
                 {hasMedia ? (
                   <img
-                    src={firstMedia}
+                    src={mediaThumbnailUrl(firstMedia)}
                     alt=""
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />

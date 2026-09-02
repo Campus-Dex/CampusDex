@@ -61,21 +61,22 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated }: CreatePostMo
     const selected = e.target.files?.[0]
     if (!selected) return
 
-    // Limit to 10MB
-    if (selected.size > 10 * 1024 * 1024) {
-      toast.error('File size must be under 10MB')
+    const isVideo = selected.type.startsWith('video/')
+    const isValidType = selected.type.startsWith('image/') || isVideo || selected.type === 'application/pdf'
+    if (!isValidType) {
+      toast.error('Only images, videos and PDF documents are supported')
       return
     }
 
-    const isValidType = selected.type.startsWith('image/') || selected.type === 'application/pdf'
-    if (!isValidType) {
-      toast.error('Only images and PDF documents are supported')
+    const maxMb = isVideo ? 50 : 10
+    if (selected.size > maxMb * 1024 * 1024) {
+      toast.error(`File size must be under ${maxMb}MB`)
       return
     }
 
     setFile(selected)
-    
-    if (selected.type.startsWith('image/')) {
+
+    if (selected.type.startsWith('image/') || isVideo) {
       const url = URL.createObjectURL(selected)
       setPreviewUrl(url)
     } else {
@@ -427,7 +428,9 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated }: CreatePostMo
                   <X className="w-4 h-4" />
                 </button>
                 
-                {previewUrl ? (
+                {previewUrl && file.type.startsWith('video/') ? (
+                  <video src={previewUrl} controls playsInline className="max-h-64 rounded-xl" />
+                ) : previewUrl ? (
                   <img src={previewUrl} alt="Preview" className="max-h-64 object-contain rounded-xl" />
                 ) : (
                   <div className="flex items-center gap-3 p-4 px-6 text-[hsl(var(--muted-foreground))]">
@@ -448,14 +451,14 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated }: CreatePostMo
                 type="file" 
                 ref={fileInputRef} 
                 onChange={handleFileChange} 
-                accept="image/*,application/pdf" 
+                accept="image/*,video/*,application/pdf" 
                 className="hidden" 
               />
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 className="p-2.5 rounded-full text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--primary))] hover:bg-[hsl(var(--primary)/0.1)] transition-all tooltip-trigger"
-                title="Attach Image or PDF"
+                title="Attach Image, Video or PDF"
               >
                 <ImageIcon className="w-5 h-5" />
               </button>
