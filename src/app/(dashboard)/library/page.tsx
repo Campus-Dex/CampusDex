@@ -2,28 +2,41 @@ import { Library } from 'lucide-react'
 import { DashboardContainer } from '@/components/ui/dashboard-container'
 import { getSessionRole } from '@/lib/auth'
 import { isLibrarian } from '@/lib/roles'
-import { libraryFine, formatLoanDate as fmt, localToday as today } from '@/lib/constants'
-import { fetchMyIssuedBooks, fetchLibrarySettings } from '@/actions/library'
-import { LibraryManager, BookCode } from '@/components/library/library-manager'
+import { formatLoanDate as fmt, localToday as today } from '@/lib/constants'
+import { formatPaise } from '@/lib/library/fines'
+import { fetchMyLoans } from '@/actions/library/circulation'
+import { fetchMyFines } from '@/actions/library/fines'
+import { LibraryDesk } from '@/components/library/library-desk'
+import { BookCode } from '@/components/library/library-ui'
+import { RenewButton } from '@/components/library/renew-button'
 
 export default async function LibraryPage() {
-  const [role, settings] = await Promise.all([getSessionRole(), fetchLibrarySettings()])
+  const role = await getSessionRole()
 
   // Same route, two audiences: the librarian gets the desk, everyone else gets
   // their own loans. Saves a second route tree and a second layout guard.
   if (isLibrarian(role)) {
     return (
       <DashboardContainer title="Library Desk">
-        <LibraryManager finePerDay={settings.finePerDay} loanDays={settings.loanDays} />
+        <LibraryDesk />
       </DashboardContainer>
     )
   }
 
-  const books = await fetchMyIssuedBooks()
+  const [{ loans }, { balancePaise }] = await Promise.all([fetchMyLoans(), fetchMyFines()])
 
   return (
     <DashboardContainer title="Library">
-      {books.length === 0 ? (
+      {balancePaise > 0 && (
+        <div className="mb-4 p-4 rounded-2xl border border-red-500/30 bg-red-500/10 text-sm">
+          <span className="font-semibold text-red-600 dark:text-red-400">
+            {formatPaise(balancePaise)} outstanding.
+          </span>{' '}
+          <span className="text-[hsl(var(--muted-foreground))]">Settle it at the library desk.</span>
+        </div>
+      )}
+
+      {loans.length === 0 ? (
         <div className="max-w-2xl mx-auto p-8 rounded-2xl border border-dashed border-[hsl(var(--border))] text-center bg-card">
           <Library className="w-8 h-8 text-[hsl(var(--muted-foreground))] mx-auto mb-3" />
           <p className="text-sm font-semibold text-[hsl(var(--foreground))]">No books issued</p>
@@ -33,33 +46,40 @@ export default async function LibraryPage() {
         </div>
       ) : (
         <div className="space-y-3">
-          {books.map((b) => {
-            const overdue = b.due_on < today()
-            const fine = libraryFine(b.due_on, null, settings.finePerDay)
+          {loans.map((loan) => {
+            const overdue = loan.due_date < today()
             return (
               <div
-                key={b.id}
+                key={loan.id}
                 className="flex flex-wrap items-center gap-x-6 gap-y-2 p-4 rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))]"
               >
-                <p className="font-semibold text-sm text-[hsl(var(--foreground))] flex-1 min-w-[12rem] flex items-center gap-2">
-                  {b.book_title}
-                  {b.book_code && <BookCode code={b.book_code} />}
-                </p>
+                <div className="flex-1 min-w-[12rem]">
+                  <p className="font-semibold text-sm text-[hsl(var(--foreground))] flex items-center gap-2">
+                    {loan.title}
+                    <BookCode code={loan.accession_number} />
+                  </p>
+                  {loan.authors.length > 0 && (
+                    <p className="text-xs text-[hsl(var(--muted-foreground))]">{loan.authors.join(', ')}</p>
+                  )}
+                </div>
                 <div>
                   <p className="text-[10px] uppercase tracking-widest text-[hsl(var(--muted-foreground))]">Issued</p>
-                  <p className="text-sm font-medium text-[hsl(var(--foreground))]">{fmt(b.issued_on)}</p>
+                  <p className="text-sm font-medium text-[hsl(var(--foreground))]">{fmt(loan.issued_at.slice(0, 10))}</p>
                 </div>
                 <div>
                   <p className="text-[10px] uppercase tracking-widest text-[hsl(var(--muted-foreground))]">Due</p>
                   <p className={`text-sm font-medium ${overdue ? 'text-red-500' : 'text-[hsl(var(--foreground))]'}`}>
-                    {fmt(b.due_on)}
-                    {overdue && (
+                    {fmt(loan.due_date)}
+                    {overdue && loan.finePaise > 0 && (
                       <span className="ml-2 text-[10px] font-bold uppercase">
-                        Overdue · ₹{fine} fine
+                        Overdue · {formatPaise(loan.finePaise)} fine
                       </span>
                     )}
                   </p>
                 </div>
+                {/* Renewing is the borrower's own action; the same checks the
+                    desk runs apply, and the log records who pressed it. */}
+                {!overdue && loan.renewal_count < loan.maxRenewals && <RenewButton loanId={loan.id} />}
               </div>
             )
           })}

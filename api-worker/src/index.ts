@@ -7,6 +7,7 @@ import { handleIssueCertificates } from './routes/issue-certificates'
 import { handleExtractSkills } from './routes/extract-skills'
 import { handleAttendanceCsv } from './routes/attendance-csv'
 import { settleEventRewards } from './routes/settle-event-rewards'
+import { accrueLibraryFines } from './routes/accrue-library-fines'
 import { rateLimit } from './rate-limit'
 
 export default {
@@ -18,6 +19,13 @@ export default {
       settleEventRewards()
         .then((n) => n > 0 && console.log(`settle_event_rewards: settled ${n} event(s)`))
         .catch((e) => console.error('settle_event_rewards:', e instanceof Error ? e.message : e)),
+    )
+    // Overdue library fines. Idempotent by construction (migration 189), so
+    // sharing the hourly trigger costs nothing and needs no second cron.
+    ctx.waitUntil(
+      accrueLibraryFines()
+        .then((n) => n > 0 && console.log(`accrue_library_fines: wrote ${n} accrual(s)`))
+        .catch((e) => console.error('accrue_library_fines:', e instanceof Error ? e.message : e)),
     )
   },
 

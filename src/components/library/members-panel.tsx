@@ -1,0 +1,361 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import { IndianRupee, Loader2, Search, Undo2, UserCog } from 'lucide-react'
+import { toast } from 'sonner'
+
+import { fetchLoans, type DeskLoan } from '@/actions/library/circulation'
+import { fetchMemberLedger, recordPayment, reverseEntry, waiveFine, type LedgerEntry } from '@/actions/library/fines'
+import { fetchMemberDetail, searchMembers, reactivateMember, suspendMember, type MemberHit } from '@/actions/library/members'
+import { formatLoanDate as fmt, localToday as today } from '@/lib/constants'
+import { cn } from '@/lib/utils'
+
+import { Action, BookCode, Cell, Field, PrimaryButton, Section, Spinner, paise, rupeesToPaise } from './library-ui'
+
+/** Everything about one member: what they hold, what they owe, what was done about it. */
+export function MembersPanel() {
+  const [search, setSearch] = useState('')
+  const [searching, setSearching] = useState(false)
+  const [results, setResults] = useState<MemberHit[]>([])
+  const [memberId, setMemberId] = useState<string | null>(null)
+
+  async function runSearch(e: React.FormEvent) {
+    e.preventDefault()
+    if (!search.trim()) return
+    setSearching(true)
+    const res = await searchMembers(search)
+    setSearching(false)
+    if (res.error) return toast.error(res.error)
+    setResults(res.members)
+    if (res.members.length === 0) toast.error('Nobody matched that.')
+  }
+
+  return (
+    <div className="space-y-8">
+      <Section title="Find a member" icon={Search}>
+        <form onSubmit={runSearch} className="flex gap-2">
+          <div className="relative flex-1">
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[hsl(var(--muted-foreground))]" />
+            <input
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              placeholder="Name or roll number..."
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={searching}
+            className="px-4 py-2.5 rounded-xl bg-[hsl(var(--muted))] text-sm font-semibold disabled:opacity-50"
+          >
+            {searching ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Search'}
+          </button>
+        </form>
+
+        {results.length > 0 && (
+          <div className="divide-y divide-[hsl(var(--border)/0.5)] rounded-xl border border-[hsl(var(--border))] overflow-hidden">
+            {results.map(m => (
+              <button
+                key={m.user_id}
+                onClick={() => { setMemberId(m.member_id); setResults([]) }}
+                disabled={!m.member_id}
+                className="w-full flex items-center justify-between gap-3 px-4 py-2.5 text-left text-sm hover:bg-[hsl(var(--muted))] disabled:opacity-50"
+                title={m.member_id ? undefined : 'This person has never borrowed — their card is created on their first issue.'}
+              >
+                <span className="font-medium">{m.full_name}</span>
+                <span className="text-xs text-[hsl(var(--muted-foreground))]">
+                  {m.member_code}
+                  {!m.member_id && ' · no loans yet'}
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
+      </Section>
+
+      {memberId && <MemberDetail key={memberId} memberId={memberId} />}
+    </div>
+  )
+}
+
+// ---------------------------------------------------------------------------
+
+function MemberDetail({ memberId }: { memberId: string }) {
+  const [detail, setDetail] = useState<Awaited<ReturnType<typeof fetchMemberDetail>> | null>(null)
+  const [entries, setEntries] = useState<LedgerEntry[]>([])
+  const [balancePaise, setBalance] = useState(0)
+  const [loans, setLoans] = useState<DeskLoan[]>([])
+  const [loading, setLoading] = useState(true)
+  const [tick, setTick] = useState(0)
+  const [busy, setBusy] = useState<string | null>(null)
+
+  const reload = () => setTick(t => t + 1)
+
+  // No setLoading(true) here: the caller keys this component by memberId, so
+  // picking a different member remounts it and the spinner comes back for free.
+  useEffect(() => {
+    Promise.all([
+      fetchMemberDetail(memberId),
+      fetchMemberLedger(memberId),
+      fetchLoans({ memberId, status: 'all' }),
+    ]).then(([d, ledger, loanRes]) => {
+      if ('error' in d && d.error) toast.error(d.error)
+      setDetail(d)
+      setEntries(ledger.entries)
+      setBalance(ledger.balancePaise)
+      setLoans(loanRes.loans)
+      setLoading(false)
+    })
+  }, [memberId, tick])
+
+  if (loading) return <Spinner />
+  if (!detail || 'error' in detail && detail.error) return null
+
+  const member = 'member' in detail ? detail.member : null
+  const profile = 'profile' in detail ? detail.profile : null
+  if (!member) return null
+
+  const active = loans.filter(l => l.status === 'active')
+
+  return (
+    <div className="space-y-6">
+      <Section
+        title={profile?.full_name ?? 'Member'}
+        icon={UserCog}
+        action={
+          member.status === 'active' ? (
+            <SuspendControl memberId={memberId} onDone={reload} />
+          ) : (
+            <Action
+              id={`${memberId}:reactivate`}
+              label="Reactivate"
+              busy={busy}
+              setBusy={setBusy}
+              run={() => reactivateMember(memberId)}
+              onDone={reload}
+            />
+          )
+        }
+      >
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
+          <Cell label="Card" value={member.member_code} />
+          <Cell label="Category" value={member.member_category} />
+          <Cell
+            label="Status"
+            value={member.status}
+            danger={member.status !== 'active'}
+          />
+          {profile?.department && <Cell label="Department" value={profile.department} />}
+          {profile?.semester && <Cell label="Semester" value={String(profile.semester)} />}
+          <Cell label="Books out" value={String(active.length)} />
+          <Cell label="Outstanding" value={paise(balancePaise)} danger={balancePaise > 0} />
+        </div>
+        {member.suspension_reason && (
+          <p className="text-xs text-red-500">Suspended: {member.suspension_reason}</p>
+        )}
+      </Section>
+
+      {active.length > 0 && (
+        <section className="space-y-3">
+          <h3 className="font-bold text-sm">Holding now</h3>
+          {active.map(loan => (
+            <div key={loan.id} className="flex flex-wrap items-center gap-x-6 gap-y-2 p-4 rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))]">
+              <p className="flex-1 min-w-[12rem] font-semibold text-sm flex items-center gap-2">
+                {loan.title}
+                <BookCode code={loan.accession_number} />
+              </p>
+              <Cell label="Due" value={fmt(loan.due_date)} danger={loan.due_date < today()} />
+              {loan.finePaise > 0 && <Cell label="Fine" value={paise(loan.finePaise)} danger />}
+            </div>
+          ))}
+        </section>
+      )}
+
+      <CollectPanel memberId={memberId} balancePaise={balancePaise} onDone={reload} />
+
+      <section className="space-y-3">
+        <h3 className="font-bold text-sm">Ledger</h3>
+        {entries.length === 0 ? (
+          <p className="text-sm text-[hsl(var(--muted-foreground))]">Nothing charged yet.</p>
+        ) : (
+          entries.map(entry => (
+            <div
+              key={entry.id}
+              className={cn(
+                'flex flex-wrap items-center gap-x-6 gap-y-2 p-4 rounded-2xl border bg-[hsl(var(--card))]',
+                entry.reversed || entry.entry_type === 'reversal'
+                  ? 'border-[hsl(var(--border)/0.5)] opacity-60'
+                  : 'border-[hsl(var(--border))]',
+              )}
+            >
+              <div className="flex-1 min-w-[12rem]">
+                <p className="font-semibold text-sm">
+                  {entry.reason_code.replace(/_/g, ' ')}
+                  {entry.reversed && <span className="ml-2 text-xs text-[hsl(var(--muted-foreground))]">reversed</span>}
+                </p>
+                {entry.reason_note && (
+                  <p className="text-xs text-[hsl(var(--muted-foreground))]">{entry.reason_note}</p>
+                )}
+                {entry.receipt_no && (
+                  <p className="text-xs text-[hsl(var(--muted-foreground))]">Receipt {entry.receipt_no}</p>
+                )}
+              </div>
+              <Cell label="Date" value={fmt(entry.created_at.slice(0, 10))} />
+              <Cell
+                label={entry.amount_paise > 0 ? 'Charged' : 'Credited'}
+                value={paise(Math.abs(entry.amount_paise))}
+                danger={entry.amount_paise > 0}
+              />
+              {!entry.reversed && entry.entry_type !== 'reversal' && (
+                <ReverseControl entryId={entry.id} onDone={reload} />
+              )}
+            </div>
+          ))
+        )}
+      </section>
+    </div>
+  )
+}
+
+/** Money in, or money written off. Both need a figure; the waiver needs a reason. */
+function CollectPanel({ memberId, balancePaise, onDone }: {
+  memberId: string; balancePaise: number; onDone: () => void
+}) {
+  const [amount, setAmount] = useState('')
+  const [method, setMethod] = useState<'cash' | 'upi' | 'card' | 'online'>('cash')
+  const [reference, setReference] = useState('')
+  const [waiveReason, setWaiveReason] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  if (balancePaise <= 0) return null
+
+  async function collect() {
+    const p = rupeesToPaise(amount)
+    if (!Number.isFinite(p) || p <= 0) return toast.error('Enter an amount.')
+    setBusy(true)
+    const res = await recordPayment({ memberId, amountPaise: p, method, reference: reference.trim() || undefined })
+    setBusy(false)
+    if (res.error) return toast.error(res.error)
+    toast.success(res.success!, { duration: 8000 })
+    setAmount(''); setReference('')
+    onDone()
+  }
+
+  async function waive() {
+    const p = rupeesToPaise(amount)
+    if (!Number.isFinite(p) || p <= 0) return toast.error('Enter an amount to waive.')
+    if (!waiveReason.trim()) return toast.error('A waiver needs a reason.')
+    setBusy(true)
+    const res = await waiveFine({ memberId, amountPaise: p, reasonNote: waiveReason.trim() })
+    setBusy(false)
+    if (res.error) return toast.error(res.error)
+    toast.success(res.success!)
+    setAmount(''); setWaiveReason('')
+    onDone()
+  }
+
+  return (
+    <Section title={`Outstanding ${paise(balancePaise)}`} icon={IndianRupee}>
+      <div className="flex flex-wrap items-end gap-3">
+        <Field label="Amount ₹" value={amount} onChange={setAmount} placeholder={String(balancePaise / 100)} className="w-32" />
+        <label className="flex flex-col gap-1">
+          <span className="text-[10px] uppercase tracking-widest text-[hsl(var(--muted-foreground))]">Method</span>
+          <select
+            value={method}
+            onChange={e => setMethod(e.target.value as any)}
+            className="px-4 py-2.5 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+          >
+            <option value="cash">Cash</option>
+            <option value="upi">UPI</option>
+            <option value="card">Card</option>
+            <option value="online">Online</option>
+          </select>
+        </label>
+        <Field label="Reference" value={reference} onChange={setReference} placeholder="UPI txn id" className="w-48" />
+        <PrimaryButton onClick={collect} busy={busy} disabled={!amount.trim()}>
+          Collect
+        </PrimaryButton>
+      </div>
+
+      <div className="flex flex-wrap items-end gap-3 pt-2 border-t border-[hsl(var(--border)/0.5)]">
+        <Field
+          label="Waive instead — reason"
+          value={waiveReason}
+          onChange={setWaiveReason}
+          placeholder="Book was returned during the strike"
+          className="flex-1 min-w-[16rem]"
+        />
+        <button
+          onClick={waive}
+          disabled={busy || !amount.trim() || !waiveReason.trim()}
+          className="px-4 py-2.5 rounded-xl bg-[hsl(var(--muted))] text-sm font-semibold disabled:opacity-50"
+        >
+          Waive {amount.trim() ? `₹${amount.trim()}` : ''}
+        </button>
+      </div>
+    </Section>
+  )
+}
+
+function SuspendControl({ memberId, onDone }: { memberId: string; onDone: () => void }) {
+  const [reason, setReason] = useState('')
+  const [busy, setBusy] = useState<string | null>(null)
+
+  return (
+    <div className="flex items-center gap-2">
+      <input
+        value={reason}
+        onChange={e => setReason(e.target.value)}
+        placeholder="Reason to suspend"
+        className="px-3 py-1.5 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-xs w-48 focus:outline-none focus:ring-2 focus:ring-red-500/40"
+      />
+      <Action
+        id={`${memberId}:suspend`}
+        label="Suspend"
+        busy={busy}
+        setBusy={setBusy}
+        run={() => suspendMember(memberId, reason)}
+        onDone={() => { setReason(''); onDone() }}
+      />
+    </div>
+  )
+}
+
+/** Corrections are new rows, never edits — so this asks why, then appends. */
+function ReverseControl({ entryId, onDone }: { entryId: string; onDone: () => void }) {
+  const [reason, setReason] = useState('')
+  const [busy, setBusy] = useState<string | null>(null)
+  const [open, setOpen] = useState(false)
+
+  if (!open) {
+    return (
+      <button
+        onClick={() => setOpen(true)}
+        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[hsl(var(--muted))] hover:bg-blue-500/10 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+      >
+        <Undo2 className="w-3.5 h-3.5" />
+        Reverse
+      </button>
+    )
+  }
+
+  return (
+    <div className="flex items-center gap-2">
+      <input
+        value={reason}
+        onChange={e => setReason(e.target.value)}
+        placeholder="Why is this wrong?"
+        autoFocus
+        className="px-3 py-1.5 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-xs w-48 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+      />
+      <Action
+        id={`${entryId}:reverse`}
+        label="Confirm reversal"
+        busy={busy}
+        setBusy={setBusy}
+        run={() => reverseEntry(entryId, reason)}
+        onDone={() => { setOpen(false); setReason(''); onDone() }}
+      />
+    </div>
+  )
+}

@@ -319,27 +319,6 @@ export function getShortDepartment(department?: string): string {
  *  admin tab and the action that fetches a course roster. */
 export const NO_COURSE = 'No course set'
 
-/**
- * Fine owed on one loan, in rupees. Freezes at `returned_on` once the book is
- * back. Both dates are YYYY-MM-DD, which Date.parse reads as UTC midnight —
- * exact whole-day arithmetic with no DST drift. Deliberate; do not "fix" it.
- *
- * ponytail: the rate lives in library_settings, so editing it re-prices every
- * unsettled loan. Add a per-loan rate column only if a rate ever needs
- * grandfathering.
- */
-export function libraryFine(dueOn: string, returnedOn: string | null, ratePerDay: number): number {
-  const end = returnedOn ?? new Date().toISOString().slice(0, 10)
-  const days = Math.floor((Date.parse(end) - Date.parse(dueOn)) / 86_400_000)
-  return days > 0 ? days * ratePerDay : 0
-}
-
-/** `date` (YYYY-MM-DD) shifted by n days. Parsed as UTC midnight like
- *  libraryFine, so it never drifts a day in a non-UTC timezone. */
-export function addDays(date: string, n: number): string {
-  return new Date(Date.parse(date + 'T00:00:00Z') + n * 86_400_000).toISOString().slice(0, 10)
-}
-
 /** A YYYY-MM-DD date as `05 Sep 2026`. Parsed at local midnight so the day
  *  shown is the day stored. */
 export function formatLoanDate(date: string): string {
