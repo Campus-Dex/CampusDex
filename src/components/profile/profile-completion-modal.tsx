@@ -17,6 +17,9 @@ export function ProfileCompletionModal({ profile, force = false, onClose }: Prof
   const router = useRouter()
   const pathname = usePathname()
   const [isOpen, setIsOpen] = useState(false)
+  // Dismissal lives in component state, not storage: the shell remounts on every
+  // full page load, so an incomplete profile is prompted again at each sign-in.
+  const [dismissed, setDismissed] = useState(false)
 
   const isFaculty = profile?.role === 'faculty'
 
@@ -31,15 +34,13 @@ export function ProfileCompletionModal({ profile, force = false, onClose }: Prof
       return
     }
 
-    // Check if dismissed in current browser session
-    const dismissed = typeof window !== 'undefined' && sessionStorage.getItem('campusdex_dismissed_profile_prompt')
-    if (!force && dismissed === 'true') {
+    if (!force && dismissed) {
       setIsOpen(false)
       return
     }
 
     setIsOpen(getMissingProfileFields(profile).length > 0)
-  }, [profile, pathname, force])
+  }, [profile, pathname, force, dismissed])
 
   if (!isOpen || !profile) return null
 
@@ -53,11 +54,9 @@ export function ProfileCompletionModal({ profile, force = false, onClose }: Prof
   }
 
   const handleDismiss = () => {
+    setDismissed(true)
     setIsOpen(false)
     onClose?.()
-    if (typeof window !== 'undefined') {
-      sessionStorage.setItem('campusdex_dismissed_profile_prompt', 'true')
-    }
   }
 
   return (
