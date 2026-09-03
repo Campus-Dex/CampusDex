@@ -4,6 +4,7 @@ import { useState, useEffect, type CSSProperties } from 'react'
 import { likePost, unlikePost, deletePost } from '@/actions/posts'
 import { useSessionUserId } from '@/providers/session-provider'
 import { CommentSection } from './comment-section'
+import { FeedVideo } from './feed-video'
 import { formatRelativeTime, getInitials, cn } from '@/lib/utils'
 import { getStageTitle } from '@/lib/constants'
 import { isAdmin } from '@/lib/roles'
@@ -326,12 +327,9 @@ export function PostCard({ post, onLikeToggle, onDelete, style, userRole, curren
         <div className="mb-4 rounded-xl overflow-hidden bg-black/20 border border-[hsl(var(--border)/0.5)]">
           {isVideoUrl(post.media_urls[0]) ? (
             /* Native controls: they already give fullscreen, so videos skip the image lightbox */
-            <video
+            <FeedVideo
               src={post.media_urls[0]}
               poster={mediaThumbnailUrl(post.media_urls[0])}
-              controls
-              playsInline
-              preload="metadata"
               className="w-full max-h-[600px] bg-black"
             />
           ) : isPdfUrl(post.media_urls[0]) ? (
