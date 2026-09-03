@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 import { NextResponse } from 'next/server'
 import { type EmailOtpType } from '@supabase/supabase-js'
 import { logActivity } from '@/actions/activity-logs'
+import { noteSignInDevice } from '@/lib/devices'
 
 // /portal renders no error banner, so a failed link is explained on the
 // reset-password page instead, which does (and hides its form when it sees one).
@@ -38,6 +39,7 @@ export async function GET(request: Request) {
         },
         description: `Signed in via ${data.user.app_metadata?.provider || 'OAuth'}`,
       })
+      await noteSignInDevice(data.user.id)
     }
     return NextResponse.redirect(`${origin}${next}`)
   }
@@ -58,6 +60,9 @@ export async function GET(request: Request) {
         metadata: { email: data.user.email, otp_type: type },
         description: `Verified ${type} email link`,
       })
+      // An email link is a sign-in too — following one on a borrowed laptop is
+      // exactly the case worth warning about.
+      await noteSignInDevice(data.user.id)
     }
     return NextResponse.redirect(`${origin}${next}`)
   }

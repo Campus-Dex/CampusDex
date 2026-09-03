@@ -18,6 +18,7 @@ import { headers } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
 import { getSessionUser } from '@/lib/auth'
 import { validatePasswordSecurity } from '@/lib/password-validator'
+import { noteSignInDevice } from '@/lib/devices'
 import { logActivity } from './activity-logs'
 
 // OTP failures/resends carry no session, so the acting user is resolved by email.
@@ -356,6 +357,11 @@ export async function portalSignIn(formData: FormData) {
     description: `Signed in to the campus portal as ${userRow.role}`,
   })
 
+  // Warns the account owner if this browser has never signed in before. Awaited
+  // rather than fired off, because the redirect below ends the request and the
+  // device cookie has to be on the response.
+  await noteSignInDevice(user.id)
+
   if (isAdmin) {
     redirect('/admin')
   }
@@ -602,6 +608,9 @@ export async function portalVerifyOtp(formData: FormData) {
       metadata: { email },
       description: 'Verified signup code and activated account',
     })
+    // Registers the browser they signed up on. Silent — it is the account's
+    // first device — but it means a later sign-in from anywhere else alerts.
+    await noteSignInDevice(data.user.id)
   }
 
   redirect('/feed')
