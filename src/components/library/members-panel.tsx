@@ -1,12 +1,12 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { IndianRupee, Loader2, Pencil, Search, Trash2, UserCog } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { fetchLoans, type DeskLoan } from '@/actions/library/circulation'
 import {
-  chargeFine, editFine, fetchMemberLedger, recordPayment, reverseEntry, waiveFine,
+  chargeFine, editFine, fetchMemberLedger, recordPayment, reverseEntry,
   type LedgerEntry,
 } from '@/actions/library/fines'
 import { MANUAL_CHARGE_REASONS, loanBalances, type ManualChargeReason } from '@/lib/library/fines'
@@ -14,7 +14,68 @@ import { fetchMemberDetail, searchMembers, reactivateMember, suspendMember, type
 import { formatLoanDate as fmt, localToday as today } from '@/lib/constants'
 import { cn } from '@/lib/utils'
 
+import { Modal } from '@/components/ui/modal'
+
 import { Action, BookCode, Cell, Field, PrimaryButton, Section, Select, Spinner, paise, rupeesToPaise } from './library-ui'
+
+/**
+ * The last few members opened at this desk. Kept in the browser rather than the
+ * database on purpose: it is a convenience for whoever is standing at this
+ * terminal, not a record — and who the librarian looked up is not something
+ * worth storing about a student.
+ */
+type RecentMember = { memberId: string; name: string; code: string }
+
+const RECENTS_KEY = 'campusdex.library.recentMembers'
+const RECENTS_MAX = 6
+
+function readRecents(): RecentMember[] {
+  // Throws outright in a private window or with site data blocked, so every
+  // read is guarded and an empty list is a perfectly good answer.
+  try {
+    const raw = localStorage.getItem(RECENTS_KEY)
+    return raw ? (JSON.parse(raw) as RecentMember[]).slice(0, RECENTS_MAX) : []
+  } catch {
+    return []
+  }
+}
+
+function writeRecents(next: RecentMember[]) {
+  try {
+    localStorage.setItem(RECENTS_KEY, JSON.stringify(next))
+  } catch {
+    // Storage unavailable or full — the list is a nicety, never worth an error.
+  }
+}
+
+/**
+ * localStorage is state that lives outside React, so it is read through
+ * useSyncExternalStore rather than an effect: that gives an empty list on the
+ * server and the stored one on the client without a hydration mismatch, and
+ * without a setState firing on every mount.
+ *
+ * The cache is what makes it safe — getSnapshot has to return a referentially
+ * stable value or React re-renders forever.
+ */
+let recentsCache: RecentMember[] | null = null
+const recentsListeners = new Set<() => void>()
+const NO_RECENTS: RecentMember[] = []
+
+function recentsSnapshot(): RecentMember[] {
+  if (recentsCache === null) recentsCache = readRecents()
+  return recentsCache
+}
+
+function subscribeRecents(onChange: () => void) {
+  recentsListeners.add(onChange)
+  return () => { recentsListeners.delete(onChange) }
+}
+
+function saveRecents(next: RecentMember[]) {
+  recentsCache = next.slice(0, RECENTS_MAX)
+  writeRecents(recentsCache)
+  recentsListeners.forEach(l => l())
+}
 
 /** Everything about one member: what they hold, what they owe, what was done about it. */
 export function MembersPanel() {
@@ -22,6 +83,15 @@ export function MembersPanel() {
   const [searching, setSearching] = useState(false)
   const [results, setResults] = useState<MemberHit[]>([])
   const [memberId, setMemberId] = useState<string | null>(null)
+  const recents = useSyncExternalStore(subscribeRecents, recentsSnapshot, () => NO_RECENTS)
+
+  function open(member: RecentMember) {
+    setMemberId(member.memberId)
+    setResults([])
+    setSearch('')
+    // Most recent first, no duplicates.
+    saveRecents([member, ...recents.filter(r => r.memberId !== member.memberId)])
+  }
 
   async function runSearch(e: React.FormEvent) {
     e.preventDefault()
@@ -56,12 +126,37 @@ export function MembersPanel() {
           </button>
         </form>
 
+        {/* Only while nothing is being searched: the desk sees the same person
+            several times in a morning, and retyping a roll number to get back
+            to someone is the thing that wastes the queue's time. */}
+        {results.length === 0 && recents.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs text-[hsl(var(--muted-foreground))]">Recent</span>
+            {recents.map(r => (
+              <button
+                key={r.memberId}
+                onClick={() => open(r)}
+                className="px-3 py-1.5 rounded-lg bg-[hsl(var(--muted))] text-xs font-semibold hover:bg-blue-500/10 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+              >
+                {r.name}
+                <span className="ml-1.5 font-normal text-[hsl(var(--muted-foreground))]">{r.code}</span>
+              </button>
+            ))}
+            <button
+              onClick={() => saveRecents([])}
+              className="text-xs text-[hsl(var(--muted-foreground))] hover:text-red-500"
+            >
+              Clear
+            </button>
+          </div>
+        )}
+
         {results.length > 0 && (
           <div className="divide-y divide-[hsl(var(--border)/0.5)] rounded-xl border border-[hsl(var(--border))] overflow-hidden">
             {results.map(m => (
               <button
                 key={m.user_id}
-                onClick={() => { setMemberId(m.member_id); setResults([]) }}
+                onClick={() => m.member_id && open({ memberId: m.member_id, name: m.full_name, code: m.member_code })}
                 disabled={!m.member_id}
                 className="w-full flex items-center justify-between gap-3 px-4 py-2.5 text-left text-sm hover:bg-[hsl(var(--muted))] disabled:opacity-50"
                 title={m.member_id ? undefined : 'This person has never borrowed — their card is created on their first issue.'}
@@ -127,7 +222,14 @@ function MemberDetail({ memberId }: { memberId: string }) {
   // worked. Still one toggle away, because this is a money record.
   const isDeleted = (e: LedgerEntry) => e.reversed || e.entry_type === 'reversal'
   const deletedCount = entries.filter(isDeleted).length
-  const visibleEntries = showDeleted ? entries : entries.filter(e => !isDeleted(e))
+
+  // What is owed first, what has been settled below it. The desk's question is
+  // always "what does this student still owe" — burying a live charge under
+  // three months of receipts is what makes it get missed. Sort is stable and
+  // the query already returns newest-first, so each group keeps that order.
+  const visibleEntries = (showDeleted ? entries : entries.filter(e => !isDeleted(e)))
+    .slice()
+    .sort((a, b) => Number(b.amount_paise > 0) - Number(a.amount_paise > 0))
 
   return (
     <div className="space-y-6">
@@ -183,11 +285,15 @@ function MemberDetail({ memberId }: { memberId: string }) {
         </section>
       )}
 
-      <BookFines memberId={memberId} loans={loans} entries={entries} onDone={reload} />
+      <BookFines
+        memberId={memberId}
+        loans={loans}
+        entries={entries}
+        balancePaise={balancePaise}
+        onDone={reload}
+      />
 
-      <ChargePanel memberId={memberId} onDone={reload} />
-
-      <CollectPanel memberId={memberId} balancePaise={balancePaise} onDone={reload} />
+      <ChargePanel memberId={memberId} loans={loans} onDone={reload} />
 
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-3">
@@ -204,9 +310,16 @@ function MemberDetail({ memberId }: { memberId: string }) {
         {visibleEntries.length === 0 ? (
           <p className="text-sm text-[hsl(var(--muted-foreground))]">Nothing charged yet.</p>
         ) : (
-          visibleEntries.map(entry => (
+          visibleEntries.map((entry, i) => (
+            <div key={entry.id}>
+              {/* First credit after the charges: label where "owed" ends and
+                  "settled" begins, so the two are not read as one list. */}
+              {entry.amount_paise <= 0 && visibleEntries[i - 1]?.amount_paise > 0 && (
+                <p className="pt-3 pb-1 text-xs font-semibold uppercase tracking-widest text-[hsl(var(--muted-foreground))]">
+                  Paid and waived
+                </p>
+              )}
             <div
-              key={entry.id}
               className={cn(
                 'flex flex-wrap items-center gap-x-6 gap-y-2 p-4 rounded-2xl border bg-[hsl(var(--card))]',
                 entry.reversed || entry.entry_type === 'reversal'
@@ -240,6 +353,18 @@ function MemberDetail({ memberId }: { memberId: string }) {
                 value={paise(Math.abs(entry.amount_paise))}
                 danger={entry.amount_paise > 0}
               />
+              {/* Settle this one charge, straight off its own row. Anything
+                  that is not a live charge has nothing to pay: a payment is
+                  already money in, and a deleted row owes nothing. */}
+              {!entry.reversed && entry.entry_type !== 'reversal' && entry.amount_paise > 0 && (
+                <PayControl
+                  memberId={memberId}
+                  loanId={entry.loan_id ?? undefined}
+                  owedPaise={entry.amount_paise}
+                  onDone={reload}
+                  compact
+                />
+              )}
               {/* A hand-written charge can be corrected to a different figure;
                   everything else can only be reversed. An accrual is derived
                   from the loan, and a payment is money that changed hands. */}
@@ -249,6 +374,7 @@ function MemberDetail({ memberId }: { memberId: string }) {
               {!entry.reversed && entry.entry_type !== 'reversal' && (
                 <DeleteControl entryId={entry.id} onDone={reload} />
               )}
+              </div>
             </div>
           ))
         )}
@@ -262,10 +388,11 @@ function MemberDetail({ memberId }: { memberId: string }) {
  * three overdue books owes three separate debts — they can clear one today and
  * the rest later, and each payment is recorded against the book it settled.
  */
-function BookFines({ memberId, loans, entries, onDone }: {
+function BookFines({ memberId, loans, entries, balancePaise, onDone }: {
   memberId: string
   loans: DeskLoan[]
   entries: LedgerEntry[]
+  balancePaise: number
   onDone: () => void
 }) {
   const owed = loanBalances(entries)
@@ -273,7 +400,13 @@ function BookFines({ memberId, loans, entries, onDone }: {
   // rather than sitting there at ₹0 for the rest of the year.
   const unpaid = loans.filter(l => (owed.get(l.id) ?? 0) > 0)
 
-  if (unpaid.length === 0) return null
+  // What is owed against no book at all — a replacement card, a photocopy bill.
+  // It has to be collectable somewhere, and this is the only place money is
+  // taken now, so it gets its own row rather than becoming uncollectable.
+  const attached = [...owed.values()].reduce((a, b) => a + b, 0)
+  const otherPaise = balancePaise - attached
+
+  if (unpaid.length === 0 && otherPaise <= 0) return null
 
   return (
     <Section title="Fines by book" icon={IndianRupee}>
@@ -291,69 +424,29 @@ function BookFines({ memberId, loans, entries, onDone }: {
           <Cell label="Issued" value={fmt(loan.issued_at.slice(0, 10))} />
           <Cell label="Due" value={fmt(loan.due_date)} danger={loan.due_date < today()} />
           <Cell label="Owes" value={paise(owed.get(loan.id) ?? 0)} danger />
-          <PayBookControl
+          <PayControl
             memberId={memberId}
             loanId={loan.id}
             owedPaise={owed.get(loan.id) ?? 0}
             onDone={onDone}
+            compact
           />
         </div>
       ))}
+
+      {otherPaise > 0 && (
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 py-3 border-t border-[hsl(var(--border))]">
+          <div className="flex-1 min-w-[12rem]">
+            <p className="font-semibold text-sm">Other charges</p>
+            <p className="text-xs text-[hsl(var(--muted-foreground))]">
+              Not against a book — see the ledger below.
+            </p>
+          </div>
+          <Cell label="Owes" value={paise(otherPaise)} danger />
+          <PayControl memberId={memberId} owedPaise={otherPaise} onDone={onDone} compact />
+        </div>
+      )}
     </Section>
-  )
-}
-
-/** Settle one book. Defaults to its full amount; a part payment is allowed. */
-function PayBookControl({ memberId, loanId, owedPaise, onDone }: {
-  memberId: string
-  loanId: string
-  owedPaise: number
-  onDone: () => void
-}) {
-  const [open, setOpen] = useState(false)
-  const [amount, setAmount] = useState(String(owedPaise / 100))
-  const [method, setMethod] = useState<'cash' | 'upi' | 'card' | 'online'>('cash')
-  const [busy, setBusy] = useState<string | null>(null)
-
-  if (!open) {
-    return (
-      <button
-        onClick={() => setOpen(true)}
-        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[hsl(var(--muted))] hover:bg-green-500/10 hover:text-green-600 dark:hover:text-green-400 transition-colors"
-      >
-        <IndianRupee className="w-3.5 h-3.5" />
-        Pay {paise(owedPaise)}
-      </button>
-    )
-  }
-
-  return (
-    <div className="flex items-center gap-2">
-      <input
-        value={amount}
-        onChange={e => setAmount(e.target.value)}
-        autoFocus
-        className="px-3 py-1.5 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-xs w-20 focus:outline-none focus:ring-2 focus:ring-green-500/50"
-      />
-      <select
-        value={method}
-        onChange={e => setMethod(e.target.value as typeof method)}
-        className="px-2 py-1.5 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-xs"
-      >
-        <option value="cash">Cash</option>
-        <option value="upi">UPI</option>
-        <option value="card">Card</option>
-        <option value="online">Online</option>
-      </select>
-      <Action
-        id={`${loanId}:pay`}
-        label="Confirm"
-        busy={busy}
-        setBusy={setBusy}
-        run={() => recordPayment({ memberId, loanId, amountPaise: rupeesToPaise(amount), method })}
-        onDone={() => { setOpen(false); onDone() }}
-      />
-    </div>
   )
 }
 
@@ -370,11 +463,31 @@ const CHARGE_LABELS: Record<ManualChargeReason, string> = {
  * rule via the accrual sweep, and a second way to type them in would mean two
  * sources of truth for one number.
  */
-function ChargePanel({ memberId, onDone }: { memberId: string; onDone: () => void }) {
+function ChargePanel({ memberId, loans, onDone }: {
+  memberId: string
+  loans: DeskLoan[]
+  onDone: () => void
+}) {
   const [amount, setAmount] = useState('')
   const [reasonCode, setReasonCode] = useState<ManualChargeReason>('damage_charge')
   const [note, setNote] = useState('')
+  const [loanId, setLoanId] = useState('')
   const [busy, setBusy] = useState(false)
+
+  // Books still out first — a damage charge is usually raised on something the
+  // student is holding or has just handed back.
+  const bookOptions = [
+    ...loans
+      .slice()
+      .sort((a, b) => (a.status === b.status ? 0 : a.status === 'active' ? -1 : 1))
+      .map(l => ({
+        value: l.id,
+        label: `${l.title} · ${l.accession_number}${l.status === 'active' ? '' : ' (returned)'}`,
+      })),
+    // Kept, because not every charge is about a book: a replacement card, a
+    // photocopy bill. Those belong on the card, not on a loan.
+    { value: '', label: 'Not for a specific book' },
+  ]
 
   async function charge() {
     const p = rupeesToPaise(amount)
@@ -382,11 +495,17 @@ function ChargePanel({ memberId, onDone }: { memberId: string; onDone: () => voi
     if (!note.trim()) return toast.error('Say what this charge is for.')
 
     setBusy(true)
-    const res = await chargeFine({ memberId, amountPaise: p, reasonCode, reasonNote: note.trim() })
+    const res = await chargeFine({
+      memberId,
+      amountPaise: p,
+      reasonCode,
+      reasonNote: note.trim(),
+      loanId: loanId || undefined,
+    })
     setBusy(false)
     if (res.error) return toast.error(res.error)
     toast.success(res.success!)
-    setAmount(''); setNote('')
+    setAmount(''); setNote(''); setLoanId('')
     onDone()
   }
 
@@ -400,6 +519,15 @@ function ChargePanel({ memberId, onDone }: { memberId: string; onDone: () => voi
           onChange={setReasonCode}
           options={MANUAL_CHARGE_REASONS.map(r => ({ value: r, label: CHARGE_LABELS[r] }))}
         />
+        {bookOptions.length > 1 && (
+          <Select
+            label="Which book?"
+            value={loanId}
+            onChange={setLoanId}
+            options={bookOptions}
+            className="flex-1 min-w-[16rem]"
+          />
+        )}
         <Field
           label="What is this for?"
           value={note}
@@ -412,98 +540,11 @@ function ChargePanel({ memberId, onDone }: { memberId: string; onDone: () => voi
         </PrimaryButton>
       </div>
       <p className="text-xs text-[hsl(var(--muted-foreground))]">
-        The student sees this on their library page straight away. Overdue fines are added
-        automatically and are not entered here.
+        Pick the book and the student sees the title next to the charge, and can settle it on
+        its own from &ldquo;Fines by book&rdquo;. Leave it unset only for charges that belong to no
+        book — a replacement card, a photocopy bill. Overdue fines are added automatically and
+        are not entered here.
       </p>
-    </Section>
-  )
-}
-
-/** Money in, or money written off. Both need a figure; the waiver needs a reason. */
-function CollectPanel({ memberId, balancePaise, onDone }: {
-  memberId: string; balancePaise: number; onDone: () => void
-}) {
-  const [amount, setAmount] = useState('')
-  const [method, setMethod] = useState<'cash' | 'upi' | 'card' | 'online'>('cash')
-  const [reference, setReference] = useState('')
-  const [waiveReason, setWaiveReason] = useState('')
-  const [busy, setBusy] = useState(false)
-
-  if (balancePaise <= 0) return null
-
-  async function collect() {
-    const p = rupeesToPaise(amount)
-    if (!Number.isFinite(p) || p <= 0) return toast.error('Enter an amount.')
-    setBusy(true)
-    const res = await recordPayment({ memberId, amountPaise: p, method, reference: reference.trim() || undefined })
-    setBusy(false)
-    if (res.error) return toast.error(res.error)
-    toast.success(res.success!, { duration: 8000 })
-    setAmount(''); setReference('')
-    onDone()
-  }
-
-  async function waive() {
-    const p = rupeesToPaise(amount)
-    if (!Number.isFinite(p) || p <= 0) return toast.error('Enter an amount to waive.')
-    if (!waiveReason.trim()) return toast.error('A waiver needs a reason.')
-    setBusy(true)
-    const res = await waiveFine({ memberId, amountPaise: p, reasonNote: waiveReason.trim() })
-    setBusy(false)
-    if (res.error) return toast.error(res.error)
-    toast.success(res.success!)
-    setAmount(''); setWaiveReason('')
-    onDone()
-  }
-
-  return (
-    <Section title={`Outstanding ${paise(balancePaise)}`} icon={IndianRupee}>
-      <div className="flex flex-wrap items-end gap-3">
-        <Field label="Amount ₹" value={amount} onChange={setAmount} placeholder={String(balancePaise / 100)} className="w-32" />
-        {/* The common case by far: the student pays the lot. Typing the figure
-            by hand only invites a typo that leaves ₹2 outstanding forever. */}
-        <button
-          type="button"
-          onClick={() => setAmount(String(balancePaise / 100))}
-          className="px-3 py-2.5 rounded-xl bg-[hsl(var(--muted))] text-xs font-semibold"
-        >
-          Full {paise(balancePaise)}
-        </button>
-        <label className="flex flex-col gap-1">
-          <span className="text-[10px] uppercase tracking-widest text-[hsl(var(--muted-foreground))]">Method</span>
-          <select
-            value={method}
-            onChange={e => setMethod(e.target.value as any)}
-            className="px-4 py-2.5 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
-          >
-            <option value="cash">Cash</option>
-            <option value="upi">UPI</option>
-            <option value="card">Card</option>
-            <option value="online">Online</option>
-          </select>
-        </label>
-        <Field label="Reference" value={reference} onChange={setReference} placeholder="UPI txn id" className="w-48" />
-        <PrimaryButton onClick={collect} busy={busy} disabled={!amount.trim()}>
-          {rupeesToPaise(amount) >= balancePaise ? 'Mark paid' : 'Collect'}
-        </PrimaryButton>
-      </div>
-
-      <div className="flex flex-wrap items-end gap-3 pt-2 border-t border-[hsl(var(--border)/0.5)]">
-        <Field
-          label="Waive instead — reason"
-          value={waiveReason}
-          onChange={setWaiveReason}
-          placeholder="Book was returned during the strike"
-          className="flex-1 min-w-[16rem]"
-        />
-        <button
-          onClick={waive}
-          disabled={busy || !amount.trim() || !waiveReason.trim()}
-          className="px-4 py-2.5 rounded-xl bg-[hsl(var(--muted))] text-sm font-semibold disabled:opacity-50"
-        >
-          Waive {amount.trim() ? `₹${amount.trim()}` : ''}
-        </button>
-      </div>
     </Section>
   )
 }
@@ -529,6 +570,137 @@ function SuspendControl({ memberId, onDone }: { memberId: string; onDone: () => 
         onDone={() => { setReason(''); onDone() }}
       />
     </div>
+  )
+}
+
+const PAY_METHODS = [
+  { value: 'cash' as const, label: 'Cash' },
+  { value: 'upi' as const, label: 'UPI' },
+  { value: 'card' as const, label: 'Card' },
+  { value: 'online' as const, label: 'Online' },
+]
+
+/**
+ * The one way money is taken. A Pay button that opens a dialog with the two
+ * things the desk actually does: settle it all, or take part of it and leave
+ * the rest owing.
+ *
+ * `loanId` keeps the payment attached to the book the charge was on, so the
+ * per-book figures stay correct; without it the payment goes against the card,
+ * which is how charges belonging to no book get settled.
+ */
+function PayControl({ memberId, loanId, owedPaise, onDone, compact }: {
+  memberId: string
+  loanId?: string
+  owedPaise: number
+  onDone: () => void
+  compact?: boolean
+}) {
+  const [open, setOpen] = useState(false)
+  const [amount, setAmount] = useState('')
+  const [method, setMethod] = useState<'cash' | 'upi' | 'card' | 'online'>('cash')
+  const [reference, setReference] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  const partPaise = rupeesToPaise(amount)
+  const partValid = Number.isFinite(partPaise) && partPaise > 0 && partPaise <= owedPaise
+  // Shown live as they type, so the librarian sees what the student still owes
+  // before taking the money rather than after.
+  const remaining = partValid ? owedPaise - partPaise : owedPaise
+
+  async function pay(amountPaise: number) {
+    setBusy(true)
+    const res = await recordPayment({
+      memberId,
+      loanId,
+      amountPaise,
+      method,
+      reference: reference.trim() || undefined,
+    })
+    setBusy(false)
+    if (res.error) return toast.error(res.error)
+
+    // Long, because the receipt number is the only copy of it the librarian gets.
+    toast.success(res.success!, { duration: 8000 })
+    setOpen(false); setAmount(''); setReference('')
+    onDone()
+  }
+
+  return (
+    <>
+      <button
+        onClick={() => setOpen(true)}
+        className={cn(
+          'flex items-center gap-1.5 rounded-lg font-semibold transition-colors',
+          'bg-[hsl(var(--muted))] hover:bg-green-500/10 hover:text-green-600 dark:hover:text-green-400',
+          compact ? 'px-3 py-1.5 text-xs' : 'px-4 py-2 text-sm',
+        )}
+      >
+        <IndianRupee className={compact ? 'w-3.5 h-3.5' : 'w-4 h-4'} />
+        Pay {paise(owedPaise)}
+      </button>
+
+      <Modal isOpen={open} onClose={() => setOpen(false)} title="Take payment">
+        <div className="space-y-5">
+          <div className="text-center py-2">
+            <p className="text-xs uppercase tracking-widest text-[hsl(var(--muted-foreground))]">Due</p>
+            <p className="text-3xl font-bold tabular-nums">{paise(owedPaise)}</p>
+          </div>
+
+          <Select label="Method" value={method} onChange={setMethod} options={PAY_METHODS} className="w-full" />
+
+          {method !== 'cash' && (
+            <Field
+              label="Reference"
+              value={reference}
+              onChange={setReference}
+              placeholder="UPI txn id"
+              className="w-full"
+            />
+          )}
+
+          <button
+            onClick={() => pay(owedPaise)}
+            disabled={busy}
+            className="w-full px-5 py-3 rounded-xl bg-gradient-to-r from-green-600 to-green-500 text-white text-sm font-bold disabled:opacity-50 shadow-md hover:shadow-lg active:scale-[0.99] transition-all"
+          >
+            Fully paid — {paise(owedPaise)}
+          </button>
+
+          <div className="flex items-center gap-3">
+            <span className="flex-1 h-px bg-[hsl(var(--border))]" />
+            <span className="text-xs text-[hsl(var(--muted-foreground))]">or take part of it</span>
+            <span className="flex-1 h-px bg-[hsl(var(--border))]" />
+          </div>
+
+          <div className="space-y-3">
+            <Field label="Amount ₹" value={amount} onChange={setAmount} placeholder="0" className="w-full" />
+
+            {amount.trim() !== '' && !partValid ? (
+              <p className="text-xs font-semibold text-red-500">
+                {Number.isFinite(partPaise) && partPaise > owedPaise
+                  ? `That is more than the ${paise(owedPaise)} due.`
+                  : 'Enter an amount.'}
+              </p>
+            ) : (
+              <p className="text-xs text-[hsl(var(--muted-foreground))]">
+                {partValid
+                  ? <>Leaves <span className="font-semibold text-[hsl(var(--foreground))]">{paise(remaining)}</span> still due.</>
+                  : 'A part payment leaves the rest owing.'}
+              </p>
+            )}
+
+            <button
+              onClick={() => pay(partPaise)}
+              disabled={busy || !partValid}
+              className="w-full px-5 py-2.5 rounded-xl bg-[hsl(var(--muted))] text-sm font-bold disabled:opacity-50 transition-all"
+            >
+              {partValid ? `Collect ${paise(partPaise)}` : 'Collect part payment'}
+            </button>
+          </div>
+        </div>
+      </Modal>
+    </>
   )
 }
 
