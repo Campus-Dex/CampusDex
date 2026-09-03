@@ -8,6 +8,8 @@ import { handleExtractSkills } from './routes/extract-skills'
 import { handleAttendanceCsv } from './routes/attendance-csv'
 import { settleEventRewards } from './routes/settle-event-rewards'
 import { accrueLibraryFines } from './routes/accrue-library-fines'
+import { sendLibraryReminders } from './routes/library-reminders'
+import { expireLibraryHolds } from './routes/expire-library-holds'
 import { rateLimit } from './rate-limit'
 
 export default {
@@ -26,6 +28,21 @@ export default {
       accrueLibraryFines()
         .then((n) => n > 0 && console.log(`accrue_library_fines: wrote ${n} accrual(s)`))
         .catch((e) => console.error('accrue_library_fines:', e instanceof Error ? e.message : e)),
+    )
+    // Uncollected holds. Hourly is the right cadence here rather than a
+    // convenience: a hold expiring at 14:00 must free the copy for the next
+    // person the same afternoon, not the next morning (migration 191).
+    ctx.waitUntil(
+      expireLibraryHolds()
+        .then((n) => n > 0 && console.log(`expire_library_holds: expired ${n} hold(s)`))
+        .catch((e) => console.error('expire_library_holds:', e instanceof Error ? e.message : e)),
+    )
+    // Due-date reminders. Deduped on (loan, event, day) in the database, so the
+    // other 23 runs each day write nothing (migration 192).
+    ctx.waitUntil(
+      sendLibraryReminders()
+        .then((n) => n > 0 && console.log(`library_reminders: sent ${n} reminder(s)`))
+        .catch((e) => console.error('library_reminders:', e instanceof Error ? e.message : e)),
     )
   },
 

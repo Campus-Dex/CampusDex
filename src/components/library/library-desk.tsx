@@ -1,17 +1,23 @@
 'use client'
 
 import { useState } from 'react'
-import { BookMarked, Repeat, Users } from 'lucide-react'
+import { BarChart3, BookMarked, Bookmark, Repeat, ScanLine, Users } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 import { CirculationPanel } from './circulation-panel'
 import { CatalogPanel } from './catalog-panel'
 import { MembersPanel } from './members-panel'
+import { HoldsPanel } from './holds-panel'
+import { ReportsPanel } from './reports-panel'
+import { AuditPanel } from './audit-panel'
 
 const TABS = [
   { value: 'circulation', label: 'Circulation', icon: Repeat },
   { value: 'catalog', label: 'Catalogue', icon: BookMarked },
   { value: 'members', label: 'Members', icon: Users },
+  { value: 'holds', label: 'Holds', icon: Bookmark },
+  { value: 'reports', label: 'Reports', icon: BarChart3 },
+  { value: 'audit', label: 'Audit', icon: ScanLine },
 ] as const
 
 /**
@@ -45,6 +51,9 @@ export function LibraryDesk() {
       {tab === 'circulation' && <CirculationPanel />}
       {tab === 'catalog' && <CatalogPanel />}
       {tab === 'members' && <MembersPanel />}
+      {tab === 'holds' && <HoldsPanel />}
+      {tab === 'reports' && <ReportsPanel />}
+      {tab === 'audit' && <AuditPanel />}
     </div>
   )
 }

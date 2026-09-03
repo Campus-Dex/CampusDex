@@ -110,6 +110,29 @@ export interface RuleSnapshot {
   max_fine_per_loan_paise: number | null
 }
 
+export type ReservationStatus = 'pending' | 'ready' | 'fulfilled' | 'cancelled' | 'expired'
+
+export interface LibraryReservation {
+  id: string
+  book_id: string
+  member_id: string
+  status: ReservationStatus
+  reserved_at: string
+  held_copy_id: string | null
+  ready_at: string | null
+  expires_at: string | null
+}
+
+/** A hold as the member's own page and the desk queue render it. */
+export type ReservationView = LibraryReservation & {
+  title: string
+  authors: string[]
+  /** 1-based place in the queue, derived at read time — never stored. */
+  position: number
+  member_code?: string
+  member_name?: string
+}
+
 /** Draft returned by the ISBN lookup. Never written to the DB on its own. */
 export interface BookDraft {
   title: string
