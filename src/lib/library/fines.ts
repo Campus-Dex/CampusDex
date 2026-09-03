@@ -62,6 +62,23 @@ export function parseSnapshot(raw: unknown): RuleSnapshot {
   }
 }
 
+/**
+ * The reasons a librarian may charge by hand. Overdue fines are deliberately
+ * NOT on this list: those are derived from the loan's own frozen rule by the
+ * accrual sweep, and letting the desk type one in by hand would mean two
+ * sources of truth for the same number — the exact disagreement the snapshot
+ * design exists to prevent. To change what an overdue book costs, waive it and
+ * charge a correction, so both halves stay on the record.
+ *
+ * Lives here rather than beside the action that uses it: a 'use server' module
+ * may only export async functions, so a runtime constant cannot sit there.
+ */
+export const MANUAL_CHARGE_REASONS = [
+  'damage_charge', 'lost_replacement', 'processing_fee', 'admin_correction',
+] as const
+
+export type ManualChargeReason = (typeof MANUAL_CHARGE_REASONS)[number]
+
 /** Paise as the librarian writes it on a receipt: ₹5, ₹5.50. */
 export function formatPaise(paise: number): string {
   const rupees = paise / 100

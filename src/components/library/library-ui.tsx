@@ -56,6 +56,34 @@ export function Field({
   )
 }
 
+/** Field's sibling for a fixed set of choices — same label, same control shell. */
+export function Select<T extends string>({
+  label, value, onChange, options, className,
+}: {
+  label?: string
+  value: T
+  onChange: (v: T) => void
+  options: readonly { value: T; label: string }[]
+  className?: string
+}) {
+  return (
+    <label className={cn('flex flex-col gap-1', className)}>
+      {label && (
+        <span className="text-[10px] uppercase tracking-widest text-[hsl(var(--muted-foreground))]">{label}</span>
+      )}
+      <select
+        value={value}
+        onChange={e => onChange(e.target.value as T)}
+        className="px-4 py-2.5 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+      >
+        {options.map(o => (
+          <option key={o.value} value={o.value}>{o.label}</option>
+        ))}
+      </select>
+    </label>
+  )
+}
+
 export function PrimaryButton({
   children, onClick, disabled, busy, type = 'button',
 }: {

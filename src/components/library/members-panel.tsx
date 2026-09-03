@@ -1,16 +1,20 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { IndianRupee, Loader2, Search, Undo2, UserCog } from 'lucide-react'
+import { IndianRupee, Loader2, Pencil, Search, Undo2, UserCog } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { fetchLoans, type DeskLoan } from '@/actions/library/circulation'
-import { fetchMemberLedger, recordPayment, reverseEntry, waiveFine, type LedgerEntry } from '@/actions/library/fines'
+import {
+  chargeFine, editFine, fetchMemberLedger, recordPayment, reverseEntry, waiveFine,
+  type LedgerEntry,
+} from '@/actions/library/fines'
+import { MANUAL_CHARGE_REASONS, type ManualChargeReason } from '@/lib/library/fines'
 import { fetchMemberDetail, searchMembers, reactivateMember, suspendMember, type MemberHit } from '@/actions/library/members'
 import { formatLoanDate as fmt, localToday as today } from '@/lib/constants'
 import { cn } from '@/lib/utils'
 
-import { Action, BookCode, Cell, Field, PrimaryButton, Section, Spinner, paise, rupeesToPaise } from './library-ui'
+import { Action, BookCode, Cell, Field, PrimaryButton, Section, Select, Spinner, paise, rupeesToPaise } from './library-ui'
 
 /** Everything about one member: what they hold, what they owe, what was done about it. */
 export function MembersPanel() {
@@ -171,6 +175,8 @@ function MemberDetail({ memberId }: { memberId: string }) {
         </section>
       )}
 
+      <ChargePanel memberId={memberId} onDone={reload} />
+
       <CollectPanel memberId={memberId} balancePaise={balancePaise} onDone={reload} />
 
       <section className="space-y-3">
@@ -206,6 +212,12 @@ function MemberDetail({ memberId }: { memberId: string }) {
                 value={paise(Math.abs(entry.amount_paise))}
                 danger={entry.amount_paise > 0}
               />
+              {/* A hand-written charge can be corrected to a different figure;
+                  everything else can only be reversed. An accrual is derived
+                  from the loan, and a payment is money that changed hands. */}
+              {!entry.reversed && entry.entry_type === 'adjustment' && entry.amount_paise > 0 && (
+                <EditChargeControl entryId={entry.id} onDone={reload} />
+              )}
               {!entry.reversed && entry.entry_type !== 'reversal' && (
                 <ReverseControl entryId={entry.id} onDone={reload} />
               )}
@@ -214,6 +226,68 @@ function MemberDetail({ memberId }: { memberId: string }) {
         )}
       </section>
     </div>
+  )
+}
+
+const CHARGE_LABELS: Record<ManualChargeReason, string> = {
+  damage_charge: 'Damage',
+  lost_replacement: 'Replacement',
+  processing_fee: 'Processing fee',
+  admin_correction: 'Correction',
+}
+
+/**
+ * A charge the librarian writes by hand — a damaged spine, a replacement card.
+ * Overdue fines are not here on purpose: those come from the loan's own frozen
+ * rule via the accrual sweep, and a second way to type them in would mean two
+ * sources of truth for one number.
+ */
+function ChargePanel({ memberId, onDone }: { memberId: string; onDone: () => void }) {
+  const [amount, setAmount] = useState('')
+  const [reasonCode, setReasonCode] = useState<ManualChargeReason>('damage_charge')
+  const [note, setNote] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  async function charge() {
+    const p = rupeesToPaise(amount)
+    if (!Number.isFinite(p) || p <= 0) return toast.error('Enter an amount.')
+    if (!note.trim()) return toast.error('Say what this charge is for.')
+
+    setBusy(true)
+    const res = await chargeFine({ memberId, amountPaise: p, reasonCode, reasonNote: note.trim() })
+    setBusy(false)
+    if (res.error) return toast.error(res.error)
+    toast.success(res.success!)
+    setAmount(''); setNote('')
+    onDone()
+  }
+
+  return (
+    <Section title="Add a charge" icon={IndianRupee}>
+      <div className="flex flex-wrap items-end gap-3">
+        <Field label="Amount ₹" value={amount} onChange={setAmount} placeholder="50" className="w-32" />
+        <Select
+          label="Reason"
+          value={reasonCode}
+          onChange={setReasonCode}
+          options={MANUAL_CHARGE_REASONS.map(r => ({ value: r, label: CHARGE_LABELS[r] }))}
+        />
+        <Field
+          label="What is this for?"
+          value={note}
+          onChange={setNote}
+          placeholder="Torn pages 40-52"
+          className="flex-1 min-w-[16rem]"
+        />
+        <PrimaryButton onClick={charge} busy={busy} disabled={!amount.trim() || !note.trim()}>
+          Charge
+        </PrimaryButton>
+      </div>
+      <p className="text-xs text-[hsl(var(--muted-foreground))]">
+        The student sees this on their library page straight away. Overdue fines are added
+        automatically and are not entered here.
+      </p>
+    </Section>
   )
 }
 
@@ -316,6 +390,56 @@ function SuspendControl({ memberId, onDone }: { memberId: string; onDone: () => 
         setBusy={setBusy}
         run={() => suspendMember(memberId, reason)}
         onDone={() => { setReason(''); onDone() }}
+      />
+    </div>
+  )
+}
+
+/**
+ * "Edit" a charge. The ledger is append-only, so this reverses the original and
+ * writes a corrected one — both stay visible, which is what makes the change
+ * defensible if the student disputes it later.
+ */
+function EditChargeControl({ entryId, onDone }: { entryId: string; onDone: () => void }) {
+  const [amount, setAmount] = useState('')
+  const [reason, setReason] = useState('')
+  const [busy, setBusy] = useState<string | null>(null)
+  const [open, setOpen] = useState(false)
+
+  if (!open) {
+    return (
+      <button
+        onClick={() => setOpen(true)}
+        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[hsl(var(--muted))] hover:bg-blue-500/10 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+      >
+        <Pencil className="w-3.5 h-3.5" />
+        Edit
+      </button>
+    )
+  }
+
+  return (
+    <div className="flex items-center gap-2">
+      <input
+        value={amount}
+        onChange={e => setAmount(e.target.value)}
+        placeholder="₹"
+        autoFocus
+        className="px-3 py-1.5 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-xs w-20 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+      />
+      <input
+        value={reason}
+        onChange={e => setReason(e.target.value)}
+        placeholder="Why the correction?"
+        className="px-3 py-1.5 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-xs w-48 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+      />
+      <Action
+        id={`${entryId}:edit`}
+        label="Save"
+        busy={busy}
+        setBusy={setBusy}
+        run={() => editFine(entryId, rupeesToPaise(amount), reason)}
+        onDone={() => { setOpen(false); setAmount(''); setReason(''); onDone() }}
       />
     </div>
   )

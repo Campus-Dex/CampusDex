@@ -6,7 +6,10 @@ import { createClient } from '@/lib/supabase/server'
 import { getSessionUser, getSessionRole } from '@/lib/auth'
 import { isLibrarian } from '@/lib/roles'
 import { istToday } from '@/lib/library/dates'
-import { fineForLoan, formatPaise, parseSnapshot } from '@/lib/library/fines'
+import {
+  fineForLoan, formatPaise, parseSnapshot,
+  MANUAL_CHARGE_REASONS, type ManualChargeReason,
+} from '@/lib/library/fines'
 import { fetchClosures, findCopy, findMember, memberBalance } from '@/lib/library/member-lookup'
 
 import { logActivity } from '../activity-logs'
@@ -69,6 +72,117 @@ export async function fetchMyFines() {
   if (!member) return { entries: [], balancePaise: 0 }
 
   return fetchMemberLedger(member.id)
+}
+
+// ---------------------------------------------------------------------------
+// Manual charges
+// ---------------------------------------------------------------------------
+
+/**
+ * Charges a member by hand — a damaged spine, a replacement card, a photocopy
+ * bill. Written as an 'adjustment', which the ledger's own constraint requires
+ * to carry a written reason, so an unexplained charge cannot physically exist.
+ */
+export async function chargeFine(input: {
+  memberId: string
+  amountPaise: number
+  reasonCode: ManualChargeReason
+  reasonNote: string
+  loanId?: string
+}) {
+  const user = await verifyLibrarian()
+  if (!user) return { error: 'Unauthorized' }
+
+  const amount = Math.round(input.amountPaise)
+  if (!Number.isFinite(amount) || amount <= 0) return { error: 'Enter an amount to charge.' }
+  if (!input.reasonNote?.trim()) return { error: 'Say what this charge is for.' }
+  if (!MANUAL_CHARGE_REASONS.includes(input.reasonCode)) return { error: 'Pick a reason for the charge.' }
+
+  const supabase = await createClient()
+  const { data, error } = await (supabase.from('library_fine_ledger') as any)
+    .insert({
+      member_id: input.memberId,
+      loan_id: input.loanId ?? null,
+      entry_type: 'adjustment',
+      // Positive: a charge increases what the member owes.
+      amount_paise: amount,
+      reason_code: input.reasonCode,
+      reason_note: input.reasonNote.trim(),
+      created_by: user.id,
+    })
+    .select('id')
+    .single()
+  if (error) return { error: error.message }
+
+  await logActivity({
+    userId: user.id,
+    action: 'library.fine_charged',
+    entityType: 'library_member',
+    entityId: input.memberId,
+    after: { amount_paise: amount, reason_code: input.reasonCode, reason: input.reasonNote.trim() },
+    description: `Charged ${formatPaise(amount)} (${input.reasonCode.replace(/_/g, ' ')}): ${input.reasonNote.trim()}`,
+  })
+
+  revalidatePath('/library')
+  return {
+    entryId: data.id as string,
+    balancePaise: await memberBalance(supabase, input.memberId),
+    success: `${formatPaise(amount)} charged.`,
+  }
+}
+
+/**
+ * Corrects a manual charge that was written for the wrong amount. The ledger is
+ * append-only, so there is no edit: this reverses the original row and writes a
+ * fresh one, leaving both visible. The member can see what they were charged,
+ * what it was changed to, and who changed it — which is the point.
+ *
+ * Only a hand-written charge can be corrected this way. An accrual is derived
+ * from the loan and would simply be recomputed; a payment is money that
+ * physically changed hands and is reversed, never rewritten.
+ */
+export async function editFine(entryId: string, newAmountPaise: number, reasonNote: string) {
+  const user = await verifyLibrarian()
+  if (!user) return { error: 'Unauthorized' }
+
+  const amount = Math.round(newAmountPaise)
+  if (!Number.isFinite(amount) || amount <= 0) return { error: 'Enter the corrected amount.' }
+  if (!reasonNote?.trim()) return { error: 'Say why the charge is being corrected.' }
+
+  const supabase = await createClient()
+  const { data: entry } = await supabase
+    .from('library_fine_ledger')
+    .select('id, member_id, loan_id, entry_type, amount_paise, reason_code')
+    .eq('id', entryId)
+    .maybeSingle()
+  if (!entry) return { error: 'Ledger entry not found.' }
+
+  const e = entry as any
+  if (e.entry_type !== 'adjustment' || e.amount_paise <= 0) {
+    return {
+      error: 'Only a manual charge can be edited. Reverse a payment or an accrual instead.',
+      code: 'NOT_EDITABLE',
+    }
+  }
+
+  // Reverse first. If this fails — already reversed, say — nothing has been
+  // charged twice, and the existing guards report why.
+  const undo = await reverseEntry(entryId, `Corrected: ${reasonNote.trim()}`)
+  if (undo.error) return { error: undo.error }
+
+  const recharge = await chargeFine({
+    memberId: e.member_id,
+    loanId: e.loan_id ?? undefined,
+    amountPaise: amount,
+    reasonCode: e.reason_code,
+    reasonNote: reasonNote.trim(),
+  })
+  if (recharge.error) return { error: recharge.error }
+
+  return {
+    balancePaise: recharge.balancePaise,
+    success: `Charge corrected to ${formatPaise(amount)}.`,
+  }
 }
 
 // ---------------------------------------------------------------------------
