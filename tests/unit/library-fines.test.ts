@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest'
-import { fineForLoan, parseSnapshot, snapshotOf, formatPaise } from '@/lib/library/fines'
+import {
+  fineForLoan, parseSnapshot, snapshotOf, formatPaise, loanBalances, type LedgerLike,
+} from '@/lib/library/fines'
 import type { CirculationRule, RuleSnapshot } from '@/types/library'
 
 // The student rule as seeded by migration 187: 14 days, ₹5/day, no grace,
@@ -92,5 +94,69 @@ describe('formatPaise', () => {
     expect(formatPaise(50000)).toBe('₹500')
     expect(formatPaise(2550)).toBe('₹25.50')
     expect(formatPaise(0)).toBe('₹0')
+  })
+})
+
+// ---------------------------------------------------------------------------
+// Per-book fines
+// ---------------------------------------------------------------------------
+
+// A student with three overdue books owes three separate debts. If these
+// figures do not add up to the member's total, the desk collects the wrong
+// amount, so this mirrors library_member_balance's rule exactly.
+describe('loanBalances', () => {
+  const row = (over: Partial<LedgerLike> = {}): LedgerLike => ({
+    entry_type: 'accrual', amount_paise: 10000, loan_id: 'loan-a', reversed: false, ...over,
+  })
+
+  it('keeps each book’s fine separate', () => {
+    const b = loanBalances([row(), row({ loan_id: 'loan-b' }), row({ loan_id: 'loan-c' })])
+    expect(b.get('loan-a')).toBe(10000)
+    expect(b.get('loan-b')).toBe(10000)
+    expect(b.get('loan-c')).toBe(10000)
+  })
+
+  it('applies a payment only to the book it was made against', () => {
+    // Pays off book A of three. B and C must be untouched.
+    const b = loanBalances([
+      row(), row({ loan_id: 'loan-b' }), row({ loan_id: 'loan-c' }),
+      row({ entry_type: 'payment', amount_paise: -10000, loan_id: 'loan-a' }),
+    ])
+    expect(b.get('loan-a')).toBe(0)
+    expect(b.get('loan-b')).toBe(10000)
+    expect(b.get('loan-c')).toBe(10000)
+  })
+
+  it('handles a part payment', () => {
+    const b = loanBalances([
+      row(), row({ entry_type: 'payment', amount_paise: -4000, loan_id: 'loan-a' }),
+    ])
+    expect(b.get('loan-a')).toBe(6000)
+  })
+
+  it('drops a deleted charge and the row that cancelled it', () => {
+    const b = loanBalances([
+      row({ reversed: true }),
+      row({ entry_type: 'reversal', amount_paise: -10000 }),
+      row({ amount_paise: 2500 }),
+    ])
+    expect(b.get('loan-a')).toBe(2500)
+  })
+
+  it('ignores charges that belong to no book', () => {
+    // A replacement card fee is owed to the library, not against a loan; it
+    // belongs in the member total but must not inflate any book's figure.
+    const b = loanBalances([row(), row({ loan_id: null, amount_paise: 5000 })])
+    expect(b.get('loan-a')).toBe(10000)
+    expect([...b.keys()]).toEqual(['loan-a'])
+  })
+
+  it('per-book figures sum to the member total', () => {
+    const entries = [
+      row(), row({ loan_id: 'loan-b', amount_paise: 7500 }),
+      row({ entry_type: 'payment', amount_paise: -2500, loan_id: 'loan-b' }),
+    ]
+    const total = [...loanBalances(entries).values()].reduce((a, b) => a + b, 0)
+    expect(total).toBe(10000 + 7500 - 2500)
   })
 })

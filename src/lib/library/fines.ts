@@ -79,6 +79,35 @@ export const MANUAL_CHARGE_REASONS = [
 
 export type ManualChargeReason = (typeof MANUAL_CHARGE_REASONS)[number]
 
+/**
+ * A ledger row, reduced to what the balance arithmetic actually needs. Declared
+ * structurally so this pure module never has to import from the server actions.
+ */
+export interface LedgerLike {
+  entry_type: string
+  amount_paise: number
+  loan_id: string | null
+  /** True when a later reversal cancelled this row. */
+  reversed: boolean
+}
+
+/**
+ * What each book still owes, keyed by loan. Uses exactly the rule
+ * library_member_balance uses — reversals and the rows they cancel drop out
+ * entirely — so the per-book figures always add up to the member's total.
+ *
+ * Fines are tracked per loan so three overdue books are three separate debts a
+ * student can clear one at a time, rather than one lump they must pay in full.
+ */
+export function loanBalances(entries: LedgerLike[]): Map<string, number> {
+  const byLoan = new Map<string, number>()
+  for (const e of entries) {
+    if (!e.loan_id || e.reversed || e.entry_type === 'reversal') continue
+    byLoan.set(e.loan_id, (byLoan.get(e.loan_id) ?? 0) + e.amount_paise)
+  }
+  return byLoan
+}
+
 /** Paise as the librarian writes it on a receipt: ₹5, ₹5.50. */
 export function formatPaise(paise: number): string {
   const rupees = paise / 100

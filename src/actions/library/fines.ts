@@ -7,7 +7,7 @@ import { getSessionUser, getSessionRole } from '@/lib/auth'
 import { isLibrarian } from '@/lib/roles'
 import { istToday } from '@/lib/library/dates'
 import {
-  fineForLoan, formatPaise, parseSnapshot,
+  fineForLoan, formatPaise, loanBalances, parseSnapshot,
   MANUAL_CHARGE_REASONS, type ManualChargeReason,
 } from '@/lib/library/fines'
 import { fetchClosures, findCopy, findMember, memberBalance } from '@/lib/library/member-lookup'
@@ -32,7 +32,22 @@ export type LedgerEntry = {
   reverses_entry_id: string | null
   /** True when a later reversal cancelled this row; both drop out of the balance. */
   reversed: boolean
+  /** The book this entry belongs to. Null for charges that belong to no loan. */
+  loan_id: string | null
+  loan_title: string | null
+  loan_accession: string | null
 }
+
+/** What one book still owes: charges on that loan, less what was paid against it. */
+export type LoanFine = {
+  loanId: string
+  title: string
+  accessionNumber: string
+  issuedAt: string
+  dueDate: string
+  outstandingPaise: number
+}
+
 
 // ---------------------------------------------------------------------------
 // Reads
@@ -48,7 +63,11 @@ export async function fetchMemberLedger(memberId: string) {
   // leaking whether the member exists.
   const { data, error } = await supabase
     .from('library_fine_ledger')
-    .select('id, entry_type, amount_paise, reason_code, reason_note, receipt_no, payment_method, created_at, reverses_entry_id')
+    .select(`
+      id, entry_type, amount_paise, reason_code, reason_note, receipt_no,
+      payment_method, created_at, reverses_entry_id, loan_id,
+      library_loans(library_books(title), library_copies(accession_number))
+    `)
     .eq('member_id', memberId)
     .order('created_at', { ascending: false })
   if (error) return { entries: [], balancePaise: 0, error: error.message }
@@ -57,7 +76,12 @@ export async function fetchMemberLedger(memberId: string) {
   const reversed = new Set(rows.map(r => r.reverses_entry_id).filter(Boolean))
 
   return {
-    entries: rows.map(r => ({ ...r, reversed: reversed.has(r.id) })) as LedgerEntry[],
+    entries: rows.map(r => ({
+      ...r,
+      reversed: reversed.has(r.id),
+      loan_title: r.library_loans?.library_books?.title ?? null,
+      loan_accession: r.library_loans?.library_copies?.accession_number ?? null,
+    })) as LedgerEntry[],
     balancePaise: await memberBalance(supabase, memberId),
   }
 }
@@ -72,6 +96,25 @@ export async function fetchMyFines() {
   if (!member) return { entries: [], balancePaise: 0 }
 
   return fetchMemberLedger(member.id)
+}
+
+/**
+ * What one loan still owes, read fresh from the ledger. Server-side guard, so
+ * it never trusts a figure the desk page was showing before someone else
+ * collected against the same book.
+ */
+async function singleLoanBalance(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  loanId: string,
+): Promise<number> {
+  const { data } = await supabase
+    .from('library_fine_ledger')
+    .select('id, entry_type, amount_paise, loan_id, reverses_entry_id')
+    .eq('loan_id', loanId)
+
+  const rows = (data || []) as any[]
+  const reversed = new Set(rows.map(r => r.reverses_entry_id).filter(Boolean))
+  return loanBalances(rows.map(r => ({ ...r, reversed: reversed.has(r.id) }))).get(loanId) ?? 0
 }
 
 // ---------------------------------------------------------------------------
@@ -208,6 +251,8 @@ export async function recordPayment(input: {
   method: 'cash' | 'upi' | 'card' | 'online'
   reference?: string
   note?: string
+  /** Settle one book's fine. Omitted, the payment goes against the whole card. */
+  loanId?: string
 }) {
   const user = await verifyLibrarian()
   if (!user) return { error: 'Unauthorized' }
@@ -224,9 +269,23 @@ export async function recordPayment(input: {
     }
   }
 
+  // Paying for one book cannot overshoot that book. Without this, ₹300 tendered
+  // against a ₹100 loan would leave that book showing ₹200 in credit while the
+  // other two still read as unpaid — the per-book figures have to stay honest.
+  if (input.loanId) {
+    const owed = await singleLoanBalance(supabase, input.loanId)
+    if (amount > owed) {
+      return {
+        error: `That book only owes ${formatPaise(owed)}.`,
+        code: 'OVERPAYMENT',
+      }
+    }
+  }
+
   const { data, error } = await (supabase.from('library_fine_ledger') as any)
     .insert({
       member_id: input.memberId,
+      loan_id: input.loanId ?? null,
       entry_type: 'payment',
       // Negative: a payment reduces what the member owes.
       amount_paise: -amount,

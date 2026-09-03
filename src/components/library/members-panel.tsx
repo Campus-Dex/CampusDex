@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { IndianRupee, Loader2, Pencil, Search, Undo2, UserCog } from 'lucide-react'
+import { IndianRupee, Loader2, Pencil, Search, Trash2, UserCog } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { fetchLoans, type DeskLoan } from '@/actions/library/circulation'
@@ -9,7 +9,7 @@ import {
   chargeFine, editFine, fetchMemberLedger, recordPayment, reverseEntry, waiveFine,
   type LedgerEntry,
 } from '@/actions/library/fines'
-import { MANUAL_CHARGE_REASONS, type ManualChargeReason } from '@/lib/library/fines'
+import { MANUAL_CHARGE_REASONS, loanBalances, type ManualChargeReason } from '@/lib/library/fines'
 import { fetchMemberDetail, searchMembers, reactivateMember, suspendMember, type MemberHit } from '@/actions/library/members'
 import { formatLoanDate as fmt, localToday as today } from '@/lib/constants'
 import { cn } from '@/lib/utils'
@@ -92,6 +92,7 @@ function MemberDetail({ memberId }: { memberId: string }) {
   const [loading, setLoading] = useState(true)
   const [tick, setTick] = useState(0)
   const [busy, setBusy] = useState<string | null>(null)
+  const [showDeleted, setShowDeleted] = useState(false)
 
   const reload = () => setTick(t => t + 1)
 
@@ -120,6 +121,13 @@ function MemberDetail({ memberId }: { memberId: string }) {
   if (!member) return null
 
   const active = loans.filter(l => l.status === 'active')
+
+  // A deleted entry and the row that cancelled it are both hidden: they net to
+  // zero, and showing the pair is what made "delete" look like it had not
+  // worked. Still one toggle away, because this is a money record.
+  const isDeleted = (e: LedgerEntry) => e.reversed || e.entry_type === 'reversal'
+  const deletedCount = entries.filter(isDeleted).length
+  const visibleEntries = showDeleted ? entries : entries.filter(e => !isDeleted(e))
 
   return (
     <div className="space-y-6">
@@ -175,16 +183,28 @@ function MemberDetail({ memberId }: { memberId: string }) {
         </section>
       )}
 
+      <BookFines memberId={memberId} loans={loans} entries={entries} onDone={reload} />
+
       <ChargePanel memberId={memberId} onDone={reload} />
 
       <CollectPanel memberId={memberId} balancePaise={balancePaise} onDone={reload} />
 
       <section className="space-y-3">
-        <h3 className="font-bold text-sm">Ledger</h3>
-        {entries.length === 0 ? (
+        <div className="flex items-center justify-between gap-3">
+          <h3 className="font-bold text-sm">Ledger</h3>
+          {deletedCount > 0 && (
+            <button
+              onClick={() => setShowDeleted(v => !v)}
+              className="text-xs font-semibold text-[hsl(var(--muted-foreground))] hover:text-blue-600 dark:hover:text-blue-400"
+            >
+              {showDeleted ? 'Hide' : 'Show'} {deletedCount} deleted
+            </button>
+          )}
+        </div>
+        {visibleEntries.length === 0 ? (
           <p className="text-sm text-[hsl(var(--muted-foreground))]">Nothing charged yet.</p>
         ) : (
-          entries.map(entry => (
+          visibleEntries.map(entry => (
             <div
               key={entry.id}
               className={cn(
@@ -197,8 +217,16 @@ function MemberDetail({ memberId }: { memberId: string }) {
               <div className="flex-1 min-w-[12rem]">
                 <p className="font-semibold text-sm">
                   {entry.reason_code.replace(/_/g, ' ')}
-                  {entry.reversed && <span className="ml-2 text-xs text-[hsl(var(--muted-foreground))]">reversed</span>}
+                  {entry.reversed && <span className="ml-2 text-xs text-[hsl(var(--muted-foreground))]">deleted</span>}
                 </p>
+                {/* Which book this row is for — the whole point of tracking
+                    fines per loan is being able to see it here. */}
+                {entry.loan_title && (
+                  <p className="text-xs text-[hsl(var(--muted-foreground))]">
+                    {entry.loan_title}
+                    {entry.loan_accession ? ` · ${entry.loan_accession}` : ''}
+                  </p>
+                )}
                 {entry.reason_note && (
                   <p className="text-xs text-[hsl(var(--muted-foreground))]">{entry.reason_note}</p>
                 )}
@@ -219,12 +247,112 @@ function MemberDetail({ memberId }: { memberId: string }) {
                 <EditChargeControl entryId={entry.id} onDone={reload} />
               )}
               {!entry.reversed && entry.entry_type !== 'reversal' && (
-                <ReverseControl entryId={entry.id} onDone={reload} />
+                <DeleteControl entryId={entry.id} onDone={reload} />
               )}
             </div>
           ))
         )}
       </section>
+    </div>
+  )
+}
+
+/**
+ * What each book owes, and a way to settle them one at a time. A student with
+ * three overdue books owes three separate debts — they can clear one today and
+ * the rest later, and each payment is recorded against the book it settled.
+ */
+function BookFines({ memberId, loans, entries, onDone }: {
+  memberId: string
+  loans: DeskLoan[]
+  entries: LedgerEntry[]
+  onDone: () => void
+}) {
+  const owed = loanBalances(entries)
+  // Only books that still owe something. A settled book drops off the list
+  // rather than sitting there at ₹0 for the rest of the year.
+  const unpaid = loans.filter(l => (owed.get(l.id) ?? 0) > 0)
+
+  if (unpaid.length === 0) return null
+
+  return (
+    <Section title="Fines by book" icon={IndianRupee}>
+      {unpaid.map(loan => (
+        <div
+          key={loan.id}
+          className="flex flex-wrap items-center gap-x-6 gap-y-2 py-3 border-b border-[hsl(var(--border))] last:border-0"
+        >
+          <div className="flex-1 min-w-[12rem]">
+            <p className="font-semibold text-sm flex items-center gap-2">
+              {loan.title}
+              <BookCode code={loan.accession_number} />
+            </p>
+          </div>
+          <Cell label="Issued" value={fmt(loan.issued_at.slice(0, 10))} />
+          <Cell label="Due" value={fmt(loan.due_date)} danger={loan.due_date < today()} />
+          <Cell label="Owes" value={paise(owed.get(loan.id) ?? 0)} danger />
+          <PayBookControl
+            memberId={memberId}
+            loanId={loan.id}
+            owedPaise={owed.get(loan.id) ?? 0}
+            onDone={onDone}
+          />
+        </div>
+      ))}
+    </Section>
+  )
+}
+
+/** Settle one book. Defaults to its full amount; a part payment is allowed. */
+function PayBookControl({ memberId, loanId, owedPaise, onDone }: {
+  memberId: string
+  loanId: string
+  owedPaise: number
+  onDone: () => void
+}) {
+  const [open, setOpen] = useState(false)
+  const [amount, setAmount] = useState(String(owedPaise / 100))
+  const [method, setMethod] = useState<'cash' | 'upi' | 'card' | 'online'>('cash')
+  const [busy, setBusy] = useState<string | null>(null)
+
+  if (!open) {
+    return (
+      <button
+        onClick={() => setOpen(true)}
+        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[hsl(var(--muted))] hover:bg-green-500/10 hover:text-green-600 dark:hover:text-green-400 transition-colors"
+      >
+        <IndianRupee className="w-3.5 h-3.5" />
+        Pay {paise(owedPaise)}
+      </button>
+    )
+  }
+
+  return (
+    <div className="flex items-center gap-2">
+      <input
+        value={amount}
+        onChange={e => setAmount(e.target.value)}
+        autoFocus
+        className="px-3 py-1.5 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-xs w-20 focus:outline-none focus:ring-2 focus:ring-green-500/50"
+      />
+      <select
+        value={method}
+        onChange={e => setMethod(e.target.value as typeof method)}
+        className="px-2 py-1.5 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-xs"
+      >
+        <option value="cash">Cash</option>
+        <option value="upi">UPI</option>
+        <option value="card">Card</option>
+        <option value="online">Online</option>
+      </select>
+      <Action
+        id={`${loanId}:pay`}
+        label="Confirm"
+        busy={busy}
+        setBusy={setBusy}
+        run={() => recordPayment({ memberId, loanId, amountPaise: rupeesToPaise(amount), method })}
+        onDone={() => { setOpen(false); onDone() }}
+      />
     </div>
   )
 }
@@ -332,6 +460,15 @@ function CollectPanel({ memberId, balancePaise, onDone }: {
     <Section title={`Outstanding ${paise(balancePaise)}`} icon={IndianRupee}>
       <div className="flex flex-wrap items-end gap-3">
         <Field label="Amount ₹" value={amount} onChange={setAmount} placeholder={String(balancePaise / 100)} className="w-32" />
+        {/* The common case by far: the student pays the lot. Typing the figure
+            by hand only invites a typo that leaves ₹2 outstanding forever. */}
+        <button
+          type="button"
+          onClick={() => setAmount(String(balancePaise / 100))}
+          className="px-3 py-2.5 rounded-xl bg-[hsl(var(--muted))] text-xs font-semibold"
+        >
+          Full {paise(balancePaise)}
+        </button>
         <label className="flex flex-col gap-1">
           <span className="text-[10px] uppercase tracking-widest text-[hsl(var(--muted-foreground))]">Method</span>
           <select
@@ -347,7 +484,7 @@ function CollectPanel({ memberId, balancePaise, onDone }: {
         </label>
         <Field label="Reference" value={reference} onChange={setReference} placeholder="UPI txn id" className="w-48" />
         <PrimaryButton onClick={collect} busy={busy} disabled={!amount.trim()}>
-          Collect
+          {rupeesToPaise(amount) >= balancePaise ? 'Mark paid' : 'Collect'}
         </PrimaryButton>
       </div>
 
@@ -445,8 +582,14 @@ function EditChargeControl({ entryId, onDone }: { entryId: string; onDone: () =>
   )
 }
 
-/** Corrections are new rows, never edits — so this asks why, then appends. */
-function ReverseControl({ entryId, onDone }: { entryId: string; onDone: () => void }) {
+/**
+ * Deletes an entry off the ledger. "Delete" is what it is from the desk — the
+ * row disappears from this list and from the student's page, and the balance
+ * drops it. Underneath it appends a cancelling row rather than issuing a DELETE,
+ * because the ledger is append-only: a charge that can be made to have never
+ * existed is one nobody can defend when the student disputes it.
+ */
+function DeleteControl({ entryId, onDone }: { entryId: string; onDone: () => void }) {
   const [reason, setReason] = useState('')
   const [busy, setBusy] = useState<string | null>(null)
   const [open, setOpen] = useState(false)
@@ -455,10 +598,10 @@ function ReverseControl({ entryId, onDone }: { entryId: string; onDone: () => vo
     return (
       <button
         onClick={() => setOpen(true)}
-        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[hsl(var(--muted))] hover:bg-blue-500/10 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[hsl(var(--muted))] hover:bg-red-500/10 hover:text-red-600 dark:hover:text-red-400 transition-colors"
       >
-        <Undo2 className="w-3.5 h-3.5" />
-        Reverse
+        <Trash2 className="w-3.5 h-3.5" />
+        Delete
       </button>
     )
   }
@@ -473,8 +616,8 @@ function ReverseControl({ entryId, onDone }: { entryId: string; onDone: () => vo
         className="px-3 py-1.5 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-xs w-48 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
       />
       <Action
-        id={`${entryId}:reverse`}
-        label="Confirm reversal"
+        id={`${entryId}:delete`}
+        label="Confirm delete"
         busy={busy}
         setBusy={setBusy}
         run={() => reverseEntry(entryId, reason)}

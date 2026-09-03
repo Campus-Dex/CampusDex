@@ -51,8 +51,13 @@ export default async function LibraryPage() {
                   <span className="font-semibold text-[hsl(var(--foreground))]">
                     {formatPaise(entry.amount_paise)}
                   </span>
+                  {/* Named per book: a student paying one fine of three needs
+                      to know which book they are clearing. */}
+                  <span className="text-[hsl(var(--foreground))]">
+                    {entry.loan_title ?? entry.reason_code.replace(/_/g, ' ')}
+                  </span>
                   <span className="text-[hsl(var(--muted-foreground))] capitalize">
-                    {entry.reason_code.replace(/_/g, ' ')}
+                    {entry.loan_title ? entry.reason_code.replace(/_/g, ' ') : ''}
                   </span>
                   {entry.reason_note && (
                     <span className="text-[hsl(var(--muted-foreground))]">— {entry.reason_note}</span>
