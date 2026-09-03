@@ -344,6 +344,60 @@ export async function updateCopy(id: string, input: CopyInput & { status?: Libra
   return { success: 'Copy updated.' }
 }
 
+/**
+ * Takes one physical copy off the inventory — a book pulped, sold off, or
+ * written out of the accession register.
+ *
+ * Soft delete, matching deleteBook: the row stays so the accession number is
+ * never silently reused and old loans still resolve to a real book. It simply
+ * stops appearing anywhere, because every read in this module already filters
+ * on deleted_at.
+ */
+export async function deleteCopy(id: string) {
+  const user = await verifyLibrarian()
+  if (!user) return { error: 'Unauthorized' }
+
+  const supabase = await createClient()
+  const { data: copy } = await supabase
+    .from('library_copies')
+    .select('id, accession_number, status, book_id')
+    .eq('id', id)
+    .is('deleted_at', null)
+    .maybeSingle()
+  if (!copy) return { error: 'Copy not found.' }
+
+  const c = copy as any
+
+  // A copy someone is holding cannot leave the register: the loan would point
+  // at a book that no longer exists, and the borrower's page would break.
+  if (c.status === 'issued') {
+    return { error: 'That copy is out on loan. Take it back first.', code: 'COPY_ON_LOAN' }
+  }
+  // Somebody is waiting at the desk for this exact copy. Removing it silently
+  // strands their hold on a book that will never arrive.
+  if (c.status === 'reserved_hold') {
+    return { error: 'That copy is being held for a member. Cancel the hold first.', code: 'COPY_ON_HOLD' }
+  }
+
+  const { error } = await (supabase.from('library_copies') as any)
+    .update({ deleted_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+    .eq('id', id)
+    .is('deleted_at', null)
+  if (error) return { error: error.message }
+
+  await logActivity({
+    userId: user.id,
+    action: 'library.copy_delete',
+    entityType: 'library_copy',
+    entityId: id,
+    before: { accession_number: c.accession_number, status: c.status },
+    description: `Removed copy ${c.accession_number} from the inventory`,
+  })
+
+  revalidatePath('/library')
+  return { success: `${c.accession_number} removed from the inventory.` }
+}
+
 // ---------------------------------------------------------------------------
 // ISBN lookup
 // ---------------------------------------------------------------------------

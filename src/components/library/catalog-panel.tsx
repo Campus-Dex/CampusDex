@@ -1,11 +1,11 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { BookMarked, Copy, Loader2, Search, Sparkles } from 'lucide-react'
+import { BookMarked, Copy, Loader2, Search, Sparkles, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 
 import {
-  addCopies, createBook, fetchBook, lookupIsbn, searchBooks,
+  addCopies, createBook, deleteCopy, fetchBook, lookupIsbn, searchBooks,
 } from '@/actions/library/catalog'
 import { markCopyFound, markCopyLost } from '@/actions/library/fines'
 import type { BookWithCounts, LibraryCopy } from '@/types/library'
@@ -143,43 +143,7 @@ function CopyList({ bookId, onChanged }: { bookId: string; onChanged: () => void
       ) : (
         <div className="space-y-2">
           {copies.map(copy => (
-            <div key={copy.id} className="flex flex-wrap items-center gap-3 text-sm">
-              <BookCode code={copy.accession_number} />
-              <span className={
-                copy.status === 'available' ? 'text-green-600 dark:text-green-400 text-xs font-semibold'
-                  : copy.status === 'issued' ? 'text-blue-600 dark:text-blue-400 text-xs font-semibold'
-                    : 'text-red-500 text-xs font-semibold'
-              }>
-                {copy.status.replace('_', ' ')}
-              </span>
-              {copy.shelf_location && (
-                <span className="text-xs text-[hsl(var(--muted-foreground))]">{copy.shelf_location}</span>
-              )}
-              {copy.price_paise ? (
-                <span className="text-xs text-[hsl(var(--muted-foreground))]">{paise(copy.price_paise)}</span>
-              ) : null}
-              <div className="ml-auto flex items-center gap-2">
-                {copy.status === 'lost' ? (
-                  <Action
-                    id={`${copy.id}:found`}
-                    label="Found"
-                    busy={busy}
-                    setBusy={setBusy}
-                    run={() => markCopyFound(copy.id)}
-                    onDone={reload}
-                  />
-                ) : (
-                  <Action
-                    id={`${copy.id}:lost`}
-                    label="Mark lost"
-                    busy={busy}
-                    setBusy={setBusy}
-                    run={() => markCopyLost(copy.id)}
-                    onDone={reload}
-                  />
-                )}
-              </div>
-            </div>
+            <CopyRow key={copy.id} copy={copy} busy={busy} setBusy={setBusy} onChanged={reload} />
           ))}
           {copies.length === 0 && (
             <p className="text-sm text-[hsl(var(--muted-foreground))]">No copies yet.</p>
@@ -187,7 +151,7 @@ function CopyList({ bookId, onChanged }: { bookId: string; onChanged: () => void
         </div>
       )}
 
-      <div className="flex flex-wrap items-end gap-3 pt-2">
+      <div className="flex flex-wrap items-end gap-3 pt-2 border-t border-[hsl(var(--border)/0.5)]">
         <Field label="Copies" value={count} onChange={setCount} type="number" min={1} max={100} className="w-24" />
         <Field label="Shelf" value={shelf} onChange={setShelf} placeholder="Rack 12 / Shelf C" className="w-48" />
         <Field label="Price ₹" value={price} onChange={setPrice} placeholder="450" className="w-32" />
@@ -286,5 +250,72 @@ function AddBookForm({ onAdded }: { onAdded: () => void }) {
         </PrimaryButton>
       </div>
     </Section>
+  )
+}
+
+// ---------------------------------------------------------------------------
+
+/**
+ * One physical copy: what it is, where it sits, and the two things that can
+ * happen to it — marked lost, or taken off the inventory.
+ */
+function CopyRow({ copy, busy, setBusy, onChanged }: {
+  copy: LibraryCopy
+  busy: string | null
+  setBusy: (b: string | null) => void
+  onChanged: () => void
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-3 text-sm">
+      <BookCode code={copy.accession_number} />
+      <span className={
+        copy.status === 'available' ? 'text-green-600 dark:text-green-400 text-xs font-semibold'
+          : copy.status === 'issued' ? 'text-blue-600 dark:text-blue-400 text-xs font-semibold'
+            : 'text-red-500 text-xs font-semibold'
+      }>
+        {copy.status.replace('_', ' ')}
+      </span>
+      {copy.shelf_location && (
+        <span className="text-xs text-[hsl(var(--muted-foreground))]">{copy.shelf_location}</span>
+      )}
+      <span className="text-xs text-[hsl(var(--muted-foreground))]">{copy.condition}</span>
+      {copy.price_paise ? (
+        <span className="text-xs text-[hsl(var(--muted-foreground))]">{paise(copy.price_paise)}</span>
+      ) : null}
+
+      <div className="ml-auto flex items-center gap-2">
+        {copy.status === 'lost' ? (
+          <Action
+            id={`${copy.id}:found`}
+            label="Found"
+            busy={busy}
+            setBusy={setBusy}
+            run={() => markCopyFound(copy.id)}
+            onDone={onChanged}
+          />
+        ) : (
+          <Action
+            id={`${copy.id}:lost`}
+            label="Mark lost"
+            busy={busy}
+            setBusy={setBusy}
+            run={() => markCopyLost(copy.id)}
+            onDone={onChanged}
+          />
+        )}
+
+        {/* Refused by the server for a copy on loan or on hold, so this stays
+            visible rather than mysteriously absent — the message explains it. */}
+        <Action
+          id={`${copy.id}:remove`}
+          label="Remove"
+          icon={Trash2}
+          busy={busy}
+          setBusy={setBusy}
+          run={() => deleteCopy(copy.id)}
+          onDone={onChanged}
+        />
+      </div>
+    </div>
   )
 }
