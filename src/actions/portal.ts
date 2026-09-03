@@ -19,6 +19,7 @@ import { createClient } from '@/lib/supabase/server'
 import { getSessionUser } from '@/lib/auth'
 import { validatePasswordSecurity } from '@/lib/password-validator'
 import { noteSignInDevice } from '@/lib/devices'
+import { notifyFailedSignIn } from '@/lib/security/sign-in-alerts'
 import { logActivity } from './activity-logs'
 
 // OTP failures/resends carry no session, so the acting user is resolved by email.
@@ -226,6 +227,10 @@ export async function portalSignIn(formData: FormData) {
         metadata: { email, reason: error.message, via: 'portal' },
         description: `Failed portal sign-in attempt (${error.message})`,
       })
+      // Tells the owner once a burst of failures looks like guessing rather
+      // than a typo. Runs only when the email matched a real account, so a
+      // wrong address notifies nobody.
+      await notifyFailedSignIn(failedUserId)
     }
     return { error: error.message }
   }
