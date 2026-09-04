@@ -753,7 +753,9 @@ export default function ManageEventPage() {
         return { isPresent, attendanceStatus, checkInTimeStr, checkOutTimeStr, userLogs }
       }
 
-      const XLSX = await import('xlsx')
+      const { loadXLSX } = await import('@/lib/xlsx-loader')
+      const XLSX = await loadXLSX()
+      if (!XLSX) throw new Error('Excel library could not be loaded.')
       const wb = XLSX.utils.book_new()
 
       const setAutoWidth = (ws: any, data: any[][]) => {

@@ -18,7 +18,6 @@ const nextConfig: NextConfig = {
       'date-fns',
       'chart.js',
       'react-chartjs-2',
-      'xlsx',
     ],
   },
   images: {
