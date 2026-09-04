@@ -1,80 +1,139 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { Volume2, VolumeX } from 'lucide-react'
+import { cn } from '@/lib/utils'
 
 /**
  * A feed video that plays while it is on screen and pauses when it scrolls off.
- *
- * Three things this has to get right, none of them obvious:
- *
- *   * It starts MUTED. Every browser blocks autoplay with sound, so an unmuted
- *     autoplay does not "mostly work" — it never starts at all. The native
- *     controls carry the volume slider, so unmuting stays one tap away.
- *
- *   * A video the viewer paused themselves stays paused. Scrolling past and
- *     back must not restart something they deliberately stopped, which is the
- *     single most irritating way to get this feature wrong.
- *
- *   * It honours prefers-reduced-motion. Autoplaying video is motion, and for
- *     some people that setting is a medical need rather than a preference.
+ * Enhanced with CampusDex interactive tap-to-watch full video overlay.
  */
-export function FeedVideo({ src, poster, className }: {
+export function FeedVideo({
+  src,
+  poster,
+  className,
+  onOpenModal,
+  isModalOpen = false,
+  resumeTime,
+}: {
   src: string
   poster?: string
   className?: string
+  onOpenModal?: (currentTime: number) => void
+  isModalOpen?: boolean
+  resumeTime?: number
 }) {
   const ref = useRef<HTMLVideoElement>(null)
+  const [isMuted, setIsMuted] = useState(true)
   // Set when the viewer pressed pause, cleared when they press play.
   const pausedByViewer = useRef(false)
   // Distinguishes our own scroll-away pause from theirs, since both fire 'pause'.
   const pausingOurselves = useRef(false)
 
+  // When modal opens/closes, synchronize video playback and continuity position
   useEffect(() => {
     const el = ref.current
     if (!el) return
 
-    // Not just "don't autoplay" — with reduced motion the video simply behaves
-    // as a normal one the viewer starts themselves.
+    if (isModalOpen) {
+      pausingOurselves.current = true
+      el.pause()
+    } else {
+      if (typeof resumeTime === 'number' && !isNaN(resumeTime) && resumeTime >= 0) {
+        el.currentTime = resumeTime
+      }
+      if (!pausedByViewer.current) {
+        el.play().catch(() => {})
+      }
+    }
+  }, [isModalOpen, resumeTime])
+
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
 
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          if (pausedByViewer.current) return
-          // Rejects when the browser refuses (an unmuted video, a background
-          // tab, a rapid scroll that interrupts the play). None of those are
-          // errors worth surfacing — the poster stays up and the viewer taps.
+          if (pausedByViewer.current || isModalOpen) return
           el.play().catch(() => {})
         } else if (!el.paused) {
           pausingOurselves.current = true
           el.pause()
         }
       },
-      // Half on screen: a video peeking in at the edge of the viewport should
-      // not start, and the one the viewer is actually looking at should.
-      { threshold: 0.5 },
+      { threshold: 0.5 }
     )
 
     observer.observe(el)
     return () => observer.disconnect()
-  }, [])
+  }, [isModalOpen])
+
+  const toggleMute = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    const el = ref.current
+    if (!el) return
+    const nextMuted = !el.muted
+    el.muted = nextMuted
+    setIsMuted(nextMuted)
+  }
+
+  const handleOpen = () => {
+    const current = ref.current?.currentTime || 0
+    onOpenModal?.(current)
+  }
 
   return (
-    <video
-      ref={ref}
-      src={src}
-      poster={poster}
-      controls
-      muted
-      loop
-      playsInline
-      preload="metadata"
-      onPause={() => {
-        if (pausingOurselves.current) pausingOurselves.current = false
-        else pausedByViewer.current = true
+    <div 
+      className={cn("relative group overflow-hidden cursor-pointer bg-black select-none", className)}
+      onClick={handleOpen}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault()
+          handleOpen()
+        }
       }}
-      onPlay={() => { pausedByViewer.current = false }}
-      className={className}
-    />
+      title="Tap to watch full video"
+    >
+      <video
+        ref={ref}
+        src={src}
+        poster={poster}
+        muted={isMuted}
+        loop
+        playsInline
+        preload="metadata"
+        onPause={() => {
+          if (pausingOurselves.current) pausingOurselves.current = false
+          else pausedByViewer.current = true
+        }}
+        onPlay={() => {
+          pausedByViewer.current = false
+        }}
+        className="w-full h-full object-contain max-h-[600px] pointer-events-none"
+      />
+
+      {/* Bottom Mute/Unmute Button */}
+      <div className="absolute bottom-3 right-3 z-20 flex items-center">
+        <button
+          type="button"
+          onClick={toggleMute}
+          className="p-1.5 text-white hover:text-white/80 transition-transform active:scale-75 focus:outline-none"
+          title={isMuted ? 'Unmute' : 'Mute'}
+          aria-label={isMuted ? 'Unmute video' : 'Mute video'}
+        >
+          {isMuted ? (
+            <VolumeX className="w-6 h-6 text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]" />
+          ) : (
+            <Volume2 className="w-6 h-6 text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]" />
+          )}
+        </button>
+      </div>
+    </div>
   )
 }
+

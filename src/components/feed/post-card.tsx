@@ -5,6 +5,7 @@ import { likePost, unlikePost, deletePost } from '@/actions/posts'
 import { useSessionUserId } from '@/providers/session-provider'
 import { CommentSection } from './comment-section'
 import { FeedVideo } from './feed-video'
+import { FeedVideoModal } from './feed-video-modal'
 import { formatRelativeTime, getInitials, cn } from '@/lib/utils'
 import { getStageTitle } from '@/lib/constants'
 import { isAdmin } from '@/lib/roles'
@@ -143,6 +144,8 @@ export function PostCard({ post, onLikeToggle, onDelete, style, userRole, curren
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null)
   const [animateLike, setAnimateLike] = useState(false)
   const [deleteLoading, setDeleteLoading] = useState(false)
+  const [isVideoModalOpen, setIsVideoModalOpen] = useState(false)
+  const [videoResumeTime, setVideoResumeTime] = useState<number>(0)
   // Rendered once per post, so the old mount-effect fired one auth round trip
   // per card. The session context already knows who this is.
   const sessionUserId = useSessionUserId()
@@ -326,11 +329,16 @@ export function PostCard({ post, onLikeToggle, onDelete, style, userRole, curren
       {post.media_urls && post.media_urls.length > 0 && (
         <div className="mb-4 rounded-xl overflow-hidden bg-black/20 border border-[hsl(var(--border)/0.5)]">
           {isVideoUrl(post.media_urls[0]) ? (
-            /* Native controls: they already give fullscreen, so videos skip the image lightbox */
             <FeedVideo
               src={post.media_urls[0]}
               poster={mediaThumbnailUrl(post.media_urls[0])}
               className="w-full max-h-[600px] bg-black"
+              onOpenModal={(currentTime) => {
+                setVideoResumeTime(currentTime)
+                setIsVideoModalOpen(true)
+              }}
+              isModalOpen={isVideoModalOpen}
+              resumeTime={videoResumeTime}
             />
           ) : isPdfUrl(post.media_urls[0]) ? (
             /* Page-1 image, not an embedded <object>: Android Chrome renders inline PDFs blank */
@@ -405,6 +413,26 @@ export function PostCard({ post, onLikeToggle, onDelete, style, userRole, curren
       </div>
 
       {lightboxSrc && <MediaLightbox src={lightboxSrc} onClose={() => setLightboxSrc(null)} />}
+
+      {isVideoModalOpen && post.media_urls?.[0] && (
+        <FeedVideoModal
+          post={post}
+          videoSrc={post.media_urls[0]}
+          isOpen={isVideoModalOpen}
+          initialTime={videoResumeTime}
+          onClose={(lastTime) => {
+            if (typeof lastTime === 'number' && !isNaN(lastTime) && lastTime >= 0) {
+              setVideoResumeTime(lastTime)
+            }
+            setIsVideoModalOpen(false)
+          }}
+          onLikeToggle={onLikeToggle}
+          currentUserId={activeUserId || undefined}
+          userRole={userRole}
+          commentCount={commentCount}
+          onCommentCountChange={(delta) => setCommentCount(prev => Math.max(0, prev + delta))}
+        />
+      )}
 
       {/* Comments */}
       {showComments && (
