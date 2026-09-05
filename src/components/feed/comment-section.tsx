@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useId } from 'react'
 import { addComment, fetchComments, fetchCommentById, deleteComment } from '@/actions/posts'
 import { createClient } from '@/lib/supabase/client'
 import { formatRelativeTime, getInitials } from '@/lib/utils'
@@ -27,6 +27,14 @@ export function CommentSection({ postId, currentUserId, userRole, onCommentCount
   const [submitting, setSubmitting] = useState(false)
   const [deletingId, setDeletingId] = useState<string | null>(null)
 
+  // Realtime topics are global: `supabase.channel(topic)` hands back the
+  // EXISTING channel when the name matches. Two CommentSections for one post
+  // (feed list + reel modal, say) therefore shared a channel, and the second
+  // one's `.on('postgres_changes', ...)` threw "cannot add callbacks ... after
+  // `subscribe()`" straight into the route error boundary. Name it per instance.
+  // React 19's useId is `«r0»`; strip it to word chars for the topic name.
+  const channelId = useId().replace(/\W/g, '')
+
   const sessionUserId = useSessionUserId()
   const sessionProfile = useSessionProfile()
   const activeUserId = currentUserId || sessionUserId
@@ -43,7 +51,7 @@ export function CommentSection({ postId, currentUserId, userRole, onCommentCount
 
   useEffect(() => {
     const supabase = createClient()
-    const channel = supabase.channel(`public:post_comments:${postId}`)
+    const channel = supabase.channel(`public:post_comments:${postId}:${channelId}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'post_comments', filter: `post_id=eq.${postId}` }, async (payload) => {
         if (payload.eventType === 'INSERT') {
           // Verify we don't already have this comment (if we just added it ourselves)
@@ -67,7 +75,7 @@ export function CommentSection({ postId, currentUserId, userRole, onCommentCount
     return () => {
       supabase.removeChannel(channel)
     }
-  }, [postId])
+  }, [postId, channelId])
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()

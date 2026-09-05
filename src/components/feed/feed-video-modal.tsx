@@ -71,12 +71,24 @@ export function FeedVideoModal({
   const [showHeartBurst, setShowHeartBurst] = useState(false)
   const [isScrubbing, setIsScrubbing] = useState(false)
   const [isPortrait, setIsPortrait] = useState(true)
+  // The comments panel exists at two breakpoints (side drawer / bottom sheet).
+  // CSS alone would mount BOTH CommentSections and fire two of every request,
+  // so pick the one to mount instead of hiding the loser.
+  const [isDesktop, setIsDesktop] = useState(false)
   const lastTapRef = useRef<number>(0)
   const playIconTimeoutRef = useRef<NodeJS.Timeout | null>(null)
 
   const isLiked = Boolean(post.user_has_liked)
   const likeCount = post.like_count || 0
   const userMutedRef = useRef(false)
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 768px)')
+    const sync = () => setIsDesktop(mq.matches)
+    sync()
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
+  }, [])
 
   // Keep DOM video element muted property in sync with state
   useEffect(() => {
@@ -513,13 +525,13 @@ export function FeedVideoModal({
 
           {/* Desktop Slide-out Comments Drawer */}
           <AnimatePresence>
-            {showComments && (
+            {showComments && isDesktop && (
               <motion.div
                 initial={{ opacity: 0, x: 40, width: 0 }}
                 animate={{ opacity: 1, x: 0, width: 380 }}
                 exit={{ opacity: 0, x: 40, width: 0 }}
                 transition={{ duration: 0.25, ease: 'easeOut' }}
-                className="hidden md:flex flex-col h-full max-h-[92vh] bg-[hsl(var(--card))] border border-[hsl(var(--border))] rounded-2xl shadow-2xl ml-4 overflow-hidden"
+                className="flex flex-col h-full max-h-[92vh] bg-[hsl(var(--card))] border border-[hsl(var(--border))] rounded-2xl shadow-2xl ml-4 overflow-hidden"
               >
                 <div className="p-4 border-b border-[hsl(var(--border)/0.6)] flex items-center justify-between shrink-0">
                   <div className="flex items-center gap-2">
@@ -552,13 +564,13 @@ export function FeedVideoModal({
 
       {/* Mobile Slide-up Bottom Sheet for Comments */}
       <AnimatePresence>
-        {showComments && (
+        {showComments && !isDesktop && (
           <motion.div
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={{ type: 'spring', damping: 25, stiffness: 280 }}
-            className="md:hidden fixed inset-x-0 bottom-0 z-40 max-h-[75vh] bg-[hsl(var(--card))] rounded-t-3xl border-t border-[hsl(var(--border))] shadow-2xl flex flex-col"
+            className="fixed inset-x-0 bottom-0 z-40 max-h-[75vh] bg-[hsl(var(--card))] rounded-t-3xl border-t border-[hsl(var(--border))] shadow-2xl flex flex-col"
           >
             {/* Sheet Handle */}
             <div className="pt-3 pb-2 flex flex-col items-center border-b border-[hsl(var(--border)/0.5)]">
