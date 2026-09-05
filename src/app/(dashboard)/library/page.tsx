@@ -8,7 +8,6 @@ import { fetchMyLoans } from '@/actions/library/circulation'
 import { fetchMyFines } from '@/actions/library/fines'
 import { LibraryDesk } from '@/components/library/library-desk'
 import { BookCode } from '@/components/library/library-ui'
-import { RenewButton } from '@/components/library/renew-button'
 
 export default async function LibraryPage() {
   const role = await getSessionRole()
@@ -79,9 +78,6 @@ export default async function LibraryPage() {
                     )}
                   </p>
                 </div>
-                {/* Renewing is the borrower's own action; the same checks the
-                    desk runs apply, and the log records who pressed it. */}
-                {!overdue && loan.renewal_count < loan.maxRenewals && <RenewButton loanId={loan.id} />}
               </div>
             )
           })}

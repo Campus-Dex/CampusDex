@@ -248,9 +248,10 @@ export async function renewLoan(loanId: string) {
   const staff = isLibrarian(await getSessionRole())
   const member = await findMember(supabase, { memberId: l.member_id })
   if (!member) return { error: 'Member not found.' }
-  // RLS lets a member read their own loan; it must not let them renew anyone
-  // else's by passing a different id.
-  if (!staff && member.user_id !== user.id) return { error: 'Unauthorized' }
+  // Renewals are a desk action. Hiding the button from the borrower is not a
+  // permission — RLS lets a member read their own loan, so without this check
+  // they can still renew by calling the action directly.
+  if (!staff) return { error: 'Renewals are done at the library desk.' }
 
   const rule = await fetchRule(supabase, member.member_category)
   const snapshot = parseSnapshot(l.rule_snapshot)
