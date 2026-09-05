@@ -99,7 +99,41 @@ export const PERMISSIONS = {
   STUDENT_VIEW_SCOPED: 'student.view_scoped',
 } as const
 
-export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS]
+/**
+ * Every module the permission grid covers. A module is the noun half of a
+ * `noun.verb` permission.
+ */
+export const MODULES = [
+  'platform', 'org', 'institution', 'user', 'club', 'event', 'announcement',
+  'report', 'audit', 'library', 'exam', 'fee', 'admission', 'hostel',
+  'transport', 'placement', 'student', 'subscription', 'admin',
+] as const
+export type Module = (typeof MODULES)[number]
+
+export const CRUD_ACTIONS = ['read', 'create', 'update', 'delete'] as const
+export type CrudAction = (typeof CRUD_ACTIONS)[number]
+
+/**
+ * `library.read`, `hostel.update`, and the other 74.
+ *
+ * A template literal type rather than 76 hand-written constants: the same
+ * compile-time safety, and adding a module is one entry in MODULES instead of
+ * four more lines. Seeded into `public.role_permissions` by migration 197.
+ */
+export type ModulePermission = `${Module}.${CrudAction}`
+
+/** Build a CRUD permission. `mod('hostel', 'update')` → 'hostel.update'. */
+export function mod(module: Module, action: CrudAction): ModulePermission {
+  return `${module}.${action}`
+}
+
+/**
+ * Anything a guard can be asked about: a named capability from PERMISSIONS, or
+ * a CRUD cell. The named ones are not replaceable by CRUD — issuing a book is
+ * `library.circulate`, not "creating a loan row", and approving an event is a
+ * decision rather than an update.
+ */
+export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS] | ModulePermission
 
 const P = PERMISSIONS
 

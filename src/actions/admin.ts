@@ -862,8 +862,9 @@ export async function fetchUserMemberships(userId: string) {
   const supabase = await rbacClient()
   const { data, error } = await supabase
     .from('memberships')
-    .select('id, role, org_unit_id, is_primary, granted_at, org_units(name), app_roles(label)')
+    .select('id, role, org_unit_id, is_primary, granted_at, revoked_at, revoke_reason, org_units(name), app_roles(label)')
     .eq('user_id', userId)
+    .order('revoked_at', { ascending: true, nullsFirst: true })
     .order('is_primary', { ascending: false })
     .order('granted_at')
   if (error) return { error: error.message, memberships: [] }
@@ -872,10 +873,14 @@ export async function fetchUserMemberships(userId: string) {
     id: string
     role: string
     is_primary: boolean
+    revoked_at: string | null
+    revoke_reason: string | null
     org_units: { name: string } | null
     app_roles: { label: string } | null
   }
 
+  // Retired grants come back too. They are history, not clutter: "was HOD of
+  // DCS until March" is the question soft revoke exists to be able to answer.
   return {
     memberships: ((data || []) as Row[]).map(m => ({
       id: m.id,
@@ -883,6 +888,8 @@ export async function fetchUserMemberships(userId: string) {
       label: m.app_roles?.label ?? m.role,
       orgUnitName: m.org_units?.name ?? null,
       isPrimary: Boolean(m.is_primary),
+      revokedAt: m.revoked_at,
+      revokeReason: m.revoke_reason,
     })),
   }
 }
@@ -941,16 +948,17 @@ export async function grantMembership(userId: string, role: string, orgUnitId: s
  * it here would recreate exactly the drift set_primary_role() exists to stop.
  * The role dropdown is the way to change that one.
  */
-export async function revokeMembership(membershipId: string) {
+export async function revokeMembership(membershipId: string, reason?: string) {
   if (!(await verifyAdmin())) return { error: 'Unauthorized' }
 
   const supabase = await rbacClient()
   const { data: row } = await supabase
     .from('memberships')
-    .select('id, user_id, role, org_unit_id, is_primary')
+    .select('id, user_id, role, org_unit_id, is_primary, revoked_at')
     .eq('id', membershipId)
     .maybeSingle()
   if (!row) return { error: 'That grant no longer exists.' }
+  if (row.revoked_at) return { error: 'That role has already been ended.' }
   if (row.is_primary) {
     return { error: 'That is their main role — change it with the role dropdown instead.' }
   }
@@ -959,7 +967,19 @@ export async function revokeMembership(membershipId: string) {
     return { error: 'Only a Super Admin can revoke administrator roles' }
   }
 
-  const { error } = await supabase.from('memberships').delete().eq('id', membershipId)
+  // Retired, not deleted. Access stops now; the fact that they held the role
+  // survives, which is the whole point — a departed faculty member's history
+  // has to stay readable. The partial unique indexes only cover live rows, so
+  // the same role can be granted again later.
+  const caller0 = await getSessionUser()
+  const { error } = await supabase
+    .from('memberships')
+    .update({
+      revoked_at: new Date().toISOString(),
+      revoked_by: caller0?.id ?? null,
+      revoke_reason: reason?.trim() || null,
+    })
+    .eq('id', membershipId)
   if (error) return { error: error.message }
 
   const caller = await getSessionUser()
@@ -970,7 +990,8 @@ export async function revokeMembership(membershipId: string) {
       entityType: 'profile',
       entityId: row.user_id as string,
       before: { role: row.role, org_unit_id: row.org_unit_id },
-      description: `Revoked ${row.role}`,
+      after: { revoked: true, reason: reason?.trim() || null },
+      description: `Ended ${row.role}${reason?.trim() ? `: ${reason.trim()}` : ''}`,
     })
   }
   return { success: true }

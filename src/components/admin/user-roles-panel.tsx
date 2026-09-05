@@ -15,6 +15,8 @@ type Membership = {
   label: string
   orgUnitName: string | null
   isPrimary: boolean
+  revokedAt: string | null
+  revokeReason: string | null
 }
 type OrgUnit = { id: string; name: string; kind: string; depth: number }
 type RoleOption = { role: string; label: string; description: string | null }
@@ -67,12 +69,19 @@ export function UserRolesPanel({ userId, onClose }: { userId: string; onClose?: 
     setTick(t => t + 1)
   }
 
-  async function onRevoke(id: string) {
+  async function onRevoke(id: string, label: string) {
+    // Ending someone's access is deliberate, so it asks — and the reason is
+    // kept on the row, because "why did they stop being HOD" is the question
+    // someone asks six months later.
+    const reason = window.prompt(`End ${label}? The record is kept.
+
+Reason (optional):`)
+    if (reason === null) return
     setBusy(true)
-    const res = await revokeMembership(id)
+    const res = await revokeMembership(id, reason)
     setBusy(false)
     if (res.error) return toast.error(res.error)
-    toast.success('Role revoked')
+    toast.success('Role ended')
     setTick(t => t + 1)
   }
 
@@ -115,7 +124,7 @@ export function UserRolesPanel({ userId, onClose }: { userId: string; onClose?: 
       ) : (
         <>
           <ul className="space-y-1.5">
-            {memberships.map(m => (
+            {memberships.filter(m => !m.revokedAt).map(m => (
               <li key={m.id} className="flex items-center gap-3 text-xs">
                 <span className="font-semibold text-[hsl(var(--foreground))]">{m.label}</span>
                 <span className="text-[hsl(var(--muted-foreground))]">
@@ -129,16 +138,39 @@ export function UserRolesPanel({ userId, onClose }: { userId: string; onClose?: 
                   </span>
                 ) : (
                   <button
-                    onClick={() => onRevoke(m.id)}
+                    onClick={() => onRevoke(m.id, m.label)}
                     disabled={busy}
                     className="ml-auto text-[hsl(var(--muted-foreground))] hover:text-rose-500 disabled:opacity-50"
                   >
-                    remove
+                    end
                   </button>
                 )}
               </li>
             ))}
           </ul>
+
+          {/* Roles they used to hold. Kept and shown rather than deleted: a
+              membership is a fact about the past as much as a permission for
+              the present, and "was HOD until March" has to stay answerable. */}
+          {memberships.some(m => m.revokedAt) && (
+            <div className="pt-2 border-t border-[hsl(var(--border)/0.6)]">
+              <p className="text-[10px] uppercase tracking-wider text-[hsl(var(--muted-foreground))] mb-1.5">
+                Previously held
+              </p>
+              <ul className="space-y-1">
+                {memberships.filter(m => m.revokedAt).map(m => (
+                  <li key={m.id} className="flex items-center gap-3 text-xs opacity-60">
+                    <span className="line-through">{m.label}</span>
+                    <span>{m.orgUnitName ?? 'whole institution'}</span>
+                    <span className="ml-auto">
+                      until {new Date(m.revokedAt!).toLocaleDateString()}
+                      {m.revokeReason ? ` · ${m.revokeReason}` : ''}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           <div className="flex flex-wrap items-center gap-2 pt-1">
             <select
