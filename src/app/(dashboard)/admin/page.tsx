@@ -90,13 +90,13 @@ function AdminUserIdentity({ user }: { user: any }) {
   )
 
   if (!user.email_confirmed) {
-    return <div className="flex items-center gap-4 min-w-0" title="Unverified — no profile page until the email is confirmed">{body}</div>
+    return <div className="flex items-center gap-4 flex-1 min-w-0" title="Unverified — no profile page until the email is confirmed">{body}</div>
   }
 
   return (
     <Link
       href={`/profile/${user.username || user.roll_no || user.id}`}
-      className="flex items-center gap-4 min-w-0 rounded-xl hover:opacity-80 transition-opacity"
+      className="flex items-center gap-4 flex-1 min-w-0 rounded-xl hover:opacity-80 transition-opacity"
     >
       {body}
     </Link>
@@ -138,6 +138,7 @@ export default function AdminPage() {
   const [deleteConfirm, setDeleteConfirm] = useState('')
   const [deleting, setDeleting] = useState(false)
   const [callerRole, setCallerRole] = useState<string | null>(null)
+  const [openRolesUserId, setOpenRolesUserId] = useState<string | null>(null)
 
   // Superadmin-only tabs (each manages its own data/loading).
   const isSuper = isSuperAdmin(callerRole)
@@ -484,120 +485,136 @@ export default function AdminPage() {
 
               <div className="glass rounded-2xl overflow-hidden">
                 {users.map(user => (
-                  <div key={user.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-5 py-3 border-b border-[hsl(var(--border)/0.3)] last:border-0 hover:bg-[hsl(var(--muted)/0.3)] transition-colors">
-                    <AdminUserIdentity user={user} />
-                    <div className="flex flex-wrap items-center justify-start sm:justify-end gap-2 w-full sm:w-auto mt-2 sm:mt-0">
-                      {user.role !== 'admin' && user.role !== 'faculty' ? (
-                        <span className="text-xs text-blue-400 font-medium whitespace-nowrap">{user.xp_points} XP</span>
-                      ) : (
-                        <span className="text-xs text-[hsl(var(--muted-foreground))] font-medium whitespace-nowrap hidden sm:inline">Staff</span>
-                      )}
-                      <button
-                        onClick={() => { setEmailTarget(user); setEmailValue(user.email || '') }}
-                        className="p-1.5 rounded-lg text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted))] transition-colors"
-                        title={`Change email (${user.email || 'none'})`}
-                      >
-                        <Mail className="w-5 h-5" />
-                      </button>
-                      <button
-                        onClick={() => openPasswordReset(user)}
-                        className="p-1.5 rounded-lg text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted))] transition-colors"
-                        title="Reset password"
-                      >
-                        <KeyRound className="w-5 h-5" />
-                      </button>
-                      {!isStaff(user.role) && (
+                  <div key={user.id} className="px-5 py-3 border-b border-[hsl(var(--border)/0.3)] last:border-0 hover:bg-[hsl(var(--muted)/0.3)] transition-colors">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                      <AdminUserIdentity user={user} />
+                      <div className="flex flex-wrap sm:flex-nowrap items-center justify-start sm:justify-end gap-2 shrink-0">
+                        {user.role !== 'admin' && user.role !== 'faculty' ? (
+                          <span className="text-xs text-blue-400 font-medium whitespace-nowrap min-w-[48px] text-right">{user.xp_points} XP</span>
+                        ) : (
+                          <span className="text-xs text-[hsl(var(--muted-foreground))] font-medium whitespace-nowrap min-w-[48px] text-right hidden sm:inline">Staff</span>
+                        )}
                         <button
-                          onClick={() => openDetails(user)}
-                          className="p-1.5 rounded-lg text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted))] transition-colors"
-                          title={`Change details (Roll ${user.roll_no || 'none'} · Batch ${user.batch || 'none'})`}
+                          onClick={() => { setEmailTarget(user); setEmailValue(user.email || '') }}
+                          className="p-1.5 rounded-lg text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted))] transition-colors shrink-0"
+                          title={`Change email (${user.email || 'none'})`}
                         >
-                          <IdCard className="w-5 h-5" />
+                          <Mail className="w-5 h-5" />
                         </button>
-                      )}
-                      <button
-                        onClick={() => handleToggleVerified(user.id, !!user.is_verified)}
-                        className={cn("p-1.5 rounded-lg transition-colors", user.is_verified ? "text-blue-500 hover:bg-blue-500/10" : "text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted))]")}
-                        title={user.is_verified ? "Remove verification" : "Verify user"}
-                      >
-                        <BadgeCheck className="w-5 h-5" />
-                      </button>
-                      {user.is_verified && (
-                        <select
-                          value={user.verification_type || 'student'}
-                          onChange={e => handleVerificationTypeChange(user.id, e.target.value)}
-                          className="px-2 py-1.5 rounded-lg bg-[hsl(var(--muted))] text-xs border border-[hsl(var(--border))] focus:outline-none cursor-pointer text-blue-500 font-medium"
+                        <button
+                          onClick={() => openPasswordReset(user)}
+                          className="p-1.5 rounded-lg text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted))] transition-colors shrink-0"
+                          title="Reset password"
                         >
+                          <KeyRound className="w-5 h-5" />
+                        </button>
+                        {!isStaff(user.role) && (
+                          <button
+                            onClick={() => openDetails(user)}
+                            className="p-1.5 rounded-lg text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted))] transition-colors shrink-0"
+                            title={`Change details (Roll ${user.roll_no || 'none'} · Batch ${user.batch || 'none'})`}
+                          >
+                            <IdCard className="w-5 h-5" />
+                          </button>
+                        )}
+                        <button
+                          onClick={() => handleToggleVerified(user.id, !!user.is_verified)}
+                          className={cn("p-1.5 rounded-lg transition-colors shrink-0", user.is_verified ? "text-blue-500 hover:bg-blue-500/10" : "text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted))]")}
+                          title={user.is_verified ? "Remove verification" : "Verify user"}
+                        >
+                          <BadgeCheck className="w-5 h-5" />
+                        </button>
+                        {user.is_verified && (
+                          <select
+                            value={user.verification_type || 'student'}
+                            onChange={e => handleVerificationTypeChange(user.id, e.target.value)}
+                            className="px-2 py-1.5 rounded-lg bg-[hsl(var(--muted))] text-xs border border-[hsl(var(--border))] focus:outline-none cursor-pointer text-blue-500 font-medium shrink-0"
+                          >
+                            <option value="student">Student</option>
+                            <option value="faculty">Faculty</option>
+                            <option value="institution">Institution</option>
+                            <option value="organization">Club / Organization</option>
+                          </select>
+                        )}
+                        {user.role === 'faculty' && (
+                          <>
+                          <div className="flex items-center gap-3 px-2.5 py-1.5 rounded-lg bg-[hsl(var(--muted))] border border-[hsl(var(--border))] shrink-0">
+                            <label className="flex items-center gap-1.5 text-xs font-medium cursor-pointer select-none" title="Allow this faculty member to create events">
+                              <input
+                                type="checkbox"
+                                checked={!!user.can_create_events}
+                                onChange={e => handleGrantToggle(user.id, 'can_create_events', e.target.checked)}
+                                className="w-3.5 h-3.5 rounded cursor-pointer accent-blue-500"
+                              />
+                              <CalendarDays className="w-3.5 h-3.5 text-blue-500" />
+                              <span className="hidden sm:inline">Events</span>
+                            </label>
+                            <label className="flex items-center gap-1.5 text-xs font-medium cursor-pointer select-none" title="Allow this faculty member to create feed banners">
+                              <input
+                                type="checkbox"
+                                checked={!!user.can_create_banners}
+                                onChange={e => handleGrantToggle(user.id, 'can_create_banners', e.target.checked)}
+                                className="w-3.5 h-3.5 rounded cursor-pointer accent-purple-500"
+                              />
+                              <ImageIcon className="w-3.5 h-3.5 text-purple-500" />
+                              <span className="hidden sm:inline">Banners</span>
+                            </label>
+                          </div>
+                          <select
+                            value={user.designation || 'faculty_coordinator'}
+                            onChange={e => handleDesignationChange(user.id, e.target.value)}
+                            className="px-2 py-1.5 rounded-lg bg-[hsl(var(--muted))] text-xs border border-[hsl(var(--border))] focus:outline-none cursor-pointer text-emerald-500 font-medium shrink-0"
+                          >
+                            <option value="faculty_coordinator">Faculty Coordinator</option>
+                            <option value="club_mentor">Club Mentor</option>
+                            <option value="hod">HOD</option>
+                            <option value="principal">Principal</option>
+                            <option value="director">Director</option>
+                          </select>
+                          </>
+                        )}
+                        <select
+                          value={user.role}
+                          onChange={e => handleRoleChange(user.id, e.target.value)}
+                          className="px-2 py-1.5 rounded-lg bg-[hsl(var(--muted))] text-xs border border-[hsl(var(--border))] focus:outline-none cursor-pointer min-w-[92px] shrink-0 font-medium"
+                        >
+                          <option value="user">User</option>
                           <option value="student">Student</option>
+                          {/* <option value="alumni">Alumni</option> */}
                           <option value="faculty">Faculty</option>
-                          <option value="institution">Institution</option>
-                          <option value="organization">Club / Organization</option>
+                          <option value="librarian">Librarian</option>
+                          {!isAdmin(user.role) && <option value="club_leader">Club Leader</option>}
+                          {canManageAdmins(callerRole) && <option value="admin">Admin</option>}
                         </select>
-                      )}
-                      {user.role === 'faculty' && (
-                        <>
-                        <div className="flex items-center gap-3 px-2.5 py-1.5 rounded-lg bg-[hsl(var(--muted))] border border-[hsl(var(--border))]">
-                          <label className="flex items-center gap-1.5 text-xs font-medium cursor-pointer select-none" title="Allow this faculty member to create events">
-                            <input
-                              type="checkbox"
-                              checked={!!user.can_create_events}
-                              onChange={e => handleGrantToggle(user.id, 'can_create_events', e.target.checked)}
-                              className="w-3.5 h-3.5 rounded cursor-pointer accent-blue-500"
-                            />
-                            <CalendarDays className="w-3.5 h-3.5 text-blue-500" />
-                            <span className="hidden sm:inline">Events</span>
-                          </label>
-                          <label className="flex items-center gap-1.5 text-xs font-medium cursor-pointer select-none" title="Allow this faculty member to create feed banners">
-                            <input
-                              type="checkbox"
-                              checked={!!user.can_create_banners}
-                              onChange={e => handleGrantToggle(user.id, 'can_create_banners', e.target.checked)}
-                              className="w-3.5 h-3.5 rounded cursor-pointer accent-purple-500"
-                            />
-                            <ImageIcon className="w-3.5 h-3.5 text-purple-500" />
-                            <span className="hidden sm:inline">Banners</span>
-                          </label>
-                        </div>
-                        <select
-                          value={user.designation || 'faculty_coordinator'}
-                          onChange={e => handleDesignationChange(user.id, e.target.value)}
-                          className="px-2 py-1.5 rounded-lg bg-[hsl(var(--muted))] text-xs border border-[hsl(var(--border))] focus:outline-none cursor-pointer text-emerald-500 font-medium"
-                        >
-                          <option value="faculty_coordinator">Faculty Coordinator</option>
-                          <option value="club_mentor">Club Mentor</option>
-                          <option value="hod">HOD</option>
-                          <option value="principal">Principal</option>
-                          <option value="director">Director</option>
-                        </select>
-                        </>
-                      )}
-                      <select
-                        value={user.role}
-                        onChange={e => handleRoleChange(user.id, e.target.value)}
-                        className="px-2 py-1.5 rounded-lg bg-[hsl(var(--muted))] text-xs border border-[hsl(var(--border))] focus:outline-none cursor-pointer"
-                      >
-                        <option value="user">User</option>
-                        <option value="student">Student</option>
-                        {/* <option value="alumni">Alumni</option> */}
-                        <option value="faculty">Faculty</option>
-                        <option value="librarian">Librarian</option>
-                        {!isAdmin(user.role) && <option value="club_leader">Club Leader</option>}
-                        {canManageAdmins(callerRole) && <option value="admin">Admin</option>}
-                      </select>
-                      {!isSuperAdmin(user.role) && (!isAdmin(user.role) || canManageAdmins(callerRole)) && (
+                        {!isSuperAdmin(user.role) && (!isAdmin(user.role) || canManageAdmins(callerRole)) && (
+                          <button
+                            onClick={() => { setDeleteTarget(user); setDeleteConfirm('') }}
+                            className="p-1.5 rounded-lg text-[hsl(var(--muted-foreground))] hover:bg-red-500/10 hover:text-red-400 transition-colors shrink-0"
+                            title="Delete this account permanently"
+                          >
+                            <Trash2 className="w-5 h-5" />
+                          </button>
+                        )}
                         <button
-                          onClick={() => { setDeleteTarget(user); setDeleteConfirm('') }}
-                          className="p-1.5 rounded-lg text-[hsl(var(--muted-foreground))] hover:bg-red-500/10 hover:text-red-400 transition-colors"
-                          title="Delete this account permanently"
+                          type="button"
+                          onClick={() => setOpenRolesUserId(openRolesUserId === user.id ? null : user.id)}
+                          className={cn(
+                            "px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors shrink-0",
+                            openRolesUserId === user.id
+                              ? "bg-blue-500/15 text-blue-500 font-bold"
+                              : "text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]"
+                          )}
                         >
-                          <Trash2 className="w-5 h-5" />
+                          Roles &amp; scope
                         </button>
-                      )}
+                      </div>
                     </div>
                     {/* Scoped personas (HOD of a department, TPO, warden...).
                         The dropdown above still drives profiles.role, which is
                         what the rest of the app reads; this grants the extras. */}
-                    <UserRolesPanel userId={user.id} />
+                    {openRolesUserId === user.id && (
+                      <UserRolesPanel userId={user.id} onClose={() => setOpenRolesUserId(null)} />
+                    )}
                   </div>
                 ))}
               </div>

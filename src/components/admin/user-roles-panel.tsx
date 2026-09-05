@@ -30,8 +30,8 @@ type RoleOption = { role: string; label: string; description: string | null }
  * Loads on expand rather than with the user list: three reads per row would be
  * ~1700 requests on a 570-user page, and almost nobody opens more than one.
  */
-export function UserRolesPanel({ userId }: { userId: string }) {
-  const [open, setOpen] = useState(false)
+export function UserRolesPanel({ userId, onClose }: { userId: string; onClose?: () => void }) {
+  const [open, setOpen] = useState(!onClose ? false : true)
   const [loading, setLoading] = useState(true)
   const [memberships, setMemberships] = useState<Membership[]>([])
   const [roles, setRoles] = useState<RoleOption[]>([])
@@ -42,7 +42,7 @@ export function UserRolesPanel({ userId }: { userId: string }) {
   const [tick, setTick] = useState(0)
 
   useEffect(() => {
-    if (!open) return
+    if (!open && !onClose) return
     let live = true
     Promise.all([fetchUserMemberships(userId), fetchGrantableRoles(), fetchOrgUnits()])
       .then(([m, r, u]) => {
@@ -54,7 +54,7 @@ export function UserRolesPanel({ userId }: { userId: string }) {
         setLoading(false)
       })
     return () => { live = false }
-  }, [open, userId, tick])
+  }, [open, onClose, userId, tick])
 
   async function onGrant() {
     if (!pickedRole) return toast.error('Pick a role to grant.')
@@ -76,7 +76,15 @@ export function UserRolesPanel({ userId }: { userId: string }) {
     setTick(t => t + 1)
   }
 
-  if (!open) {
+  const handleClose = () => {
+    if (onClose) {
+      onClose()
+    } else {
+      setOpen(false)
+    }
+  }
+
+  if (!open && !onClose) {
     return (
       <button
         onClick={() => setOpen(true)}
@@ -88,13 +96,13 @@ export function UserRolesPanel({ userId }: { userId: string }) {
   }
 
   return (
-    <div className="mt-2 p-3 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.3)] space-y-3">
+    <div className="mt-3 p-4 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.3)] space-y-3">
       <div className="flex items-center justify-between">
         <h4 className="text-xs font-bold uppercase tracking-wider text-[hsl(var(--muted-foreground))]">
           Roles &amp; scope
         </h4>
         <button
-          onClick={() => setOpen(false)}
+          onClick={handleClose}
           className="p-1 rounded-lg hover:bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))]"
           aria-label="Close roles panel"
         >
