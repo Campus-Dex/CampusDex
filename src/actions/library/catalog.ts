@@ -3,8 +3,7 @@
 import { revalidatePath } from 'next/cache'
 
 import { createClient } from '@/lib/supabase/server'
-import { getSessionUser, getSessionRole } from '@/lib/auth'
-import { isLibrarian } from '@/lib/roles'
+import { verifyLibrarian } from '@/lib/library/guards'
 import { sanitizeFilterValue } from '@/lib/sanitize'
 import type {
   BookDraft, BookWithCounts, LibraryBook, LibraryCategory, LibraryCopy,
@@ -15,11 +14,6 @@ import { logActivity } from '../activity-logs'
 const PER_PAGE = 24
 
 /** The catalogue is librarian-only for writes; reads are open to any member. */
-async function verifyLibrarian() {
-  const user = await getSessionUser()
-  if (!user) return null
-  return isLibrarian(await getSessionRole()) ? user : null
-}
 
 // ---------------------------------------------------------------------------
 // Reads

@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache'
 
 import { createClient } from '@/lib/supabase/server'
+import { verifyLibrarian } from '@/lib/library/guards'
 import { getSessionUser, getSessionRole } from '@/lib/auth'
 import { isLibrarian } from '@/lib/roles'
 import { addDays, istToday, nextOpenDay } from '@/lib/library/dates'
@@ -18,11 +19,6 @@ import type { LibraryMember } from '@/types/library'
 
 import { logActivity } from '../activity-logs'
 
-async function verifyLibrarian() {
-  const user = await getSessionUser()
-  if (!user) return null
-  return isLibrarian(await getSessionRole()) ? user : null
-}
 
 export type CopyRef = { copyId?: string; accessionNumber?: string; barcode?: string }
 export type MemberRef = { memberId?: string; memberCode?: string; userId?: string }

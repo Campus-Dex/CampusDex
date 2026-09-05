@@ -1,17 +1,11 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
-import { getSessionUser, getSessionRole } from '@/lib/auth'
-import { isLibrarian } from '@/lib/roles'
+import { verifyLibrarian } from '@/lib/library/guards'
 import { addDays, istToday } from '@/lib/library/dates'
 import { fineForLoan, formatPaise, parseSnapshot } from '@/lib/library/fines'
 import { fetchClosures, findCopyByAnyCode } from '@/lib/library/member-lookup'
 
-async function verifyLibrarian() {
-  const user = await getSessionUser()
-  if (!user) return null
-  return isLibrarian(await getSessionRole()) ? user : null
-}
 
 export type ReportSummary = {
   from: string

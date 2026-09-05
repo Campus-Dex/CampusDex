@@ -23,6 +23,7 @@ const OverviewChart = dynamic(
 import { BannersTab } from '@/components/admin/banners-tab'
 import { DashboardContainer } from '@/components/ui/dashboard-container'
 import { StatCard } from '@/components/ui/stat-card'
+import { UserRolesPanel } from '@/components/admin/user-roles-panel'
 import { Pagination } from '@/components/ui/pagination'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ListSkeleton, CardGridSkeleton } from '@/components/ui/skeleton'
@@ -593,6 +594,10 @@ export default function AdminPage() {
                         </button>
                       )}
                     </div>
+                    {/* Scoped personas (HOD of a department, TPO, warden...).
+                        The dropdown above still drives profiles.role, which is
+                        what the rest of the app reads; this grants the extras. */}
+                    <UserRolesPanel userId={user.id} />
                   </div>
                 ))}
               </div>

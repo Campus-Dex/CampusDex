@@ -135,16 +135,20 @@ export async function updateUserRole(userId: string, role: string) {
     return { error: 'Only a Super Admin can promote or demote administrators' }
   }
 
-  const updates: any = { role }
-  if (role === 'admin' || role === 'superadmin' || role === 'faculty' || role === 'librarian') {
-    updates.roll_no = null
-  }
-
-  const { error } = await (supabase.from('profiles') as any)
-    .update(updates)
-    .eq('id', userId)
-
+  // profiles.role and the primary membership move together or not at all. Two
+  // statements from here could half-fail and leave the legacy column and the
+  // scoped model disagreeing, which is the drift this replaces.
+  const { error } = await supabase.rpc('set_primary_role', {
+    p_user_id: userId,
+    p_legacy_role: role,
+  })
   if (error) return { error: error.message }
+
+  // Staff accounts carry no roll number. Kept separate from the role write on
+  // purpose: it is a profile detail, not part of the authorization change.
+  if (role === 'admin' || role === 'superadmin' || role === 'faculty' || role === 'librarian') {
+    await (supabase.from('profiles') as any).update({ roll_no: null }).eq('id', userId)
+  }
 
   const { data: { user: adminUser } } = await supabase.auth.getUser()
   if (adminUser) {
@@ -153,7 +157,7 @@ export async function updateUserRole(userId: string, role: string) {
       action: 'admin.role_change',
       entityType: 'profile',
       entityId: userId,
-      metadata: { targetUserId: userId, rollNoCleared: updates.roll_no === null },
+      metadata: { targetUserId: userId },
       before: { role: targetProfile?.role ?? null },
       after: { role },
       description: `Changed user role from ${targetProfile?.role ?? 'unknown'} to ${role}`,
@@ -787,5 +791,187 @@ export async function adminDeleteUser(userId: string) {
     description: `Permanently deleted the account for ${target.email ?? target.full_name ?? userId}`,
   })
 
+  return { success: true }
+}
+
+// ---------------------------------------------------------------------------
+// Scoped roles (public.memberships)
+// ---------------------------------------------------------------------------
+
+/**
+ * The scoped-role tables — org_units, app_roles, memberships — arrived in
+ * migrations 195/196 and are not in the generated Database types yet.
+ *
+ * One cast, explained once, instead of the same `as any` repeated in five
+ * functions. Regenerate the Supabase types once 196 is applied and this whole
+ * helper goes away.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type RbacDb = any
+const rbacClient = async (): Promise<RbacDb> => createClient()
+
+/**
+ * The org unit tree, flattened for a picker.
+ *
+ * `depth` lets the UI indent without walking parents itself. The tree is tiny
+ * (an institution, its departments, their sections), so one read beats any
+ * cleverness.
+ */
+export async function fetchOrgUnits() {
+  if (!(await verifyAdmin())) return { error: 'Unauthorized', units: [] }
+
+  const supabase = await rbacClient()
+  const { data, error } = await supabase
+    .from('org_units')
+    .select('id, parent_id, kind, name')
+    .eq('is_active', true)
+    .order('kind')
+    .order('name')
+  if (error) return { error: error.message, units: [] }
+
+  const rows = (data || []) as { id: string; parent_id: string | null; kind: string; name: string }[]
+  const parentOf = new Map(rows.map(r => [r.id, r.parent_id]))
+  const depthOf = (id: string) => {
+    let d = 0
+    const seen = new Set<string>()
+    let cur = parentOf.get(id) ?? null
+    while (cur && !seen.has(cur)) { seen.add(cur); d++; cur = parentOf.get(cur) ?? null }
+    return d
+  }
+  return { units: rows.map(r => ({ ...r, depth: depthOf(r.id) })) }
+}
+
+/** Every persona that can be granted, straight from the catalog table. */
+export async function fetchGrantableRoles() {
+  if (!(await verifyAdmin())) return { error: 'Unauthorized', roles: [] }
+
+  const supabase = await rbacClient()
+  const { data, error } = await supabase
+    .from('app_roles')
+    .select('role, label, description')
+    .eq('is_active', true)
+    .order('label')
+  if (error) return { error: error.message, roles: [] }
+  return { roles: (data || []) as { role: string; label: string; description: string | null }[] }
+}
+
+/** A user's scoped grants, with the unit each one reaches. */
+export async function fetchUserMemberships(userId: string) {
+  if (!(await verifyAdmin())) return { error: 'Unauthorized', memberships: [] }
+
+  const supabase = await rbacClient()
+  const { data, error } = await supabase
+    .from('memberships')
+    .select('id, role, org_unit_id, is_primary, granted_at, org_units(name), app_roles(label)')
+    .eq('user_id', userId)
+    .order('is_primary', { ascending: false })
+    .order('granted_at')
+  if (error) return { error: error.message, memberships: [] }
+
+  type Row = {
+    id: string
+    role: string
+    is_primary: boolean
+    org_units: { name: string } | null
+    app_roles: { label: string } | null
+  }
+
+  return {
+    memberships: ((data || []) as Row[]).map(m => ({
+      id: m.id,
+      role: m.role,
+      label: m.app_roles?.label ?? m.role,
+      orgUnitName: m.org_units?.name ?? null,
+      isPrimary: Boolean(m.is_primary),
+    })),
+  }
+}
+
+/**
+ * Grant a persona, optionally scoped to an org unit.
+ *
+ * This call IS the model's point: "HOD of Computer Science" is a row, not a new
+ * role string and not a deploy. A null unit means institution-wide.
+ */
+export async function grantMembership(userId: string, role: string, orgUnitId: string | null) {
+  if (!(await verifyAdmin())) return { error: 'Unauthorized' }
+  if (!role?.trim()) return { error: 'Pick a role to grant.' }
+
+  // Only a superadmin hands out platform or institution authority. Same rule
+  // updateUserRole enforces, applied here so the scoped path cannot be used to
+  // walk around it.
+  if ((role === 'super_admin' || role === 'institution_admin')
+      && !canManageAdmins(await getCallerRole())) {
+    return { error: 'Only a Super Admin can grant administrator roles' }
+  }
+
+  const supabase = await rbacClient()
+  const caller = await getSessionUser()
+
+  const { error } = await supabase.from('memberships').insert({
+    user_id: userId,
+    role,
+    org_unit_id: orgUnitId,
+    granted_by: caller?.id ?? null,
+    is_primary: false,
+  })
+  // The unique index firing means "already granted at this scope", which is a
+  // sentence, not a stack trace.
+  if (error) {
+    return { error: error.code === '23505' ? 'They already hold that role here.' : error.message }
+  }
+
+  if (caller) {
+    logActivity({
+      userId: caller.id,
+      action: 'admin.membership_grant',
+      entityType: 'profile',
+      entityId: userId,
+      after: { role, org_unit_id: orgUnitId },
+      description: `Granted ${role}${orgUnitId ? ' (scoped)' : ' (institution-wide)'}`,
+    })
+  }
+  return { success: true }
+}
+
+/**
+ * Revoke a scoped grant.
+ *
+ * Refuses the primary membership: that row mirrors profiles.role, so deleting
+ * it here would recreate exactly the drift set_primary_role() exists to stop.
+ * The role dropdown is the way to change that one.
+ */
+export async function revokeMembership(membershipId: string) {
+  if (!(await verifyAdmin())) return { error: 'Unauthorized' }
+
+  const supabase = await rbacClient()
+  const { data: row } = await supabase
+    .from('memberships')
+    .select('id, user_id, role, org_unit_id, is_primary')
+    .eq('id', membershipId)
+    .maybeSingle()
+  if (!row) return { error: 'That grant no longer exists.' }
+  if (row.is_primary) {
+    return { error: 'That is their main role — change it with the role dropdown instead.' }
+  }
+  if ((row.role === 'super_admin' || row.role === 'institution_admin')
+      && !canManageAdmins(await getCallerRole())) {
+    return { error: 'Only a Super Admin can revoke administrator roles' }
+  }
+
+  const { error } = await supabase.from('memberships').delete().eq('id', membershipId)
+  if (error) return { error: error.message }
+
+  const caller = await getSessionUser()
+  if (caller) {
+    logActivity({
+      userId: caller.id,
+      action: 'admin.membership_revoke',
+      entityType: 'profile',
+      entityId: row.user_id as string,
+      before: { role: row.role, org_unit_id: row.org_unit_id },
+      description: `Revoked ${row.role}`,
+    })
+  }
   return { success: true }
 }

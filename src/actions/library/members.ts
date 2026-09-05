@@ -3,8 +3,7 @@
 import { revalidatePath } from 'next/cache'
 
 import { createClient } from '@/lib/supabase/server'
-import { getSessionUser, getSessionRole } from '@/lib/auth'
-import { isLibrarian } from '@/lib/roles'
+import { verifyLibrarian } from '@/lib/library/guards'
 import { sanitizeFilterValue } from '@/lib/sanitize'
 import { istToday } from '@/lib/library/dates'
 import { memberCategoryFor, memberBalance, findMember, loanCounts } from '@/lib/library/member-lookup'
@@ -12,11 +11,6 @@ import type { MemberCategory, MemberStatus } from '@/types/library'
 
 import { logActivity } from '../activity-logs'
 
-async function verifyLibrarian() {
-  const user = await getSessionUser()
-  if (!user) return null
-  return isLibrarian(await getSessionRole()) ? user : null
-}
 
 export type MemberHit = {
   user_id: string

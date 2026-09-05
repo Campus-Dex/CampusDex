@@ -3,8 +3,8 @@
 import { revalidatePath } from 'next/cache'
 
 import { createClient } from '@/lib/supabase/server'
-import { getSessionUser, getSessionRole } from '@/lib/auth'
-import { isLibrarian } from '@/lib/roles'
+import { verifyLibrarian } from '@/lib/library/guards'
+import { getSessionUser } from '@/lib/auth'
 import { istToday } from '@/lib/library/dates'
 import {
   fineForLoan, formatPaise, loanBalances, parseSnapshot, unattachedBalance,
@@ -14,11 +14,6 @@ import { fetchClosures, findCopy, findMember, memberBalance } from '@/lib/librar
 
 import { logActivity } from '../activity-logs'
 
-async function verifyLibrarian() {
-  const user = await getSessionUser()
-  if (!user) return null
-  return isLibrarian(await getSessionRole()) ? user : null
-}
 
 export type LedgerEntry = {
   id: string
