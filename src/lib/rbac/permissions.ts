@@ -75,6 +75,28 @@ export const PERMISSIONS = {
   // Reports & analytics
   REPORT_GENERATE: 'report.generate',
   REPORT_VIEW: 'report.view',
+
+  // Library
+  LIBRARY_MANAGE: 'library.manage',
+  LIBRARY_CIRCULATE: 'library.circulate',
+  LIBRARY_FINE_MANAGE: 'library.fine_manage',
+
+  // Examinations
+  EXAM_MANAGE: 'exam.manage',
+  EXAM_PUBLISH_RESULT: 'exam.publish_result',
+
+  // Fees
+  FEE_COLLECT: 'fee.collect',
+  FEE_MANAGE: 'fee.manage',
+
+  // Admissions, hostel, transport, placement
+  ADMISSION_MANAGE: 'admission.manage',
+  HOSTEL_MANAGE: 'hostel.manage',
+  TRANSPORT_MANAGE: 'transport.manage',
+  PLACEMENT_MANAGE: 'placement.manage',
+
+  /** See the full picture of students inside your scope (HOD, coordinator). */
+  STUDENT_VIEW_SCOPED: 'student.view_scoped',
 } as const
 
 export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS]
@@ -90,9 +112,13 @@ const STUDENT_BASE: Permission[] = [
 ]
 
 /**
- * SYSTEM permission matrix. Contextual leadership permissions (a president
- * managing THEIR club, a volunteer scanning THEIR event) are layered on top
- * per-resource — see `contextualPermissions()`.
+ * SYSTEM permission matrix.
+ *
+ * @deprecated Superseded by `public.role_permissions`, which is seeded from
+ * this shape in migration 195. The mapping lives in the database so a new
+ * persona (Hostel Warden, TPO) is an INSERT rather than a deploy — see
+ * `getSessionContext()`, which loads it at request time. Kept only for the
+ * legacy `app.*` tenancy path in `src/actions/tenancy.ts`.
  */
 export const ROLE_PERMISSIONS: Record<SystemRole, readonly Permission[]> = {
   [SYSTEM_ROLES.SUPER_ADMIN]: Object.values(P), // full platform authority

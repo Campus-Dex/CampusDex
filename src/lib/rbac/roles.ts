@@ -16,6 +16,58 @@ export const SYSTEM_ROLES = {
 } as const
 export type SystemRole = (typeof SYSTEM_ROLES)[keyof typeof SYSTEM_ROLES]
 
+/**
+ * --- Scoped roles (mirrors public.app_roles) -------------------------------
+ *
+ * The 12 personas the permission matrix must express. These are the `role`
+ * column of `public.memberships`, and each is paired with an `org_unit_id`
+ * that says how far it reaches — an HOD over a department subtree, a class
+ * coordinator over one section, a TPO institution-wide.
+ *
+ * Adding a persona is an INSERT into app_roles + role_permissions. This
+ * constant exists so TypeScript call sites get a compile error on a typo, NOT
+ * as the source of truth: the role -> permission mapping lives in the database
+ * precisely so a new persona needs no deploy.
+ */
+export const SCOPED_ROLES = {
+  SUPER_ADMIN: 'super_admin',
+  INSTITUTION_ADMIN: 'institution_admin',
+  DEPARTMENT_HEAD: 'department_head',
+  FACULTY: 'faculty',
+  CLASS_COORDINATOR: 'class_coordinator',
+  EXAM_CELL: 'exam_cell',
+  ACCOUNTS: 'accounts',
+  ADMISSION_OFFICER: 'admission_officer',
+  LIBRARIAN: 'librarian',
+  HOSTEL_WARDEN: 'hostel_warden',
+  TRANSPORT_INCHARGE: 'transport_incharge',
+  TPO: 'tpo',
+  CLUB_LEADER: 'club_leader',
+  STUDENT: 'student',
+} as const
+export type ScopedRole = (typeof SCOPED_ROLES)[keyof typeof SCOPED_ROLES]
+
+/** The levels of `public.org_units.kind`, outermost first. */
+export const ORG_UNIT_KINDS = ['institution', 'department', 'program', 'section'] as const
+export type OrgUnitKind = (typeof ORG_UNIT_KINDS)[number]
+
+export const SCOPED_ROLE_LABELS: Record<ScopedRole, string> = {
+  super_admin: 'Super Admin',
+  institution_admin: 'Institution Admin',
+  department_head: 'Department Head (HOD)',
+  faculty: 'Faculty',
+  class_coordinator: 'Class Coordinator',
+  exam_cell: 'Exam Cell / CoE',
+  accounts: 'Accounts / Fee Clerk',
+  admission_officer: 'Admission Officer',
+  librarian: 'Librarian',
+  hostel_warden: 'Hostel Warden',
+  transport_incharge: 'Transport In-charge',
+  tpo: 'TPO',
+  club_leader: 'Club Leader',
+  student: 'Student',
+}
+
 // --- Faculty designation (refines a faculty user) --------------------------
 export const FACULTY_DESIGNATIONS = {
   DIRECTOR: 'director',

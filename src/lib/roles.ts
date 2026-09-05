@@ -13,8 +13,21 @@
  *   • superadmin  — everything admin can do, PLUS managing other admins and
  *                   assigning the superadmin role itself.
  *
- * The multi-tenant rebuild models this cleanly in `@/lib/rbac`; this module is
- * the equivalent for the legacy schema until that cutover completes.
+ * @deprecated for authorization decisions. Migration 195 moved the source of
+ * truth to `public.memberships` + `public.role_permissions`, where a role
+ * carries an `org_unit_id` and its capabilities are rows rather than code.
+ *
+ * These predicates are NOT permission-backed and cannot become so: they are
+ * synchronous and take a role string, while a permission check is a database
+ * read. Rewriting them would mean changing all 38 call sites at once, which is
+ * exactly the flag day migration 195 was shaped to avoid. They therefore keep
+ * their present behaviour EXACTLY, and remain correct — `has_role()` still
+ * answers from `profiles.role` — while call sites migrate one at a time to:
+ *
+ *   const ctx = await requirePermission(PERMISSIONS.LIBRARY_MANAGE)
+ *   const ctx = await requirePermissionAt(PERMISSIONS.STUDENT_VIEW_SCOPED, unitId)
+ *
+ * New code should not import from this file.
  */
 
 export const PROFILE_ROLES = {
@@ -28,6 +41,23 @@ export const PROFILE_ROLES = {
 } as const
 
 export type ProfileRole = (typeof PROFILE_ROLES)[keyof typeof PROFILE_ROLES]
+
+/**
+ * Legacy `profiles.role` -> scoped role in `public.memberships`.
+ *
+ * The one place that knows the correspondence. Migration 195's backfill uses
+ * exactly this mapping; if you change one, change both or the parity check in
+ * that migration's notes will start failing.
+ */
+export const LEGACY_TO_SCOPED_ROLE: Record<string, string> = {
+  superadmin: 'super_admin',
+  admin: 'institution_admin',
+  librarian: 'librarian',
+  club_leader: 'club_leader',
+  faculty: 'faculty',
+  student: 'student',
+  user: 'student',
+}
 
 /** Roles that can open the admin panel. */
 export const ADMIN_ROLES: readonly string[] = [PROFILE_ROLES.ADMIN, PROFILE_ROLES.SUPERADMIN]

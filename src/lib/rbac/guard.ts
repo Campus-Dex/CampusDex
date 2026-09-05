@@ -67,6 +67,29 @@ export async function requirePermission(permission: Permission): Promise<Session
   return ctx
 }
 
+/**
+ * Require a permission OVER A SPECIFIC ORG UNIT.
+ *
+ * `requirePermission` asks "may they do this at all", which is the wrong
+ * question for anything scoped: an HOD of DCS holds `student.view_scoped`, but
+ * not over a DMS section. Reach for this whenever the row being touched belongs
+ * to a department, program or section.
+ */
+export async function requirePermissionAt(
+  permission: Permission,
+  orgUnitId: string | null,
+): Promise<SessionContext> {
+  const ctx = await requireActiveSession()
+  if (!ctx.canAt(permission, orgUnitId)) {
+    throw new AuthorizationError(
+      `Missing permission ${permission} for this org unit`,
+      403,
+      'out_of_scope',
+    )
+  }
+  return ctx
+}
+
 /** Require ALL of the given permissions. */
 export async function requireAllPermissions(
   ...permissions: Permission[]
