@@ -179,7 +179,8 @@ export function MembersPanel() {
 
 // ---------------------------------------------------------------------------
 
-function MemberDetail({ memberId }: { memberId: string }) {
+/** Exported so the circulation desk can open the same 360 from a loan row. */
+export function MemberDetail({ memberId }: { memberId: string }) {
   const [detail, setDetail] = useState<Awaited<ReturnType<typeof fetchMemberDetail>> | null>(null)
   const [entries, setEntries] = useState<LedgerEntry[]>([])
   const [balancePaise, setBalance] = useState(0)

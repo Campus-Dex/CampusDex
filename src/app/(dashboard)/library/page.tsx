@@ -23,52 +23,18 @@ export default async function LibraryPage() {
     )
   }
 
-  const [{ loans }, { balancePaise, entries }] = await Promise.all([fetchMyLoans(), fetchMyFines()])
-
-  // What they are actually being charged for. Reversed rows and the reversals
-  // themselves drop out — they net to nothing and showing both halves to a
-  // student reads as being charged twice.
-  const charges = entries.filter(e => !e.reversed && e.entry_type !== 'reversal' && e.amount_paise > 0)
+  const [{ loans }, { balancePaise }] = await Promise.all([fetchMyLoans(), fetchMyFines()])
 
   return (
     <DashboardContainer title="Library">
       {balancePaise > 0 && (
-        <div className="mb-4 p-4 rounded-2xl border border-red-500/30 bg-red-500/10 space-y-3">
+        <div className="mb-4 p-4 rounded-2xl border border-red-500/30 bg-red-500/10">
           <p className="text-sm">
             <span className="font-semibold text-red-600 dark:text-red-400">
               {formatPaise(balancePaise)} outstanding.
             </span>{' '}
             <span className="text-[hsl(var(--muted-foreground))]">Settle it at the library desk.</span>
           </p>
-
-          {/* Never just a number: a student who cannot see what a charge is for
-              has no way to query it, and an unexplained fine is the one that
-              ends up as an argument at the desk. */}
-          {charges.length > 0 && (
-            <ul className="space-y-1.5">
-              {charges.map(entry => (
-                <li key={entry.id} className="flex flex-wrap items-baseline gap-x-3 text-xs">
-                  <span className="font-semibold text-[hsl(var(--foreground))]">
-                    {formatPaise(entry.amount_paise)}
-                  </span>
-                  {/* Named per book: a student paying one fine of three needs
-                      to know which book they are clearing. */}
-                  <span className="text-[hsl(var(--foreground))]">
-                    {entry.loan_title ?? entry.reason_code.replace(/_/g, ' ')}
-                  </span>
-                  <span className="text-[hsl(var(--muted-foreground))] capitalize">
-                    {entry.loan_title ? entry.reason_code.replace(/_/g, ' ') : ''}
-                  </span>
-                  {entry.reason_note && (
-                    <span className="text-[hsl(var(--muted-foreground))]">— {entry.reason_note}</span>
-                  )}
-                  <span className="text-[hsl(var(--muted-foreground))] ml-auto">
-                    {fmt(entry.created_at.slice(0, 10))}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
         </div>
       )}
 

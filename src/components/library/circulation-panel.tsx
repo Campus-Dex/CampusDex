@@ -11,6 +11,10 @@ import { searchMembers, type MemberHit } from '@/actions/library/members'
 import { formatLoanDate as fmt, localToday as today } from '@/lib/constants'
 import { cn } from '@/lib/utils'
 
+import { Modal } from '@/components/ui/modal'
+
+import { MemberDetail } from './members-panel'
+
 import { Action, BookCode, Cell, Field, PrimaryButton, Section, Spinner, paise } from './library-ui'
 
 /** Issue, return, renew — the three things the desk does all day. */
@@ -19,8 +23,18 @@ export function CirculationPanel() {
   const [loading, setLoading] = useState(true)
   const [tick, setTick] = useState(0)
   const [busy, setBusy] = useState<string | null>(null)
+  // Which borrower's card is open. The desk's next question after "who has it"
+  // is always "what else do they hold and what do they owe", which is exactly
+  // what MemberDetail already answers on the Members tab.
+  const [openMemberId, setOpenMemberId] = useState<string | null>(null)
 
   const reload = () => setTick(t => t + 1)
+
+  function closeDetail() {
+    setOpenMemberId(null)
+    // A fine charged or a membership suspended in there changes this list.
+    reload()
+  }
 
   useEffect(() => {
     fetchLoans({ status: 'active' }).then(res => {
@@ -54,7 +68,12 @@ export function CirculationPanel() {
               key={loan.id}
               className="flex flex-wrap items-center gap-x-6 gap-y-2 p-4 rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card))]"
             >
-              <div className="flex-1 min-w-[12rem]">
+              <button
+                type="button"
+                onClick={() => setOpenMemberId(loan.member_id)}
+                className="flex-1 min-w-[12rem] text-left rounded-lg -m-1 p-1 hover:bg-[hsl(var(--muted))] transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                title={`Open ${loan.member_name}'s card`}
+              >
                 <p className="font-semibold text-sm flex items-center gap-2">
                   {loan.title}
                   <BookCode code={loan.accession_number} />
@@ -62,7 +81,7 @@ export function CirculationPanel() {
                 <p className="text-xs text-[hsl(var(--muted-foreground))]">
                   {loan.member_name} · {loan.member_code}
                 </p>
-              </div>
+              </button>
               <Cell label="Issued" value={fmt(loan.issued_at.slice(0, 10))} />
               <Cell label="Due" value={fmt(loan.due_date)} danger={loan.due_date < today()} />
               {loan.finePaise > 0 && <Cell label="Fine" value={paise(loan.finePaise)} danger />}
@@ -90,6 +109,15 @@ export function CirculationPanel() {
           ))
         )}
       </section>
+
+      <Modal
+        isOpen={!!openMemberId}
+        onClose={closeDetail}
+        title="Borrower"
+        maxWidth="max-w-3xl"
+      >
+        {openMemberId && <MemberDetail key={openMemberId} memberId={openMemberId} />}
+      </Modal>
     </div>
   )
 }
