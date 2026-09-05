@@ -9,7 +9,9 @@ import {
   chargeFine, editFine, fetchMemberLedger, recordPayment, reverseEntry,
   type LedgerEntry,
 } from '@/actions/library/fines'
-import { MANUAL_CHARGE_REASONS, loanBalances, type ManualChargeReason } from '@/lib/library/fines'
+import {
+  MANUAL_CHARGE_REASONS, ledgerTotals, loanBalances, unattachedBalance, type ManualChargeReason,
+} from '@/lib/library/fines'
 import { fetchMemberDetail, searchMembers, reactivateMember, suspendMember, type MemberHit } from '@/actions/library/members'
 import { formatLoanDate as fmt, localToday as today } from '@/lib/constants'
 import { cn } from '@/lib/utils'
@@ -218,11 +220,35 @@ export function MemberDetail({ memberId }: { memberId: string }) {
 
   const active = loans.filter(l => l.status === 'active')
 
+  // Money sits in one of two buckets: against a book, or against the card.
+  // Computed here rather than in each panel so the "Fines by book" rows and the
+  // ledger's Pay buttons can never disagree about what is still owed.
+  //
+  // Unattached goes NEGATIVE when a payment was taken against the card while
+  // every live charge belongs to a book — that is an unapplied credit, not zero,
+  // and hiding it is what makes the card total and the per-book totals look
+  // like they contradict each other.
+  const owedByLoan = loanBalances(entries)
+  const unattachedPaise = unattachedBalance(balancePaise, owedByLoan)
+
+  /** What the bucket behind one charge still owes. Zero once it is settled. */
+  const bucketOwed = (entry: LedgerEntry) =>
+    entry.loan_id ? owedByLoan.get(entry.loan_id) ?? 0 : unattachedPaise
+
   // A deleted entry and the row that cancelled it are both hidden: they net to
   // zero, and showing the pair is what made "delete" look like it had not
   // worked. Still one toggle away, because this is a money record.
   const isDeleted = (e: LedgerEntry) => e.reversed || e.entry_type === 'reversal'
   const deletedCount = entries.filter(isDeleted).length
+
+  /**
+   * A charge that still owes money. NOT the same as "is a charge": a ₹100
+   * damage charge whose bucket has since been paid off owes nothing, and
+   * listing it beside live charges is what made a settled fine read as money
+   * still due.
+   */
+  const isLiveCharge = (e: LedgerEntry) =>
+    !isDeleted(e) && e.amount_paise > 0 && bucketOwed(e) > 0
 
   // What is owed first, what has been settled below it. The desk's question is
   // always "what does this student still owe" — burying a live charge under
@@ -230,7 +256,12 @@ export function MemberDetail({ memberId }: { memberId: string }) {
   // the query already returns newest-first, so each group keeps that order.
   const visibleEntries = (showDeleted ? entries : entries.filter(e => !isDeleted(e)))
     .slice()
-    .sort((a, b) => Number(b.amount_paise > 0) - Number(a.amount_paise > 0))
+    .sort((a, b) => Number(isLiveCharge(b)) - Number(isLiveCharge(a)))
+
+  // The desk's reconciliation, spelled out. Two numbers that do not obviously
+  // subtract to the third is the single thing that sends a librarian looking
+  // for a bug that is not there.
+  const { chargedPaise, paidPaise } = ledgerTotals(entries)
 
   return (
     <div className="space-y-6">
@@ -289,16 +320,29 @@ export function MemberDetail({ memberId }: { memberId: string }) {
       <BookFines
         memberId={memberId}
         loans={loans}
-        entries={entries}
-        balancePaise={balancePaise}
+        owedByLoan={owedByLoan}
+        unattachedPaise={unattachedPaise}
         onDone={reload}
       />
 
       <ChargePanel memberId={memberId} loans={loans} onDone={reload} />
 
       <section className="space-y-3">
-        <div className="flex items-center justify-between gap-3">
-          <h3 className="font-bold text-sm">Ledger</h3>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-baseline gap-x-3">
+            <h3 className="font-bold text-sm">Ledger</h3>
+            {/* charged − paid = outstanding, in that order, so the figure in
+                the header above can be checked against the rows below it. */}
+            <p className="text-xs text-[hsl(var(--muted-foreground))] tabular-nums">
+              {paise(chargedPaise)} charged − {paise(paidPaise)} paid ={' '}
+              <span className={cn(
+                'font-semibold',
+                balancePaise > 0 ? 'text-red-600 dark:text-red-400' : 'text-[hsl(var(--foreground))]',
+              )}>
+                {paise(balancePaise)} outstanding
+              </span>
+            </p>
+          </div>
           {deletedCount > 0 && (
             <button
               onClick={() => setShowDeleted(v => !v)}
@@ -313,11 +357,12 @@ export function MemberDetail({ memberId }: { memberId: string }) {
         ) : (
           visibleEntries.map((entry, i) => (
             <div key={entry.id}>
-              {/* First credit after the charges: label where "owed" ends and
-                  "settled" begins, so the two are not read as one list. */}
-              {entry.amount_paise <= 0 && visibleEntries[i - 1]?.amount_paise > 0 && (
+              {/* Where "still owed" ends and "done with" begins, so the two
+                  are not read as one list. A charge that has been paid off
+                  belongs below this line, not above it. */}
+              {!isLiveCharge(entry) && (i === 0 || isLiveCharge(visibleEntries[i - 1])) && (
                 <p className="pt-3 pb-1 text-xs font-semibold uppercase tracking-widest text-[hsl(var(--muted-foreground))]">
-                  Paid and waived
+                  Settled
                 </p>
               )}
             <div
@@ -350,18 +395,27 @@ export function MemberDetail({ memberId }: { memberId: string }) {
               </div>
               <Cell label="Date" value={fmt(entry.created_at.slice(0, 10))} />
               <Cell
-                label={entry.amount_paise > 0 ? 'Charged' : 'Credited'}
+                label={
+                  entry.amount_paise <= 0 ? 'Credited'
+                    : isLiveCharge(entry) ? 'Charged'
+                    : 'Charged · settled'
+                }
                 value={paise(Math.abs(entry.amount_paise))}
-                danger={entry.amount_paise > 0}
+                danger={isLiveCharge(entry)}
               />
               {/* Settle this one charge, straight off its own row. Anything
                   that is not a live charge has nothing to pay: a payment is
                   already money in, and a deleted row owes nothing. */}
-              {!entry.reversed && entry.entry_type !== 'reversal' && entry.amount_paise > 0 && (
+              {/* Never more than the bucket behind it still owes, and gone
+                  entirely once that is settled. Billing the face amount let a
+                  paid-off ₹100 charge keep offering "Pay ₹100", and the money
+                  collected landed on a bucket that owed nothing. */}
+              {!entry.reversed && entry.entry_type !== 'reversal' && entry.amount_paise > 0
+                && bucketOwed(entry) > 0 && (
                 <PayControl
                   memberId={memberId}
                   loanId={entry.loan_id ?? undefined}
-                  owedPaise={entry.amount_paise}
+                  owedPaise={Math.min(entry.amount_paise, bucketOwed(entry))}
                   onDone={reload}
                   compact
                 />
@@ -389,25 +443,18 @@ export function MemberDetail({ memberId }: { memberId: string }) {
  * three overdue books owes three separate debts — they can clear one today and
  * the rest later, and each payment is recorded against the book it settled.
  */
-function BookFines({ memberId, loans, entries, balancePaise, onDone }: {
+function BookFines({ memberId, loans, owedByLoan: owed, unattachedPaise: otherPaise, onDone }: {
   memberId: string
   loans: DeskLoan[]
-  entries: LedgerEntry[]
-  balancePaise: number
+  owedByLoan: Map<string, number>
+  unattachedPaise: number
   onDone: () => void
 }) {
-  const owed = loanBalances(entries)
   // Only books that still owe something. A settled book drops off the list
   // rather than sitting there at ₹0 for the rest of the year.
   const unpaid = loans.filter(l => (owed.get(l.id) ?? 0) > 0)
 
-  // What is owed against no book at all — a replacement card, a photocopy bill.
-  // It has to be collectable somewhere, and this is the only place money is
-  // taken now, so it gets its own row rather than becoming uncollectable.
-  const attached = [...owed.values()].reduce((a, b) => a + b, 0)
-  const otherPaise = balancePaise - attached
-
-  if (unpaid.length === 0 && otherPaise <= 0) return null
+  if (unpaid.length === 0 && otherPaise === 0) return null
 
   return (
     <Section title="Fines by book" icon={IndianRupee}>
@@ -435,6 +482,10 @@ function BookFines({ memberId, loans, entries, balancePaise, onDone }: {
         </div>
       ))}
 
+      {/* What is owed against no book at all — a replacement card, a photocopy
+          bill. It has to be collectable somewhere, and this is the only place
+          money is taken now, so it gets its own row rather than becoming
+          uncollectable. */}
       {otherPaise > 0 && (
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2 py-3 border-t border-[hsl(var(--border))]">
           <div className="flex-1 min-w-[12rem]">
@@ -445,6 +496,27 @@ function BookFines({ memberId, loans, entries, balancePaise, onDone }: {
           </div>
           <Cell label="Owes" value={paise(otherPaise)} danger />
           <PayControl memberId={memberId} owedPaise={otherPaise} onDone={onDone} compact />
+        </div>
+      )}
+
+      {/* Money already taken that is not against any book. Shown, not hidden:
+          it is the whole difference between the card total and the sum of the
+          books above, and a librarian staring at ₹444 and ₹500 has no other
+          way to see where the gap went. */}
+      {otherPaise < 0 && (
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 py-3 border-t border-[hsl(var(--border))]">
+          <div className="flex-1 min-w-[12rem]">
+            <p className="font-semibold text-sm">Unapplied credit</p>
+            <p className="text-xs text-[hsl(var(--muted-foreground))]">
+              Paid against the card, not yet against a book.
+            </p>
+          </div>
+          <div>
+            <p className="text-[10px] uppercase tracking-widest text-[hsl(var(--muted-foreground))]">Credit</p>
+            <p className="text-sm font-medium text-emerald-600 dark:text-emerald-400">
+              −{paise(Math.abs(otherPaise))}
+            </p>
+          </div>
         </div>
       )}
     </Section>

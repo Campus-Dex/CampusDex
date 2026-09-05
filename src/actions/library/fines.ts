@@ -7,8 +7,8 @@ import { getSessionUser, getSessionRole } from '@/lib/auth'
 import { isLibrarian } from '@/lib/roles'
 import { istToday } from '@/lib/library/dates'
 import {
-  fineForLoan, formatPaise, loanBalances, parseSnapshot,
-  MANUAL_CHARGE_REASONS, type ManualChargeReason,
+  fineForLoan, formatPaise, loanBalances, parseSnapshot, unattachedBalance,
+  MANUAL_CHARGE_REASONS, type LedgerLike, type ManualChargeReason,
 } from '@/lib/library/fines'
 import { fetchClosures, findCopy, findMember, memberBalance } from '@/lib/library/member-lookup'
 
@@ -115,6 +115,62 @@ async function singleLoanBalance(
   const rows = (data || []) as any[]
   const reversed = new Set(rows.map(r => r.reverses_entry_id).filter(Boolean))
   return loanBalances(rows.map(r => ({ ...r, reversed: reversed.has(r.id) }))).get(loanId) ?? 0
+}
+
+/** Every book's outstanding figure for one member, in a single read. */
+async function memberLoanBalances(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  memberId: string,
+): Promise<Map<string, number>> {
+  const { data } = await supabase
+    .from('library_fine_ledger')
+    .select('id, entry_type, amount_paise, loan_id, reverses_entry_id')
+    .eq('member_id', memberId)
+
+  const rows = (data || []) as (LedgerLike & { id: string; reverses_entry_id: string | null })[]
+  const reversed = new Set(rows.map(r => r.reverses_entry_id).filter(Boolean))
+  return loanBalances(rows.map(r => ({ ...r, reversed: reversed.has(r.id) })))
+}
+
+/**
+ * Refuses money that would push a bucket below zero, and it is the bucket that
+ * matters, not just the card.
+ *
+ * A member owing ₹500 on one book has a card balance of ₹500, so a ₹56 payment
+ * against no book passed the card check happily — and landed on the pool of
+ * charges that belong to no book, which owed nothing. The card then read ₹444
+ * while the book still read ₹500, with an invisible ₹56 credit making up the
+ * difference. Money that cannot be spent against anything is money the desk
+ * will collect twice.
+ *
+ * Shared by payments and waivers because both write a negative row; guarding
+ * only one of them leaves the same hole open through the other door.
+ *
+ * @returns the message to refuse with, or null when the amount fits.
+ */
+async function overpayment(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  memberId: string,
+  loanId: string | undefined,
+  amountPaise: number,
+  balancePaise: number,
+): Promise<string | null> {
+  if (amountPaise > balancePaise) {
+    return `That is more than the ${formatPaise(balancePaise)} outstanding.`
+  }
+
+  if (loanId) {
+    const owed = await singleLoanBalance(supabase, loanId)
+    return amountPaise > owed ? `That book only owes ${formatPaise(owed)}.` : null
+  }
+
+  const unattached = unattachedBalance(balancePaise, await memberLoanBalances(supabase, memberId))
+  if (amountPaise > unattached) {
+    return unattached <= 0
+      ? 'Everything owed belongs to a book. Take this against the book instead.'
+      : `Only ${formatPaise(unattached)} is owed outside the books. Take the rest against the book.`
+  }
+  return null
 }
 
 // ---------------------------------------------------------------------------
@@ -262,25 +318,12 @@ export async function recordPayment(input: {
 
   const supabase = await createClient()
   const balance = await memberBalance(supabase, input.memberId)
-  if (amount > balance) {
-    return {
-      error: `That is more than the ${formatPaise(balance)} outstanding.`,
-      code: 'OVERPAYMENT',
-    }
-  }
 
-  // Paying for one book cannot overshoot that book. Without this, ₹300 tendered
-  // against a ₹100 loan would leave that book showing ₹200 in credit while the
-  // other two still read as unpaid — the per-book figures have to stay honest.
-  if (input.loanId) {
-    const owed = await singleLoanBalance(supabase, input.loanId)
-    if (amount > owed) {
-      return {
-        error: `That book only owes ${formatPaise(owed)}.`,
-        code: 'OVERPAYMENT',
-      }
-    }
-  }
+  // Money cannot overshoot the bucket it is aimed at — the book named, or the
+  // pool of charges that belong to no book. Without this the per-book figures
+  // and the card total drift apart and neither can be trusted.
+  const bad = await overpayment(supabase, input.memberId, input.loanId, amount, balance)
+  if (bad) return { error: bad, code: 'OVERPAYMENT' }
 
   const { data, error } = await (supabase.from('library_fine_ledger') as any)
     .insert({
@@ -338,9 +381,12 @@ export async function waiveFine(input: {
 
   const supabase = await createClient()
   const balance = await memberBalance(supabase, input.memberId)
-  if (amount > balance) {
-    return { error: `That is more than the ${formatPaise(balance)} outstanding.`, code: 'OVERPAYMENT' }
-  }
+
+  // A waiver is a negative row like a payment is, so it gets the same guard:
+  // writing off ₹500 against a book that owes ₹100 would leave that book ₹400
+  // in credit and the other books still reading as unpaid.
+  const bad = await overpayment(supabase, input.memberId, input.loanId, amount, balance)
+  if (bad) return { error: bad, code: 'OVERPAYMENT' }
 
   const { error } = await (supabase.from('library_fine_ledger') as any).insert({
     member_id: input.memberId,

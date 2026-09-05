@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
-  fineForLoan, parseSnapshot, snapshotOf, formatPaise, loanBalances, type LedgerLike,
+  fineForLoan, parseSnapshot, snapshotOf, formatPaise, ledgerTotals, loanBalances,
+  unattachedBalance, type LedgerLike,
 } from '@/lib/library/fines'
 import type { CirculationRule, RuleSnapshot } from '@/types/library'
 
@@ -158,5 +159,119 @@ describe('loanBalances', () => {
     ]
     const total = [...loanBalances(entries).values()].reduce((a, b) => a + b, 0)
     expect(total).toBe(10000 + 7500 - 2500)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// The card bucket
+// ---------------------------------------------------------------------------
+
+// Harshit's card, 03 Sept 2026: ₹100 charged with no book and settled by
+// LIB-000001, ₹500 charged against "No longer human", then ₹56 collected
+// against the card. The card reads ₹444 while the book still owes ₹500 — both
+// correct, and the ₹56 difference has to be visible somewhere.
+describe('unattachedBalance', () => {
+  const row = (over: Partial<LedgerLike> = {}): LedgerLike => ({
+    entry_type: 'accrual', amount_paise: 10000, loan_id: 'loan-a', reversed: false, ...over,
+  })
+
+  it('is what is owed against no book', () => {
+    const entries = [row(), row({ loan_id: null, amount_paise: 5000 })]
+    expect(unattachedBalance(15000, loanBalances(entries))).toBe(5000)
+  })
+
+  it('is zero when every charge belongs to a book', () => {
+    const entries = [row(), row({ loan_id: 'loan-b', amount_paise: 7500 })]
+    expect(unattachedBalance(17500, loanBalances(entries))).toBe(0)
+  })
+
+  it('goes negative for money taken against the card, not clamped to zero', () => {
+    const entries = [
+      row({ entry_type: 'adjustment', amount_paise: 10000, loan_id: null }),
+      row({ entry_type: 'payment', amount_paise: -10000, loan_id: null }),
+      row({ entry_type: 'adjustment', amount_paise: 50000, loan_id: 'no-longer-human' }),
+      row({ entry_type: 'payment', amount_paise: -5600, loan_id: null }),
+    ]
+    const owed = loanBalances(entries)
+    expect(owed.get('no-longer-human')).toBe(50000)
+    // ₹444 card total, ₹500 against the book, so ₹56 sits unapplied.
+    expect(unattachedBalance(44400, owed)).toBe(-5600)
+  })
+
+  it('card total always equals the books plus the unattached bucket', () => {
+    const entries = [
+      row({ amount_paise: 30000 }),
+      row({ loan_id: 'loan-b', amount_paise: 7500 }),
+      row({ entry_type: 'payment', amount_paise: -5600, loan_id: null }),
+    ]
+    const balance = 30000 + 7500 - 5600
+    const owed = loanBalances(entries)
+    const attached = [...owed.values()].reduce((a, b) => a + b, 0)
+    expect(attached + unattachedBalance(balance, owed)).toBe(balance)
+  })
+})
+
+// ---------------------------------------------------------------------------
+// The subtraction the desk reads
+// ---------------------------------------------------------------------------
+
+// "₹600 charged − ₹156 paid = ₹444 outstanding" is printed above the ledger.
+// It has to match library_member_balance, which drops a reversal and the row
+// it cancelled, or the desk is being shown arithmetic that does not work.
+describe('ledgerTotals', () => {
+  const row = (over: Partial<LedgerLike> = {}): LedgerLike => ({
+    entry_type: 'accrual', amount_paise: 10000, loan_id: 'loan-a', reversed: false, ...over,
+  })
+
+  it('adds up Harshit’s card', () => {
+    const t = ledgerTotals([
+      row({ entry_type: 'adjustment', amount_paise: 10000, loan_id: null }),
+      row({ entry_type: 'payment', amount_paise: -10000, loan_id: null }),
+      row({ entry_type: 'adjustment', amount_paise: 50000, loan_id: 'no-longer-human' }),
+      row({ entry_type: 'payment', amount_paise: -5600, loan_id: null }),
+    ])
+    expect(t.chargedPaise).toBe(60000)
+    expect(t.paidPaise).toBe(15600)
+    expect(t.outstandingPaise).toBe(44400)
+  })
+
+  it('drops a deleted charge and the row that cancelled it, like the database does', () => {
+    const t = ledgerTotals([
+      row({ amount_paise: 30000 }),
+      row({ amount_paise: 10000, reversed: true }),
+      row({ entry_type: 'reversal', amount_paise: -10000 }),
+    ])
+    expect(t.chargedPaise).toBe(30000)
+    expect(t.paidPaise).toBe(0)
+    expect(t.outstandingPaise).toBe(30000)
+  })
+
+  it('charged minus paid is always the outstanding figure', () => {
+    const entries = [
+      row({ amount_paise: 12500 }),
+      row({ loan_id: 'loan-b', amount_paise: 7500 }),
+      row({ entry_type: 'payment', amount_paise: -5600, loan_id: 'loan-b' }),
+      row({ entry_type: 'payment', amount_paise: -1000, loan_id: null }),
+    ]
+    const t = ledgerTotals(entries)
+    expect(t.chargedPaise - t.paidPaise).toBe(t.outstandingPaise)
+    expect(t.outstandingPaise).toBe(12500 + 7500 - 5600 - 1000)
+  })
+
+  it('books plus the unattached bucket equal the outstanding figure', () => {
+    // The three numbers on screen — per-book, unapplied credit, card total —
+    // have to close. This is the identity that was broken.
+    const entries = [
+      row({ entry_type: 'adjustment', amount_paise: 10000, loan_id: null }),
+      row({ entry_type: 'payment', amount_paise: -10000, loan_id: null }),
+      row({ entry_type: 'adjustment', amount_paise: 50000, loan_id: 'no-longer-human' }),
+      row({ entry_type: 'payment', amount_paise: -5600, loan_id: null }),
+    ]
+    const { outstandingPaise } = ledgerTotals(entries)
+    const owed = loanBalances(entries)
+    const attached = [...owed.values()].reduce((a, b) => a + b, 0)
+    expect(attached).toBe(50000)
+    expect(unattachedBalance(outstandingPaise, owed)).toBe(-5600)
+    expect(attached + unattachedBalance(outstandingPaise, owed)).toBe(outstandingPaise)
   })
 })
