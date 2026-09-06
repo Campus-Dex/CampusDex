@@ -75,10 +75,12 @@ export async function updateSession(request: NextRequest, tenantSlug: string | n
     }
   )
 
-  // getClaims() verifies locally against the cached JWKS (this project uses
-  // asymmetric signing keys) instead of calling the Auth server, so this is
-  // usually a local check, not a network hop. Safety timeout (2000ms ceiling)
-  // stays as a guard against the symmetric-secret fallback path.
+  // getSession() reads the cookie without verifying its signature. That is
+  // acceptable *here specifically* because this result only chooses a redirect
+  // (portal vs feed) and grants no access: authorization is re-established
+  // downstream by getSessionUser() in the dashboard layout and in every Server
+  // Action, and RLS is the real boundary. Do not reuse this value as proof of
+  // identity.
   let user: any = null
   try {
     const { data: { session } } = await supabase.auth.getSession()

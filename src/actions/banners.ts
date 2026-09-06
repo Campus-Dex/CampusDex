@@ -146,7 +146,6 @@ export async function createBanner(payload: BannerPayload) {
       })
     }
 
-    revalidatePath('/admin')
     revalidatePath('/feed')
     updateTag('active-banners')
     return { success: true }
@@ -208,7 +207,6 @@ export async function updateBanner(id: string, payload: BannerPayload) {
       })
     }
 
-    revalidatePath('/admin')
     revalidatePath('/feed')
     updateTag('active-banners')
     return { success: true }
@@ -241,7 +239,6 @@ export async function deleteBanner(id: string) {
     })
   }
 
-  revalidatePath('/admin')
   revalidatePath('/feed')
   updateTag('active-banners')
   return { success: true }

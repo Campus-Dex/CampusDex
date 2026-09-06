@@ -29,11 +29,13 @@
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
     "@imagekit/nodejs": "^7.9.1",
+    "@opennextjs/cloudflare": "^1.20.2",
     "@supabase/ssr": "^0.10.3",
     "@supabase/supabase-js": "^2.107.0",
     "@yudiel/react-qr-scanner": "^2.6.0",
     "chart.js": "^4.5.1",
     "clsx": "^2.1.1",
+    "cross-env": "^10.1.0",
     "date-fns": "^4.4.0",
     "docx": "^9.7.1",
     "framer-motion": "^12.40.0",
@@ -49,10 +51,7 @@
     "sonner": "^2.0.7",
     "tailwind-merge": "^3.6.0",
     "web-push": "^3.6.7",
-    "xlsx": "^0.18.5",
-    "@opennextjs/cloudflare": "^1.20.2",
-    "cross-env": "^10.1.0",
-    "wrangler": "^4.120.0"
+    "xlsx": "^0.18.5"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.12.1",
@@ -67,7 +66,8 @@
     "eslint-config-next": "16.2.7",
     "tailwindcss": "^4",
     "typescript": "^5",
-    "vitest": "^4.1.10"
+    "vitest": "^4.1.10",
+    "wrangler": "^4.129.0"
   },
   "overrides": {
     "postcss": "^8.5.18",

@@ -12,12 +12,16 @@
   // enabled is the master switch — with it false, Workers Logs records nothing
   // no matter what the nested logs block says, and the Observability tab stays
   // empty. redact_query_string is not a field this wrangler version accepts.
+  // TEMPORARY (Phase 0 measurement): 1.0 records every invocation so per-request
+  // CPU time is actually visible in Observability. At 0.05 only 1 in 20 requests
+  // was sampled, which is why the 1102s left no trace. Revert to 0.05 once the
+  // CPU baseline is recorded — full sampling burns the log quota.
   "observability": {
     "enabled": true,
-    "head_sampling_rate": 0.05,
+    "head_sampling_rate": 1.0,
     "logs": {
       "invocation_logs": true,
-      "head_sampling_rate": 0.05
+      "head_sampling_rate": 1.0
     }
   },
   "routes": [

@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation'
-import { ProfileView } from '@/components/profile/profile-view'
+import { ProfileViewLazy } from '@/components/profile/profile-view-lazy'
 import { getSessionProfile, getSessionUser } from '@/lib/auth'
 
 export default async function ProfilePage() {
@@ -10,5 +10,5 @@ export default async function ProfilePage() {
 
   if (!profile) redirect('/portal')
 
-  return <ProfileView profile={profile} isOwnProfile={true} />
+  return <ProfileViewLazy profile={profile} isOwnProfile={true} />
 }

@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation'
-import { ProfileView } from '@/components/profile/profile-view'
+import { ProfileViewLazy } from '@/components/profile/profile-view-lazy'
 import { sanitizeFilterValue } from '@/lib/sanitize'
 import { getSessionUser } from '@/lib/auth'
 import { createClient } from '@/lib/supabase/server'
@@ -25,5 +25,5 @@ export default async function PublicProfilePage({ params }: { params: Promise<{ 
   const p = profile as any
   const isOwnProfile = user?.id === p.id
 
-  return <ProfileView profile={p} isOwnProfile={isOwnProfile} />
+  return <ProfileViewLazy profile={p} isOwnProfile={isOwnProfile} />
 }

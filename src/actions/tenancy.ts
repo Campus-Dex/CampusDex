@@ -193,7 +193,6 @@ export async function submitEventAction(input: { eventId: string }) {
       after: { status: EVENT_STATUS.PENDING_APPROVAL },
       description: 'Submitted an event for approval',
     })
-    revalidatePath('/admin/approvals')
     return { ok: true }
   })
 }
@@ -237,7 +236,6 @@ export async function decideEventAction(input: {
         ? 'Approved an event'
         : `Rejected an event${input.reason ? ` — ${input.reason}` : ''}`,
     })
-    revalidatePath('/admin/approvals')
     return { ok: true }
   })
 }

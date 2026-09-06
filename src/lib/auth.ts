@@ -22,7 +22,7 @@ import type { User } from '@supabase/supabase-js'
  *
  * `getClaims()` verifies the JWT locally (WebCrypto against a cached JWKS —
  * this project uses asymmetric ES256 signing keys) instead of calling the
- * Auth server, so the one round trip per request above is now usually zero.
+ * Auth server, so the one round trip per request above is usually zero.
  * This is what lets a burst of concurrent page loads (e.g. everyone opening
  * an event page at once) scale without piling up outbound calls to Supabase
  * Auth. It falls back to a real getUser() network call automatically if the
@@ -36,11 +36,29 @@ import type { User } from '@supabase/supabase-js'
 export const getSessionUser = cache(async (): Promise<User | null> => {
   const supabase = await createClient()
   try {
-    const { data: { user } } = await supabase.auth.getUser()
-    if (user) return user
+    // getClaims() verifies the JWT signature locally with WebCrypto against a
+    // cached JWKS, so this costs no round trip to the Auth server after the
+    // first fetch. getSession() then reads the already-decoded user out of the
+    // cookie. The id cross-check ties the two together: we only trust the
+    // cookie's user object because the signature over that same `sub` verified.
+    const { data: claimsData, error } = await supabase.auth.getClaims()
+    const sub = claimsData?.claims?.sub
+    if (!error && sub) {
+      const { data: sessionData } = await supabase.auth.getSession()
+      const user = sessionData?.session?.user
+      if (user && user.id === sub) return user
+    }
   } catch {}
-  const { data } = await supabase.auth.getSession()
-  return data?.session?.user ?? null
+  // Fallback for the symmetric-secret case, where claims cannot be verified
+  // locally. This is a real network call, so it is the slow path on purpose.
+  // Note it does NOT fall through to an unverified getSession(): a cookie we
+  // could not verify is not a signed-in user.
+  try {
+    const { data: { user } } = await supabase.auth.getUser()
+    return user ?? null
+  } catch {
+    return null
+  }
 })
 
 /**
