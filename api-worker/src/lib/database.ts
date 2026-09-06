@@ -85,7 +85,6 @@ export interface Post {
   comment_count: number
   created_at: string
   club_id?: string | null
-  poll_options?: string[] | null
 }
 
 export interface PostWithAuthor extends Post {

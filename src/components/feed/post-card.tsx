@@ -31,113 +31,6 @@ interface PostCardProps {
   currentUserId?: string
 }
 
-interface PollWidgetProps {
-  postId: string
-  options: string[]
-  votes: Array<{ id?: string; user_id: string; option_index: number }>
-  currentUserId?: string
-}
-
-function PollWidget({ postId, options, votes, currentUserId }: PollWidgetProps) {
-  const [localVotes, setLocalVotes] = useState(votes)
-
-  const totalVotes = localVotes.length
-  
-  // Find current user's vote
-  const userVote = currentUserId ? localVotes.find((v: any) => v.user_id === currentUserId) : null
-  const userVotedIndex = userVote ? userVote.option_index : null
-
-  // No realtime channel here on purpose: one per poll post rendered would
-  // multiply fast on a busy feed and burn through Supabase free tier's
-  // 200 concurrent Realtime connection cap. The current user's own vote
-  // updates optimistically below; other voters' counts refresh next time
-  // the post reloads.
-
-  async function handleVote(idx: number) {
-    if (!currentUserId) {
-      toast.error('Please log in to vote')
-      return
-    }
-
-    const previousVotes = [...localVotes]
-
-    // Optimistically update UI
-    if (userVotedIndex === idx) {
-      setLocalVotes(prev => prev.filter(v => v.user_id !== currentUserId))
-    } else if (userVotedIndex !== null) {
-      setLocalVotes(prev => prev.map(v => v.user_id === currentUserId ? { ...v, option_index: idx } : v))
-    } else {
-      setLocalVotes(prev => [...prev, { user_id: currentUserId, option_index: idx }])
-    }
-
-    try {
-      const { voteInPoll } = await import('@/actions/posts')
-      const result = await voteInPoll(postId, idx)
-      
-      if (result.error) {
-        setLocalVotes(previousVotes)
-        toast.error(result.error)
-      }
-    } catch (err) {
-      setLocalVotes(previousVotes)
-      toast.error('Failed to register vote')
-    }
-  }
-
-  return (
-    <div className="mb-4 p-4 rounded-xl border border-[hsl(var(--border)/0.5)] bg-[hsl(var(--muted)/0.25)] space-y-3">
-      <div className="space-y-2">
-        {options.map((opt, idx) => {
-          const optVotes = localVotes.filter(v => v.option_index === idx).length
-          const percentage = totalVotes > 0 ? Math.round((optVotes / totalVotes) * 100) : 0
-          const isSelected = userVotedIndex === idx
-
-          return (
-            <button
-              key={idx}
-              onClick={() => handleVote(idx)}
-              className="relative w-full flex items-center justify-between p-3 rounded-lg border border-[hsl(var(--border)/0.5)] bg-[hsl(var(--card))] overflow-hidden transition-all hover:bg-[hsl(var(--muted)/0.5)] text-left"
-            >
-              <div 
-                className={cn(
-                  "absolute inset-y-0 left-0 transition-all duration-500 ease-out",
-                  isSelected ? "bg-[hsl(var(--primary)/0.15)]" : "bg-[hsl(var(--muted)/0.4)]"
-                )}
-                style={{ width: `${percentage}%` }}
-              />
-
-              <div className="relative z-10 flex items-center gap-2">
-                <span className={cn(
-                  "text-sm font-semibold",
-                  isSelected ? "text-[hsl(var(--primary))]" : "text-[hsl(var(--foreground))]"
-                )}>
-                  {opt}
-                </span>
-                {isSelected && (
-                  <span className="text-[10px] bg-[hsl(var(--primary))] text-primary-foreground px-1.5 py-0.5 rounded font-bold uppercase tracking-wider scale-90">
-                    Voted
-                  </span>
-                )}
-              </div>
-
-              <span className="relative z-10 text-xs font-bold text-[hsl(var(--muted-foreground))]">
-                {percentage}% ({optVotes})
-              </span>
-            </button>
-          )
-        })}
-      </div>
-
-      <div className="text-xs text-[hsl(var(--muted-foreground))] font-medium flex items-center justify-between">
-        <span>{totalVotes} vote{totalVotes !== 1 ? 's' : ''}</span>
-        {userVotedIndex !== null && (
-          <span className="text-[hsl(var(--primary))] font-semibold">Tap your choice again to retract vote</span>
-        )}
-      </div>
-    </div>
-  )
-}
-
 export function PostCard({ post, onLikeToggle, onDelete, style, userRole, currentUserId }: PostCardProps) {
   const [showComments, setShowComments] = useState(false)
   const [commentCount, setCommentCount] = useState(post.comment_count || 0)
@@ -314,16 +207,6 @@ export function PostCard({ post, onLikeToggle, onDelete, style, userRole, curren
 
       {/* Content */}
       <p className="text-sm leading-relaxed whitespace-pre-wrap mb-4">{renderContent(post.content)}</p>
-
-      {/* Poll */}
-      {post.poll_options && Array.isArray(post.poll_options) && post.poll_options.length > 0 && (
-        <PollWidget 
-          postId={post.id} 
-          options={post.poll_options} 
-          votes={(post as any).poll_votes || []} 
-          currentUserId={currentUserId}
-        />
-      )}
 
       {/* Media */}
       {post.media_urls && post.media_urls.length > 0 && (

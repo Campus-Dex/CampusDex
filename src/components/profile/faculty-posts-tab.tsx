@@ -5,7 +5,7 @@ import { fetchUserPosts } from '@/actions/posts'
 import { PostCard } from '@/components/feed/post-card'
 import { CreatePostModal } from '@/components/feed/create-post-modal'
 import { Modal } from '@/components/ui/modal'
-import { Heart, MessageCircle, BarChart3, Image as ImageIcon, Plus } from 'lucide-react'
+import { Heart, MessageCircle, Image as ImageIcon, Plus } from 'lucide-react'
 import type { PostWithAuthor } from '@/types/database'
 import { toast } from 'sonner'
 import { mediaThumbnailUrl } from '@/lib/media'
@@ -129,7 +129,6 @@ export function FacultyPostsTab({ facultyId, isOwnProfile, facultyName }: Facult
           {posts.map((post) => {
             const hasMedia = post.media_urls && post.media_urls.length > 0
             const firstMedia = hasMedia ? post.media_urls[0] : null
-            const isPoll = post.poll_options && post.poll_options.length > 0
 
             return (
               <div
@@ -144,13 +143,12 @@ export function FacultyPostsTab({ facultyId, isOwnProfile, facultyName }: Facult
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
                 ) : (
-                  /* Text-only / Poll Post Card */
+                  /* Text-only Post Card */
                   <div className="w-full h-full p-3 sm:p-4 bg-gradient-to-br from-blue-900/40 via-indigo-900/30 to-purple-900/40 flex flex-col justify-between group-hover:scale-105 transition-transform duration-300">
                     <div className="flex items-center justify-between">
                       <span className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded-full border border-blue-500/20">
                         {post.category || 'Announcement'}
                       </span>
-                      {isPoll && <BarChart3 className="w-3.5 h-3.5 text-indigo-400" />}
                     </div>
                     <p className="text-xs sm:text-sm font-semibold text-white line-clamp-3 sm:line-clamp-4 leading-tight">
                       {post.content}

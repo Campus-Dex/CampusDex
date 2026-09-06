@@ -86,7 +86,10 @@ export default function EventDetailPage() {
       // Realtime connections at 200, and this page is open on every
       // attendee's phone during check-in — one channel per viewer blows
       // through that ceiling almost instantly.
-      announcementInterval = setInterval(loadAnnouncements, 30_000)
+      announcementInterval = setInterval(() => {
+        if (document.visibilityState !== 'visible') return
+        loadAnnouncements()
+      }, 30_000)
 
       fetchEventSchedule(eventId).then(r => {
         if (active) setSchedule(r.schedule || [])

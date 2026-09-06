@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react'
 import { createPortal } from 'react-dom'
-import { X, Image as ImageIcon, FileText, Loader2, Send, BarChart3 } from 'lucide-react'
+import { X, Image as ImageIcon, FileText, Loader2, Send } from 'lucide-react'
 import { toast } from 'sonner'
 import { createPost } from '@/actions/posts'
 import { searchUsersForMentions } from '@/actions/search'
@@ -26,9 +26,6 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated }: CreatePostMo
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
-  // Poll creation states
-  const [isPollActive, setIsPollActive] = useState(false)
-  const [pollOptions, setPollOptions] = useState(['', ''])
 
   // Mentions states
   const [mentionsList, setMentionsList] = useState<Array<{ fullName: string, rollNo: string }>>([])
@@ -252,16 +249,6 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated }: CreatePostMo
       formData.set('category', category)
       formData.set('mediaUrls', JSON.stringify(mediaUrls))
 
-      if (isPollActive) {
-        const nonEmptyOptions = pollOptions.filter(o => o.trim() !== '')
-        if (nonEmptyOptions.length < 2) {
-          toast.error('Polls must have at least 2 options')
-          setLoading(false)
-          return
-        }
-        formData.set('pollOptions', JSON.stringify(nonEmptyOptions))
-      }
-
       const result = await createPost(formData) as any
 
       if (result.error) {
@@ -273,8 +260,6 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated }: CreatePostMo
         // Reset state
         setContent('')
         setMentionsList([])
-        setIsPollActive(false)
-        setPollOptions(['', ''])
         handleRemoveFile()
       }
     } catch (err: any) {
@@ -357,66 +342,6 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated }: CreatePostMo
               )}
             </div>
 
-            {/* Poll Creation Section */}
-            {isPollActive && (
-              <div className="p-4 rounded-xl border border-[hsl(var(--border)/0.5)] bg-[hsl(var(--muted)/0.3)] space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-[hsl(var(--muted-foreground))]">Poll Options</span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsPollActive(false)
-                      setPollOptions(['', ''])
-                    }}
-                    className="text-xs text-red-500 hover:text-red-600 transition-colors"
-                  >
-                    Remove Poll
-                  </button>
-                </div>
-                
-                <div className="space-y-2">
-                  {pollOptions.map((opt, idx) => (
-                    <div key={idx} className="flex items-center gap-2">
-                      <input
-                        type="text"
-                        value={opt}
-                        onChange={(e) => {
-                          const newOpts = [...pollOptions]
-                          newOpts[idx] = e.target.value
-                          setPollOptions(newOpts)
-                        }}
-                        placeholder={`Option ${idx + 1}`}
-                        maxLength={50}
-                        className="flex-1 px-3 py-2 rounded-lg bg-[hsl(var(--background))] border border-[hsl(var(--border)/0.5)] text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-1 focus:ring-[hsl(var(--primary))] transition-all"
-                      />
-                      {pollOptions.length > 2 && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const newOpts = pollOptions.filter((_, i) => i !== idx)
-                            setPollOptions(newOpts)
-                          }}
-                          className="p-2 text-red-500 hover:bg-red-500/10 rounded-lg transition-colors"
-                        >
-                          <X className="w-4 h-4" />
-                        </button>
-                      )}
-                    </div>
-                  ))}
-                </div>
-
-                {pollOptions.length < 5 && (
-                  <button
-                    type="button"
-                    onClick={() => setPollOptions([...pollOptions, ''])}
-                    className="text-xs text-[hsl(var(--primary))] hover:underline font-medium transition-all"
-                  >
-                    + Add option
-                  </button>
-                )}
-              </div>
-            )}
-
             {/* Preview Section */}
             {file && (
               <div className="relative inline-block border border-[hsl(var(--border)/0.5)] rounded-xl overflow-hidden bg-[hsl(var(--muted))]">
@@ -463,21 +388,6 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated }: CreatePostMo
                 <ImageIcon className="w-5 h-5" />
               </button>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setIsPollActive(!isPollActive)
-                }}
-                className={cn(
-                  "p-2.5 rounded-full transition-all tooltip-trigger",
-                  isPollActive 
-                    ? "text-[hsl(var(--primary))] bg-[hsl(var(--primary)/0.1)]" 
-                    : "text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--primary))] hover:bg-[hsl(var(--primary)/0.1)]"
-                )}
-                title="Create Poll"
-              >
-                <BarChart3 className="w-5 h-5" />
-              </button>
             </div>
 
             <div className="flex items-center gap-4">
@@ -490,7 +400,7 @@ export function CreatePostModal({ isOpen, onClose, onPostCreated }: CreatePostMo
 
               <button
                 type="submit"
-                disabled={(!content.trim() && !file && !isPollActive) || loading || wordCount > 1000}
+                disabled={(!content.trim() && !file) || loading || wordCount > 1000}
                 className="px-6 py-2.5 rounded-full gradient-primary text-white text-sm font-bold hover:shadow-lg hover:shadow-[hsl(var(--primary)/0.3)] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
               >
                 {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}

@@ -38,6 +38,19 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  // In production Cloudflare routes campusdex.com/api/* straight to the
+  // campus-api Worker, so the app never serves these itself. Dev has no such
+  // route, so point /api/* at `npm run dev:api` (wrangler dev, port 8787) —
+  // otherwise every upload and report call 404s locally.
+  async rewrites() {
+    if (process.env.NODE_ENV === 'production') return []
+    return [
+      {
+        source: '/api/:path*',
+        destination: 'http://127.0.0.1:8787/api/:path*',
+      },
+    ]
+  },
   async headers() {
     return [
       {

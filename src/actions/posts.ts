@@ -25,11 +25,8 @@ export async function createPost(formData: FormData) {
   const category = (formData.get('category') as string) || 'general'
   const mediaUrlsStr = formData.get('mediaUrls') as string
   const media_urls = mediaUrlsStr ? JSON.parse(mediaUrlsStr) : []
-  const pollOptionsStr = formData.get('pollOptions') as string
-  const poll_options = pollOptionsStr ? JSON.parse(pollOptionsStr) : null
-
   const { data, error } = await (supabase.from('posts') as any)
-    .insert({ author_id: user.id, content, category, media_urls, poll_options })
+    .insert({ author_id: user.id, content, category, media_urls })
     .select('*, profiles(*)')
     .single()
 
@@ -82,7 +79,7 @@ export async function fetchPosts(cursor?: string, category?: string) {
   // Build posts query
   let query = supabase
     .from('posts')
-    .select('*, profiles(id, full_name, username, avatar_url, is_verified, verification_type, roll_no), clubs(name, logo_url), poll_votes(id, user_id, option_index)')
+    .select('*, profiles(id, full_name, username, avatar_url, is_verified, verification_type, roll_no), clubs(name, logo_url)')
     .order('created_at', { ascending: false })
     .limit(POSTS_PER_PAGE)
 
@@ -162,7 +159,7 @@ export async function fetchUserPosts(userId: string) {
 
     const { data: posts, error } = await supabase
       .from('posts')
-      .select('*, profiles(id, full_name, username, avatar_url, is_verified, verification_type, roll_no), clubs(name, logo_url), poll_votes(id, user_id, option_index)')
+      .select('*, profiles(id, full_name, username, avatar_url, is_verified, verification_type, roll_no), clubs(name, logo_url)')
       .eq('author_id', userId)
       .order('created_at', { ascending: false })
 
@@ -206,7 +203,7 @@ export async function fetchPostById(id: string) {
 
   const { data: post, error } = await supabase
     .from('posts')
-    .select('*, profiles(id, full_name, username, avatar_url, is_verified, verification_type, roll_no), clubs(name, logo_url), poll_votes(id, user_id, option_index)')
+    .select('*, profiles(id, full_name, username, avatar_url, is_verified, verification_type, roll_no), clubs(name, logo_url)')
     .eq('id', id)
     .single()
 
@@ -436,70 +433,4 @@ export async function deleteComment(commentId: string) {
   })
 
   return { success: true }
-}
-
-export async function voteInPoll(postId: string, optionIndex: number) {
-  const supabase = await createClient()
-  const user = await getSessionUser()
-  if (!user) return { error: 'Not authenticated' }
-
-  // Check if user has already voted
-  const { data: existingVote } = await supabase
-    .from('poll_votes')
-    .select('id, option_index')
-    .eq('post_id', postId)
-    .eq('user_id', user.id)
-    .maybeSingle()
-
-  if (existingVote) {
-    if (existingVote.option_index === optionIndex) {
-      // If user clicked the same option, retract the vote
-      const { error } = await supabase
-        .from('poll_votes')
-        .delete()
-        .eq('id', existingVote.id)
-      if (error) return { error: error.message }
-      logActivity({
-        userId: user.id,
-        action: 'poll.retract',
-        entityType: 'post',
-        entityId: postId,
-        metadata: { optionIndex },
-        description: `Retracted poll vote for option ${optionIndex}`,
-      })
-      return { success: true, action: 'retracted' }
-    } else {
-      // If user clicked a different option, update the vote
-      const { error } = await supabase
-        .from('poll_votes')
-        .update({ option_index: optionIndex })
-        .eq('id', existingVote.id)
-      if (error) return { error: error.message }
-      logActivity({
-        userId: user.id,
-        action: 'poll.vote',
-        entityType: 'post',
-        entityId: postId,
-        before: { option_index: existingVote.option_index },
-        after: { option_index: optionIndex },
-        description: `Changed poll vote to option ${optionIndex}`,
-      })
-      return { success: true, action: 'updated' }
-    }
-  } else {
-    // If no existing vote, insert a new one
-    const { error } = await supabase
-      .from('poll_votes')
-      .insert({ post_id: postId, user_id: user.id, option_index: optionIndex })
-    if (error) return { error: error.message }
-    logActivity({
-      userId: user.id,
-      action: 'poll.vote',
-      entityType: 'post',
-      entityId: postId,
-      metadata: { optionIndex },
-      description: `Voted for option ${optionIndex} in a poll`,
-    })
-    return { success: true, action: 'voted' }
-  }
 }

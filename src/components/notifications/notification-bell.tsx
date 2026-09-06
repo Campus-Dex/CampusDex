@@ -33,7 +33,14 @@ export function NotificationBell() {
     }
 
     load(true)
-    const interval = setInterval(() => load(false), 25_000)
+    // Gated on visibility for the same reason the feed poll is: this bell
+    // mounts on every dashboard page, so every backgrounded tab was firing a
+    // full server-action invocation forever, stacking concurrent renders into
+    // one isolate until it 1102'd.
+    const interval = setInterval(() => {
+      if (document.visibilityState !== 'visible') return
+      load(false)
+    }, 60_000)
     return () => clearInterval(interval)
   }, [userId])
 

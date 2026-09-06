@@ -38,6 +38,10 @@ export async function fetchEvents(filter?: string) {
     .from('events')
     .select('*, profiles!events_organizer_id_fkey(id, full_name, avatar_url, department, role), clubs(id, name, logo_url)')
     .order('created_at', { ascending: false })
+    // ponytail: flat cap, no pagination. The events list decoded every row in
+    // the table into the isolate; 100 newest covers every real filter view.
+    // Swap for cursor pagination if a campus ever runs more than that.
+    .limit(100)
 
   // Non-faculty users should only see non-faculty events
   if (!isFacultyOrAdmin) {

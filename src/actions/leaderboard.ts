@@ -35,49 +35,39 @@ export async function getLeaderboard(
       console.log(`[getLeaderboard] CACHE MISS: Fetching from DB for timeframe=${timeframe}, filters=`, filters)
       const supabase = getStaticClient()
 
-      // Base query for profiles: Exclude admin and faculty
-      let query = supabase
-        .from('profiles')
-        .select('id, roll_no, full_name, avatar_url, department, xp_points, level, reputation, role, college, year, course, is_verified, verification_type')
-        .not('role', 'in', '(admin,superadmin,super_admin,organization_admin,institution_admin,faculty)')
-        // Never ranked: an unconfirmed signup has not proved it owns the address.
-        .eq('email_confirmed', true)
+      // Filters live in a helper because the timeframe branch runs this
+      // query a second time, narrowed to the users that actually scored.
+      const buildProfileQuery = () => {
+        let query = supabase
+          .from('profiles')
+          .select('id, roll_no, full_name, avatar_url, department, xp_points, level, reputation, role, college, year, course, is_verified, verification_type')
+          .not('role', 'in', '(admin,superadmin,super_admin,organization_admin,institution_admin,faculty)')
+          // Never ranked: an unconfirmed signup has not proved it owns the address.
+          .eq('email_confirmed', true)
 
-      if (scope === 'department' && scopeId) {
-        query = query.eq('department', scopeId)
+        if (scope === 'department' && scopeId) query = query.eq('department', scopeId)
+        if (filters?.department) query = query.eq('department', filters.department)
+        if (filters?.college) query = query.eq('college', filters.college)
+        if (filters?.year) query = query.eq('year', filters.year)
+        if (filters?.course) query = query.eq('course', filters.course)
+        return query
       }
 
-      // Apply filters if present
-      if (filters?.department) {
-        query = query.eq('department', filters.department)
-      }
-      if (filters?.college) {
-        query = query.eq('college', filters.college)
-      }
-      if (filters?.year) {
-        query = query.eq('year', filters.year)
-      }
-      if (filters?.course) {
-        query = query.eq('course', filters.course)
-      }
-
-      const { data: profiles, error } = await query
-
-      console.log(`[getLeaderboard] DB returned ${profiles?.length || 0} profiles. Error:`, error)
-
-      if (error || !profiles) {
-        return { error: error?.message || 'Failed to fetch leaderboard', leaderboard: [] }
-      }
-
+      // Postgres sorts and cuts to 100. This used to pull every profile row in
+      // the table into the isolate and sort it in JS to keep the top 100.
       if (timeframe === 'all-time') {
-        const sorted = profiles.sort((a, b) => (b.xp_points || 0) - (a.xp_points || 0)).slice(0, 100)
-        console.log(`[getLeaderboard] returning all-time sorted profiles, count=${sorted.length}`)
-        return { leaderboard: sorted }
+        const { data: profiles, error } = await buildProfileQuery()
+          .order('xp_points', { ascending: false })
+          .limit(100)
+
+        if (error || !profiles) {
+          return { error: error?.message || 'Failed to fetch leaderboard', leaderboard: [] }
+        }
+        return { leaderboard: profiles }
       }
 
-      // Calculate dates
       const now = new Date()
-      let startDate = new Date()
+      const startDate = new Date()
       if (timeframe === 'weekly') {
         startDate.setDate(now.getDate() - 7)
       } else if (timeframe === 'monthly') {
@@ -86,32 +76,41 @@ export async function getLeaderboard(
         startDate.setMonth(now.getMonth() - 6) // Approx semester
       }
 
-      // Fetch all transactions since start date
-      const { data: txs, error: txError } = await supabase
+      const { data: txs } = await supabase
         .from('xp_transactions')
         .select('user_id, amount')
         .gte('created_at', startDate.toISOString())
 
-      console.log(`[getLeaderboard] fetched transactions since ${startDate.toISOString()}, count=${txs?.length || 0}. Error:`, txError)
-
       if (!txs) return { leaderboard: [] }
 
-      // Aggregate XP per user
       const userXP: Record<string, number> = {}
       for (const tx of txs) {
         userXP[tx.user_id] = (userXP[tx.user_id] || 0) + tx.amount
       }
 
-      // Map to profiles and sort
-      const leaderboard = profiles.map(p => ({
-        ...p,
-        xp_points: userXP[p.id] || 0 // override total XP with timeframe XP
-      }))
-      .filter(p => p.xp_points > 0)
-      .sort((a, b) => b.xp_points - a.xp_points)
-      .slice(0, 100)
+      // Rank on the aggregate first, then fetch profiles for the top slice
+      // only. The old order fetched every profile and discarded all but 100.
+      // ponytail: 300-candidate pool absorbs the filters in buildProfileQuery.
+      // A filter excluding more than 200 of the top scorers would short the
+      // list — move the aggregate into a Postgres RPC if that ever happens.
+      const rankedIds = Object.keys(userXP)
+        .filter(id => userXP[id] > 0)
+        .sort((a, b) => userXP[b] - userXP[a])
+        .slice(0, 300)
 
-      console.log(`[getLeaderboard] returning timeframe leaderboard profiles, count=${leaderboard.length}`)
+      if (rankedIds.length === 0) return { leaderboard: [] }
+
+      const { data: profiles, error } = await buildProfileQuery().in('id', rankedIds)
+
+      if (error || !profiles) {
+        return { error: error?.message || 'Failed to fetch leaderboard', leaderboard: [] }
+      }
+
+      const leaderboard = profiles
+        .map(p => ({ ...p, xp_points: userXP[p.id] || 0 }))
+        .sort((a, b) => b.xp_points - a.xp_points)
+        .slice(0, 100)
+
       return { leaderboard }
     },
     ['leaderboard-v6', timeframe, scope, scopeId || 'global', JSON.stringify(filters || {})],
@@ -133,6 +132,7 @@ const fetchClubLeaderboardCached = unstable_cache(
     const { data: clubs, error } = await supabase
       .from('clubs')
       .select('*')
+      .limit(200)
 
     if (error || !clubs) return { error: error?.message, leaderboard: [] }
 

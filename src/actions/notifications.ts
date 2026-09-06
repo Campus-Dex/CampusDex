@@ -2,7 +2,6 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { getSessionUser, getSessionProfile } from '@/lib/auth'
-import { revalidatePath } from 'next/cache'
 import { logActivity } from './activity-logs'
 import { isStaff } from '@/lib/roles'
 
@@ -63,7 +62,6 @@ export async function markAsRead(notificationId: string) {
     })
   }
 
-  revalidatePath('/', 'layout')
   return { success: true }
 }
 
@@ -85,7 +83,6 @@ export async function markAllAsRead() {
     description: 'Marked all notifications as read',
   })
 
-  revalidatePath('/', 'layout')
   return { success: true }
 }
 
@@ -112,6 +109,5 @@ export async function clearAllNotifications() {
     description: `Cleared ${count ?? 'all'} notifications`,
   })
 
-  revalidatePath('/', 'layout')
   return { success: true }
 }
