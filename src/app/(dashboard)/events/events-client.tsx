@@ -80,7 +80,7 @@ export function EventsClient({ initialEvents, userRole, canCreate }: EventsClien
       action={headerAction}
     >
       {/* Filters Row */}
-      <div className="inline-flex bg-[hsl(var(--muted)/0.5)] rounded-2xl p-1 border border-[hsl(var(--border)/0.3)] shadow-sm shrink-0 w-full sm:w-auto gap-1 mb-2 animate-fade-in overflow-hidden">
+      <div className="inline-flex bg-[hsl(var(--muted)/0.5)] rounded-2xl p-1 border border-[hsl(var(--border)/0.3)] shadow-sm shrink-0 w-full sm:w-auto gap-1 mb-2 animate-fade-in overflow-x-auto overflow-y-hidden scrollbar-none">
         {filters.map(f => (
           <button
             key={f.value}
