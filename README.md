@@ -13,7 +13,9 @@ pnpm dev
 # or
 bun dev
 ```
-hello
+
+### Timezone
+CampusDex standardizes on Indian Standard Time (`Asia/Kolkata`, UTC +05:30).
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
