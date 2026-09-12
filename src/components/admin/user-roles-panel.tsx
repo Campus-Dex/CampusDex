@@ -8,6 +8,7 @@ import {
   fetchGrantableRoles, fetchOrgUnits, fetchUserMemberships,
   grantMembership, revokeMembership,
 } from '@/actions/admin'
+import { formatISTDate } from '@/lib/utils'
 
 type Membership = {
   id: string
@@ -163,7 +164,7 @@ Reason (optional):`)
                     <span className="line-through">{m.label}</span>
                     <span>{m.orgUnitName ?? 'whole institution'}</span>
                     <span className="ml-auto">
-                      until {new Date(m.revokedAt!).toLocaleDateString()}
+                      until {formatISTDate(m.revokedAt!)}
                       {m.revokeReason ? ` · ${m.revokeReason}` : ''}
                     </span>
                   </li>

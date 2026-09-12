@@ -18,7 +18,7 @@ const MIGRATION = readFileSync(
  */
 const SQL_ONLY = MIGRATION
   .split('\n')
-  .map(line => line.replace(/--.*$/, ''))
+  .map(line => line.replace(/\r$/, '').replace(/--.*$/, ''))
   .join('\n')
 
 describe('CRUD permission builder', () => {

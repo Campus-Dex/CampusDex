@@ -369,11 +369,11 @@ export default function EventDetailPage() {
               <div className="flex flex-wrap items-center gap-x-4 sm:gap-x-6 gap-y-2 pt-1 text-xs sm:text-sm text-[hsl(var(--muted-foreground))] font-medium">
                 <div className="flex items-center gap-1.5">
                   <Calendar className="w-4 h-4 text-blue-500 shrink-0" />
-                  <span className="whitespace-nowrap">{format(new Date(event.start_date), 'MMM dd, yyyy')}</span>
+                  <span className="whitespace-nowrap">{new Date(event.start_date).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', month: 'short', day: '2-digit', year: 'numeric' })}</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <Clock className="w-4 h-4 text-blue-500 shrink-0" />
-                  <span className="whitespace-nowrap">{format(new Date(event.start_date), 'h:mm a')} - {format(new Date(event.end_date), 'h:mm a')}</span>
+                  <span className="whitespace-nowrap">{new Date(event.start_date).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit', hour12: true })} - {new Date(event.end_date).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit', hour12: true })}</span>
                 </div>
                 <div className="flex items-center gap-1.5 w-full sm:w-auto">
                   <MapPin className="w-4 h-4 text-blue-500 shrink-0" />
@@ -619,7 +619,7 @@ export default function EventDetailPage() {
                     <div className="flex items-center justify-between mb-1.5">
                       <h4 className="font-bold text-sm">{a.title}</h4>
                       <span className="text-[10px] text-[hsl(var(--muted-foreground))]">
-                        {a.sent_at ? new Date(a.sent_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''}
+                        {a.sent_at ? new Date(a.sent_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true }) : ''}
                       </span>
                     </div>
                     <p className="text-xs text-[hsl(var(--muted-foreground))] whitespace-pre-wrap leading-relaxed">{a.content}</p>
@@ -647,8 +647,8 @@ export default function EventDetailPage() {
                     return (
                       <div key={day.date} className="flex gap-4 p-4 bg-[hsl(var(--muted)/0.2)] rounded-2xl border border-[hsl(var(--border)/0.5)]">
                         <div className="flex flex-col items-center justify-center w-12 h-12 rounded-xl bg-blue-500/10 text-blue-500 shrink-0">
-                          <span className="text-[9px] font-bold uppercase">{new Date(day.date).toLocaleString('default', { month: 'short' })}</span>
-                          <span className="text-base font-black leading-none mt-0.5">{new Date(day.date).getDate()}</span>
+                          <span className="text-[9px] font-bold uppercase">{new Date(day.date).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', month: 'short' })}</span>
+                          <span className="text-base font-black leading-none mt-0.5">{new Date(day.date).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric' })}</span>
                         </div>
                         <div className="flex-1 min-w-0">
                           <h4 className="font-bold text-sm truncate">{day.day_title}</h4>
@@ -656,7 +656,7 @@ export default function EventDetailPage() {
                           {(day.start_time || day.end_time) && (
                             <p className="text-[10px] text-[hsl(var(--muted-foreground))] mt-0.5">
                               <Clock className="w-3 h-3 inline-block mr-1 -mt-0.5"/>
-                              {day.start_time && new Date(`2000-01-01T${day.start_time}${day.start_time.length === 5 ? ':00' : ''}`).toLocaleTimeString('en-US', {hour: 'numeric', minute:'2-digit'})} {day.start_time && day.end_time && '-'} {day.end_time && new Date(`2000-01-01T${day.end_time}${day.end_time.length === 5 ? ':00' : ''}`).toLocaleTimeString('en-US', {hour: 'numeric', minute:'2-digit'})}
+                              {day.start_time && new Date(`2000-01-01T${day.start_time}${day.start_time.length === 5 ? ':00' : ''}`).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute:'2-digit', hour12: true })} {day.start_time && day.end_time && '-'} {day.end_time && new Date(`2000-01-01T${day.end_time}${day.end_time.length === 5 ? ':00' : ''}`).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute:'2-digit', hour12: true })}
                             </p>
                           )}
                           {day.description && <p className="text-xs mt-2 text-[hsl(var(--muted-foreground))] leading-relaxed">{day.description}</p>}
@@ -870,11 +870,11 @@ export default function EventDetailPage() {
             <div className="p-6 bg-[hsl(var(--muted)/0.3)]">
               <div className="flex justify-between items-center text-sm mb-2">
                 <span className="text-[hsl(var(--muted-foreground))]">Date</span>
-                <span className="font-medium">{format(new Date(event.start_date), 'MMM dd, yyyy')}</span>
+                <span className="font-medium">{new Date(event.start_date).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', month: 'short', day: '2-digit', year: 'numeric' })}</span>
               </div>
               <div className="flex justify-between items-center text-sm mb-2">
                 <span className="text-[hsl(var(--muted-foreground))]">Time</span>
-                <span className="font-medium">{format(new Date(event.start_date), 'h:mm a')}</span>
+                <span className="font-medium">{new Date(event.start_date).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit', hour12: true })}</span>
               </div>
               <div className="flex justify-between items-center text-sm">
                 <span className="text-[hsl(var(--muted-foreground))]">Location</span>

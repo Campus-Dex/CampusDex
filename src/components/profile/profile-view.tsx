@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { fetchUserStats, fetchUserBadges, updateProfile, uploadAvatar } from '@/actions/profile'
 import { getGamificationProfile } from '@/actions/gamification'
 import { getPortfolio, updatePortfolio, getPortfolioSlug } from '@/actions/portfolio'
-import { getInitials, capitalizeFirstLetter } from '@/lib/utils'
+import { getInitials, capitalizeFirstLetter, formatISTDateTime } from '@/lib/utils'
 import { getLevelFromXP, getXPProgress, getXPForNextLevel, getStageTitle, DEPARTMENTS, COLLEGE_DEPARTMENTS_COURSES, resolveCollegeKey, getShortDepartment } from '@/lib/constants'
 import { fetchUserActivity } from '@/actions/profile'
 import { fetchBatchNames } from '@/actions/batches'
@@ -592,7 +592,7 @@ export function ProfileView({ profile: initialProfile, isOwnProfile }: ProfileVi
                             {item.title}
                           </p>
                           <p className="text-[10px] text-[hsl(var(--muted-foreground))] mt-0.5 font-medium">
-                            {new Date(item.date).toLocaleDateString('en-US', {
+                            {formatISTDateTime(item.date, {
                               month: 'short',
                               day: 'numeric',
                               hour: '2-digit',

@@ -319,16 +319,19 @@ export function getShortDepartment(department?: string): string {
  *  admin tab and the action that fetches a course roster. */
 export const NO_COURSE = 'No course set'
 
+/** Standard application timezone: Indian Standard Time (IST) */
+export const APP_TIMEZONE = 'Asia/Kolkata'
+
 /** A YYYY-MM-DD date as `05 Sep 2026`. Parsed at local midnight so the day
- *  shown is the day stored. */
+ *  shown is the day stored in IST. */
 export function formatLoanDate(date: string): string {
   return new Date(date + 'T00:00:00').toLocaleDateString('en-GB', {
-    day: '2-digit', month: 'short', year: 'numeric',
+    day: '2-digit', month: 'short', year: 'numeric', timeZone: APP_TIMEZONE,
   })
 }
 
-/** Today, in the viewer's own timezone. `toISOString()` would hand back
+/** Today, in the app's standard timezone (IST - Asia/Kolkata). `toISOString()` would hand back
  *  yesterday for anyone east of UTC before their morning offset. */
 export function localToday(): string {
-  return new Date().toLocaleDateString('en-CA')
+  return new Date().toLocaleDateString('en-CA', { timeZone: APP_TIMEZONE })
 }

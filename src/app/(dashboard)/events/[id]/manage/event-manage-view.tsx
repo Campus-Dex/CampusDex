@@ -6,7 +6,7 @@ import { fetchEvent, fetchEventVolunteers, processVolunteer, fetchEventAttendees
 import { fetchEventCertificates, issueCertificate, resetEventCertificates } from '@/actions/certificates'
 import { sendEventBroadcast, getEventBroadcasts } from '@/actions/communications'
 import { getEventReport } from '@/actions/ai'
-import { getInitials } from '@/lib/utils'
+import { getInitials, formatISTDateTime, formatISTTime, formatISTDate } from '@/lib/utils'
 import { Shield, ClipboardCheck, HandHeart, Check, X, Award, Settings, ChevronLeft, ArrowLeft, QrCode, Users, ChevronDown, ChevronUp, Download, Loader2, Trophy, Megaphone, Send, Sparkles, ImagePlus, Printer, FileText, LogOut, Calendar, Plus, Trash2, Star, MessageSquare, LogIn, FileSpreadsheet } from 'lucide-react'
 import dynamic from 'next/dynamic'
 // Code-split the QR scanner (camera + decoding libs) — only mounts when
@@ -733,16 +733,16 @@ export default function ManageEventPage() {
           const sortedOut = userLogs.map(l => l.check_out_time).filter(Boolean).sort()
           
           if (sortedIn.length > 0) {
-            checkInTimeStr = new Date(sortedIn[0]).toLocaleString()
+            checkInTimeStr = formatISTDateTime(sortedIn[0])
           } else if (attendeeInfo?.check_in_time) {
-            checkInTimeStr = new Date(attendeeInfo.check_in_time).toLocaleString()
+            checkInTimeStr = formatISTDateTime(attendeeInfo.check_in_time)
           }
 
           if (sortedOut.length > 0) {
-            checkOutTimeStr = new Date(sortedOut[sortedOut.length - 1]).toLocaleString()
+            checkOutTimeStr = formatISTDateTime(sortedOut[sortedOut.length - 1])
           }
         } else if (attendeeInfo?.check_in_time) {
-          checkInTimeStr = new Date(attendeeInfo.check_in_time).toLocaleString()
+          checkInTimeStr = formatISTDateTime(attendeeInfo.check_in_time)
         }
 
         const isPresent = isCheckinOnly 
@@ -823,7 +823,7 @@ export default function ManageEventPage() {
             event.max_team_size || 'N/A',
             memberListParts.join('; '),
             attendanceSummaryStr,
-            t.created_at ? new Date(t.created_at).toLocaleString() : 'N/A'
+            t.created_at ? formatISTDateTime(t.created_at) : 'N/A'
           ]
         })
 
@@ -886,7 +886,7 @@ export default function ManageEventPage() {
               p.course || 'N/A',
               p.semester || 'N/A',
               p.batch || 'N/A',
-              reg.registered_at ? new Date(reg.registered_at).toLocaleString() : 'N/A',
+              reg.registered_at ? formatISTDateTime(reg.registered_at) : 'N/A',
               attendanceStatus,
               checkInTimeStr,
               checkOutTimeStr
@@ -895,8 +895,8 @@ export default function ManageEventPage() {
             if (event?.require_daily_attendance) {
               scheduleDates.forEach(date => {
                 const logForDay = userLogs.find((l: any) => l.date === date)
-                const dayCheckIn = logForDay?.check_in_time ? new Date(logForDay.check_in_time).toLocaleTimeString() : 'N/A'
-                const dayCheckOut = logForDay?.check_out_time ? new Date(logForDay.check_out_time).toLocaleTimeString() : 'N/A'
+                const dayCheckIn = logForDay?.check_in_time ? formatISTTime(logForDay.check_in_time) : 'N/A'
+                const dayCheckOut = logForDay?.check_out_time ? formatISTTime(logForDay.check_out_time) : 'N/A'
                 baseMemberRow.push(dayCheckIn, dayCheckOut)
               })
             }
@@ -951,7 +951,7 @@ export default function ManageEventPage() {
             p.course || 'N/A',
             p.semester || 'N/A',
             p.batch || 'N/A',
-            new Date(reg.registered_at).toLocaleString(),
+            formatISTDateTime(reg.registered_at),
             attendanceStatus,
             checkInTimeStr,
             checkOutTimeStr
@@ -962,8 +962,8 @@ export default function ManageEventPage() {
           if (event?.require_daily_attendance) {
             scheduleDates.forEach(date => {
               const logForDay = userLogs.find((l: any) => l.date === date)
-              const dayCheckIn = logForDay?.check_in_time ? new Date(logForDay.check_in_time).toLocaleTimeString() : 'N/A'
-              const dayCheckOut = logForDay?.check_out_time ? new Date(logForDay.check_out_time).toLocaleTimeString() : 'N/A'
+              const dayCheckIn = logForDay?.check_in_time ? formatISTTime(logForDay.check_in_time) : 'N/A'
+              const dayCheckOut = logForDay?.check_out_time ? formatISTTime(logForDay.check_out_time) : 'N/A'
               row.push(dayCheckIn, dayCheckOut)
             })
           }
@@ -993,8 +993,8 @@ export default function ManageEventPage() {
 
         const volunteerRows = vols.map((v: any, idx: number) => {
           const p = v.profiles || {}
-          const checkInStr = v.check_in_time ? new Date(v.check_in_time).toLocaleString() : 'N/A'
-          const checkOutStr = v.check_out_time ? new Date(v.check_out_time).toLocaleString() : 'N/A'
+          const checkInStr = v.check_in_time ? formatISTDateTime(v.check_in_time) : 'N/A'
+          const checkOutStr = v.check_out_time ? formatISTDateTime(v.check_out_time) : 'N/A'
           
           const isPresent = isCheckinOnly
             ? !!v.check_in_time
@@ -1033,7 +1033,7 @@ export default function ManageEventPage() {
               w.team_name || w.profiles?.full_name || 'N/A',
               w.team_code || w.profiles?.roll_no || 'N/A',
               w.profiles?.full_name ? `${w.profiles.full_name} (${w.profiles.roll_no || w.profiles.email})` : 'N/A',
-              w.created_at ? new Date(w.created_at).toLocaleString() : 'N/A'
+              w.created_at ? formatISTDateTime(w.created_at) : 'N/A'
             ]
           })
           const wsWinners = XLSX.utils.aoa_to_sheet([winnerHeaders, ...winnerRows])
@@ -1575,7 +1575,7 @@ export default function ManageEventPage() {
               <div className="text-center mb-8 print-header print:text-center print:block">
                     <h1 className="text-3xl font-black mb-2 uppercase tracking-tight print-title">{event.title}</h1>
                     <p className="text-gray-500 dark:text-gray-400 font-medium text-sm print-subtitle">Post-Event Report</p>
-                    <p className="hidden print:block text-sm mt-1 print-subtitle">Date Generated: {new Date(eventReport.created_at).toLocaleDateString()}</p>
+                    <p className="hidden print:block text-sm mt-1 print-subtitle">Date Generated: {formatISTDate(eventReport.created_at)}</p>
                   </div>
                   
                   <div className="prose prose-sm dark:prose-invert max-w-none mb-8 print-prose">
@@ -1610,7 +1610,7 @@ export default function ManageEventPage() {
                           <tr className="border-b border-[hsl(var(--border))] print:border-black">
                             <td className="p-3 border-r border-[hsl(var(--border))] print:border-black">4</td>
                             <td className="p-3 border-r border-[hsl(var(--border))] print:border-black">Date and Time</td>
-                            <td className="p-3">{new Date(event.start_time).toLocaleDateString()} {new Date(event.start_time).toLocaleTimeString()}</td>
+                            <td className="p-3">{formatISTDateTime(event.start_time || event.start_date)}</td>
                           </tr>
                           <tr className="border-b border-[hsl(var(--border))] print:border-black">
                             <td className="p-3 border-r border-[hsl(var(--border))] print:border-black">5</td>
@@ -1709,7 +1709,7 @@ export default function ManageEventPage() {
                     </div>
                     <div className="bg-gray-50 dark:bg-gray-900 p-4 rounded-xl">
                       <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1">Generated On</p>
-                      <p className="font-black text-lg text-gray-900 dark:text-white mt-1">{new Date(eventReport.created_at).toLocaleDateString()}</p>
+                      <p className="font-black text-lg text-gray-900 dark:text-white mt-1">{formatISTDate(eventReport.created_at)}</p>
                     </div>
                   </div>
                 </div>
@@ -2232,12 +2232,12 @@ export default function ManageEventPage() {
                           <span className="text-[10px] uppercase tracking-wider font-extrabold flex items-center gap-1">
                             <Check className="w-3 h-3 text-emerald-500" /> {event?.checkin_only ? 'PRESENT' : 'IN'}
                           </span>
-                          <span>{new Date(log?.check_in_time || a.check_in_time || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                          <span>{formatISTTime(log?.check_in_time || a.check_in_time || Date.now())}</span>
                         </div>
                         {!event?.checkin_only && log?.check_out_time && (
                           <div className="flex-1 bg-amber-500/10 text-amber-600 dark:text-amber-400 rounded-lg px-3 py-1.5 text-xs font-semibold flex items-center justify-between border border-amber-500/20">
                             <span className="text-[10px] uppercase tracking-wider font-extrabold opacity-80">OUT</span>
-                            <span>{new Date(log.check_out_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                            <span>{formatISTTime(log.check_out_time)}</span>
                           </div>
                         )}
                       </div>
@@ -2329,13 +2329,13 @@ export default function ManageEventPage() {
                           {v.check_in_time && (
                             <div className="flex-1 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-lg px-3 py-1.5 font-semibold flex flex-col items-center border border-emerald-500/20">
                               <span className="text-[9px] uppercase tracking-wider opacity-80 mb-0.5">Check-In</span>
-                              <span>{new Date(v.check_in_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                              <span>{formatISTTime(v.check_in_time)}</span>
                             </div>
                           )}
-                          {v.check_out_time && (
+                          {!event?.checkin_only && v.check_out_time && (
                             <div className="flex-1 bg-amber-500/10 text-amber-600 dark:text-amber-400 rounded-lg px-3 py-1.5 font-semibold flex flex-col items-center border border-amber-500/20">
                               <span className="text-[9px] uppercase tracking-wider opacity-80 mb-0.5">Check-Out</span>
-                              <span>{new Date(v.check_out_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                              <span>{formatISTTime(v.check_out_time)}</span>
                             </div>
                           )}
                         </div>
@@ -2767,7 +2767,7 @@ export default function ManageEventPage() {
                         </div>
                         <p className="text-xs text-[hsl(var(--muted-foreground))] line-clamp-2 mb-2">{b.content}</p>
                         <span className="text-[10px] text-[hsl(var(--muted-foreground))]">
-                          {b.sent_at ? new Date(b.sent_at).toLocaleString() : new Date(b.created_at).toLocaleString()}
+                          {b.sent_at ? formatISTDateTime(b.sent_at) : formatISTDateTime(b.created_at)}
                         </span>
                       </div>
                     ))}
@@ -2793,7 +2793,7 @@ export default function ManageEventPage() {
                 />
                 <button 
                   onClick={() => {
-                    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
+                    const tz = 'Asia/Kolkata'
                     window.open(`/api/events/${eventId}/attendance-csv?date=${selectedDate}&tz=${encodeURIComponent(tz)}`, '_blank')
                   }}
                   className="flex items-center gap-2 px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl text-sm font-medium transition-colors"
@@ -2843,7 +2843,7 @@ export default function ManageEventPage() {
                           </button>
                         ) : (
                           <span className="flex-1 sm:flex-none px-4 py-2 bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] rounded-lg text-xs font-bold text-center border border-[hsl(var(--border))]">
-                            In: {new Date(log.check_in_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                            In: {formatISTTime(log.check_in_time)}
                           </span>
                         )}
 
@@ -2863,7 +2863,7 @@ export default function ManageEventPage() {
                           </button>
                         ) : hasCheckedOut ? (
                           <span className="flex-1 sm:flex-none px-4 py-2 bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] rounded-lg text-xs font-bold text-center border border-[hsl(var(--border))]">
-                            Out: {new Date(log.check_out_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                            Out: {formatISTTime(log.check_out_time)}
                           </span>
                         ) : null}
                       </div>
@@ -2972,15 +2972,15 @@ export default function ManageEventPage() {
                     </div>
                     <div className="flex gap-4">
                       <div className="flex flex-col items-center justify-center w-16 h-16 rounded-xl bg-blue-500/10 text-blue-500 shrink-0">
-                        <span className="text-xs font-bold uppercase">{new Date(day.date).toLocaleString('default', { month: 'short' })}</span>
-                        <span className="text-xl font-black">{new Date(day.date).getDate()}</span>
+                        <span className="text-xs font-bold uppercase">{new Date(day.date).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', month: 'short' })}</span>
+                        <span className="text-xl font-black">{new Date(day.date).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric' })}</span>
                       </div>
                       <div>
                         <h4 className="font-bold text-lg">{day.day_title}</h4>
                         {day.speaker && <p className="text-xs text-[hsl(var(--muted-foreground))] mt-0.5">By {day.speaker}</p>}
                         {(day.start_time || day.end_time) && (
                           <p className="text-xs text-[hsl(var(--muted-foreground))] mt-0.5">
-                            {day.start_time && new Date(`2000-01-01T${day.start_time}${day.start_time.length === 5 ? ':00' : ''}`).toLocaleTimeString('en-US', {hour: 'numeric', minute:'2-digit'})} {day.start_time && day.end_time && '-'} {day.end_time && new Date(`2000-01-01T${day.end_time}${day.end_time.length === 5 ? ':00' : ''}`).toLocaleTimeString('en-US', {hour: 'numeric', minute:'2-digit'})}
+                            {day.start_time && new Date(`2000-01-01T${day.start_time}${day.start_time.length === 5 ? ':00' : ''}`).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute:'2-digit', hour12: true })} {day.start_time && day.end_time && '-'} {day.end_time && new Date(`2000-01-01T${day.end_time}${day.end_time.length === 5 ? ':00' : ''}`).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute:'2-digit', hour12: true })}
                           </p>
                         )}
                         {day.description && <p className="text-sm mt-2 text-[hsl(var(--muted-foreground))] leading-relaxed">{day.description}</p>}

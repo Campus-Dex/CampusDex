@@ -1,5 +1,8 @@
 import type { NextConfig } from "next";
 
+// Ensure the Node process runs in Indian Standard Time (IST)
+process.env.TZ = 'Asia/Kolkata';
+
 const nextConfig: NextConfig = {
   compress: true,
   reactStrictMode: true,
@@ -74,6 +77,8 @@ const nextConfig: NextConfig = {
     GEMINI_API_KEY: process.env.GEMINI_API_KEY,
     NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
     NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    TZ: 'Asia/Kolkata',
+    NEXT_PUBLIC_APP_TIMEZONE: 'Asia/Kolkata',
   },
 };
 

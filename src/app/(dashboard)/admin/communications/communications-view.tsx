@@ -11,6 +11,7 @@ import { BROADCAST_MESSAGE_TYPES, DEPARTMENTS } from '@/lib/constants'
 import { DashboardContainer } from '@/components/ui/dashboard-container'
 import { Modal } from '@/components/ui/modal'
 import { toast } from 'sonner'
+import { formatISTDate } from '@/lib/utils'
 
 export default function CommunicationsPage() {
   const [broadcasts, setBroadcasts] = useState<any[]>([])
@@ -115,7 +116,7 @@ export default function CommunicationsPage() {
                       <span>• {broadcast.recipients_count} recipients</span>
                     )}
                     {broadcast.sent_at && (
-                      <span>• {new Date(broadcast.sent_at).toLocaleDateString()}</span>
+                      <span>• {formatISTDate(broadcast.sent_at, { month: 'short', day: 'numeric', year: 'numeric' })}</span>
                     )}
                   </div>
                 </div>

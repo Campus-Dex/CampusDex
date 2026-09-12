@@ -55,8 +55,8 @@ export function EventCard({ event, index }: EventCardProps) {
         <div className="flex items-start gap-3">
           {/* Date Badge Pill beside Event Heading */}
           <div className="bg-[#0b2545] dark:bg-blue-950/80 rounded-xl w-[44px] h-[48px] flex flex-col justify-center items-center border border-blue-500/20 shadow-md shrink-0">
-            <p className="text-lg font-black text-white leading-none tracking-tighter">{format(new Date(event.start_date), 'dd')}</p>
-            <p className="text-[9px] text-blue-300 uppercase font-extrabold tracking-wider mt-0.5 leading-none">{format(new Date(event.start_date), 'MMM')}</p>
+            <p className="text-lg font-black text-white leading-none tracking-tighter">{new Date(event.start_date).toLocaleDateString('en-IN', { day: '2-digit', timeZone: 'Asia/Kolkata' })}</p>
+            <p className="text-[9px] text-blue-300 uppercase font-extrabold tracking-wider mt-0.5 leading-none">{new Date(event.start_date).toLocaleDateString('en-IN', { month: 'short', timeZone: 'Asia/Kolkata' })}</p>
           </div>
 
           <div className="min-w-0 flex-1">

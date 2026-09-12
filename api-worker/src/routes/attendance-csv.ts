@@ -11,7 +11,7 @@ export async function handleAttendanceCsv(request: Request, eventId: string): Pr
 
   const searchParams = new URL(request.url).searchParams
   const date = searchParams.get('date')
-  const tz = searchParams.get('tz') || 'UTC'
+  const tz = searchParams.get('tz') || 'Asia/Kolkata'
 
   if (!isUuid(eventId)) {
     return withCookies(new Response('Invalid event ID', { status: 400 }), outgoing)

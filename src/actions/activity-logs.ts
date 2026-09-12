@@ -164,11 +164,11 @@ export async function fetchActivityLogs(filters?: {
     query = query.ilike('description', `%${filters.search}%`)
   }
   if (filters?.startDate) {
-    const startIso = new Date(`${filters.startDate}T00:00:00`).toISOString()
+    const startIso = new Date(`${filters.startDate}T00:00:00+05:30`).toISOString()
     query = query.gte('created_at', startIso)
   }
   if (filters?.endDate) {
-    const endIso = new Date(`${filters.endDate}T23:59:59.999`).toISOString()
+    const endIso = new Date(`${filters.endDate}T23:59:59.999+05:30`).toISOString()
     query = query.lte('created_at', endIso)
   }
 
@@ -215,21 +215,23 @@ export async function exportActivityLogsJson(filters?: {
     query = query.ilike('description', `%${filters.search}%`)
   }
   if (filters?.startDate) {
-    const startIso = new Date(`${filters.startDate}T00:00:00`).toISOString()
+    const startIso = new Date(`${filters.startDate}T00:00:00+05:30`).toISOString()
     query = query.gte('created_at', startIso)
   }
   if (filters?.endDate) {
-    const endIso = new Date(`${filters.endDate}T23:59:59.999`).toISOString()
+    const endIso = new Date(`${filters.endDate}T23:59:59.999+05:30`).toISOString()
     query = query.lte('created_at', endIso)
   }
 
   const { data: rawLogs, error } = await query
   if (error) return { error: error.message, data: null }
 
-  // Group logs day-wise (YYYY-MM-DD)
+  // Group logs day-wise (YYYY-MM-DD in Asia/Kolkata)
   const logsByDate: Record<string, any[]> = {}
   for (const log of (rawLogs || [])) {
-    const day = log.created_at ? log.created_at.split('T')[0] : 'unknown_date'
+    const day = log.created_at
+      ? new Date(log.created_at).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })
+      : 'unknown_date'
     if (!logsByDate[day]) {
       logsByDate[day] = []
     }

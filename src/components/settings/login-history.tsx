@@ -1,12 +1,11 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { format } from 'date-fns'
 import { Loader2, Monitor, Smartphone, Tablet, Globe, LogOut } from 'lucide-react'
 import { toast } from 'sonner'
 import { getMySessions, revokeSession, revokeOtherSessions, type ActiveSession } from '@/actions/sessions'
 import { parseUserAgent } from '@/lib/user-agent'
-import { cn, formatRelativeTime } from '@/lib/utils'
+import { cn, formatRelativeTime, formatISTDateTime } from '@/lib/utils'
 
 const DEVICE_ICONS = { mobile: Smartphone, tablet: Tablet, desktop: Monitor } as const
 
@@ -98,7 +97,7 @@ export function LoginHistory() {
                       <span>·</span>
                     </>
                   )}
-                  <span title={format(new Date(session.lastSeenAt), 'dd MMM yyyy, hh:mm a')}>
+                  <span title={formatISTDateTime(session.lastSeenAt)}>
                     active {formatRelativeTime(session.lastSeenAt)}
                   </span>
                 </p>

@@ -7,7 +7,7 @@ import { fetchClubs } from '@/actions/clubs'
 import { fetchEvents } from '@/actions/events'
 import { deleteClubAdmin, deleteEventAdmin, updateUserDesignation, adminChangeUserEmail, adminResetUserPassword, updateFacultyGrant, adminDeleteUser, adminUpdateStudentDetails } from '@/actions/admin'
 import { fetchBatchNames } from '@/actions/batches'
-import { getInitials, cn } from '@/lib/utils'
+import { getInitials, cn, formatISTDate } from '@/lib/utils'
 import { Shield, Users, CalendarDays, Newspaper, Zap, Search, ChevronDown, Trash2, Loader2, Image as ImageIcon, BadgeCheck, Globe, Building2, Activity, ScrollText, UserPlus, Mail, GraduationCap, Settings, KeyRound, RefreshCw, Copy, Check, IdCard } from 'lucide-react'
 import { toast } from 'sonner'
 import Link from 'next/link'
@@ -671,7 +671,7 @@ export default function AdminPage() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium truncate">{event.title}</p>
-                      <p className="text-xs text-[hsl(var(--muted-foreground))] truncate">{new Date(event.start_date).toLocaleDateString()} · {event.registered_count} registered</p>
+                      <p className="text-xs text-[hsl(var(--muted-foreground))] truncate">{formatISTDate(event.start_date, { month: 'short', day: 'numeric', year: 'numeric' })} · {event.registered_count} registered</p>
                     </div>
                   </Link>
                   <div className="flex items-center gap-2 shrink-0">

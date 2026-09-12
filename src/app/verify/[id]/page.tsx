@@ -2,7 +2,7 @@
 
 import { verifyCertificate } from '@/actions/certificates'
 import { CheckCircle2, ShieldAlert, Award, Calendar, ExternalLink, Download } from 'lucide-react'
-import { format } from 'date-fns'
+import { formatISTDate } from '@/lib/utils'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
@@ -168,7 +168,7 @@ export default function VerifyCertificatePage() {
               <Calendar className="w-8 h-8 text-sky-500" />
               <div>
                 <p className="text-xs text-[hsl(var(--muted-foreground))] uppercase tracking-wider font-semibold mb-1">Issue Date</p>
-                <p className="font-semibold">{certificate.issue_date ? format(new Date(certificate.issue_date), 'MMMM do, yyyy') : 'Unknown'}</p>
+                <p className="font-semibold">{certificate.issue_date ? formatISTDate(certificate.issue_date, { month: 'long', day: 'numeric', year: 'numeric' }) : 'Unknown'}</p>
               </div>
             </div>
           </div>

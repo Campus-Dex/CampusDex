@@ -11,7 +11,7 @@ import { extractAndSaveSkills } from '@/actions/ai'
 import { CERTIFICATE_PLATFORMS } from '@/lib/constants'
 import { DashboardContainer } from '@/components/ui/dashboard-container'
 import { Modal } from '@/components/ui/modal'
-import { cn } from '@/lib/utils'
+import { cn, formatISTDate } from '@/lib/utils'
 
 export default function CertificatesPage() {
   const [certificates, setCertificates] = useState<any[]>([])
@@ -142,7 +142,7 @@ export default function CertificatesPage() {
                 </p>
                 {cert.issue_date && (
                   <p className="text-xs text-[hsl(var(--muted-foreground))] mb-3">
-                    Issued: {new Date(cert.issue_date).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
+                    Issued: {formatISTDate(cert.issue_date, { month: 'short', year: 'numeric' })}
                   </p>
                 )}
 

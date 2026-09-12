@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { fetchClub, joinClub, leaveClub, applyToClub, fetchClubApplications, processApplication, postClubAnnouncement, deleteClubAnnouncement } from '@/actions/clubs'
-import { getInitials, formatRelativeTime } from '@/lib/utils'
+import { getInitials, formatRelativeTime, formatISTDate } from '@/lib/utils'
 import { isAdmin } from '@/lib/roles'
 import { Users, Calendar, UserPlus, UserMinus, ArrowLeft, Loader2, Check, X, ClipboardList, BarChart3, MessageSquare, Briefcase, Shield, Settings, UploadCloud, Globe, Lock, Trash2, BadgeCheck, Info } from 'lucide-react'
 import { VerifiedBadge } from '@/components/ui/verified-badge'
@@ -411,7 +411,7 @@ export default function ClubDetailPage() {
                             <p className="text-xs font-bold leading-tight truncate flex-1">{event.title}</p>
                             <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-[hsl(var(--background))] capitalize border border-[hsl(var(--border)/0.5)] shrink-0 ml-2">{event.status}</span>
                           </div>
-                          <p className="text-[10px] text-[hsl(var(--muted-foreground))]">{new Date(event.start_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</p>
+                          <p className="text-[10px] text-[hsl(var(--muted-foreground))]">{formatISTDate(event.start_date, { month: 'short', day: 'numeric', year: 'numeric' })}</p>
                         </Link>
                       ))}
                     </div>

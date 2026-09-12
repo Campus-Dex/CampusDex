@@ -29,6 +29,8 @@ export function diffFields(
   return changes
 }
 
+export const APP_TIMEZONE = 'Asia/Kolkata'
+
 export function formatRelativeTime(dateString: string): string {
   const date = new Date(dateString)
   const now = new Date()
@@ -39,7 +41,49 @@ export function formatRelativeTime(dateString: string): string {
   if (diffInSeconds < 86400) return `${Math.floor(diffInSeconds / 3600)}h ago`
   if (diffInSeconds < 604800) return `${Math.floor(diffInSeconds / 86400)}d ago`
   
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: APP_TIMEZONE })
+}
+
+/** Standard date formatting in Indian Standard Time (e.g. "12 Sep 2026") */
+export function formatISTDate(dateInput: string | Date | number, options?: Intl.DateTimeFormatOptions): string {
+  if (!dateInput) return ''
+  const date = typeof dateInput === 'string' || typeof dateInput === 'number' ? new Date(dateInput) : dateInput
+  return date.toLocaleDateString('en-IN', {
+    timeZone: APP_TIMEZONE,
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    ...options
+  })
+}
+
+/** Standard time formatting in Indian Standard Time (e.g. "07:30 pm") */
+export function formatISTTime(dateInput: string | Date | number, options?: Intl.DateTimeFormatOptions): string {
+  if (!dateInput) return ''
+  const date = typeof dateInput === 'string' || typeof dateInput === 'number' ? new Date(dateInput) : dateInput
+  return date.toLocaleTimeString('en-IN', {
+    timeZone: APP_TIMEZONE,
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+    ...options
+  })
+}
+
+/** Standard date & time in Indian Standard Time (e.g. "12 Sep 2026, 07:30 pm") */
+export function formatISTDateTime(dateInput: string | Date | number, options?: Intl.DateTimeFormatOptions): string {
+  if (!dateInput) return ''
+  const date = typeof dateInput === 'string' || typeof dateInput === 'number' ? new Date(dateInput) : dateInput
+  return date.toLocaleString('en-IN', {
+    timeZone: APP_TIMEZONE,
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+    ...options
+  })
 }
 
 export function getInitials(name: string): string {

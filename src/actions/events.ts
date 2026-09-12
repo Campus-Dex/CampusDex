@@ -349,7 +349,7 @@ export async function registerForEvent(eventId: string) {
           toEmail: userEmail,
           toName: profileDetails?.full_name || 'Student',
           eventTitle: eventDetails.title,
-          eventDate: eventDetails.start_time ? new Date(eventDetails.start_time).toLocaleString() : undefined,
+          eventDate: eventDetails.start_time ? new Date(eventDetails.start_time).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' }) : undefined,
           eventLocation: eventDetails.location || undefined,
           ticketId: registrationData?.id,
         })
@@ -546,7 +546,7 @@ export async function registerForTeamEvent(
           toEmail: userEmail,
           toName: profileDetails?.full_name || 'Student',
           eventTitle: `${eventDetails.title}${teamDetails?.name ? ` (Team: ${teamDetails.name})` : ''}`,
-          eventDate: eventDetails.start_time ? new Date(eventDetails.start_time).toLocaleString() : undefined,
+          eventDate: eventDetails.start_time ? new Date(eventDetails.start_time).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' }) : undefined,
           eventLocation: eventDetails.location || undefined,
           ticketId: finalRegistrationId,
         })

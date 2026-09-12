@@ -9,6 +9,7 @@ import { Heart, MessageCircle, Image as ImageIcon, Plus } from 'lucide-react'
 import type { PostWithAuthor } from '@/types/database'
 import { toast } from 'sonner'
 import { mediaThumbnailUrl } from '@/lib/media'
+import { formatISTDate } from '@/lib/utils'
 
 interface FacultyPostsTabProps {
   facultyId: string
@@ -154,7 +155,7 @@ export function FacultyPostsTab({ facultyId, isOwnProfile, facultyName }: Facult
                       {post.content}
                     </p>
                     <span className="text-[10px] text-slate-400 font-medium">
-                      {new Date(post.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+                      {formatISTDate(post.created_at, { month: 'short', day: 'numeric' })}
                     </span>
                   </div>
                 )}
