@@ -8,6 +8,7 @@ import { sanitizeFilterValue } from '@/lib/sanitize'
 import { isAdmin, isClubLeader, canCreateEvents } from '@/lib/roles'
 import { logActivity, logView } from './activity-logs'
 import { getMissingProfileFields, INCOMPLETE_PROFILE_ERROR } from '@/lib/profile-completion'
+import { revalidatePath } from 'next/cache'
 
 /**
  * Registration is gated on a complete profile: attendance sheets, certificates
@@ -2166,4 +2167,39 @@ export async function grantCoordinatorAccess(eventId: string, identifier: string
 
   return { success: true }
 }
+
+export async function settleEventRewardsManually(eventId?: string) {
+  const supabase = await createClient()
+  const user = await getSessionUser()
+  if (!user) return { error: 'Not authenticated' }
+
+  const role = await getSessionRole()
+  if (!isAdmin(role) && role !== 'faculty') {
+    return { error: 'Only administrators and faculty can settle event rewards' }
+  }
+
+  const { data, error } = await (supabase.rpc as any)('admin_settle_event_rewards')
+  if (error) {
+    console.error('Failed to manually settle event rewards:', error)
+    return { error: error.message }
+  }
+
+  logActivity({
+    userId: user.id,
+    action: 'event.rewards_settle',
+    entityType: 'event',
+    entityId: eventId,
+    metadata: { settledEventsCount: data },
+    description: `Settled rewards for ${data} event(s)`,
+  })
+
+  revalidatePath('/events')
+  if (eventId) {
+    revalidatePath(`/events/${eventId}`)
+    revalidatePath(`/events/${eventId}/manage`)
+  }
+
+  return { success: true, settledCount: (data as number) ?? 0 }
+}
+
 

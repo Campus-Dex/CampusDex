@@ -2,12 +2,12 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { useParams, useRouter } from 'next/navigation'
-import { fetchEvent, fetchEventVolunteers, processVolunteer, fetchEventAttendees, checkInAttendee, fetchEventTeamsWithMembers, fetchAllEventRegistrations, fetchEventWinners, markEventWinner, removeEventWinner, publishEventFeedback, fetchDailyAttendanceLogs, fetchAllDailyAttendanceLogs, markDailyCheckIn, markDailyCheckOut, updateEventCategory, updateVolunteerAccess, updateEventBanner, processSmartScan, deleteEvent, fetchEventSchedule, upsertScheduleDay, deleteScheduleDay, updateEventTiming, grantFacultyAccess, grantCoordinatorAccess, updateEventDetails, markVolunteerCheckIn, markVolunteerCheckOut, renameEventTeam, deleteEventTeam } from '@/actions/events'
+import { fetchEvent, fetchEventVolunteers, processVolunteer, fetchEventAttendees, checkInAttendee, fetchEventTeamsWithMembers, fetchAllEventRegistrations, fetchEventWinners, markEventWinner, removeEventWinner, publishEventFeedback, fetchDailyAttendanceLogs, fetchAllDailyAttendanceLogs, markDailyCheckIn, markDailyCheckOut, updateEventCategory, updateVolunteerAccess, updateEventBanner, processSmartScan, deleteEvent, fetchEventSchedule, upsertScheduleDay, deleteScheduleDay, updateEventTiming, grantFacultyAccess, grantCoordinatorAccess, updateEventDetails, markVolunteerCheckIn, markVolunteerCheckOut, renameEventTeam, deleteEventTeam, settleEventRewardsManually } from '@/actions/events'
 import { fetchEventCertificates, issueCertificate, resetEventCertificates } from '@/actions/certificates'
 import { sendEventBroadcast, getEventBroadcasts } from '@/actions/communications'
 import { getEventReport } from '@/actions/ai'
 import { getInitials, formatISTDateTime, formatISTTime, formatISTDate } from '@/lib/utils'
-import { Shield, ClipboardCheck, HandHeart, Check, X, Award, Settings, ChevronLeft, ArrowLeft, QrCode, Users, ChevronDown, ChevronUp, Download, Loader2, Trophy, Megaphone, Send, Sparkles, ImagePlus, Printer, FileText, LogOut, Calendar, Plus, Trash2, Star, MessageSquare, LogIn, FileSpreadsheet } from 'lucide-react'
+import { Shield, ClipboardCheck, HandHeart, Check, X, Award, Settings, ChevronLeft, ArrowLeft, QrCode, Users, ChevronDown, ChevronUp, Download, Loader2, Trophy, Megaphone, Send, Sparkles, ImagePlus, Printer, FileText, LogOut, Calendar, Plus, Trash2, Star, MessageSquare, LogIn, FileSpreadsheet, Coins } from 'lucide-react'
 import dynamic from 'next/dynamic'
 // Code-split the QR scanner (camera + decoding libs) — only mounts when
 // an organizer opens the scanner tab, so keep it off the initial bundle.
@@ -42,6 +42,7 @@ export default function ManageEventPage() {
   const [isGrantingAccess, setIsGrantingAccess] = useState(false)
   const [facultyIdentifier, setFacultyIdentifier] = useState('')
   const [isDeleting, setIsDeleting] = useState(false)
+  const [isSettlingRewards, setIsSettlingRewards] = useState(false)
 
   // Volunteers State
   const [volunteers, setVolunteers] = useState<any[]>([])
@@ -1120,6 +1121,23 @@ export default function ManageEventPage() {
     }
   }
 
+  async function handleSettleRewards() {
+    setIsSettlingRewards(true)
+    try {
+      const res = await settleEventRewardsManually(eventId)
+      if (res.error) {
+        toast.error(res.error)
+      } else {
+        toast.success(`Rewards settled successfully for attendees and volunteers!`)
+        setEvent((prev: any) => ({ ...prev, rewards_settled_at: new Date().toISOString() }))
+      }
+    } catch (e: any) {
+      toast.error(e.message || 'Failed to settle rewards')
+    } finally {
+      setIsSettlingRewards(false)
+    }
+  }
+
   function addCustomQuestion() {
     setCustomQuestions(prev => [...prev, { id: crypto.randomUUID(), question: '', type: 'text' }])
   }
@@ -1364,6 +1382,21 @@ export default function ManageEventPage() {
                   {exporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileSpreadsheet className="w-4 h-4" />}
                   Export Excel Report
                 </button>
+                {event.rewards_settled_at ? (
+                  <div className="px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
+                    <Check className="w-4 h-4 text-emerald-600" />
+                    Rewards Settled
+                  </div>
+                ) : new Date(event.end_date) < new Date() ? (
+                  <button
+                    onClick={handleSettleRewards}
+                    disabled={isSettlingRewards}
+                    className="px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-md shadow-amber-500/20 hover:shadow-lg active:scale-[0.98] disabled:opacity-50 cursor-pointer"
+                  >
+                    {isSettlingRewards ? <Loader2 className="w-4 h-4 animate-spin" /> : <Coins className="w-4 h-4" />}
+                    Settle Rewards
+                  </button>
+                ) : null}
               </div>
             </div>
 
