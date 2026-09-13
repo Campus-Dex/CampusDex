@@ -5,10 +5,10 @@ import { getDashboardStats, fetchAllUsers, updateUserRole, toggleUserVerified } 
 import { getUserRole } from '@/actions/auth'
 import { fetchClubs } from '@/actions/clubs'
 import { fetchEvents } from '@/actions/events'
-import { deleteClubAdmin, deleteEventAdmin, updateUserDesignation, adminChangeUserEmail, adminResetUserPassword, updateFacultyGrant, adminDeleteUser, adminUpdateStudentDetails } from '@/actions/admin'
+import { deleteClubAdmin, updateClubNameAdmin, deleteEventAdmin, updateUserDesignation, adminChangeUserEmail, adminResetUserPassword, updateFacultyGrant, adminDeleteUser, adminUpdateStudentDetails } from '@/actions/admin'
 import { fetchBatchNames } from '@/actions/batches'
 import { getInitials, cn, formatISTDate } from '@/lib/utils'
-import { Shield, Users, CalendarDays, Newspaper, Zap, Search, ChevronDown, Trash2, Loader2, Image as ImageIcon, BadgeCheck, Globe, Building2, Activity, ScrollText, UserPlus, Mail, GraduationCap, Settings, KeyRound, RefreshCw, Copy, Check, IdCard } from 'lucide-react'
+import { Shield, Users, CalendarDays, Newspaper, Zap, Search, ChevronDown, Trash2, Loader2, Image as ImageIcon, BadgeCheck, Globe, Building2, Activity, ScrollText, UserPlus, Mail, GraduationCap, Settings, KeyRound, RefreshCw, Copy, Check, IdCard, Pencil } from 'lucide-react'
 import { toast } from 'sonner'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
@@ -137,6 +137,9 @@ export default function AdminPage() {
   const [deleteTarget, setDeleteTarget] = useState<any | null>(null)
   const [deleteConfirm, setDeleteConfirm] = useState('')
   const [deleting, setDeleting] = useState(false)
+  const [editingClub, setEditingClub] = useState<any | null>(null)
+  const [editingClubName, setEditingClubName] = useState('')
+  const [savingClubName, setSavingClubName] = useState(false)
   const [callerRole, setCallerRole] = useState<string | null>(null)
   const [openRolesUserId, setOpenRolesUserId] = useState<string | null>(null)
 
@@ -341,6 +344,31 @@ export default function AdminPage() {
     else {
       setClubs(prev => prev.filter(c => c.id !== clubId))
       toast.success('Club deleted')
+    }
+  }
+
+  function openEditClub(club: any) {
+    setEditingClub(club)
+    setEditingClubName(club.name || '')
+  }
+
+  async function handleEditClubSave(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    if (!editingClub) return
+    const trimmed = editingClubName.trim()
+    if (!trimmed) {
+      toast.error('Club name cannot be empty')
+      return
+    }
+    setSavingClubName(true)
+    const result = await updateClubNameAdmin(editingClub.id, trimmed)
+    setSavingClubName(false)
+    if (result.error) {
+      toast.error(result.error)
+    } else {
+      setClubs(prev => prev.map(c => c.id === editingClub.id ? { ...c, name: trimmed } : c))
+      toast.success('Club name updated')
+      setEditingClub(null)
     }
   }
 
@@ -642,12 +670,22 @@ export default function AdminPage() {
                       <p className="text-xs text-[hsl(var(--muted-foreground))] truncate">{club.member_count} members · {club.category}</p>
                     </div>
                   </div>
-                  <button
-                    onClick={() => handleDeleteClub(club.id)}
-                    className="p-2 shrink-0 rounded-lg hover:bg-red-500/10 text-[hsl(var(--muted-foreground))] hover:text-red-400 transition-colors"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      onClick={() => openEditClub(club)}
+                      className="p-2 shrink-0 rounded-lg hover:bg-blue-500/10 text-[hsl(var(--muted-foreground))] hover:text-blue-500 transition-colors"
+                      title="Edit club name"
+                    >
+                      <Pencil className="w-4 h-4" />
+                    </button>
+                    <button
+                      onClick={() => handleDeleteClub(club.id)}
+                      className="p-2 shrink-0 rounded-lg hover:bg-red-500/10 text-[hsl(var(--muted-foreground))] hover:text-red-400 transition-colors"
+                      title="Delete club"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
               ))}
               {clubs.length === 0 && (
@@ -945,6 +983,46 @@ Password: ${pwDone.password}`)
             </div>
           </form>
         )}
+      </Modal>
+
+      <Modal
+        isOpen={!!editingClub}
+        onClose={() => setEditingClub(null)}
+        title={`Edit Club Name — ${editingClub?.name || ''}`}
+      >
+        <form onSubmit={handleEditClubSave} className="space-y-4">
+          <div>
+            <label className="block text-xs font-semibold mb-1.5">
+              Club Name
+            </label>
+            <input
+              value={editingClubName}
+              onChange={e => setEditingClubName(e.target.value)}
+              required
+              autoComplete="off"
+              placeholder="e.g. Robotics Club"
+              className="w-full px-3 py-2 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all text-sm font-medium"
+            />
+          </div>
+
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setEditingClub(null)}
+              className="px-4 py-2 rounded-xl bg-[hsl(var(--muted))] text-sm font-semibold hover:bg-[hsl(var(--muted)/0.7)] transition-colors"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={savingClubName || !editingClubName.trim() || editingClubName.trim() === editingClub?.name}
+              className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-semibold transition-colors flex items-center gap-2"
+            >
+              {savingClubName && <Loader2 className="w-4 h-4 animate-spin" />}
+              Save Changes
+            </button>
+          </div>
+        </form>
       </Modal>
 
       <AssignClubLeaderModal

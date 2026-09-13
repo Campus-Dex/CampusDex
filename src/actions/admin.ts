@@ -300,6 +300,38 @@ export async function deleteClubAdmin(clubId: string) {
   return { success: true }
 }
 
+export async function updateClubNameAdmin(clubId: string, newName: string) {
+  const isAdmin = await verifyAdmin()
+  if (!isAdmin) return { error: 'Unauthorized' }
+
+  const trimmedName = newName.trim()
+  if (!trimmedName) {
+    return { error: 'Club name cannot be empty' }
+  }
+
+  const supabase = await createClient() as any
+  const { data: { user: adminUser } } = await supabase.auth.getUser()
+
+  const { data: club } = await supabase.from('clubs').select('name').eq('id', clubId).single()
+
+  const { error } = await supabase.from('clubs').update({ name: trimmedName }).eq('id', clubId)
+  if (error) return { error: error.message }
+
+  if (adminUser) {
+    logActivity({
+      userId: adminUser.id,
+      action: 'club.update_name',
+      entityType: 'club',
+      entityId: clubId,
+      metadata: { previousName: club?.name, newName: trimmedName },
+      before: { name: club?.name },
+      after: { name: trimmedName },
+      description: `Admin updated club name from "${club?.name || ''}" to "${trimmedName}"`,
+    })
+  }
+  return { success: true }
+}
+
 export async function deleteEventAdmin(eventId: string) {
   const isAdmin = await verifyAdmin()
   if (!isAdmin) return { error: 'Unauthorized' }
