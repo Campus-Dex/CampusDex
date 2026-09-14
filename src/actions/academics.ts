@@ -19,6 +19,8 @@ export type ResourceRow = {
   id: string
   kind: ResourceKind
   title: string
+  /** PYQ folder name; null for syllabus (the title is the subject there). */
+  subject: string | null
   course: string
   semester: number
   exam_year: number | null
@@ -31,10 +33,11 @@ export type ResourceRow = {
 export async function fetchResources(kind: ResourceKind): Promise<{ resources: ResourceRow[]; error?: string }> {
   const supabase = await createClient()
   const { data, error } = await (supabase.from('academic_resources') as any)
-    .select('id, kind, title, course, semester, exam_year, file_url, file_id, created_at')
+    .select('id, kind, title, subject, course, semester, exam_year, file_url, file_id, created_at')
     .eq('kind', kind)
     .order('course')
     .order('semester')
+    .order('subject')
     .order('exam_year', { ascending: false })
     .order('created_at', { ascending: false })
   if (error) return { resources: [], error: error.message }
@@ -50,9 +53,19 @@ export async function fetchCourses(): Promise<string[]> {
   return [...set].sort()
 }
 
+/** Existing PYQ folder names, so the admin form can drop a paper into one that already exists. */
+export async function fetchPyqSubjects(): Promise<string[]> {
+  const supabase = await createClient()
+  const { data } = await (supabase.from('academic_resources') as any).select('subject').eq('kind', 'pyq')
+  return [...new Set(((data || []) as any[]).map(r => r.subject).filter(Boolean) as string[])].sort()
+}
+
 export async function addResource(input: {
   kind: ResourceKind
-  title: string
+  /** Syllabus: the subject name. PYQ: optional paper label; defaults to "<subject> <year>". */
+  title?: string
+  /** PYQ only — the folder the paper goes into. */
+  subject?: string
   course: string
   semester: number
   examYear?: number | null
@@ -62,8 +75,10 @@ export async function addResource(input: {
   const user = await verifyAdmin()
   if (!user) return { error: 'Unauthorized' }
 
-  const title = input.title.trim()
   const course = input.course.trim()
+  const subject = input.kind === 'pyq' ? (input.subject || '').trim() : null
+  if (input.kind === 'pyq' && !subject) return { error: 'Enter the subject (folder) name.' }
+  const title = (input.title || '').trim() || (subject ? `${subject}${input.examYear ? ` ${input.examYear}` : ''}` : '')
   if (!title) return { error: 'Give it a title.' }
   if (!course) return { error: 'Pick a course.' }
   if (!Number.isInteger(input.semester) || input.semester < 1 || input.semester > 12) return { error: 'Pick a semester.' }
@@ -73,6 +88,7 @@ export async function addResource(input: {
   const { error } = await (supabase.from('academic_resources') as any).insert({
     kind: input.kind,
     title,
+    subject,
     course,
     semester: input.semester,
     exam_year: input.kind === 'pyq' ? input.examYear || null : null,
@@ -87,8 +103,8 @@ export async function addResource(input: {
     action: `academics.${input.kind}.add`,
     entityType: 'academic_resource',
     entityId: title,
-    metadata: { course, semester: input.semester, exam_year: input.examYear ?? null },
-    description: `Added ${input.kind === 'pyq' ? 'PYQ' : 'syllabus'} "${title}" for ${course}`,
+    metadata: { course, subject, semester: input.semester, exam_year: input.examYear ?? null },
+    description: `Added ${input.kind === 'pyq' ? `PYQ "${title}" to ${subject}` : `syllabus "${title}"`} for ${course}`,
   })
   return { success: 'Uploaded.' }
 }
