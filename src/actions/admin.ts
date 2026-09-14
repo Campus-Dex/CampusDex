@@ -662,9 +662,11 @@ export async function getInstitutionAnalytics(): Promise<{ data?: InstitutionAna
     return { error: 'Unauthorized' }
   }
 
-  const [{ data: profiles }, { data: batches }] = await Promise.all([
+  const [{ data: profiles }, { data: batches }, { data: tenant }] = await Promise.all([
     supabase.from('profiles').select('role, department, year, batch_id, batch'),
     supabase.from('student_batches').select('id, name'),
+    // The college the admin is working for lives in the tenant graph, not on the legacy profile.
+    supabase.schema('app').from('users').select('organization:organizations(name)').eq('id', user.id).maybeSingle(),
   ])
 
   const batchName = new Map<string, string>((batches || []).map((b: any) => [b.id, b.name]))
@@ -695,7 +697,7 @@ export async function getInstitutionAnalytics(): Promise<{ data?: InstitutionAna
 
   return {
     data: {
-      institution: caller?.college || 'Your Campus',
+      institution: tenant?.organization?.name || caller?.college || 'Your Campus',
       totalUsers,
       totalStudents,
       totalFaculty,

@@ -66,7 +66,7 @@ export function AdminInstitutionPanel() {
           <Building2 className="w-6 h-6" />
         </div>
         <div>
-          <p className="text-xs text-[hsl(var(--muted-foreground))] uppercase tracking-wider">Your institution</p>
+          <p className="text-xs text-[hsl(var(--muted-foreground))] uppercase tracking-wider">College</p>
           <h2 className="text-lg font-black">{data.institution}</h2>
         </div>
       </div>
