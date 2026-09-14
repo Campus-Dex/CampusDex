@@ -93,6 +93,34 @@ export async function addResource(input: {
   return { success: 'Uploaded.' }
 }
 
+export async function renameResource(id: string, title: string) {
+  const user = await verifyAdmin()
+  if (!user) return { error: 'Unauthorized' }
+
+  const clean = title.trim()
+  if (!clean) return { error: 'Give it a title.' }
+
+  const supabase = await createClient()
+  const { data: before } = await (supabase.from('academic_resources') as any)
+    .select('kind, title').eq('id', id).maybeSingle()
+  if (!before) return { error: 'Not found.' }
+  if (before.title === clean) return { success: 'Renamed.' }
+
+  const { error } = await (supabase.from('academic_resources') as any).update({ title: clean }).eq('id', id)
+  if (error) return { error: error.message }
+
+  await logActivity({
+    userId: user.id,
+    action: `academics.${before.kind}.rename`,
+    entityType: 'academic_resource',
+    entityId: clean,
+    before: { title: before.title },
+    after: { title: clean },
+    description: `Renamed ${before.kind === 'pyq' ? 'PYQ' : 'syllabus'} "${before.title}" to "${clean}"`,
+  })
+  return { success: 'Renamed.' }
+}
+
 /** Swaps the file and drops the previous one from ImageKit. */
 export async function replaceResourceFile(id: string, fileUrl: string, fileId: string) {
   const user = await verifyAdmin()

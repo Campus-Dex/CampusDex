@@ -1,9 +1,9 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { fetchResources, fetchCourses, addResource, deleteResource, replaceResourceFile, type ResourceKind, type ResourceRow } from '@/actions/academics'
+import { fetchResources, fetchCourses, addResource, deleteResource, replaceResourceFile, renameResource, type ResourceKind, type ResourceRow } from '@/actions/academics'
 import { useUpload } from '@/hooks/useUpload'
-import { FileText, Loader2, Trash2, ExternalLink, Upload as UploadIcon, CheckCircle2, RefreshCw } from 'lucide-react'
+import { FileText, Loader2, Trash2, ExternalLink, Upload as UploadIcon, CheckCircle2, RefreshCw, Pencil, Check, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 
@@ -26,6 +26,7 @@ export function AcademicsTab({ kind }: { kind: ResourceKind }) {
   const [saving, setSaving] = useState(false)
   const [armed, setArmed] = useState<string | null>(null)
   const [replacing, setReplacing] = useState<string | null>(null)
+  const [editing, setEditing] = useState<{ id: string; title: string } | null>(null)
 
   useEffect(() => { fetchCourses().then(setCourses) }, [])
   useEffect(() => {
@@ -59,6 +60,16 @@ export function AcademicsTab({ kind }: { kind: ResourceKind }) {
     if (res.error) { toast.error(res.error); return }
     toast.success(res.success!)
     setTitle(''); setSemester(''); setExamYear(''); setFile(null)
+    setTick(t => t + 1)
+  }
+
+  async function onRename(e: React.FormEvent) {
+    e.preventDefault()
+    if (!editing) return
+    const res = await renameResource(editing.id, editing.title)
+    if (res.error) { toast.error(res.error); return }
+    toast.success(res.success!)
+    setEditing(null)
     setTick(t => t + 1)
   }
 
@@ -131,11 +142,28 @@ export function AcademicsTab({ kind }: { kind: ResourceKind }) {
           <div key={r.id} className="px-5 py-3 border-b border-[hsl(var(--border)/0.3)] last:border-0 flex items-center gap-3">
             <FileText className="w-4 h-4 text-blue-500 shrink-0" />
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold truncate">{r.title}</p>
+              {editing?.id === r.id ? (
+                <form onSubmit={onRename} className="flex items-center gap-2">
+                  <input
+                    autoFocus
+                    value={editing.title}
+                    onChange={e => setEditing({ id: r.id, title: e.target.value })}
+                    onKeyDown={e => { if (e.key === 'Escape') setEditing(null) }}
+                    className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-[hsl(var(--muted)/0.5)] border border-[hsl(var(--border))] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+                  />
+                  <button type="submit" className="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-500/10" title="Save"><Check className="w-4 h-4" /></button>
+                  <button type="button" onClick={() => setEditing(null)} className="p-1.5 rounded-lg hover:bg-[hsl(var(--muted))]" title="Cancel"><X className="w-4 h-4" /></button>
+                </form>
+              ) : (
+                <p className="text-sm font-semibold truncate">{r.title}</p>
+              )}
               <p className="text-xs text-[hsl(var(--muted-foreground))]">
                 {r.course}{r.semester ? ` · Sem ${r.semester}` : ''}{r.exam_year ? ` · ${r.exam_year}` : ''}
               </p>
             </div>
+            <button onClick={() => setEditing({ id: r.id, title: r.title })} className="p-2 rounded-lg hover:bg-[hsl(var(--muted))]" title="Rename">
+              <Pencil className="w-4 h-4" />
+            </button>
             <a href={r.file_url} target="_blank" rel="noreferrer" className="p-2 rounded-lg hover:bg-[hsl(var(--muted))]" title="Open">
               <ExternalLink className="w-4 h-4" />
             </a>
