@@ -82,10 +82,10 @@ export function AcademicsTab({ kind }: { kind: ResourceKind }) {
         {kind === 'syllabus' && <p className="text-xs text-[hsl(var(--muted-foreground))]">Upload one file per subject so students can search for exactly the subject they need.</p>}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <input value={title} onChange={e => setTitle(e.target.value)} placeholder={kind === 'pyq' ? 'Subject / paper, e.g. Data Structures — End Sem' : 'Subject, e.g. Data Structures'} required className={inputCls} />
-          <div>
-            <input list="courses" value={course} onChange={e => setCourse(e.target.value)} placeholder="Course, e.g. B.Tech CSE" required className={inputCls} />
-            <datalist id="courses">{courses.map(c => <option key={c} value={c} />)}</datalist>
-          </div>
+          <select value={course} onChange={e => setCourse(e.target.value)} required className={inputCls}>
+            <option value="">Course</option>
+            {courses.map(c => <option key={c} value={c}>{c}</option>)}
+          </select>
           <select value={semester} onChange={e => setSemester(e.target.value)} required className={inputCls}>
             <option value="">Semester</option>
             {Array.from({ length: 8 }, (_, i) => i + 1).map(n => <option key={n} value={n}>Semester {n}</option>)}
