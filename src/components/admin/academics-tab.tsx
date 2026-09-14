@@ -50,7 +50,7 @@ export function AcademicsTab({ kind }: { kind: ResourceKind }) {
     setSaving(true)
     const res = await addResource({
       kind, title, course,
-      semester: semester ? Number(semester) : null,
+      semester: Number(semester),
       examYear: examYear ? Number(examYear) : null,
       fileUrl: file.url, fileId: file.fileId,
     })
@@ -86,8 +86,8 @@ export function AcademicsTab({ kind }: { kind: ResourceKind }) {
             <input list="courses" value={course} onChange={e => setCourse(e.target.value)} placeholder="Course, e.g. B.Tech CSE" required className={inputCls} />
             <datalist id="courses">{courses.map(c => <option key={c} value={c} />)}</datalist>
           </div>
-          <select value={semester} onChange={e => setSemester(e.target.value)} className={inputCls}>
-            <option value="">Semester (optional)</option>
+          <select value={semester} onChange={e => setSemester(e.target.value)} required className={inputCls}>
+            <option value="">Semester</option>
             {Array.from({ length: 8 }, (_, i) => i + 1).map(n => <option key={n} value={n}>Semester {n}</option>)}
           </select>
           {kind === 'pyq' && (

@@ -20,7 +20,7 @@ export type ResourceRow = {
   kind: ResourceKind
   title: string
   course: string
-  semester: number | null
+  semester: number
   exam_year: number | null
   file_url: string
   file_id: string | null
@@ -54,7 +54,7 @@ export async function addResource(input: {
   kind: ResourceKind
   title: string
   course: string
-  semester?: number | null
+  semester: number
   examYear?: number | null
   fileUrl: string
   fileId: string
@@ -66,6 +66,7 @@ export async function addResource(input: {
   const course = input.course.trim()
   if (!title) return { error: 'Give it a title.' }
   if (!course) return { error: 'Pick a course.' }
+  if (!Number.isInteger(input.semester) || input.semester < 1 || input.semester > 12) return { error: 'Pick a semester.' }
   if (!input.fileUrl) return { error: 'Upload the file first.' }
 
   const supabase = await createClient()
@@ -73,7 +74,7 @@ export async function addResource(input: {
     kind: input.kind,
     title,
     course,
-    semester: input.semester || null,
+    semester: input.semester,
     exam_year: input.kind === 'pyq' ? input.examYear || null : null,
     file_url: input.fileUrl,
     file_id: input.fileId,
@@ -86,7 +87,7 @@ export async function addResource(input: {
     action: `academics.${input.kind}.add`,
     entityType: 'academic_resource',
     entityId: title,
-    metadata: { course, semester: input.semester ?? null, exam_year: input.examYear ?? null },
+    metadata: { course, semester: input.semester, exam_year: input.examYear ?? null },
     description: `Added ${input.kind === 'pyq' ? 'PYQ' : 'syllabus'} "${title}" for ${course}`,
   })
   return { success: 'Uploaded.' }

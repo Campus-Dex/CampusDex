@@ -8,7 +8,7 @@ create table if not exists public.academic_resources (
   kind text not null check (kind in ('syllabus', 'pyq')),
   title text not null,
   course text not null,
-  semester smallint check (semester between 1 and 12),
+  semester smallint not null check (semester between 1 and 12),
   exam_year smallint,
   file_url text not null,
   file_id text,
