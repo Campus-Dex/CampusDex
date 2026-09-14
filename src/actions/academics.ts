@@ -1,0 +1,116 @@
+'use server'
+
+import { createClient } from '@/lib/supabase/server'
+import { getSessionUser, getSessionRole } from '@/lib/auth'
+import { isAdmin as isAdminRole } from '@/lib/roles'
+import { deleteFile } from '@/lib/imagekit'
+import { logActivity } from './activity-logs'
+
+async function verifyAdmin() {
+  const user = await getSessionUser()
+  if (!user) return null
+  const role = await getSessionRole()
+  return isAdminRole(role) ? user : null
+}
+
+export type ResourceKind = 'syllabus' | 'pyq'
+
+export type ResourceRow = {
+  id: string
+  kind: ResourceKind
+  title: string
+  course: string
+  semester: number | null
+  exam_year: number | null
+  file_url: string
+  file_id: string | null
+  created_at: string
+}
+
+/** Every resource of one kind, newest first. Any signed-in user. */
+export async function fetchResources(kind: ResourceKind): Promise<{ resources: ResourceRow[]; error?: string }> {
+  const supabase = await createClient()
+  const { data, error } = await (supabase.from('academic_resources') as any)
+    .select('id, kind, title, course, semester, exam_year, file_url, file_id, created_at')
+    .eq('kind', kind)
+    .order('course')
+    .order('semester')
+    .order('exam_year', { ascending: false })
+    .order('created_at', { ascending: false })
+  if (error) return { resources: [], error: error.message }
+  return { resources: (data || []) as ResourceRow[] }
+}
+
+/** Distinct student courses, for the admin form's suggestions. */
+export async function fetchCourses(): Promise<string[]> {
+  const supabase = await createClient()
+  const { data } = await supabase.from('profiles').select('course').eq('role', 'student')
+  const set = new Set<string>()
+  for (const p of (data || []) as any[]) if (p.course?.trim()) set.add(p.course.trim())
+  return [...set].sort()
+}
+
+export async function addResource(input: {
+  kind: ResourceKind
+  title: string
+  course: string
+  semester?: number | null
+  examYear?: number | null
+  fileUrl: string
+  fileId: string
+}) {
+  const user = await verifyAdmin()
+  if (!user) return { error: 'Unauthorized' }
+
+  const title = input.title.trim()
+  const course = input.course.trim()
+  if (!title) return { error: 'Give it a title.' }
+  if (!course) return { error: 'Pick a course.' }
+  if (!input.fileUrl) return { error: 'Upload the file first.' }
+
+  const supabase = await createClient()
+  const { error } = await (supabase.from('academic_resources') as any).insert({
+    kind: input.kind,
+    title,
+    course,
+    semester: input.semester || null,
+    exam_year: input.kind === 'pyq' ? input.examYear || null : null,
+    file_url: input.fileUrl,
+    file_id: input.fileId,
+    created_by: user.id,
+  })
+  if (error) return { error: error.message }
+
+  await logActivity({
+    userId: user.id,
+    action: `academics.${input.kind}.add`,
+    entityType: 'academic_resource',
+    entityId: title,
+    metadata: { course, semester: input.semester ?? null, exam_year: input.examYear ?? null },
+    description: `Added ${input.kind === 'pyq' ? 'PYQ' : 'syllabus'} "${title}" for ${course}`,
+  })
+  return { success: 'Uploaded.' }
+}
+
+export async function deleteResource(id: string) {
+  const user = await verifyAdmin()
+  if (!user) return { error: 'Unauthorized' }
+
+  const supabase = await createClient()
+  const { data: before } = await (supabase.from('academic_resources') as any)
+    .select('kind, title, file_id').eq('id', id).maybeSingle()
+  if (!before) return { error: 'Not found.' }
+
+  const { error } = await (supabase.from('academic_resources') as any).delete().eq('id', id)
+  if (error) return { error: error.message }
+  if (before.file_id) await deleteFile(before.file_id).catch(() => {})
+
+  await logActivity({
+    userId: user.id,
+    action: `academics.${before.kind}.delete`,
+    entityType: 'academic_resource',
+    entityId: before.title,
+    description: `Deleted ${before.kind === 'pyq' ? 'PYQ' : 'syllabus'} "${before.title}"`,
+  })
+  return { success: 'Deleted.' }
+}
