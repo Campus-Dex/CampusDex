@@ -56,7 +56,7 @@ export function AcademicsTab({ kind }: { kind: ResourceKind }) {
     const res = await addResource({
       kind, title, subject, course,
       semester: Number(semester),
-      examYear: examYear ? Number(examYear) : null,
+      examYear,
       fileUrl: file.url, fileId: file.fileId,
     })
     setSaving(false)
@@ -130,7 +130,7 @@ export function AcademicsTab({ kind }: { kind: ResourceKind }) {
             {Array.from({ length: 8 }, (_, i) => i + 1).map(n => <option key={n} value={n}>Semester {n}</option>)}
           </select>
           {kind === 'pyq' && (
-            <input type="number" min={2000} max={2100} value={examYear} onChange={e => setExamYear(e.target.value)} placeholder="Exam year, e.g. 2025" required className={inputCls} />
+            <input value={examYear} onChange={e => setExamYear(e.target.value)} placeholder="Exam year, e.g. 2025 or May 2025 (Reappear)" required maxLength={40} className={inputCls} />
           )}
           {kind === 'pyq' && (
             <input value={title} onChange={e => setTitle(e.target.value)} placeholder="Paper label (optional), e.g. End Sem / Mid Term" className={inputCls} />

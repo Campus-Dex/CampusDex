@@ -23,7 +23,8 @@ export type ResourceRow = {
   subject: string | null
   course: string
   semester: number
-  exam_year: number | null
+  /** Free text — "2025", "2024-25", "May 2025 (Reappear)". */
+  exam_year: string | null
   file_url: string
   file_id: string | null
   created_at: string
@@ -68,7 +69,7 @@ export async function addResource(input: {
   subject?: string
   course: string
   semester: number
-  examYear?: number | null
+  examYear?: string | null
   fileUrl: string
   fileId: string
 }) {
@@ -77,8 +78,9 @@ export async function addResource(input: {
 
   const course = input.course.trim()
   const subject = input.kind === 'pyq' ? (input.subject || '').trim() : null
+  const examYear = (input.examYear || '').trim() || null
   if (input.kind === 'pyq' && !subject) return { error: 'Enter the subject (folder) name.' }
-  const title = (input.title || '').trim() || (subject ? `${subject}${input.examYear ? ` ${input.examYear}` : ''}` : '')
+  const title = (input.title || '').trim() || (subject ? `${subject}${examYear ? ` ${examYear}` : ''}` : '')
   if (!title) return { error: 'Give it a title.' }
   if (!course) return { error: 'Pick a course.' }
   if (!Number.isInteger(input.semester) || input.semester < 1 || input.semester > 12) return { error: 'Pick a semester.' }
@@ -91,7 +93,7 @@ export async function addResource(input: {
     subject,
     course,
     semester: input.semester,
-    exam_year: input.kind === 'pyq' ? input.examYear || null : null,
+    exam_year: input.kind === 'pyq' ? examYear : null,
     file_url: input.fileUrl,
     file_id: input.fileId,
     created_by: user.id,
@@ -103,7 +105,7 @@ export async function addResource(input: {
     action: `academics.${input.kind}.add`,
     entityType: 'academic_resource',
     entityId: title,
-    metadata: { course, subject, semester: input.semester, exam_year: input.examYear ?? null },
+    metadata: { course, subject, semester: input.semester, exam_year: examYear },
     description: `Added ${input.kind === 'pyq' ? `PYQ "${title}" to ${subject}` : `syllabus "${title}"`} for ${course}`,
   })
   return { success: 'Uploaded.' }
