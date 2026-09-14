@@ -8,7 +8,7 @@ import { fetchEvents } from '@/actions/events'
 import { deleteClubAdmin, updateClubNameAdmin, deleteEventAdmin, updateUserDesignation, adminChangeUserEmail, adminResetUserPassword, updateFacultyGrant, adminDeleteUser, adminUpdateStudentDetails } from '@/actions/admin'
 import { fetchBatchNames } from '@/actions/batches'
 import { getInitials, cn, formatISTDate } from '@/lib/utils'
-import { Shield, Users, CalendarDays, Newspaper, Zap, Search, ChevronDown, Trash2, Loader2, Image as ImageIcon, BadgeCheck, Globe, Building2, Activity, ScrollText, UserPlus, Mail, GraduationCap, Settings, KeyRound, RefreshCw, Copy, Check, IdCard, Pencil } from 'lucide-react'
+import { Shield, Crown, Users, CalendarDays, Newspaper, Zap, Search, ChevronDown, Trash2, Loader2, Image as ImageIcon, BadgeCheck, Globe, Building2, Activity, ScrollText, UserPlus, Mail, GraduationCap, Settings, KeyRound, RefreshCw, Copy, Check, IdCard, Pencil } from 'lucide-react'
 import { toast } from 'sonner'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
@@ -103,7 +103,11 @@ function AdminUserIdentity({ user }: { user: any }) {
   )
 }
 
-export default function AdminPage() {
+interface AdminPageProps {
+  onSwitchToSuperAdmin?: () => void
+}
+
+export default function AdminPage({ onSwitchToSuperAdmin }: AdminPageProps = {}) {
   const [activeTab, setActiveTab] = useState('overview')
   const [stats, setStats] = useState({ totalUsers: 0, totalClubs: 0, totalEvents: 0, totalPosts: 0, activeDay: 0, activeWeek: 0, activeMonth: 0 })
   const [users, setUsers] = useState<any[]>([])
@@ -387,6 +391,20 @@ export default function AdminPage() {
       subtitle={isSuper ? 'Manage the platform, organizations and institutions' : 'Manage your campus platform'}
       className="pb-28 md:pb-8"
     >
+      {onSwitchToSuperAdmin && (
+        <div className="mb-4 p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between text-xs text-amber-300 animate-fade-in">
+          <div className="flex items-center gap-2">
+            <Crown className="w-4 h-4 text-amber-400 shrink-0" />
+            <span>You are currently viewing the local <strong>Campus Administrator View</strong>.</span>
+          </div>
+          <button
+            onClick={onSwitchToSuperAdmin}
+            className="px-3 py-1.5 rounded-xl bg-amber-400 text-black font-bold hover:bg-amber-300 transition-colors flex items-center gap-1.5 shadow-sm"
+          >
+            Return to Super Admin Control Center &rarr;
+          </button>
+        </div>
+      )}
 
       {/* Tabs */}
       <div className="flex gap-2 overflow-x-auto animate-fade-in">

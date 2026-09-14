@@ -124,3 +124,68 @@ export async function createInstitution(input: {
 
   return { id: data as string }
 }
+
+export interface PlatformAdminUser {
+  id: string
+  full_name: string
+  username: string | null
+  email: string | null
+  role: string
+  is_verified: boolean
+  email_confirmed: boolean
+  created_at: string
+  avatar_url: string | null
+  college: string | null
+  department: string | null
+}
+
+export async function listPlatformAdmins(search?: string): Promise<{ admins: PlatformAdminUser[]; error?: string }> {
+  const user = await getSessionUser()
+  if (!user) return { admins: [], error: 'Unauthorized' }
+
+  const supabase = await createClient() as any
+  let query = supabase
+    .from('profiles')
+    .select('id, full_name, username, email, role, is_verified, email_confirmed, created_at, avatar_url, college, department')
+    .in('role', ['superadmin', 'admin', 'super_admin', 'organization_admin', 'institution_admin'])
+    .order('created_at', { ascending: false })
+
+  if (search) {
+    const s = search.replace(/[%_]/g, '')
+    query = query.or(`full_name.ilike.%${s}%,username.ilike.%${s}%,email.ilike.%${s}%`)
+  }
+
+  const { data, error } = await query
+  if (error) return { admins: [], error: error.message }
+  return { admins: data || [] }
+}
+
+export interface PlatformHealth {
+  database: 'healthy' | 'degraded' | 'offline'
+  edgeWorkers: 'operational' | 'degraded'
+  cdnStorage: 'operational' | 'degraded'
+  cronWorker: 'operational' | 'idle'
+  checkedAt: string
+}
+
+export async function getPlatformInfrastructureStatus(): Promise<{ health: PlatformHealth }> {
+  const supabase = await createClient() as any
+  let dbStatus: 'healthy' | 'degraded' | 'offline' = 'healthy'
+  try {
+    const { error } = await supabase.from('profiles').select('id', { count: 'exact', head: true })
+    if (error) dbStatus = 'degraded'
+  } catch {
+    dbStatus = 'offline'
+  }
+
+  return {
+    health: {
+      database: dbStatus,
+      edgeWorkers: 'operational',
+      cdnStorage: 'operational',
+      cronWorker: 'operational',
+      checkedAt: new Date().toISOString(),
+    }
+  }
+}
+

@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusDex — Architecture & Role Hierarchy (Miro Style)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+  <!-- D3.js v7 for Dynamic Tree & Node-Link Layouts -->
+  <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --canvas-bg: #0e1422;
+      --card: #141c2e;
+      --panel: #0e1526;
+      --border: #1e293b;
+      --border-focus: #38bdf8;
+      
+      /* Project Tree Theme (Green Circles) */
+      --node-green: #4ade80;
+      --node-green-bg: #86efac;
+      --node-green-glow: rgba(74, 222, 128, 0.4);
+      --node-text: #052e16;
+      --line-color: #64748b;
+
+      /* Miro Board Card Palettes */
+      --miro-yellow: #fef08a;
+      --miro-yellow-border: #eab308;
+      --miro-purple: #c084fc;
+      --miro-purple-border: #9333ea;
+      --miro-cyan: #38bdf8;
+      --miro-cyan-border: #0284c7;
+      --miro-emerald: #4ade80;
+      --miro-emerald-border: #16a34a;
+      --miro-orange: #fb923c;
+      --miro-orange-border: #ea580c;
+      --miro-pink: #f472b6;
+      --miro-pink-border: #db2777;
+      --miro-blue: #818cf8;
+      --miro-blue-border: #4f46e5;
+      --sticky-yellow: #fef9c3;
+      --sticky-text: #713f12;
+
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --font-hand: 'Caveat', cursive;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header Bar */
+    header {
+      height: 66px;
+      background: rgba(14, 21, 38, 0.96);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 20;
+    }
+
+    .brand-section {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: #451a03;
+      font-size: 1.1rem;
+    }
+
+    .brand-text h1 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .brand-text span.badge {
+      font-size: 0.65rem;
+      background: rgba(99, 102, 241, 0.15);
+      color: #a5b4fc;
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      padding: 0.15rem 0.45rem;
+      border-radius: 9999px;
+      font-family: var(--font-mono);
+    }
+
+    /* Switcher Tabs (Miro Style Pill Toggle) */
+    .view-switcher {
+      display: flex;
+      background: #090d16;
+      padding: 3px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .switch-tab {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 0.45rem 1.1rem;
+      border-radius: 9px;
+      font-size: 0.825rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.2s ease;
+      font-family: var(--font-sans);
+    }
+
+    .switch-tab.active {
+      background: #1e293b;
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+    }
+
+    .switch-tab.active.tab-miro {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #fff;
+    }
+
+    .switch-tab.active.tab-tree {
+      background: #22c55e;
+      color: #052e16;
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+
+    .btn:hover {
+      background: #1e293b;
+      border-color: #475569;
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    /* Main Canvas Area */
+    .app-body {
+      flex: 1;
+      display: flex;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #graphCanvas {
+      flex: 1;
+      height: 100%;
+      background-color: var(--canvas-bg);
+      background-image: 
+        radial-gradient(circle at 1.5px 1.5px, rgba(255, 255, 255, 0.08) 1.5px, transparent 0);
+      background-size: 32px 32px;
+      cursor: grab;
+    }
+
+    #graphCanvas:active {
+      cursor: grabbing;
+    }
+
+    /* ----------------- Project Tree SVG Style (Green Circles) ----------------- */
+    .link-line {
+      fill: none;
+      stroke: var(--line-color);
+      stroke-width: 1.75px;
+      transition: stroke 0.25s ease, stroke-width 0.25s ease;
+    }
+
+    .node-group {
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .node-circle {
+      fill: var(--node-green-bg);
+      stroke: #22c55e;
+      stroke-width: 2.5px;
+      filter: drop-shadow(0 4px 10px rgba(74, 222, 128, 0.35));
+      transition: all 0.2s ease;
+    }
+
+    .node-group:hover .node-circle {
+      fill: #4ade80;
+      stroke: #16a34a;
+      stroke-width: 3.5px;
+      filter: drop-shadow(0 0 16px rgba(74, 222, 128, 0.7));
+    }
+
+    .node-group.is-selected .node-circle {
+      fill: #38bdf8;
+      stroke: #0284c7;
+      stroke-width: 4px;
+      filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.8));
+    }
+
+    .node-label-num {
+      font-family: var(--font-sans);
+      font-weight: 800;
+      font-size: 15px;
+      fill: var(--node-text);
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+    }
+
+    .node-title-text {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      fill: #e2e8f0;
+      text-anchor: middle;
+      pointer-events: none;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.85);
+    }
+
+    /* ----------------- Miro Board Cards SVG Style ----------------- */
+    .miro-link {
+      fill: none;
+      stroke-width: 2px;
+      stroke-dasharray: none;
+      transition: all 0.2s ease;
+    }
+
+    .miro-card-group {
+      cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .miro-card-group:hover {
+      filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.6));
+    }
+
+    .miro-card-bg {
+      rx: 14px;
+      ry: 14px;
+      transition: stroke 0.2s, stroke-width 0.2s;
+    }
+
+    .miro-sticky {
+      filter: drop-shadow(4px 6px 12px rgba(0,0,0,0.35));
+    }
+
+    .miro-tag-pill {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+
+    /* Floating Inspector Panel */
+    .inspector-panel {
+      position: absolute;
+      top: 1.25rem;
+      right: 1.25rem;
+      width: 380px;
+      max-height: calc(100% - 2.5rem);
+      background: rgba(14, 21, 38, 0.94);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      z-index: 10;
+      overflow-y: auto;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    .inspector-panel.closed {
+      transform: translateX(410px);
+      pointer-events: none;
+    }
+
+    .inspector-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.85rem;
+    }
+
+    .node-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(99, 102, 241, 0.15);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      color: #a5b4fc;
+      padding: 0.25rem 0.65rem;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      font-family: var(--font-mono);
+    }
+
+    .inspector-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #fff;
+      margin-top: 0.4rem;
+      word-break: break-all;
+    }
+
+    .inspector-path {
+      font-family: var(--font-mono);
+      font-size: 0.775rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1.2rem;
+      padding: 0.2rem;
+    }
+
+    .close-btn:hover {
+      color: #fff;
+    }
+
+    .info-section h4 {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 0.45rem;
+    }
+
+    .info-desc {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      line-height: 1.55;
+    }
+
+    .permission-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.4rem;
+    }
+
+    .perm-chip {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      padding: 0.25rem 0.55rem;
+      border-radius: 6px;
+      font-size: 0.725rem;
+      font-family: var(--font-mono);
+      color: #93c5fd;
+    }
+
+    /* On-canvas Instructions */
+    .canvas-hint {
+      position: absolute;
+      bottom: 1.25rem;
+      left: 1.5rem;
+      background: rgba(14, 21, 38, 0.85);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      padding: 0.6rem 1.1rem;
+      border-radius: 10px;
+      font-size: 0.775rem;
+      color: var(--text-muted);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .hint-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .hint-item kbd {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header Navigation -->
+  <header>
+    <div class="brand-section">
+      <div class="brand-logo" id="headerLogo">👑</div>
+      <div class="brand-text">
+        <h1 id="headerTitle">CampusDex <span class="badge" id="headerBadge">Role Hierarchy</span></h1>
+      </div>
+    </div>
+
+    <!-- Mode Switcher -->
+    <div class="view-switcher">
+      <button class="switch-tab active tab-miro" id="tabRoleMode" onclick="setMode('roles')">
+        👥 Role Hierarchy (Miro Board)
+      </button>
+      <button class="switch-tab tab-tree" id="tabTreeMode" onclick="setMode('tree')">
+        🌳 Project Directory Tree
+      </button>
+    </div>
+
+    <div class="controls-row">
+      <button class="btn" id="btnExpandAll" onclick="handleExpandAll()">Expand All</button>
+      <button class="btn" id="btnCollapseAll" onclick="handleCollapseAll()">Collapse All</button>
+      <button class="btn" onclick="resetZoom()">⟲ Reset Zoom</button>
+      <button class="btn" onclick="toggleInspector()">📋 Details</button>
+    </div>
+  </header>
+
+  <!-- Canvas Body -->
+  <div class="app-body">
+    <svg id="graphCanvas"></svg>
+
+    <!-- Floating Node Inspector Drawer -->
+    <aside class="inspector-panel" id="inspectorPanel">
+      <div class="inspector-header">
+        <div>
+          <span class="node-pill" id="inspectId">Role Model</span>
+          <div class="inspector-title" id="inspectTitle">Super Admin</div>
+          <div class="inspector-path" id="inspectPath">Tier: Platform (Global)</div>
+        </div>
+        <button class="close-btn" onclick="toggleInspector()">✕</button>
+      </div>
+
+      <div class="info-section">
+        <h4 id="inspectLabelRoleType">System Scope & Model</h4>
+        <div class="info-desc" id="inspectDesc">
+          Global platform supervisor. Has unrestricted cross-institution visibility, database root overrides, and can provision new education groups.
+        </div>
+      </div>
+
+      <div class="info-section">
+        <h4 id="inspectLabelPerms">Capabilities & Invariants</h4>
+        <div class="permission-chips" id="inspectChips">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </aside>
+
+    <!-- Canvas Navigation Hint -->
+    <div class="canvas-hint">
+      <span class="hint-item"><kbd>Scroll</kbd> Zoom</span>
+      <span class="hint-item"><kbd>Drag</kbd> Pan Canvas</span>
+      <span class="hint-item"><kbd>Click Node</kbd> Select & Inspect</span>
+    </div>
+  </div>
+
+  <script>
+    // -------------------------------------------------------------
+    // Data Models
+    // -------------------------------------------------------------
+
+    // 1. Role Hierarchy Data (Miro Style)
+    const roleHierarchyData = {
+      nodes: [
+        {
+          id: "super_admin",
+          label: "Super Admin",
+          tier: "Platform Level",
+          icon: "👑",
+          theme: "yellow",
+          bg: "#1e1b0c",
+          border: "#eab308",
+          textColor: "#fef08a",
+          badge: "Global Scope",
+          x: 480,
+          y: 70,
+          width: 260,
+          height: 120,
+          desc: "Root platform administrator. Manages all educational groups, cross-organization audits, and assigns administrative privileges.",
+          caps: ["Manage Education Groups", "Approve Platform Admins", "Root Audit Logs", "System Gates Bypass"]
+        },
+        {
+          id: "org_admin",
+          label: "Organization Admin",
+          tier: "Education Group Level",
+          icon: "🏛️",
+          theme: "purple",
+          bg: "#1a102f",
+          border: "#9333ea",
+          textColor: "#e9d5ff",
+          badge: "Multi-Campus Scope",
+          x: 480,
+          y: 260,
+          width: 260,
+          height: 120,
+          desc: "Manages an entire education group (e.g. Amity Education Group, DCRUST). Can provision constituent institutions and configure custom domains.",
+          caps: ["Provision Institutions", "Group Analytics", "Branded Domains", "Organization Audits"]
+        },
+        {
+          id: "inst_admin",
+          label: "Institution Admin",
+          tier: "Campus Level",
+          icon: "🛡️",
+          theme: "cyan",
+          bg: "#0c1e2b",
+          border: "#0284c7",
+          textColor: "#bae6fd",
+          badge: "Single Campus Scope",
+          x: 480,
+          y: 450,
+          width: 260,
+          height: 120,
+          desc: "Campus authority (e.g. Amity Noida). Manages faculty designations, student batches, approves clubs/events, and oversees campus coins.",
+          caps: ["Approve Clubs & Events", "Assign Faculty Roles", "Reward Settlements", "Manage Campus Users"]
+        },
+        {
+          id: "faculty",
+          label: "Faculty / Mentors",
+          tier: "Academic Staff",
+          icon: "🎓",
+          theme: "emerald",
+          bg: "#0b2318",
+          border: "#16a34a",
+          textColor: "#a7f3d0",
+          badge: "Designation Scoped",
+          x: 140,
+          y: 650,
+          width: 250,
+          height: 125,
+          desc: "Principals, HODs, Club Mentors, and Faculty Coordinators. Granted capabilities to create official events, review NAAC Word reports, and sponsor clubs.",
+          caps: ["Director / Principal / HOD", "Club Mentorship", "Create Official Events", "Verify Academic Reports"]
+        },
+        {
+          id: "librarian",
+          label: "Librarian",
+          tier: "Operational Staff",
+          icon: "📚",
+          theme: "blue",
+          bg: "#131738",
+          border: "#4f46e5",
+          textColor: "#c7d2fe",
+          badge: "Library Scope",
+          x: 480,
+          y: 650,
+          width: 250,
+          height: 125,
+          desc: "Manages the institutional library catalog, checks out student book loans, processes reservations, and waives or collects overdue fines.",
+          caps: ["Manage Catalog & Barcodes", "Issue & Return Loans", "Waive / Collect Fines", "Clearance Certifications"]
+        },
+        {
+          id: "student",
+          label: "Students",
+          tier: "Student Body (One Account)",
+          icon: "🎒",
+          theme: "blue",
+          bg: "#101827",
+          border: "#38bdf8",
+          textColor: "#e0f2fe",
+          badge: "Base Profile",
+          x: 820,
+          y: 650,
+          width: 250,
+          height: 125,
+          desc: "Standard student accounts. Participates in campus life, attends events, checks out books, earns XP and Campus Coins. Keeps 1 account across many roles.",
+          caps: ["RSVP to Events", "Earn XP & Campus Coins", "Borrow Library Books", "Apply to Clubs"]
+        },
+        // Contextual Student Leadership Roles ("One account, many hats")
+        {
+          id: "club_leader",
+          label: "Club Executives",
+          tier: "Contextual Leadership",
+          icon: "📣",
+          theme: "orange",
+          bg: "#2b1407",
+          border: "#ea580c",
+          textColor: "#ffedd5",
+          badge: "In club_members.role",
+          x: 690,
+          y: 860,
+          width: 240,
+          height: 115,
+          desc: "President, Vice President, Secretary, or Treasurer of a specific club. Manages applications, schedules club sessions, and hosts club-exclusive events.",
+          caps: ["President / VP / Secretary", "Review Applications", "Publish Announcements", "Host Club Events"]
+        },
+        {
+          id: "event_volunteer",
+          label: "Event Volunteers",
+          tier: "Contextual Duty",
+          icon: "📱",
+          theme: "pink",
+          bg: "#2b0d1e",
+          border: "#db2777",
+          textColor: "#fce7f3",
+          badge: "In event_volunteers",
+          x: 960,
+          y: 860,
+          width: 240,
+          height: 115,
+          desc: "Students designated to operate ticket QR scanners at event entry gates. Authorized scanner permissions are verified in real time.",
+          caps: ["Camera QR Ticket Scanner", "Duty Gate Roster", "Live Check-in Attendance", "Scanner Security Bypass"]
+        }
+      ],
+      links: [
+        { source: "super_admin", target: "org_admin", label: "Provisions & Audits" },
+        { source: "org_admin", target: "inst_admin", label: "Delegates Campuses" },
+        { source: "inst_admin", target: "faculty", label: "Assigns Designations" },
+        { source: "inst_admin", target: "librarian", label: "Empowers Desk" },
+        { source: "inst_admin", target: "student", label: "Enrolls & Verifies" },
+        { source: "student", target: "club_leader", label: "Elected Leader (Hat 1)", dashed: true },
+        { source: "student", target: "event_volunteer", label: "Event Duty (Hat 2)", dashed: true }
+      ],
+      stickies: [
+        {
+          x: 780,
+          y: 90,
+          width: 310,
+          height: 185,
+          color: "#fef9c3",
+          border: "#eab308",
+          textColor: "#713f12",
+          title: "📌 The 'One Account, Many Hats' Rule",
+          htmlText: "Leadership is <strong>NEVER</strong> a system role.<br><br>A student who is Club President and Event Volunteer holds a <em>single student account</em>; titles live in <code>club_members.role</code> and <code>event_volunteers</code>."
+        },
+        {
+          x: 100,
+          y: 410,
+          width: 310,
+          height: 185,
+          color: "#ecfdf5",
+          border: "#10b981",
+          textColor: "#065f46",
+          title: "🛡️ Dual-Layer Enforcement",
+          htmlText: "<strong>1. App Guards:</strong> <code>requirePermission()</code> checks active session.<br><br><strong>2. Postgres RLS:</strong> Row Level Security ensures every tenant query carries <code>organization_id</code> & <code>institution_id</code>."
+        }
+      ]
+    };
+
+    // 2. Project Directory Tree Data (from reference image)
+    let nodeIdCounter = 1;
+    const projectTreeData = {
+      id: nodeIdCounter++,
+      name: "CampusDex",
+      fullName: "CampusDex (Root)",
+      path: "d:/CampusDex",
+      desc: "Top-level root directory containing Next.js 16 web application, Cloudflare API worker, and Supabase RLS database.",
+      children: [
+        {
+          id: nodeIdCounter++,
+          name: "src",
+          fullName: "src/ (App)",
+          path: "d:/CampusDex/src",
+          desc: "Main Next.js 16 application source running on Cloudflare Workers via OpenNext.",
+          children: [
+            {
+              id: nodeIdCounter++,
+              name: "app",
+              fullName: "src/app (Routes)",
+              path: "d:/CampusDex/src/app",
+              desc: "Next.js App Router containing route groups: (dashboard) for authenticated modules, (auth) for login, and portal/ for institution subdomains.",
+              children: [
+                {
+                  id: nodeIdCounter++,
+                  name: "(dashboard)",
+                  fullName: "(dashboard) Shell",
+                  path: "d:/CampusDex/src/app/(dashboard)",
+                  desc: "Protected layout resolving user roles, parking unverified accounts, and assembling the adaptive dynamic sidebar.",
+                  children: [
+                    { id: nodeIdCounter++, name: "events", fullName: "events/", desc: "Event discovery, RSVPs, volunteer scanner roles, and real-time QR check-in." },
+                    { id: nodeIdCounter++, name: "clubs", fullName: "clubs/", desc: "Student club directory, executive committee recruitment, and member rosters." },
+                    { id: nodeIdCounter++, name: "wallet", fullName: "wallet/", desc: "Campus Coin (CC) economy, peer transfers, and reward merchandise store." },
+                    { id: nodeIdCounter++, name: "library", fullName: "library/", desc: "Library catalog, student book loans, holds, and overdue fine clearance." },
+                    { id: nodeIdCounter++, name: "admin", fullName: "admin/", desc: "Platform and institution administration, approvals queue, and audit logs." },
+                    { id: nodeIdCounter++, name: "feed", fullName: "feed/", desc: "Campus-wide announcements, rich media posts, comments, and interactive polls." }
+                  ]
+                },
+                {
+                  id: nodeIdCounter++,
+                  name: "portal",
+                  fullName: "portal/[domain]",
+                  path: "d:/CampusDex/src/app/portal",
+                  desc: "Wildcard institution landing portals mapped dynamically via subdomain host headers (e.g. ge.campusdex.com)."
+                },
+                {
+                  id: nodeIdCounter++,
+                  name: "(auth)",
+                  fullName: "(auth) Auth",
+                  path: "d:/CampusDex/src/app/(auth)",
+                  desc: "Supabase authentication callbacks, SSO handshakes, and password reset flows."
+                }
+              ]
+            },
+            {
+              id: nodeIdCounter++,
+              name: "actions",
+              fullName: "src/actions",
+              path: "d:/CampusDex/src/actions",
+              desc: "Protected Server Actions with RBAC assertions (requirePermission, assertSameInstitution) stamping tenant invariants.",
+              children: [
+                { id: nodeIdCounter++, name: "events.ts", fullName: "events.ts", desc: "Create events, manage registrations, and process QR scanner tokens." },
+                { id: nodeIdCounter++, name: "clubs.ts", fullName: "clubs.ts", desc: "Club recruitment workflows, position appointments, and approvals." },
+                { id: nodeIdCounter++, name: "admin.ts", fullName: "admin.ts", desc: "Platform/institution admin operations, monthly_active_users RPC, user roles, and broadcasts." },
+                { id: nodeIdCounter++, name: "tenancy.ts", fullName: "tenancy.ts", desc: "Tenancy invariants resolution and institution scope enforcement." }
+              ]
+            },
+            {
+              id: nodeIdCounter++,
+              name: "lib",
+              fullName: "src/lib",
+              path: "d:/CampusDex/src/lib",
+              desc: "Core business logic, RBAC context engine, Supabase clients, and security limiters.",
+              children: [
+                { id: nodeIdCounter++, name: "rbac", fullName: "rbac/", desc: "Two-layer authorization system: context hydration, permission matrix, and guards." },
+                { id: nodeIdCounter++, name: "supabase", fullName: "supabase/", desc: "Browser, Server, Middleware, and Service-Role Supabase client factories." },
+                { id: nodeIdCounter++, name: "security", fullName: "security/", desc: "In-memory rate limiters, CSP response headers, and bot mitigation." }
+              ]
+            },
+            {
+              id: nodeIdCounter++,
+              name: "middleware",
+              fullName: "middleware.ts",
+              path: "d:/CampusDex/src/middleware.ts",
+              desc: "Edge proxy: drops bot scrapers, extracts institution subdomain, rate limits API, and keeps session cookies fresh."
+            }
+          ]
+        },
+        {
+          id: nodeIdCounter++,
+          name: "api-worker",
+          fullName: "api-worker/ (CF)",
+          path: "d:/CampusDex/api-worker",
+          desc: "Dedicated Cloudflare Worker deployed to /api/* for compute-heavy Docx reports, certificates, and hourly cron rewards.",
+          children: [
+            { id: nodeIdCounter++, name: "reports", fullName: "event-report-docx.ts", desc: "Generates official event Word (.docx) reports with photos and participant rosters." },
+            { id: nodeIdCounter++, name: "certs", fullName: "issue-certificates.ts", desc: "Batch digital certificate issuance with verification QR codes." },
+            { id: nodeIdCounter++, name: "fines", fullName: "accrue-library-fines.ts", desc: "Automated calculation of daily overdue library book fines." },
+            { id: nodeIdCounter++, name: "cron", fullName: "settle-event-rewards.ts", desc: "Hourly cron sweep distributing XP and Campus Coins for finished events." }
+          ]
+        },
+        {
+          id: nodeIdCounter++,
+          name: "supabase",
+          fullName: "supabase/ (DB)",
+          path: "d:/CampusDex/supabase",
+          desc: "PostgreSQL database migrations, Row Level Security policies, triggers, and RPCs.",
+          children: [
+            { id: nodeIdCounter++, name: "migrations", fullName: "200+ SQL Migrations", desc: "Sequential migrations (1-200) enforcing tenant isolation, monthly_active_users RPC, gamification, and library rules." }
+          ]
+        },
+        {
+          id: nodeIdCounter++,
+          name: "tests",
+          fullName: "tests/ (Suites)",
+          path: "d:/CampusDex/tests",
+          desc: "Quality assurance test suites.",
+          children: [
+            { id: nodeIdCounter++, name: "unit", fullName: "unit/ (Vitest)", desc: "25+ Vitest suites testing RBAC, fines, and security utilities." },
+            { id: nodeIdCounter++, name: "e2e", fullName: "e2e/ (Playwright)", desc: "End-to-end user workflows and accessibility verification." },
+            { id: nodeIdCounter++, name: "load", fullName: "load/ (k6)", desc: "k6 load scripts simulating 1,000 concurrent QR check-ins." }
+          ]
+        },
+        {
+          id: nodeIdCounter++,
+          name: "configs",
+          fullName: "Configs & Docs",
+          path: "d:/CampusDex",
+          desc: "Multi-tenant architecture documents and deployment configuration files.",
+          children: [
+            { id: nodeIdCounter++, name: "ARCHITECTURE", fullName: "ARCHITECTURE.md", desc: "Multi-tenant specification and role hierarchies." },
+            { id: nodeIdCounter++, name: "wrangler", fullName: "wrangler.jsonc", desc: "Root Cloudflare Workers deployment configuration." }
+          ]
+        }
+      ]
+    };
+
+    // -------------------------------------------------------------
+    // Setup Canvas & Global Variables
+    // -------------------------------------------------------------
+    let currentMode = "roles"; // Default view as requested
+    const svg = d3.select("#graphCanvas");
+    let width = window.innerWidth;
+    let height = window.innerHeight - 66;
+
+    svg.attr("width", width).attr("height", height);
+
+    // Marker Defs (Miro & Tree Arrowheads)
+    const defs = svg.append("defs");
+
+    // Standard arrow
+    defs.append("marker")
+      .attr("id", "arrow-tree")
+      .attr("viewBox", "0 0 10 10")
+      .attr("refX", 26)
+      .attr("refY", 5)
+      .attr("markerWidth", 6)
+      .attr("markerHeight", 6)
+      .attr("orient", "auto-start-reverse")
+      .append("path")
+      .attr("d", "M 0 1.5 L 8 5 L 0 8.5 z")
+      .attr("fill", "#64748b");
+
+    // Miro Style Sleek Colored Arrowhead
+    defs.append("marker")
+      .attr("id", "arrow-miro")
+      .attr("viewBox", "0 0 12 12")
+      .attr("refX", 10)
+      .attr("refY", 6)
+      .attr("markerWidth", 8)
+      .attr("markerHeight", 8)
+      .attr("orient", "auto-start-reverse")
+      .append("path")
+      .attr("d", "M 1 2 L 10 6 L 1 10 z")
+      .attr("fill", "#94a3b8");
+
+    defs.append("marker")
+      .attr("id", "arrow-miro-dashed")
+      .attr("viewBox", "0 0 12 12")
+      .attr("refX", 10)
+      .attr("refY", 6)
+      .attr("markerWidth", 8)
+      .attr("markerHeight", 8)
+      .attr("orient", "auto-start-reverse")
+      .append("path")
+      .attr("d", "M 1 2 L 10 6 L 1 10 z")
+      .attr("fill", "#f59e0b");
+
+    // Main Zoomable Group
+    const g = svg.append("g").attr("class", "main-graph-group");
+
+    const zoom = d3.zoom()
+      .scaleExtent([0.15, 3])
+      .on("zoom", (event) => {
+        g.attr("transform", event.transform);
+      });
+
+    svg.call(zoom);
+
+    // -------------------------------------------------------------
+    // RENDER: Miro Style Role Hierarchy
+    // -------------------------------------------------------------
+    function renderMiroBoard() {
+      g.selectAll("*").remove();
+
+      const nodeMap = {};
+      roleHierarchyData.nodes.forEach(n => nodeMap[n.id] = n);
+
+      // Links Group
+      const linksGroup = g.append("g").attr("class", "miro-links");
+      roleHierarchyData.links.forEach(link => {
+        const s = nodeMap[link.source];
+        const t = nodeMap[link.target];
+        if (!s || !t) return;
+
+        const sx = s.x + s.width / 2;
+        const sy = s.y + s.height;
+        const tx = t.x + t.width / 2;
+        const ty = t.y;
+
+        // Smooth cubic bezier path like Miro
+        const pathData = `M ${sx} ${sy} C ${sx} ${sy + 40}, ${tx} ${ty - 40}, ${tx} ${ty}`;
+
+        linksGroup.append("path")
+          .attr("d", pathData)
+          .attr("class", "miro-link")
+          .attr("stroke", link.dashed ? "#f59e0b" : "#475569")
+          .attr("stroke-dasharray", link.dashed ? "6,4" : "none")
+          .attr("marker-end", link.dashed ? "url(#arrow-miro-dashed)" : "url(#arrow-miro)");
+
+        if (link.label) {
+          const midX = (sx + tx) / 2;
+          const midY = (sy + ty) / 2;
+          
+          linksGroup.append("rect")
+            .attr("x", midX - 60)
+            .attr("y", midY - 10)
+            .attr("width", 120)
+            .attr("height", 20)
+            .attr("rx", 6)
+            .attr("fill", "#0b101d")
+            .attr("stroke", "#1e293b");
+
+          linksGroup.append("text")
+            .attr("x", midX)
+            .attr("y", midY + 4)
+            .attr("text-anchor", "middle")
+            .attr("fill", link.dashed ? "#f59e0b" : "#94a3b8")
+            .attr("font-size", "10px")
+            .attr("font-family", "var(--font-mono)")
+            .text(link.label);
+        }
+      });
+
+      // Sticky Notes Group (Classic Miro Yellow Notes with Auto-Wrapping)
+      const stickyGroup = g.append("g").attr("class", "miro-stickies");
+      roleHierarchyData.stickies.forEach(s => {
+        const sg = stickyGroup.append("g")
+          .attr("class", "miro-sticky")
+          .attr("transform", `translate(${s.x}, ${s.y}) rotate(-1.5)`);
+
+        sg.append("rect")
+          .attr("width", s.width || 310)
+          .attr("height", s.height || 185)
+          .attr("rx", 8)
+          .attr("fill", s.color)
+          .attr("stroke", s.border)
+          .attr("stroke-width", 1.5)
+          .style("filter", "drop-shadow(4px 10px 18px rgba(0,0,0,0.35))");
+
+        const fo = sg.append("foreignObject")
+          .attr("width", s.width || 310)
+          .attr("height", s.height || 185);
+
+        fo.html(`
+          <div xmlns="http://www.w3.org/1999/xhtml" style="padding: 16px 18px; box-sizing: border-box; color: ${s.textColor}; font-family: var(--font-sans); height: 100%; width: 100%; user-select: none; display: flex; flex-direction: column; gap: 8px;">
+            <div style="font-weight: 800; font-size: 13.5px; line-height: 1.35;">
+              ${s.title}
+            </div>
+            <div style="font-weight: 500; font-size: 12px; line-height: 1.55; opacity: 0.95; word-break: break-word;">
+              ${s.htmlText}
+            </div>
+          </div>
+        `);
+      });
+
+      // Nodes Group (Miro Card Style)
+      const nodesGroup = g.append("g").attr("class", "miro-nodes");
+      roleHierarchyData.nodes.forEach(n => {
+        const card = nodesGroup.append("g")
+          .attr("class", "miro-card-group")
+          .attr("transform", `translate(${n.x}, ${n.y})`)
+          .on("click", (e) => {
+            e.stopPropagation();
+            showRoleInspector(n);
+          });
+
+        // Background Card
+        card.append("rect")
+          .attr("class", "miro-card-bg")
+          .attr("width", n.width)
+          .attr("height", n.height)
+          .attr("fill", n.bg)
+          .attr("stroke", n.border)
+          .attr("stroke-width", 2);
+
+        // Top Accent Color Strip
+        card.append("path")
+          .attr("d", `M 0 14 A 14 14 0 0 1 14 0 L ${n.width - 14} 0 A 14 14 0 0 1 ${n.width} 14 L ${n.width} 6 L 0 6 Z`)
+          .attr("fill", n.border);
+
+        // Icon Avatar Circle
+        card.append("circle")
+          .attr("cx", 32)
+          .attr("cy", 36)
+          .attr("r", 18)
+          .attr("fill", "rgba(255,255,255,0.06)")
+          .attr("stroke", n.border)
+          .attr("stroke-width", 1.5);
+
+        card.append("text")
+          .attr("x", 32)
+          .attr("y", 42)
+          .attr("font-size", "16px")
+          .attr("text-anchor", "middle")
+          .text(n.icon);
+
+        // Role Title
+        card.append("text")
+          .attr("x", 60)
+          .attr("y", 32)
+          .attr("fill", "#fff")
+          .attr("font-family", "var(--font-sans)")
+          .attr("font-size", "14.5px")
+          .attr("font-weight", "700")
+          .text(n.label);
+
+        // Tier Subtitle
+        card.append("text")
+          .attr("x", 60)
+          .attr("y", 48)
+          .attr("fill", n.textColor)
+          .attr("font-family", "var(--font-mono)")
+          .attr("font-size", "10px")
+          .attr("font-weight", "500")
+          .text(n.tier);
+
+        // Badge Pill
+        const badgeW = n.badge.length * 6.5 + 16;
+        card.append("rect")
+          .attr("x", 16)
+          .attr("y", 70)
+          .attr("width", badgeW)
+          .attr("height", 20)
+          .attr("rx", 6)
+          .attr("fill", "rgba(255,255,255,0.06)")
+          .attr("stroke", n.border)
+          .attr("stroke-width", 1);
+
+        card.append("text")
+          .attr("class", "miro-tag-pill")
+          .attr("x", 16 + badgeW / 2)
+          .attr("y", 80)
+          .attr("fill", n.textColor)
+          .text(n.badge);
+
+        // Click indicator
+        card.append("text")
+          .attr("x", n.width - 20)
+          .attr("y", 82)
+          .attr("fill", "rgba(255,255,255,0.3)")
+          .attr("font-size", "11px")
+          .attr("font-family", "var(--font-sans)")
+          .text("ⓘ");
+      });
+
+      // Default center zoom for Miro
+      const initialTransform = d3.zoomIdentity.translate(width / 2 - 580, 40).scale(0.85);
+      svg.transition().duration(600).call(zoom.transform, initialTransform);
+    }
+
+    // -------------------------------------------------------------
+    // RENDER: Project Directory Tree (Green Circles)
+    // -------------------------------------------------------------
+    const nodeRadius = 24;
+    const treeLayout = d3.tree()
+      .nodeSize([110, 140])
+      .separation((a, b) => (a.parent === b.parent ? 1.15 : 1.35));
+
+    let root = d3.hierarchy(projectTreeData);
+    root.x0 = 0;
+    root.y0 = 0;
+
+    // Collapse depth > 2 initially
+    root.children.forEach(child => {
+      if (child.children) {
+        child.children.forEach(collapseBranch);
+      }
+    });
+
+    function collapseBranch(d) {
+      if (d.children) {
+        d._children = d.children;
+        d._children.forEach(collapseBranch);
+        d.children = null;
+      }
+    }
+
+    function expandBranch(d) {
+      if (d._children) {
+        d.children = d._children;
+        d.children.forEach(expandBranch);
+        d._children = null;
+      }
+    }
+
+    let selectedTreeItem = root;
+
+    function renderProjectTree(source) {
+      g.selectAll("*").remove();
+
+      const treeNodes = treeLayout(root);
+      const nodes = treeNodes.descendants();
+      const links = treeNodes.links();
+
+      nodes.forEach(d => {
+        d.y = d.depth * 130;
+      });
+
+      // Links
+      g.selectAll(".link-line")
+        .data(links, d => d.target.data.id)
+        .enter()
+        .append("line")
+        .attr("class", "link-line")
+        .attr("marker-end", "url(#arrow-tree)")
+        .attr("x1", d => d.source.x)
+        .attr("y1", d => d.source.y)
+        .attr("x2", d => d.target.x)
+        .attr("y2", d => d.target.y);
+
+      // Nodes
+      const node = g.selectAll(".node-group")
+        .data(nodes, d => d.data.id)
+        .enter()
+        .append("g")
+        .attr("class", d => `node-group ${d.data.id === selectedTreeItem.data.id ? 'is-selected' : ''}`)
+        .attr("transform", d => `translate(${d.x},${d.y})`)
+        .on("click", (event, d) => {
+          event.stopPropagation();
+          handleTreeNodeClick(d);
+        });
+
+      node.append("circle")
+        .attr("class", "node-circle")
+        .attr("r", nodeRadius);
+
+      node.append("text")
+        .attr("class", "node-label-num")
+        .attr("dy", "0.1em")
+        .text(d => d.data.id);
+
+      node.append("text")
+        .attr("class", "node-title-text")
+        .attr("dy", nodeRadius + 16)
+        .text(d => d.data.name);
+
+      node.append("text")
+        .attr("class", "node-count-badge")
+        .attr("dy", -nodeRadius - 4)
+        .attr("text-anchor", "middle")
+        .text(d => d._children ? `+${d._children.length}` : "");
+    }
+
+    function handleTreeNodeClick(d) {
+      selectedTreeItem = d;
+
+      if (d.children) {
+        d._children = d.children;
+        d.children = null;
+      } else if (d._children) {
+        d.children = d._children;
+        d._children = null;
+      }
+
+      renderProjectTree(d);
+      showTreeInspector(d);
+    }
+
+    // -------------------------------------------------------------
+    // Inspector Details
+    // -------------------------------------------------------------
+    function showRoleInspector(role) {
+      document.getElementById("inspectorPanel").classList.remove("closed");
+      document.getElementById("inspectId").textContent = "Miro Role Card";
+      document.getElementById("inspectTitle").textContent = `${role.icon} ${role.label}`;
+      document.getElementById("inspectPath").textContent = `Tier: ${role.tier}`;
+      document.getElementById("inspectLabelRoleType").textContent = "System Scope & Invariant";
+      document.getElementById("inspectDesc").textContent = role.desc;
+      document.getElementById("inspectLabelPerms").textContent = "Capabilities & Permissions";
+
+      const chipsBox = document.getElementById("inspectChips");
+      chipsBox.innerHTML = "";
+      role.caps.forEach(cap => {
+        const chip = document.createElement("span");
+        chip.className = "perm-chip";
+        chip.textContent = cap;
+        chipsBox.appendChild(chip);
+      });
+    }
+
+    function showTreeInspector(d) {
+      document.getElementById("inspectorPanel").classList.remove("closed");
+      document.getElementById("inspectId").textContent = `Node #${d.data.id}`;
+      document.getElementById("inspectTitle").textContent = d.data.fullName || d.data.name;
+      document.getElementById("inspectPath").textContent = d.data.path || `d:/CampusDex/.../${d.data.name}`;
+      document.getElementById("inspectLabelRoleType").textContent = "Module Description";
+      document.getElementById("inspectDesc").textContent = d.data.desc || "Part of the CampusDex modular platform.";
+      document.getElementById("inspectLabelPerms").textContent = "Sub-branches & Files";
+
+      const chipsBox = document.getElementById("inspectChips");
+      chipsBox.innerHTML = "";
+      const childList = d.children || d._children;
+      if (childList && childList.length > 0) {
+        childList.forEach(c => {
+          const chip = document.createElement("span");
+          chip.className = "perm-chip";
+          chip.textContent = `#${c.data.id} ${c.data.name}`;
+          chipsBox.appendChild(chip);
+        });
+      } else {
+        chipsBox.innerHTML = "<span style='font-size:0.75rem;color:var(--text-muted);'>Leaf node (File)</span>";
+      }
+    }
+
+    // -------------------------------------------------------------
+    // Global Navigation & Actions
+    // -------------------------------------------------------------
+    function setMode(mode) {
+      currentMode = mode;
+      document.querySelectorAll(".switch-tab").forEach(tab => tab.classList.remove("active"));
+
+      if (mode === "roles") {
+        document.getElementById("tabRoleMode").classList.add("active");
+        document.getElementById("headerLogo").textContent = "👑";
+        document.getElementById("headerTitle").innerHTML = 'CampusDex <span class="badge">Role Hierarchy (Miro)</span>';
+        document.getElementById("btnExpandAll").style.display = "none";
+        document.getElementById("btnCollapseAll").style.display = "none";
+        renderMiroBoard();
+        showRoleInspector(roleHierarchyData.nodes[0]);
+      } else {
+        document.getElementById("tabTreeMode").classList.add("active");
+        document.getElementById("headerLogo").textContent = "🌳";
+        document.getElementById("headerTitle").innerHTML = 'CampusDex <span class="badge">Directory Tree</span>';
+        document.getElementById("btnExpandAll").style.display = "inline-flex";
+        document.getElementById("btnCollapseAll").style.display = "inline-flex";
+        renderProjectTree(root);
+        resetZoom();
+        showTreeInspector(root);
+      }
+    }
+
+    function handleExpandAll() {
+      if (currentMode === "tree") {
+        root.descendants().forEach(expandBranch);
+        renderProjectTree(root);
+        resetZoom();
+      }
+    }
+
+    function handleCollapseAll() {
+      if (currentMode === "tree") {
+        if (root.children) {
+          root.children.forEach(collapseBranch);
+        }
+        renderProjectTree(root);
+        resetZoom();
+      }
+    }
+
+    function resetZoom() {
+      if (currentMode === "roles") {
+        const transform = d3.zoomIdentity.translate(width / 2 - 580, 40).scale(0.85);
+        svg.transition().duration(500).call(zoom.transform, transform);
+      } else {
+        const transform = d3.zoomIdentity.translate(width / 2, 70).scale(0.88);
+        svg.transition().duration(500).call(zoom.transform, transform);
+      }
+    }
+
+    function toggleInspector() {
+      document.getElementById("inspectorPanel").classList.toggle("closed");
+    }
+
+    // Initial Mount
+    setMode("roles");
+
+    // Handle Window Resize
+    window.addEventListener("resize", () => {
+      width = window.innerWidth;
+      height = window.innerHeight - 66;
+      svg.attr("width", width).attr("height", height);
+      resetZoom();
+    });
+  </script>
+</body>
+</html>
