@@ -13,6 +13,7 @@ import {
   Legend,
 } from 'chart.js'
 import { Line } from 'react-chartjs-2'
+import { getMonthlyActiveUsers } from '@/actions/admin'
 
 ChartJS.register(
   CategoryScale,
@@ -26,23 +27,24 @@ ChartJS.register(
 )
 
 export function OverviewChart() {
-  const [mounted, setMounted] = useState(false)
+  const [rows, setRows] = useState<{ month: string; users: number }[] | null>(null)
 
   useEffect(() => {
-    setMounted(true)
+    getMonthlyActiveUsers().then(setRows).catch(() => setRows([]))
   }, [])
 
-  if (!mounted) return <div className="h-[300px] w-full animate-pulse bg-[hsl(var(--muted)/0.5)] rounded-2xl"></div>
+  if (!rows) return <div className="h-[300px] w-full animate-pulse bg-[hsl(var(--muted)/0.5)] rounded-2xl"></div>
 
-  const labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul']
-  
+  // month is 'YYYY-MM-01' from Postgres; parse as UTC so the label isn't shifted by the browser's zone
+  const labels = rows.map(r => new Date(r.month + 'T00:00:00Z').toLocaleDateString('en-IN', { month: 'short', year: '2-digit', timeZone: 'UTC' }))
+
   const data = {
     labels,
     datasets: [
       {
         fill: true,
-        label: 'Platform Engagement',
-        data: [120, 190, 300, 500, 480, 600, 800],
+        label: 'Active users',
+        data: rows.map(r => r.users),
         borderColor: 'hsl(271 81% 56%)', // sky-600
         backgroundColor: 'hsl(271 81% 56% / 0.15)',
         tension: 0.4,
@@ -79,6 +81,7 @@ export function OverviewChart() {
         }
       },
       y: {
+        beginAtZero: true,
         grid: {
           color: 'hsl(var(--border) / 0.5)',
         },

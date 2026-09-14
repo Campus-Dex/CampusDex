@@ -52,6 +52,23 @@ export async function getDashboardStats() {
   }
 }
 
+/**
+ * Distinct active users per month (IST) for the Overview chart, from the
+ * platform's launch month (June 2026) through the current month —
+ * migrations/200_monthly_active_users.sql
+ */
+export async function getMonthlyActiveUsers(): Promise<{ month: string; users: number }[]> {
+  const isAdmin = await verifyAdmin()
+  if (!isAdmin) return []
+
+  const [y, m] = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }).split('-').map(Number)
+  const months = (y - 2026) * 12 + (m - 6) + 1
+
+  const supabase = await createClient() as any
+  const { data } = await supabase.rpc('monthly_active_users', { months })
+  return data || []
+}
+
 /** One row per user active in the window, newest activity first. */
 export async function fetchActiveUsers(days = 7) {
   const isAdmin = await verifyAdmin()
