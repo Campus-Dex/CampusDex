@@ -27,6 +27,13 @@ import { isAdmin } from '@/lib/roles'
 // scanner show an actionable message instead of a constraint dump.
 const DB_NOISE = /row-level security|violates|duplicate key|permission denied|relation "|column "/i
 
+// UTC ISO string -> 'YYYY-MM-DDTHH:mm' in the browser's zone, for datetime-local inputs.
+function toLocalInput(iso?: string | null) {
+  if (!iso) return ''
+  const d = new Date(iso)
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
+}
+
 export default function ManageEventPage() {
   const params = useParams()
   const router = useRouter()
@@ -499,8 +506,10 @@ export default function ManageEventPage() {
   async function handleUpdateTiming(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const formData = new FormData(e.currentTarget)
-    const start_date = formData.get('start_date') as string
-    const end_date = formData.get('end_date') as string
+    // datetime-local values are in the browser's zone with no offset; convert
+    // to ISO/UTC here, otherwise Postgres stores the wall-clock time as UTC.
+    const start_date = new Date(formData.get('start_date') as string).toISOString()
+    const end_date = new Date(formData.get('end_date') as string).toISOString()
     
     if (new Date(start_date) > new Date(end_date)) {
       toast.error('End date cannot be before start date')
@@ -1972,7 +1981,7 @@ export default function ManageEventPage() {
                         <input
                           type="datetime-local"
                           name="start_date"
-                          defaultValue={event.start_date?.slice(0, 16)}
+                          defaultValue={toLocalInput(event.start_date)}
                           required
                           className="w-full px-3.5 py-2.5 rounded-xl bg-[hsl(var(--muted)/0.5)] border border-[hsl(var(--border))] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30"
                         />
@@ -1982,7 +1991,7 @@ export default function ManageEventPage() {
                         <input
                           type="datetime-local"
                           name="end_date"
-                          defaultValue={event.end_date?.slice(0, 16)}
+                          defaultValue={toLocalInput(event.end_date)}
                           required
                           className="w-full px-3.5 py-2.5 rounded-xl bg-[hsl(var(--muted)/0.5)] border border-[hsl(var(--border))] text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30"
                         />

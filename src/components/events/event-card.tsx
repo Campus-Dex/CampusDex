@@ -17,17 +17,17 @@ export function EventCard({ event, index }: EventCardProps) {
   return (
     <Link
       href={`/events/${event.id}`}
-      className="glass rounded-2xl overflow-hidden card-hover animate-fade-in block group border border-[hsl(var(--border)/0.5)] shadow-md"
+      className="glass rounded-2xl overflow-hidden card-hover animate-fade-in flex flex-col h-full group border border-[hsl(var(--border)/0.5)] shadow-md"
       style={{ opacity: 0, animationDelay: `${index * 0.05}s` }}
     >
-      {/* Banner (Auto-Adapting Height) */}
-      <div className={`w-full relative overflow-hidden ${event.banner_url ? 'bg-[hsl(var(--card))]' : 'aspect-[2.2/1] gradient-accent'}`}>
+      {/* Banner (Fixed Height/Aspect Ratio) */}
+      <div className="w-full relative overflow-hidden aspect-[4/3] bg-[hsl(var(--muted)/0.5)]">
         <img 
           src={event.banner_url || '/default-event-banner.png'} 
           alt="" 
           loading="lazy"
           decoding="async"
-          className="w-full h-auto block" 
+          className="w-full h-full object-cover block" 
         />
         
         {/* Banner Badges */}
@@ -51,7 +51,7 @@ export function EventCard({ event, index }: EventCardProps) {
 
       </div>
 
-      <div className="p-4 space-y-2">
+      <div className="p-4 flex flex-col flex-1 space-y-2">
         <div className="flex items-start gap-3">
           {/* Date Badge Pill beside Event Heading */}
           <div className="bg-[#0b2545] dark:bg-blue-950/80 rounded-xl w-[44px] h-[48px] flex flex-col justify-center items-center border border-blue-500/20 shadow-md shrink-0">
@@ -70,7 +70,7 @@ export function EventCard({ event, index }: EventCardProps) {
         </div>
 
         {/* Bottom metadata row */}
-        <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-[hsl(var(--border)/0.3)] mt-3">
+        <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-[hsl(var(--border)/0.3)] mt-auto">
           <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[hsl(var(--muted-foreground))]">
             <span className="flex items-center gap-0.5">
               <MapPin className="w-3.5 h-3.5 text-[hsl(var(--muted-foreground))]" />
