@@ -93,6 +93,34 @@ export async function addResource(input: {
   return { success: 'Uploaded.' }
 }
 
+/** Swaps the file and drops the previous one from ImageKit. */
+export async function replaceResourceFile(id: string, fileUrl: string, fileId: string) {
+  const user = await verifyAdmin()
+  if (!user) return { error: 'Unauthorized' }
+  if (!fileUrl) return { error: 'Upload the file first.' }
+
+  const supabase = await createClient()
+  const { data: before } = await (supabase.from('academic_resources') as any)
+    .select('kind, title, file_url, file_id').eq('id', id).maybeSingle()
+  if (!before) return { error: 'Not found.' }
+
+  const { error } = await (supabase.from('academic_resources') as any)
+    .update({ file_url: fileUrl, file_id: fileId }).eq('id', id)
+  if (error) return { error: error.message }
+  if (before.file_id && before.file_id !== fileId) await deleteFile(before.file_id).catch(() => {})
+
+  await logActivity({
+    userId: user.id,
+    action: `academics.${before.kind}.replace`,
+    entityType: 'academic_resource',
+    entityId: before.title,
+    before: { file_url: before.file_url },
+    after: { file_url: fileUrl },
+    description: `Replaced the file for ${before.kind === 'pyq' ? 'PYQ' : 'syllabus'} "${before.title}"`,
+  })
+  return { success: 'File replaced.' }
+}
+
 export async function deleteResource(id: string) {
   const user = await verifyAdmin()
   if (!user) return { error: 'Unauthorized' }

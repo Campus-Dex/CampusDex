@@ -1,9 +1,9 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { fetchResources, fetchCourses, addResource, deleteResource, type ResourceKind, type ResourceRow } from '@/actions/academics'
+import { fetchResources, fetchCourses, addResource, deleteResource, replaceResourceFile, type ResourceKind, type ResourceRow } from '@/actions/academics'
 import { useUpload } from '@/hooks/useUpload'
-import { FileText, Loader2, Trash2, ExternalLink, Upload as UploadIcon, CheckCircle2 } from 'lucide-react'
+import { FileText, Loader2, Trash2, ExternalLink, Upload as UploadIcon, CheckCircle2, RefreshCw } from 'lucide-react'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 
@@ -25,6 +25,7 @@ export function AcademicsTab({ kind }: { kind: ResourceKind }) {
   const { upload, isUploading, progress } = useUpload({ folder: kind === 'pyq' ? 'pyqs' : 'syllabus', onError: m => toast.error(m) })
   const [saving, setSaving] = useState(false)
   const [armed, setArmed] = useState<string | null>(null)
+  const [replacing, setReplacing] = useState<string | null>(null)
 
   useEffect(() => { fetchCourses().then(setCourses) }, [])
   useEffect(() => {
@@ -59,6 +60,20 @@ export function AcademicsTab({ kind }: { kind: ResourceKind }) {
     toast.success(res.success!)
     setTitle(''); setSemester(''); setExamYear(''); setFile(null)
     setTick(t => t + 1)
+  }
+
+  async function onReplace(r: ResourceRow, e: React.ChangeEvent<HTMLInputElement>) {
+    const f = e.target.files?.[0]
+    e.target.value = ''
+    if (!f) return
+    setReplacing(r.id)
+    const up = await upload(f)
+    if (up) {
+      const res = await replaceResourceFile(r.id, up.url, up.fileId)
+      if (res.error) toast.error(res.error)
+      else { toast.success(res.success!); setTick(t => t + 1) }
+    }
+    setReplacing(null)
   }
 
   // Deleting also removes the file from ImageKit, so the first click only arms the button.
@@ -124,6 +139,10 @@ export function AcademicsTab({ kind }: { kind: ResourceKind }) {
             <a href={r.file_url} target="_blank" rel="noreferrer" className="p-2 rounded-lg hover:bg-[hsl(var(--muted))]" title="Open">
               <ExternalLink className="w-4 h-4" />
             </a>
+            <label className="p-2 rounded-lg hover:bg-[hsl(var(--muted))] cursor-pointer" title="Replace file">
+              <input type="file" accept="application/pdf,image/jpeg,image/png,image/webp" onChange={e => onReplace(r, e)} disabled={replacing === r.id} className="hidden" />
+              {replacing === r.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
+            </label>
             <button onClick={() => onDelete(r)} className={cn('p-2 rounded-lg text-xs font-bold', armed === r.id ? 'bg-red-500 text-white' : 'hover:bg-red-500/10 text-red-500')} title="Delete">
               {armed === r.id ? 'Sure?' : <Trash2 className="w-4 h-4" />}
             </button>
