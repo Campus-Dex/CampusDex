@@ -162,7 +162,7 @@ export async function middleware(request: NextRequest) {
       url.pathname = '/feed'
       const redirectResponse = NextResponse.redirect(url)
       sessionResponse.cookies.getAll().forEach(cookie => {
-        redirectResponse.cookies.set(cookie.name, cookie.value)
+        redirectResponse.cookies.set(cookie)
       })
       redirectResponse.headers.set('x-tenant-slug', tenantSlug)
       applySecurityHeaders(redirectResponse.headers)

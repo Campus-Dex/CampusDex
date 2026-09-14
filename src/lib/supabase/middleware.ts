@@ -27,21 +27,15 @@ export async function updateSession(request: NextRequest, tenantSlug: string | n
     return { response: NextResponse.next({ request }), user: null }
   }
 
-  // Fast path 3: Has a cookie, but this request doesn't need a verified user
-  // in middleware. Protected pages re-verify authoritatively downstream via
-  // getSessionUser() (see (dashboard)/layout.tsx and every Server Action in
-  // src/actions), and RLS is the real authorization boundary either way.
-  // Skipping the live getUser() network call here is what keeps Edge
-  // Middleware from firing an outbound Supabase Auth request on every page
-  // load / Server Action — the cause of 504 MIDDLEWARE_INVOCATION_TIMEOUT
-  // under burst traffic (e.g. 100 people checking into an event at once).
-  if (!isAuthPage && !isTenantRoot) {
-    return { response: NextResponse.next({ request }), user: null }
-  }
-
-  // User has auth cookies and this request needs a verified session (portal
-  // login page, or a tenant subdomain root deciding /feed vs /portal/{slug}):
-  // create response and Supabase client to verify and refresh the session.
+  // Every request with auth cookies goes through the Supabase client below so
+  // an expired access token is refreshed HERE, where the rotated cookies can be
+  // written to the response. Server Components cannot set cookies, so if the
+  // refresh first happens in a page render the browser keeps the old refresh
+  // token, Supabase revokes it on rotation, and the next request fails with
+  // "Refresh Token Not Found" — the user is silently logged out. getSession()
+  // is a local cookie read; it only calls Supabase Auth when the token has
+  // actually expired (~once an hour per user), so this is not the per-request
+  // getUser() round trip that caused the 504s under burst traffic.
   let supabaseResponse = NextResponse.next({
     request,
   })
@@ -93,8 +87,10 @@ export async function updateSession(request: NextRequest, tenantSlug: string | n
     const url = request.nextUrl.clone()
     url.pathname = '/feed'
     const redirectResponse = NextResponse.redirect(url)
+    // Copy the whole cookie (maxAge included), not just name/value — otherwise
+    // the refreshed tokens become session cookies and iOS PWAs drop them.
     supabaseResponse.cookies.getAll().forEach(cookie => {
-      redirectResponse.cookies.set(cookie.name, cookie.value)
+      redirectResponse.cookies.set(cookie)
     })
     return { response: redirectResponse, user }
   }
