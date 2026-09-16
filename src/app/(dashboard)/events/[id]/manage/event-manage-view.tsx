@@ -410,9 +410,13 @@ export default function ManageEventPage() {
         const res = await fetch(`/api/events/${eventId}/issue-certificates`, { 
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ userId })
+          body: JSON.stringify({ userId, isVolunteer })
         })
-        if (!res.ok) throw new Error(await res.text())
+        if (!res.ok) {
+          const errText = await res.text()
+          const isHtml = errText.trim().startsWith('<')
+          throw new Error(isHtml ? `Server error (${res.status} ${res.statusText})` : errText)
+        }
         toast.success('Successfully generated certificate!')
         fetchEventCertificates(eventId).then(r => setCertificates(r.certificates || []))
       } catch (e: any) {
@@ -585,31 +589,11 @@ export default function ManageEventPage() {
   async function handleIssueAllCertificates(type: 'participants' | 'volunteers') {
     setIssuingAllCerts(true)
     
-    if (event.certificate_template_url) {
-      toast.info('Generating dynamic certificates...')
-      try {
-        const res = await fetch(`/api/events/${eventId}/issue-certificates`, { method: 'POST' })
-        if (!res.ok) {
-          const errText = await res.text()
-          throw new Error(errText)
-        }
-        const data = await res.json()
-        toast.success(`Successfully generated ${data.count} certificates!`)
-        fetchEventCertificates(eventId).then(r => setCertificates(r.certificates || []))
-      } catch (e: any) {
-        toast.error(e.message || 'An error occurred during generation.')
-      } finally {
-        setIssuingAllCerts(false)
-      }
-      return
-    }
-
-    // Fallback to text-based certificates if no template
     const isVolunteer = type === 'volunteers'
     const title = isVolunteer ? `Certificate of Volunteering: ${event.title}` : `Certificate of Participation: ${event.title}`
     const desc = isVolunteer ? `Awarded for dedicated volunteer service at ${event.title}.` : `Awarded for actively participating in ${event.title}.`
     
-    let targets = []
+    let targets: any[] = []
     const isCheckinOnly = !!event?.checkin_only
     if (isVolunteer) {
       targets = volunteers.filter(v => 
@@ -637,20 +621,49 @@ export default function ManageEventPage() {
 
     try {
       let successCount = 0
-      for (let i = 0; i < targets.length; i += 5) {
-        const batch = targets.slice(i, i + 5)
-        await Promise.all(batch.map(async (target) => {
-          const res = await issueCertificate(eventId, target.user_id, title, desc)
-          if (!res.error || res.error === 'Certificate already issued for this user') {
-            successCount++
+
+      if (event.certificate_template_url) {
+        // Dynamic certificates with template: process one by one to respect Cloudflare Worker resource limits (128MB RAM / CPU limit)
+        for (let i = 0; i < targets.length; i++) {
+          const target = targets[i]
+          toast.loading(`Generating certificate (${i + 1}/${targets.length})...`, { id: 'bulk-cert-toast' })
+          try {
+            const res = await fetch(`/api/events/${eventId}/issue-certificates`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ userId: target.user_id, isVolunteer, title, description: desc }),
+            })
+            if (res.ok) {
+              successCount++
+            } else {
+              const errText = await res.text()
+              const isHtml = errText.trim().startsWith('<')
+              console.error(`Failed to issue certificate for ${target.user_id}:`, isHtml ? res.statusText : errText)
+            }
+          } catch (err) {
+            console.error(`Error issuing certificate for ${target.user_id}:`, err)
           }
-        }))
+        }
+        toast.dismiss('bulk-cert-toast')
+      } else {
+        // Fallback to text-based certificates: issue in batches of 5
+        for (let i = 0; i < targets.length; i += 5) {
+          const batch = targets.slice(i, i + 5)
+          await Promise.all(batch.map(async (target) => {
+            const res = await issueCertificate(eventId, target.user_id, title, desc)
+            if (!res.error || res.error === 'Certificate already issued for this user') {
+              successCount++
+            }
+          }))
+        }
       }
-      toast.success(`Successfully issued ${successCount} certificates!`)
+
+      toast.success(`Successfully issued ${successCount} certificate(s)!`)
       fetchEventCertificates(eventId).then(r => setCertificates(r.certificates || []))
-    } catch (e) {
-      toast.error('An error occurred during bulk issuance.')
+    } catch (e: any) {
+      toast.error(e?.message || 'An error occurred during bulk issuance.')
     } finally {
+      toast.dismiss('bulk-cert-toast')
       setIssuingAllCerts(false)
     }
   }

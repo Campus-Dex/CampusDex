@@ -87,5 +87,9 @@ export async function renderCertificatePng(opts: CertRenderOptions): Promise<Buf
   })
 
   const resvg = new Resvg(svg)
-  return Buffer.from(resvg.render().asPng())
+  const rendered = resvg.render()
+  const pngBuffer = Buffer.from(rendered.asPng())
+  rendered.free()
+  resvg.free()
+  return pngBuffer
 }

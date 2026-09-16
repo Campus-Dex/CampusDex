@@ -8,6 +8,12 @@ function isAdmin(role?: string | null): boolean {
   return role === 'admin' || role === 'superadmin'
 }
 
+function extractFullName(profiles: any): string | null {
+  if (!profiles) return null
+  if (Array.isArray(profiles)) return profiles[0]?.full_name || null
+  return profiles.full_name || null
+}
+
 export async function handleIssueCertificates(request: Request, eventId: string): Promise<Response> {
   const { supabase, outgoing } = createClient(request)
 
@@ -39,59 +45,172 @@ export async function handleIssueCertificates(request: Request, eventId: string)
       return withCookies(new Response('Certificate template or coordinates not configured', { status: 400 }), outgoing)
     }
 
-    // Check if a specific userId was requested
+    // Check if request payload specifies a user or parameters
     let targetUserId: string | null = null
+    let isVolunteer = false
+    let customTitle: string | null = null
+    let customDescription: string | null = null
+
     try {
-      const body = await request.json() as { userId?: string }
+      const body = (await request.json()) as {
+        userId?: string
+        isVolunteer?: boolean
+        title?: string
+        description?: string
+      }
       if (body.userId) {
         if (!isUuid(body.userId)) return withCookies(new Response('Invalid user ID', { status: 400 }), outgoing)
         targetUserId = body.userId
       }
+      if (body.isVolunteer) isVolunteer = true
+      if (body.title && typeof body.title === 'string') customTitle = body.title
+      if (body.description && typeof body.description === 'string') customDescription = body.description
     } catch (e) {
       // Ignore JSON parse error if body is empty
     }
 
-    // 2. Fetch all Present registrations
-    // A user is 'Present' if they have a check_in_time for this event.
-    let query = supabase
-      .from('event_daily_attendance')
-      .select('user_id, profiles(full_name)')
-      .eq('event_id', eventId)
-      .not('check_in_time', 'is', null)
+    // 2. Resolve target users
+    const uniqueUsers = new Map<string, { fullName: string; isVol: boolean }>()
 
     if (targetUserId) {
-      query = query.eq('user_id', targetUserId)
-    }
+      let resolvedName: string | null = null
+      let resolvedVol = isVolunteer
 
-    const { data: attendees } = await query
-
-    let finalAttendees: any[] = attendees ? [...attendees] : []
-
-    if (finalAttendees.length === 0) {
-      // Volunteers might not have daily attendance check-ins but should still get a certificate
-      if (targetUserId) {
+      if (isVolunteer) {
         const { data: volunteer } = await supabase
           .from('event_volunteers')
           .select('user_id, profiles(full_name)')
           .eq('event_id', eventId)
           .eq('user_id', targetUserId)
           .eq('status', 'approved')
+          .maybeSingle()
 
-        if (volunteer && volunteer.length > 0) {
-          finalAttendees.push(...volunteer)
-        } else {
-          return withCookies(new Response('User not found or not checked in', { status: 400 }), outgoing)
+        if (volunteer) {
+          resolvedName = extractFullName(volunteer.profiles) || 'Volunteer'
+          resolvedVol = true
+        }
+      }
+
+      if (!resolvedName) {
+        // Check event_attendees
+        const { data: attendee } = await supabase
+          .from('event_attendees')
+          .select('user_id, profiles(full_name)')
+          .eq('event_id', eventId)
+          .eq('user_id', targetUserId)
+          .maybeSingle()
+
+        if (attendee) {
+          resolvedName = extractFullName(attendee.profiles) || 'Participant'
+          resolvedVol = false
+        }
+      }
+
+      if (!resolvedName) {
+        // Check event_daily_attendance
+        const { data: daily } = await supabase
+          .from('event_daily_attendance')
+          .select('user_id, profiles(full_name)')
+          .eq('event_id', eventId)
+          .eq('user_id', targetUserId)
+          .not('check_in_time', 'is', null)
+          .maybeSingle()
+
+        if (daily) {
+          resolvedName = extractFullName(daily.profiles) || 'Participant'
+          resolvedVol = false
+        }
+      }
+
+      if (!resolvedName && !isVolunteer) {
+        // Fallback: check event_volunteers even if not specified as isVolunteer
+        const { data: volunteer } = await supabase
+          .from('event_volunteers')
+          .select('user_id, profiles(full_name)')
+          .eq('event_id', eventId)
+          .eq('user_id', targetUserId)
+          .eq('status', 'approved')
+          .maybeSingle()
+
+        if (volunteer) {
+          resolvedName = extractFullName(volunteer.profiles) || 'Volunteer'
+          resolvedVol = true
+        }
+      }
+
+      if (!resolvedName) {
+        return withCookies(new Response('User not found or not checked in', { status: 400 }), outgoing)
+      }
+
+      uniqueUsers.set(targetUserId, { fullName: resolvedName, isVol: resolvedVol })
+    } else {
+      // Bulk issuance fallback (safe batching to respect Cloudflare Worker 128MB RAM / CPU limit)
+      let candidates: { user_id: string; full_name: string; isVol: boolean }[] = []
+
+      if (isVolunteer) {
+        const { data: volunteers } = await supabase
+          .from('event_volunteers')
+          .select('user_id, profiles(full_name)')
+          .eq('event_id', eventId)
+          .eq('status', 'approved')
+
+        if (volunteers) {
+          candidates = volunteers.map(v => ({
+            user_id: v.user_id,
+            full_name: extractFullName(v.profiles) || 'Volunteer',
+            isVol: true,
+          }))
         }
       } else {
-        return withCookies(new Response('No present attendees found', { status: 400 }), outgoing)
-      }
-    }
+        // Fetch attendees from event_attendees
+        const { data: attendees } = await supabase
+          .from('event_attendees')
+          .select('user_id, profiles(full_name)')
+          .eq('event_id', eventId)
 
-    // Deduplicate users who may have multiple attendance logs for multi-day events
-    const uniqueUsers = new Map<string, string>()
-    for (const a of finalAttendees) {
-      if (!uniqueUsers.has(a.user_id)) {
-        uniqueUsers.set(a.user_id, a.profiles?.full_name || 'Participant')
+        if (attendees && attendees.length > 0) {
+          candidates = attendees.map(a => ({
+            user_id: a.user_id,
+            full_name: extractFullName(a.profiles) || 'Participant',
+            isVol: false,
+          }))
+        } else {
+          // Fallback to daily attendance
+          const { data: daily } = await supabase
+            .from('event_daily_attendance')
+            .select('user_id, profiles(full_name)')
+            .eq('event_id', eventId)
+            .not('check_in_time', 'is', null)
+
+          if (daily) {
+            candidates = daily.map(d => ({
+              user_id: d.user_id,
+              full_name: extractFullName(d.profiles) || 'Participant',
+              isVol: false,
+            }))
+          }
+        }
+      }
+
+      // Filter out users who already have a certificate for this event
+      const { data: existingCerts } = await supabase
+        .from('certificates')
+        .select('user_id')
+        .eq('event_id', eventId)
+
+      const issuedSet = new Set((existingCerts || []).map(c => c.user_id))
+      const unissued = candidates.filter(c => !issuedSet.has(c.user_id))
+
+      if (unissued.length === 0) {
+        return withCookies(Response.json({ success: true, count: 0, message: 'All eligible users already have certificates' }), outgoing)
+      }
+
+      // Process at most 2 per unbatched request to prevent exceeding Cloudflare Worker resource limits
+      const safeBatch = unissued.slice(0, 2)
+      for (const item of safeBatch) {
+        if (!uniqueUsers.has(item.user_id)) {
+          uniqueUsers.set(item.user_id, { fullName: item.full_name, isVol: item.isVol })
+        }
       }
     }
 
@@ -119,8 +238,7 @@ export async function handleIssueCertificates(request: Request, eventId: string)
     // 4. Generate and Upload for each user
     let generatedCount = 0
 
-    // Process sequentially to avoid taking too long and timing out the request
-    for (const [userId, fullName] of Array.from(uniqueUsers.entries())) {
+    for (const [userId, { fullName, isVol }] of Array.from(uniqueUsers.entries())) {
       const buffer = await renderCertificatePng({
         templateDataUri,
         width,
@@ -147,6 +265,9 @@ export async function handleIssueCertificates(request: Request, eventId: string)
         continue
       }
 
+      const certTitle = customTitle || (isVol ? `Certificate of Volunteering: ${event.title}` : `${event.title} Certificate`)
+      const certDesc = customDescription || (isVol ? `Awarded for dedicated volunteer service at ${event.title}` : `Awarded for participating in ${event.title}`)
+
       // Insert/Update into certificates table
       const { data: existingCert } = await supabase
         .from('certificates')
@@ -161,6 +282,8 @@ export async function handleIssueCertificates(request: Request, eventId: string)
           deleteFile(existingCert.image_file_id).catch(console.error)
         }
         await supabase.from('certificates').update({
+          title: certTitle,
+          description: certDesc,
           image_url: uploadResult.url,
           image_file_id: uploadResult.fileId,
           issue_date: new Date().toISOString(),
@@ -170,8 +293,8 @@ export async function handleIssueCertificates(request: Request, eventId: string)
           user_id: userId,
           event_id: eventId,
           issuer_id: issuerId,
-          title: `${event.title} Certificate`,
-          description: `Awarded for participating in ${event.title}`,
+          title: certTitle,
+          description: certDesc,
           image_url: uploadResult.url,
           image_file_id: uploadResult.fileId,
           issue_date: new Date().toISOString(),
