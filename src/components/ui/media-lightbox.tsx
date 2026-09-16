@@ -111,6 +111,9 @@ export function MediaLightbox({ src, onClose }: { src: string; onClose: () => vo
             style={zoomed ? { width: `${zoom * 100}%`, maxWidth: 'none' } : undefined}
             className={cn(
               'mx-auto object-contain select-none shrink-0',
+              // ImageKit renders PDF pages as transparent PNGs; without a
+              // white ground, black text on the dark backdrop reads as blank.
+              isPdf && 'bg-white',
               pages.length === 1 && 'my-auto',
               zoomed ? 'cursor-zoom-out' : 'max-w-full max-h-full cursor-zoom-in'
             )}

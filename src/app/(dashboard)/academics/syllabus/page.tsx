@@ -1,17 +1,18 @@
-import { BookOpen } from 'lucide-react'
 import { DashboardContainer } from '@/components/ui/dashboard-container'
+import { ResourceList } from '@/components/academics/resource-list'
+import { fetchResources } from '@/actions/academics'
+import { getSessionProfile } from '@/lib/auth'
 
-// ponytail: no syllabus data source yet — add a table + admin upload like `classes`.
-export default function AcademicsSyllabusPage() {
+export default async function AcademicsSyllabusPage() {
+  const [{ resources }, profile] = await Promise.all([fetchResources('syllabus'), getSessionProfile()])
   return (
     <DashboardContainer title="Syllabus">
-      <div className="max-w-2xl mx-auto p-8 rounded-2xl border border-dashed border-[hsl(var(--border))] text-center bg-card">
-        <BookOpen className="w-8 h-8 text-[hsl(var(--muted-foreground))] mx-auto mb-3" />
-        <p className="text-sm font-semibold text-[hsl(var(--foreground))]">Syllabus not uploaded yet</p>
-        <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1">
-          Your syllabus will show up here once an admin uploads it. Check back soon.
-        </p>
-      </div>
+      <ResourceList
+        resources={resources}
+        myCourse={(profile as any)?.course ?? null}
+        searchPlaceholder="Search by subject, e.g. Data Structures"
+        emptyText="Your syllabus will show up here once an admin uploads it. Check back soon."
+      />
     </DashboardContainer>
   )
 }
