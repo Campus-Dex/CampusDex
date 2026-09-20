@@ -431,7 +431,7 @@ export default function ManageClubPage() {
                         <div>
                           <p className="text-sm font-medium">{m.profiles?.full_name}</p>
                           {isTargetLeader && (
-                            <span className="text-[10px] text-purple-400 font-medium">{isCell ? 'Cell Head' : 'Club Leader'}</span>
+                            <span className="text-[10px] text-purple-400 font-medium">{isCell ? 'Head Coordinator' : 'Club Leader'}</span>
                           )}
                         </div>
                       </div>
@@ -439,7 +439,7 @@ export default function ManageClubPage() {
                       <div className="flex items-center gap-2">
                         {isTargetLeader && !callerIsAdmin ? (
                           <span className="text-xs px-2.5 py-1 rounded-full bg-purple-500/10 text-purple-400 border border-purple-500/20 font-medium flex items-center gap-1.5">
-                            <Shield className="w-3.5 h-3.5" /> {isCell ? 'Cell Head' : 'Club Leader'} (Admin Only)
+                            <Shield className="w-3.5 h-3.5" /> {isCell ? 'Head Coordinator' : 'Club Leader'} (Admin Only)
                           </span>
                         ) : isSelf && !callerIsAdmin ? (
                           <span className="text-xs px-2 py-1 rounded-full bg-amber-500/10 text-amber-500 font-medium capitalize">
@@ -461,7 +461,7 @@ export default function ManageClubPage() {
                               {(isCell || m.role === 'head_coordinator') && (
                                 <option value="head_coordinator">Head Coordinator</option>
                               )}
-                              {callerIsAdmin && <option value="leader">{isCell ? 'Cell Head' : 'Club Leader'}</option>}
+                              {callerIsAdmin && <option value="leader">{isCell ? 'Head Coordinator' : 'Club Leader'}</option>}
                             </select>
                             <button
                               onClick={() => handleRemove(m.user_id)}

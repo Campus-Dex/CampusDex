@@ -121,7 +121,7 @@ export function CreateClubModal({ defaultType = 'club' }: { defaultType?: 'club'
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-1.5 text-[hsl(var(--muted-foreground))]">Assign {type === 'cell' ? 'Cell' : 'Club'} Head (Optional)</label>
+            <label className="block text-sm font-medium mb-1.5 text-[hsl(var(--muted-foreground))]">Assign {type === 'cell' ? 'Head Coordinator' : 'Club Leader'} (Optional)</label>
             <div className="relative">
               <Users className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[hsl(var(--muted-foreground))]" />
               <select
@@ -129,7 +129,7 @@ export function CreateClubModal({ defaultType = 'club' }: { defaultType?: 'club'
                 defaultValue=""
                 className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-[hsl(var(--muted))] border border-transparent focus:border-[hsl(var(--ring)/0.5)] focus:ring-2 focus:ring-[hsl(var(--ring)/0.5)] outline-none transition-all appearance-none text-sm"
               >
-                <option value="">No {type === 'cell' ? 'Cell' : 'Club'} Head initially</option>
+                <option value="">No {type === 'cell' ? 'Head Coordinator' : 'Club Leader'} initially</option>
                 {users.filter(u => u.role !== 'admin' && u.role !== 'faculty').map(user => (
                   <option key={user.id} value={user.id}>{user.full_name} ({user.roll_no})</option>
                 ))}

@@ -290,7 +290,7 @@ export default function ClubDetailPage() {
                   <span className="text-[hsl(var(--foreground))] whitespace-nowrap">{club.profiles.full_name}</span>
                   {club.profiles.is_verified && <VerifiedBadge type={club.profiles.verification_type} iconClassName="w-3.5 h-3.5 shrink-0" />}
                 </div>
-                <p className="text-xs text-amber-500 font-bold whitespace-nowrap">{isCell ? 'Cell Head' : 'President'}</p>
+                <p className="text-xs text-amber-500 font-bold whitespace-nowrap">{isCell ? 'Head Coordinator' : 'President'}</p>
               </div>
             </div>
           )}
@@ -308,7 +308,7 @@ export default function ClubDetailPage() {
                     {m.profiles?.is_verified && <VerifiedBadge type={m.profiles?.verification_type} iconClassName="w-3.5 h-3.5 shrink-0" />}
                   </div>
                   <p className={`text-xs font-bold capitalize whitespace-nowrap ${m.role === 'head_coordinator' || m.role === 'president' ? 'text-amber-500' : 'text-blue-400'}`}>
-                    {m.role === 'leader' ? (isCell ? 'Cell Head' : 'President') : m.role === 'head_coordinator' ? 'Head Coordinator' : m.role.replace('_', ' ')}
+                    {m.role === 'leader' ? (isCell ? 'Head Coordinator' : 'President') : m.role === 'head_coordinator' ? 'Head Coordinator' : m.role.replace('_', ' ')}
                   </p>
                 </div>
               </div>
@@ -481,7 +481,7 @@ export default function ClubDetailPage() {
                         {m.profiles?.is_verified && <VerifiedBadge type={m.profiles?.verification_type} iconClassName="w-3.5 h-3.5 shrink-0" />}
                       </p>
                       <p className={`text-[11px] capitalize font-bold ${m.role === 'president' || m.role === 'leader' || m.role === 'head_coordinator' ? 'text-amber-500' : m.role === 'member' ? 'text-[hsl(var(--muted-foreground))]' : 'text-blue-500'}`}>
-                        {m.role === 'leader' ? (isCell ? 'Cell Head' : 'President') : m.role === 'head_coordinator' ? 'Head Coordinator' : m.role.replace('_', ' ')}
+                        {m.role === 'leader' ? (isCell ? 'Head Coordinator' : 'President') : m.role === 'head_coordinator' ? 'Head Coordinator' : m.role.replace('_', ' ')}
                       </p>
                     </div>
                   </Link>
