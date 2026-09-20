@@ -621,6 +621,7 @@ export default function ManageEventPage() {
 
     try {
       let successCount = 0
+      let lastError = ''
 
       if (event.certificate_template_url) {
         // Dynamic certificates with template: process one by one to respect Cloudflare Worker resource limits (128MB RAM / CPU limit)
@@ -638,10 +639,14 @@ export default function ManageEventPage() {
             } else {
               const errText = await res.text()
               const isHtml = errText.trim().startsWith('<')
-              console.error(`Failed to issue certificate for ${target.user_id}:`, isHtml ? res.statusText : errText)
+              const msg = isHtml ? `Server error (${res.status} ${res.statusText})` : errText
+              console.error(`Failed to issue certificate for ${target.user_id}:`, msg)
+              lastError = msg
             }
-          } catch (err) {
+          } catch (err: any) {
+            const msg = err?.message || 'Network error'
             console.error(`Error issuing certificate for ${target.user_id}:`, err)
+            lastError = msg
           }
         }
         toast.dismiss('bulk-cert-toast')
@@ -653,12 +658,20 @@ export default function ManageEventPage() {
             const res = await issueCertificate(eventId, target.user_id, title, desc)
             if (!res.error || res.error === 'Certificate already issued for this user') {
               successCount++
+            } else {
+              lastError = res.error
             }
           }))
         }
       }
 
-      toast.success(`Successfully issued ${successCount} certificate(s)!`)
+      if (successCount === 0) {
+        toast.error(lastError ? `Failed to issue certificates: ${lastError}` : 'Failed to issue certificates.')
+      } else if (successCount < targets.length) {
+        toast.warning(`Issued ${successCount} of ${targets.length} certificates (${targets.length - successCount} failed).`)
+      } else {
+        toast.success(`Successfully issued ${successCount} certificate(s)!`)
+      }
       fetchEventCertificates(eventId).then(r => setCertificates(r.certificates || []))
     } catch (e: any) {
       toast.error(e?.message || 'An error occurred during bulk issuance.')

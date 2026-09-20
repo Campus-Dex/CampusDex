@@ -83,6 +83,7 @@ export type FacultyDesignation =
 export const CLUB_ROLES = {
   PRESIDENT: 'president',
   VICE_PRESIDENT: 'vice_president',
+  HEAD_COORDINATOR: 'head_coordinator',
   HEAD: 'head',
   COORDINATOR: 'coordinator',
   VOLUNTEER: 'volunteer',
@@ -94,6 +95,7 @@ export type ClubRole = (typeof CLUB_ROLES)[keyof typeof CLUB_ROLES]
 export const CLUB_EXEC_ROLES: readonly ClubRole[] = [
   CLUB_ROLES.PRESIDENT,
   CLUB_ROLES.VICE_PRESIDENT,
+  CLUB_ROLES.HEAD_COORDINATOR,
   CLUB_ROLES.HEAD,
 ]
 
@@ -138,6 +140,7 @@ export const FACULTY_DESIGNATION_LABELS: Record<FacultyDesignation, string> = {
 export const CLUB_ROLE_LABELS: Record<ClubRole, string> = {
   president: 'President',
   vice_president: 'Vice President',
+  head_coordinator: 'Head Coordinator',
   head: 'Head',
   coordinator: 'Coordinator',
   volunteer: 'Volunteer',

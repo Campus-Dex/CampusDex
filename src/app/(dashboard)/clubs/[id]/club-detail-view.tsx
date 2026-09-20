@@ -177,7 +177,8 @@ export default function ClubDetailPage() {
   if (!club) return null
 
   const isLeader = userId === club.leader_id
-  const EXEC_ROLES = ['president', 'vice_president', 'head']
+  const isCell = (club as any)?.type === 'cell' || club?.category?.toLowerCase() === 'cell' || club?.name?.toLowerCase().includes('cell')
+  const EXEC_ROLES = ['president', 'vice_president', 'head', 'head_coordinator']
   const canManage = isLeader || isAdmin(userRole) || (userClubRole != null && EXEC_ROLES.includes(userClubRole))
 
   return (
@@ -289,13 +290,13 @@ export default function ClubDetailPage() {
                   <span className="text-[hsl(var(--foreground))] whitespace-nowrap">{club.profiles.full_name}</span>
                   {club.profiles.is_verified && <VerifiedBadge type={club.profiles.verification_type} iconClassName="w-3.5 h-3.5 shrink-0" />}
                 </div>
-                <p className="text-xs text-amber-500 font-bold whitespace-nowrap">President</p>
+                <p className="text-xs text-amber-500 font-bold whitespace-nowrap">{isCell ? 'Cell Head' : 'President'}</p>
               </div>
             </div>
           )}
 
           {members
-            .filter((m: any) => ['vice_president', 'head', 'coordinator'].includes(m.role) && m.user_id !== club.leader_id)
+            .filter((m: any) => ['president', 'vice_president', 'head_coordinator', 'head', 'coordinator'].includes(m.role) && m.user_id !== club.leader_id)
             .map((m: any) => (
               <div key={m.id} className="flex items-center gap-3 py-1">
                 <div className="w-12 h-12 rounded-full gradient-primary flex items-center justify-center shrink-0 border-2 border-[hsl(var(--border)/0.5)] overflow-hidden text-white text-sm font-bold">
@@ -306,13 +307,15 @@ export default function ClubDetailPage() {
                     <span className="text-[hsl(var(--foreground))] whitespace-nowrap">{m.profiles?.full_name}</span>
                     {m.profiles?.is_verified && <VerifiedBadge type={m.profiles?.verification_type} iconClassName="w-3.5 h-3.5 shrink-0" />}
                   </div>
-                  <p className="text-xs text-blue-400 font-bold capitalize whitespace-nowrap">{m.role === 'leader' ? 'President' : m.role.replace('_', ' ')}</p>
+                  <p className={`text-xs font-bold capitalize whitespace-nowrap ${m.role === 'head_coordinator' || m.role === 'president' ? 'text-amber-500' : 'text-blue-400'}`}>
+                    {m.role === 'leader' ? (isCell ? 'Cell Head' : 'President') : m.role === 'head_coordinator' ? 'Head Coordinator' : m.role.replace('_', ' ')}
+                  </p>
                 </div>
               </div>
             ))
           }
 
-          {!club.profiles && !facultyCoordinator && members.filter((m: any) => ['vice_president', 'head', 'coordinator'].includes(m.role)).length === 0 && (
+          {!club.profiles && !facultyCoordinator && members.filter((m: any) => ['president', 'vice_president', 'head_coordinator', 'head', 'coordinator'].includes(m.role)).length === 0 && (
             <p className="text-xs text-[hsl(var(--muted-foreground))]">Leadership information not available.</p>
           )}
         </div>
@@ -477,8 +480,8 @@ export default function ClubDetailPage() {
                         {m.profiles?.full_name}
                         {m.profiles?.is_verified && <VerifiedBadge type={m.profiles?.verification_type} iconClassName="w-3.5 h-3.5 shrink-0" />}
                       </p>
-                      <p className={`text-[11px] capitalize font-bold ${m.role === 'president' || m.role === 'leader' ? 'text-amber-500' : m.role === 'member' ? 'text-[hsl(var(--muted-foreground))]' : 'text-blue-500'}`}>
-                        {m.role === 'leader' ? 'President' : m.role.replace('_', ' ')}
+                      <p className={`text-[11px] capitalize font-bold ${m.role === 'president' || m.role === 'leader' || m.role === 'head_coordinator' ? 'text-amber-500' : m.role === 'member' ? 'text-[hsl(var(--muted-foreground))]' : 'text-blue-500'}`}>
+                        {m.role === 'leader' ? (isCell ? 'Cell Head' : 'President') : m.role === 'head_coordinator' ? 'Head Coordinator' : m.role.replace('_', ' ')}
                       </p>
                     </div>
                   </Link>

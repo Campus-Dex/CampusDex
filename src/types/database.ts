@@ -71,6 +71,7 @@ export interface Club {
   logo_url?: string
   banner_url?: string
   category?: string
+  type?: 'club' | 'cell' | string
   leader_id?: string
   is_active?: boolean
   tagline?: string

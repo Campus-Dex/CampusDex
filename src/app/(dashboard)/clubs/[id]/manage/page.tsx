@@ -1,17 +1,7 @@
 'use client'
 
-import dynamic from 'next/dynamic'
-import { PageSkeleton } from '@/components/ui/page-skeleton'
-
-// This view fetches everything it displays from Server Actions in useEffect, so
-// server-rendering it produced markup with no data that the browser discarded on
-// hydration. Workers Free allows 10ms CPU per invocation; that render does not
-// fit in it. Client-only render keeps the work off the isolate.
-const View = dynamic(() => import('./club-manage-view'), {
-  ssr: false,
-  loading: () => <PageSkeleton variant="detail" />,
-})
+import ManageClubPage from './club-manage-view'
 
 export default function ClubManagePage() {
-  return <View />
+  return <ManageClubPage />
 }

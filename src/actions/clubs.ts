@@ -301,13 +301,18 @@ export async function updateClubBranding(clubId: string, formData: FormData) {
   const user = await getSessionUser()
   if (!user) return { error: 'Not authenticated' }
 
-  // Check if admin or leader
-  const [profileRes, clubRes] = await Promise.all([
+  // Check if admin, leader, or exec (president / vice_president / head / head_coordinator)
+  const [profileRes, clubRes, callerMemberRes] = await Promise.all([
     supabase.from('profiles').select('role').eq('id', user.id).single(),
-    supabase.from('clubs').select('leader_id').eq('id', clubId).single()
+    supabase.from('clubs').select('leader_id').eq('id', clubId).single(),
+    supabase.from('club_members').select('role').eq('club_id', clubId).eq('user_id', user.id).maybeSingle()
   ])
   
-  if (profileRes.data?.role !== 'admin' && clubRes.data?.leader_id !== user.id) {
+  const isLeader = clubRes.data?.leader_id === user.id
+  const isSystemAdmin = isAdmin(profileRes.data?.role)
+  const isExec = callerMemberRes.data?.role && ['president', 'vice_president', 'head', 'head_coordinator'].includes(callerMemberRes.data.role)
+
+  if (!isSystemAdmin && !isLeader && !isExec) {
     return { error: 'Unauthorized to update club branding' }
   }
 
@@ -717,11 +722,27 @@ export async function promoteClubMember(clubId: string, targetUserId: string, ne
 
   const callerIsAdmin = isAdmin(callerProfile.role)
 
-  // Fetch club info & target member info to check if target is the Club Leader
-  const [{ data: club }, { data: targetMember }] = await Promise.all([
-    supabase.from('clubs').select('name, leader_id').eq('id', clubId).single(),
-    supabase.from('club_members').select('role, profiles(role)').eq('club_id', clubId).eq('user_id', targetUserId).single()
+  // Fetch club info, target member info, and caller member info
+  const [{ data: club }, { data: targetMember }, { data: callerMember }] = await Promise.all([
+    supabase.from('clubs').select('name, leader_id, type, category').eq('id', clubId).single(),
+    supabase.from('club_members').select('role, profiles(role)').eq('club_id', clubId).eq('user_id', targetUserId).single(),
+    supabase.from('club_members').select('role').eq('club_id', clubId).eq('user_id', callerProfile.id).maybeSingle()
   ])
+
+  const isCell = (club as any)?.type === 'cell' || club?.category?.toLowerCase() === 'cell' || club?.name?.toLowerCase().includes('cell')
+
+  // Head Coordinator role is only permitted for cells
+  if (newRole === 'head_coordinator' && !isCell) {
+    return { error: 'The Head Coordinator role is only available for cells.' }
+  }
+
+  const isLeader = club?.leader_id === callerProfile.id
+  const callerRole = callerMember?.role
+  const canManage = callerIsAdmin || isLeader || (callerRole && ['president', 'vice_president', 'head', 'head_coordinator'].includes(callerRole))
+
+  if (!canManage) {
+    return { error: 'You do not have permission to manage member roles in this organization.' }
+  }
 
   const targetProfileRole = (targetMember as any)?.profiles?.role
   const isTargetLeader = 
@@ -773,11 +794,20 @@ export async function removeClubMember(clubId: string, targetUserId: string) {
 
   const callerIsAdmin = isAdmin(callerProfile.role)
 
-  // Fetch club info & target member info to check if target is the Club Leader
-  const [{ data: club }, { data: targetMember }] = await Promise.all([
+  // Fetch club info, target member info, and caller member info
+  const [{ data: club }, { data: targetMember }, { data: callerMember }] = await Promise.all([
     supabase.from('clubs').select('leader_id').eq('id', clubId).single(),
-    supabase.from('club_members').select('role, profiles(role)').eq('club_id', clubId).eq('user_id', targetUserId).single()
+    supabase.from('club_members').select('role, profiles(role)').eq('club_id', clubId).eq('user_id', targetUserId).single(),
+    supabase.from('club_members').select('role').eq('club_id', clubId).eq('user_id', callerProfile.id).maybeSingle()
   ])
+
+  const isLeader = club?.leader_id === callerProfile.id
+  const callerRole = callerMember?.role
+  const canManage = callerIsAdmin || isLeader || (callerRole && ['president', 'vice_president', 'head', 'head_coordinator'].includes(callerRole))
+
+  if (!canManage) {
+    return { error: 'You do not have permission to remove members from this organization.' }
+  }
 
   const targetProfileRole = (targetMember as any)?.profiles?.role
   const isTargetLeader = 
