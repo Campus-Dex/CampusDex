@@ -24,7 +24,7 @@
  * their present behaviour EXACTLY, and remain correct — `has_role()` still
  * answers from `profiles.role` — while call sites migrate one at a time to:
  *
- *   const ctx = await requirePermission(PERMISSIONS.LIBRARY_MANAGE)
+ *   const ctx = await requirePermission(PERMISSIONS.EVENT_APPROVE)
  *   const ctx = await requirePermissionAt(PERMISSIONS.STUDENT_VIEW_SCOPED, unitId)
  *
  * New code should not import from this file.
@@ -35,7 +35,6 @@ export const PROFILE_ROLES = {
   ADMIN: 'admin',
   FACULTY: 'faculty',
   CLUB_LEADER: 'club_leader',
-  LIBRARIAN: 'librarian',
   STUDENT: 'student',
   USER: 'user',
 } as const
@@ -52,7 +51,6 @@ export type ProfileRole = (typeof PROFILE_ROLES)[keyof typeof PROFILE_ROLES]
 export const LEGACY_TO_SCOPED_ROLE: Record<string, string> = {
   superadmin: 'super_admin',
   admin: 'institution_admin',
-  librarian: 'librarian',
   club_leader: 'club_leader',
   faculty: 'faculty',
   student: 'student',
@@ -82,11 +80,6 @@ export function isAdmin(role?: string | null): boolean {
 
 export function isFaculty(role?: string | null): boolean {
   return role === PROFILE_ROLES.FACULTY || role === 'faculty'
-}
-
-/** Library desk staff. No super-tier above it, so plain equality. */
-export function isLibrarian(role?: string | null): boolean {
-  return role === PROFILE_ROLES.LIBRARIAN
 }
 
 export function isClubLeader(role?: string | null): boolean {
@@ -139,7 +132,6 @@ export function getRoleLabel(role?: string | null): string {
     case PROFILE_ROLES.ADMIN: return 'Administrator'
     case PROFILE_ROLES.FACULTY: return 'Faculty'
     case PROFILE_ROLES.CLUB_LEADER: return 'Club Leader'
-    case PROFILE_ROLES.LIBRARIAN: return 'Librarian'
     case 'alumni': return 'Alumni'
     default: return 'Student'
   }

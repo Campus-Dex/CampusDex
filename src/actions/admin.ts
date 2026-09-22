@@ -89,7 +89,6 @@ const USER_ROLE_FILTERS: Record<string, string[]> = {
   faculty: ['faculty'],
   club_leaders: ['club_leader'],
   admins: ['admin', 'superadmin', 'super_admin'],
-  librarians: ['librarian'],
 }
 
 export async function fetchAllUsers(search?: string, page = 1, roleFilter?: string) {
@@ -163,7 +162,7 @@ export async function updateUserRole(userId: string, role: string) {
 
   // Staff accounts carry no roll number. Kept separate from the role write on
   // purpose: it is a profile detail, not part of the authorization change.
-  if (role === 'admin' || role === 'superadmin' || role === 'faculty' || role === 'librarian') {
+  if (role === 'admin' || role === 'superadmin' || role === 'faculty') {
     await (supabase.from('profiles') as any).update({ roll_no: null }).eq('id', userId)
   }
 

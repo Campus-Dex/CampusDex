@@ -76,11 +76,6 @@ export const PERMISSIONS = {
   REPORT_GENERATE: 'report.generate',
   REPORT_VIEW: 'report.view',
 
-  // Library
-  LIBRARY_MANAGE: 'library.manage',
-  LIBRARY_CIRCULATE: 'library.circulate',
-  LIBRARY_FINE_MANAGE: 'library.fine_manage',
-
   // Examinations
   EXAM_MANAGE: 'exam.manage',
   EXAM_PUBLISH_RESULT: 'exam.publish_result',
@@ -105,7 +100,7 @@ export const PERMISSIONS = {
  */
 export const MODULES = [
   'platform', 'org', 'institution', 'user', 'club', 'event', 'announcement',
-  'report', 'audit', 'library', 'exam', 'fee', 'admission', 'hostel',
+  'report', 'audit', 'exam', 'fee', 'admission', 'hostel',
   'transport', 'placement', 'student', 'subscription', 'admin',
 ] as const
 export type Module = (typeof MODULES)[number]
@@ -114,9 +109,9 @@ export const CRUD_ACTIONS = ['read', 'create', 'update', 'delete'] as const
 export type CrudAction = (typeof CRUD_ACTIONS)[number]
 
 /**
- * `library.read`, `hostel.update`, and the other 74.
+ * `exam.read`, `hostel.update`, and the other 70.
  *
- * A template literal type rather than 76 hand-written constants: the same
+ * A template literal type rather than 72 hand-written constants: the same
  * compile-time safety, and adding a module is one entry in MODULES instead of
  * four more lines. Seeded into `public.role_permissions` by migration 197.
  */
@@ -129,8 +124,8 @@ export function mod(module: Module, action: CrudAction): ModulePermission {
 
 /**
  * Anything a guard can be asked about: a named capability from PERMISSIONS, or
- * a CRUD cell. The named ones are not replaceable by CRUD — issuing a book is
- * `library.circulate`, not "creating a loan row", and approving an event is a
+ * a CRUD cell. The named ones are not replaceable by CRUD — collecting a fee is
+ * `fee.collect`, not "creating a payment row", and approving an event is a
  * decision rather than an update.
  */
 export type Permission = (typeof PERMISSIONS)[keyof typeof PERMISSIONS] | ModulePermission

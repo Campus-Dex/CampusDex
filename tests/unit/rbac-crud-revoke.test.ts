@@ -24,7 +24,7 @@ const SQL_ONLY = MIGRATION
 describe('CRUD permission builder', () => {
   it('builds the module.action string', () => {
     expect(mod('hostel', 'update')).toBe('hostel.update')
-    expect(mod('library', 'read')).toBe('library.read')
+    expect(mod('exam', 'read')).toBe('exam.read')
   })
 
   it('covers every module the migration seeds for super_admin', () => {
@@ -111,7 +111,7 @@ describe('migration 197 — the CRUD grid', () => {
   })
 
   it('keeps the existing named verbs rather than replacing them', () => {
-    // library.circulate is not "create a loan row" and event.approve is not an
+    // fee.collect is not "create a payment row" and event.approve is not an
     // update. Losing them would flatten real distinctions into CRUD.
     expect(SQL_ONLY).not.toMatch(/delete from public\.role_permissions/i)
   })

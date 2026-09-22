@@ -29,11 +29,10 @@ import {
   Home,
   Crown,
   Image as ImageIcon,
-  Library,
   GraduationCap,
 } from 'lucide-react'
 import { useState } from 'react'
-import { isAdmin, isSuperAdmin, isLibrarian, getRoleLabel, canCreateBanners } from '@/lib/roles'
+import { isAdmin, isSuperAdmin, getRoleLabel, canCreateBanners } from '@/lib/roles'
 import { CustomClubIcon } from '@/components/icons/custom-club-icon'
 import { motion, AnimatePresence } from 'framer-motion'
 
@@ -45,7 +44,6 @@ const mainNavItems = [
   { href: '/leaderboard', label: 'Leaderboard', icon: Trophy },
   { href: '/wallet', label: 'Wallet', icon: CreditCard },
   { href: '/academics', label: 'Academics', icon: GraduationCap },
-  { href: '/library', label: 'Library', icon: Library },
   { href: '/settings', label: 'Settings', icon: Settings },
 ]
 
@@ -248,8 +246,6 @@ export function Sidebar({ user, mobileOpen, setMobileOpen, collapsed, setCollaps
                   {isSuperAdmin(user.role) && <Crown className="w-3 h-3 shrink-0" />}
                   {getRoleLabel(user.role)}
                 </span>
-              ) : isLibrarian(user.role) ? (
-                <span className="text-[11px] font-medium truncate text-primary uppercase tracking-widest mt-0.5 whitespace-nowrap">Librarian</span>
               ) : user.role === 'faculty' ? (
                 <span className="text-[11px] font-medium truncate text-primary uppercase tracking-widest mt-0.5 whitespace-nowrap">Faculty</span>
               // ) : user.role === 'alumni' ? (

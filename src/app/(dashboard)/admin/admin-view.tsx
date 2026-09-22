@@ -59,7 +59,6 @@ const USER_FILTERS = [
   { value: 'faculty', label: 'Faculty' },
   { value: 'club_leaders', label: 'Club Leaders' },
   { value: 'admins', label: 'Admins' },
-  { value: 'librarians', label: 'Librarians' },
   { value: 'unverified', label: 'Unverified' },
 ]
 
@@ -635,7 +634,6 @@ export default function AdminPage({ onSwitchToSuperAdmin }: AdminPageProps = {})
                           <option value="student">Student</option>
                           {/* <option value="alumni">Alumni</option> */}
                           <option value="faculty">Faculty</option>
-                          <option value="librarian">Librarian</option>
                           {!isAdmin(user.role) && <option value="club_leader">Club Leader</option>}
                           {canManageAdmins(callerRole) && <option value="admin">Admin</option>}
                         </select>

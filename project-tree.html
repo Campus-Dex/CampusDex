@@ -589,23 +589,6 @@
           caps: ["Director / Principal / HOD", "Club Mentorship", "Create Official Events", "Verify Academic Reports"]
         },
         {
-          id: "librarian",
-          label: "Librarian",
-          tier: "Operational Staff",
-          icon: "📚",
-          theme: "blue",
-          bg: "#131738",
-          border: "#4f46e5",
-          textColor: "#c7d2fe",
-          badge: "Library Scope",
-          x: 480,
-          y: 650,
-          width: 250,
-          height: 125,
-          desc: "Manages the institutional library catalog, checks out student book loans, processes reservations, and waives or collects overdue fines.",
-          caps: ["Manage Catalog & Barcodes", "Issue & Return Loans", "Waive / Collect Fines", "Clearance Certifications"]
-        },
-        {
           id: "student",
           label: "Students",
           tier: "Student Body (One Account)",
@@ -620,7 +603,7 @@
           width: 250,
           height: 125,
           desc: "Standard student accounts. Participates in campus life, attends events, checks out books, earns XP and Campus Coins. Keeps 1 account across many roles.",
-          caps: ["RSVP to Events", "Earn XP & Campus Coins", "Borrow Library Books", "Apply to Clubs"]
+          caps: ["RSVP to Events", "Earn XP & Campus Coins", "Apply to Clubs"]
         },
         // Contextual Student Leadership Roles ("One account, many hats")
         {
@@ -662,7 +645,6 @@
         { source: "super_admin", target: "org_admin", label: "Provisions & Audits" },
         { source: "org_admin", target: "inst_admin", label: "Delegates Campuses" },
         { source: "inst_admin", target: "faculty", label: "Assigns Designations" },
-        { source: "inst_admin", target: "librarian", label: "Empowers Desk" },
         { source: "inst_admin", target: "student", label: "Enrolls & Verifies" },
         { source: "student", target: "club_leader", label: "Elected Leader (Hat 1)", dashed: true },
         { source: "student", target: "event_volunteer", label: "Event Duty (Hat 2)", dashed: true }
@@ -726,7 +708,6 @@
                     { id: nodeIdCounter++, name: "events", fullName: "events/", desc: "Event discovery, RSVPs, volunteer scanner roles, and real-time QR check-in." },
                     { id: nodeIdCounter++, name: "clubs", fullName: "clubs/", desc: "Student club directory, executive committee recruitment, and member rosters." },
                     { id: nodeIdCounter++, name: "wallet", fullName: "wallet/", desc: "Campus Coin (CC) economy, peer transfers, and reward merchandise store." },
-                    { id: nodeIdCounter++, name: "library", fullName: "library/", desc: "Library catalog, student book loans, holds, and overdue fine clearance." },
                     { id: nodeIdCounter++, name: "admin", fullName: "admin/", desc: "Platform and institution administration, approvals queue, and audit logs." },
                     { id: nodeIdCounter++, name: "feed", fullName: "feed/", desc: "Campus-wide announcements, rich media posts, comments, and interactive polls." }
                   ]
@@ -790,7 +771,6 @@
           children: [
             { id: nodeIdCounter++, name: "reports", fullName: "event-report-docx.ts", desc: "Generates official event Word (.docx) reports with photos and participant rosters." },
             { id: nodeIdCounter++, name: "certs", fullName: "issue-certificates.ts", desc: "Batch digital certificate issuance with verification QR codes." },
-            { id: nodeIdCounter++, name: "fines", fullName: "accrue-library-fines.ts", desc: "Automated calculation of daily overdue library book fines." },
             { id: nodeIdCounter++, name: "cron", fullName: "settle-event-rewards.ts", desc: "Hourly cron sweep distributing XP and Campus Coins for finished events." }
           ]
         },
@@ -801,7 +781,7 @@
           path: "d:/CampusDex/supabase",
           desc: "PostgreSQL database migrations, Row Level Security policies, triggers, and RPCs.",
           children: [
-            { id: nodeIdCounter++, name: "migrations", fullName: "200+ SQL Migrations", desc: "Sequential migrations (1-200) enforcing tenant isolation, monthly_active_users RPC, gamification, and library rules." }
+            { id: nodeIdCounter++, name: "migrations", fullName: "200+ SQL Migrations", desc: "Sequential migrations (1-200) enforcing tenant isolation, monthly_active_users RPC, gamification, and academic resources." }
           ]
         },
         {

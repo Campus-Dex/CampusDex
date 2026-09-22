@@ -39,7 +39,6 @@ describe('legacy -> scoped role mapping', () => {
     // A mapping bug here is a privilege escalation, not a cosmetic slip.
     expect(LEGACY_TO_SCOPED_ROLE.student).not.toBe(SCOPED_ROLES.SUPER_ADMIN)
     expect(LEGACY_TO_SCOPED_ROLE.faculty).toBe(SCOPED_ROLES.FACULTY)
-    expect(LEGACY_TO_SCOPED_ROLE.librarian).toBe(SCOPED_ROLES.LIBRARIAN)
     expect(LEGACY_TO_SCOPED_ROLE.admin).toBe(SCOPED_ROLES.INSTITUTION_ADMIN)
     expect(LEGACY_TO_SCOPED_ROLE.superadmin).toBe(SCOPED_ROLES.SUPER_ADMIN)
   })
@@ -62,24 +61,6 @@ describe('legacy -> scoped role mapping', () => {
 })
 
 describe('migration 196 safety properties', () => {
-  it('adds the institution_admin library rows BEFORE swapping is_library_staff', () => {
-    // Order matters: the swap moves 8 RLS policies onto library.manage, and
-    // institution_admin was seeded without any library permission. Reversed,
-    // this migration locks the admin out of the library mid-transaction.
-    const rows = MIGRATION.indexOf("('institution_admin', 'library.manage')")
-    const swap = MIGRATION.indexOf('create or replace function public.is_library_staff')
-    expect(rows).toBeGreaterThan(-1)
-    expect(swap).toBeGreaterThan(-1)
-    expect(rows).toBeLessThan(swap)
-  })
-
-  it('keeps is_library_staff security definer', () => {
-    // It is called from RLS policies on tables the caller cannot read directly.
-    // Losing SECURITY DEFINER would make every library policy evaluate false.
-    const fn = MIGRATION.slice(MIGRATION.indexOf('create or replace function public.is_library_staff'))
-    expect(fn.slice(0, 400)).toContain('security definer')
-  })
-
   it('guards set_primary_role, which is security definer', () => {
     const fn = MIGRATION.slice(
       MIGRATION.indexOf('create or replace function public.set_primary_role'),

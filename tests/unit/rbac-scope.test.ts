@@ -26,8 +26,8 @@ const perms = (m: Record<string, string[]>) =>
 const MATRIX = perms({
   department_head: ['student.view_scoped', 'event.approve'],
   class_coordinator: ['student.view_scoped'],
-  librarian: ['library.manage'],
-  super_admin: ['student.view_scoped', 'library.manage', 'platform.manage'],
+  hostel_warden: ['hostel.manage'],
+  super_admin: ['student.view_scoped', 'hostel.manage', 'platform.manage'],
   student: ['event.view'],
 })
 
@@ -79,7 +79,7 @@ describe('grantsPermission', () => {
   })
 
   it('holding the role is not holding every permission', () => {
-    expect(grantsPermission(hod, MATRIX, 'library.manage', 'dcs_a', parentOf)).toBe(false)
+    expect(grantsPermission(hod, MATRIX, 'hostel.manage', 'dcs_a', parentOf)).toBe(false)
   })
 
   it('an unscoped membership reaches every unit', () => {
@@ -115,10 +115,10 @@ describe('effectivePermissions', () => {
   it('unions across memberships without duplicating', () => {
     const both: ScopedMembership[] = [
       { role: 'department_head', orgUnitId: 'dcs' },
-      { role: 'librarian', orgUnitId: null },
+      { role: 'hostel_warden', orgUnitId: null },
     ]
     expect([...effectivePermissions(both, MATRIX)].sort())
-      .toEqual(['event.approve', 'library.manage', 'student.view_scoped'])
+      .toEqual(['event.approve', 'hostel.manage', 'student.view_scoped'])
   })
 
   it('is empty for someone with no memberships', () => {
