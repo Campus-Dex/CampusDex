@@ -56,3 +56,6 @@ scratch/
 
 # Obsidian context vault (local knowledge base, not app code)
 campusdex/
+
+# SEO audit output
+campusdex.com-audit/
