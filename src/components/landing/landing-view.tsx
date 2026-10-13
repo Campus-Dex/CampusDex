@@ -2,13 +2,15 @@
 
 import React, { useRef, useState, useEffect } from 'react'
 import { motion, useScroll, useTransform } from 'framer-motion'
-import { useRouter } from 'next/navigation'
 import {
   Users, Calendar, Award, ArrowRight, Zap, Star, Shield,
   CheckCircle2, GraduationCap, TrendingUp, Mail, Briefcase, Lock
 } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
+
+// Real <a href> so crawlers can follow the CTAs (router.push buttons are invisible to them)
+const MotionLink = motion.create(Link)
 
 /* THEME HOOK */
 function useTheme() {
@@ -59,7 +61,6 @@ function Marquee({ dark }: { dark: boolean }) {
 
 /* MAIN LANDING VIEW */
 export function LandingView() {
-  const router = useRouter()
   const { dark, toggle } = useTheme()
   const heroRef = useRef(null)
   
@@ -147,10 +148,10 @@ export function LandingView() {
 
           {/* Right side */}
           <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.7 }} className="flex items-center gap-4">
-            <button onClick={() => router.push('/portal')} className={`hidden sm:block text-sm font-semibold transition-colors ${dark ? 'text-white/40 hover:text-white' : 'text-gray-500 hover:text-gray-900'}`}>Sign In</button>
-            <button onClick={() => router.push('/portal')} className="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold px-5 py-2 rounded-full transition-all duration-300 shadow-md shadow-blue-500/25 hover:shadow-blue-500/40 group">
+            <Link href="/portal" className={`hidden sm:block text-sm font-semibold transition-colors ${dark ? 'text-white/40 hover:text-white' : 'text-gray-500 hover:text-gray-900'}`}>Sign In</Link>
+            <Link href="/portal" className="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold px-5 py-2 rounded-full transition-all duration-300 shadow-md shadow-blue-500/25 hover:shadow-blue-500/40 group">
               Get Started <ArrowRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
-            </button>
+            </Link>
           </motion.div>
         </nav>
       </div>
@@ -191,26 +192,26 @@ export function LandingView() {
                 <div>
                   {/* Mobile & tablet: stacked rounded-2xl buttons */}
                   <div className="flex flex-col gap-3 w-full xl:hidden pt-2">
-                    <motion.button
+                    <MotionLink
                       whileHover={{ scale: 1.02 }}
                       whileTap={{ scale: 0.98 }}
-                      onClick={() => router.push('/portal')}
+                      href="/portal"
                       className="flex items-center justify-center gap-2 bg-blue-600 dark:bg-blue-500 hover:bg-blue-700 dark:hover:bg-blue-600 text-white font-bold text-xs px-5 py-2.5 rounded-full shadow-md shadow-blue-500/20 w-fit"
                     >
                       Explore <ArrowRight size={14} strokeWidth={2.5} />
-                    </motion.button>
+                    </MotionLink>
                   </div>
 
                   {/* Desktop views: approved pill-shaped button */}
                   <div className="hidden xl:flex flex-row items-center gap-6 pt-2">
-                    <motion.button
+                    <MotionLink
                       whileHover={{ scale: 1.03 }}
                       whileTap={{ scale: 0.97 }}
-                      onClick={() => router.push('/portal')}
+                      href="/portal"
                       className="flex items-center gap-2.5 bg-blue-600 dark:bg-blue-500 hover:bg-blue-700 dark:hover:bg-blue-600 text-white font-semibold text-sm px-8 py-3.5 rounded-full transition-all duration-300 shadow-md shadow-blue-500/20 group"
                     >
                       Explore <ArrowRight size={16} strokeWidth={2} className="group-hover:translate-x-0.5 transition-transform opacity-90" />
-                    </motion.button>
+                    </MotionLink>
                   </div>
                 </div>
               </Reveal>
@@ -688,14 +689,14 @@ export function LandingView() {
             </p>
           </Reveal>
           <Reveal delay={0.22}>
-            <motion.button
+            <MotionLink
               whileHover={{ scale: 1.04 }} 
               whileTap={{ scale: 0.97 }}
-              onClick={() => router.push('/portal')}
+              href="/portal"
               className="flex items-center gap-4 bg-blue-600 hover:bg-blue-500 text-white font-black text-lg px-14 py-6 rounded-full transition-all duration-400 shadow-2xl shadow-blue-500/25 hover:shadow-blue-500/40"
             >
               Create Your Account <ArrowRight size={22} />
-            </motion.button>
+            </MotionLink>
           </Reveal>
         </div>
       </section>

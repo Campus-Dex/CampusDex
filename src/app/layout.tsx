@@ -19,8 +19,6 @@ export const viewport: Viewport = {
   ],
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
 }
 
 export const metadata: Metadata = {
@@ -46,6 +44,9 @@ export const metadata: Metadata = {
     siteName: "CampusDex",
     locale: "en_US",
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
   },
   manifest: "/manifest.json",
   icons: {
@@ -86,6 +87,13 @@ export default function RootLayout({
           'https://github.com/Campus-Dex',
         ],
         'description': 'CampusDex is a modern campus engagement and networking platform connecting students, clubs, and universities in one unified ecosystem.',
+      },
+      {
+        '@type': 'WebSite',
+        '@id': 'https://campusdex.com/#website',
+        'name': 'CampusDex',
+        'url': 'https://campusdex.com',
+        'publisher': { '@id': 'https://campusdex.com/#organization' },
       },
       {
         '@type': 'Person',
